@@ -124,6 +124,19 @@ body.txt1 .panel :is(button, h2, button span, button small, button b), body.txt2
 #csList button { text-align: left; display: flex; flex-direction: column; gap: 3px; padding: 9px 12px; }
 #csList button small { font-size: 11px; color: var(--muted, #b9a8b8); text-transform: none; letter-spacing: .03em; }
 #csList button.on, #csWho button.on { border-color: var(--amber, #ffc34d); box-shadow: 0 0 16px rgba(255,195,77,.4); }
+/* (v2.1.5) WHO PICKED WHICH: a P1 / P2 badge on each player's bartender, the PLAYER buttons in their colours with the
+   name picked, and the highlight in the colour of whoever is choosing now */
+#csList button { position: relative; }
+#csList .pb { position: absolute; top: -9px; right: 6px; z-index: 1; font: 700 11px var(--disp, sans-serif); padding: 2px 7px; border-radius: 9px; color: #160b1c; background: #ff5fa8; box-shadow: 0 0 8px rgba(255,95,168,.6); }
+#csList .pb.p2 { background: #5fb0ff; box-shadow: 0 0 8px rgba(95,176,255,.6); }
+#csList .pb.p2.both { right: 40px; }
+#csWho button { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+#csWho button small { font-size: 11px; opacity: .85; text-transform: none; }
+#csP1 { color: #ff9fcb; } #csP2 { color: #9fd0ff; }
+#chars.p1 #csList button.on, #chars.p1 #csP1.on { border-color: #ff5fa8; box-shadow: 0 0 16px rgba(255,95,168,.5); }
+#chars.p2 #csList button.on, #chars.p2 #csP2.on { border-color: #5fb0ff; box-shadow: 0 0 16px rgba(95,176,255,.5); }
+#chars.p2 #csTitle { color: #5fb0ff; text-shadow: 0 0 18px rgba(95,176,255,.55); }
+#wdP1 { color: #ff9fcb; } #wdP2 { color: #9fd0ff; }
 #jbList button { text-align: left; display: flex; flex-direction: column; gap: 3px; padding: 10px 14px; }
 #jbList button small { font-size: 11px; color: var(--muted, #b9a8b8); letter-spacing: .04em; text-transform: none; }
 #jbList button.on { border-color: var(--amber, #ffc34d); box-shadow: 0 0 16px rgba(255,195,77,.35); }
@@ -8441,6 +8454,28 @@ const DICT_ROWS                             = [
     "DAAGLIKSE UITDAGING KLAAR!  +2 STERRE",
     "WYZWANIE DNIA UKOŃCZONE!  +2 GWIAZDKI",
   ],
+  // (v2.1.5) WHO IS WHO
+  ["WHO IS WHO", "WIE IS WIE", "KTO JEST KIM"],
+  [
+    "WITH TWO PLAYERS EACH BARTENDER WEARS A P1 OR P2 TAG WITH THEIR FLAVOUR - AND AN ARROW WHEN THEIR BAR WANTS ANOTHER",
+    "MET TWEE SPELERS DRA ELKE KROEGMAN 'N P1- OF P2-ETIKET MET HUL GEUR - EN 'N PYL AS HUL KROEG 'N ANDER EEN WIL HÊ",
+    "PRZY DWÓCH GRACZACH KAŻDY BARMAN MA ZNACZEK P1 LUB P2 ZE SWOIM SMAKIEM - I STRZAŁKĘ, GDY JEGO BAR CHCE INNY",
+  ],
+  [
+    "CHOOSING BARTENDERS, EACH PLAYER'S PICK WEARS A P1 OR P2 BADGE IN THEIR OWN COLOUR",
+    "BY DIE KIES VAN KROEGMANNE DRA ELKE SPELER SE KEUSE 'N P1- OF P2-KENTEKEN IN HUL EIE KLEUR",
+    "PRZY WYBORZE BARMANÓW WYBÓR KAŻDEGO GRACZA MA ZNACZEK P1 LUB P2 W JEGO KOLORZE",
+  ],
+  [
+    "THE WORDS IN THE BOTTOM CORNER FADE AWAY WHILE A BARTENDER IS BEHIND THEM",
+    "DIE WOORDE IN DIE ONDERSTE HOEK VERVAAG TERWYL 'N KROEGMAN AGTER HULLE IS",
+    "NAPISY W DOLNYM ROGU BLEDNĄ, GDY BARMAN JEST ZA NIMI",
+  ],
+  [
+    "WIN THE WHOLE GAME AND THE NEXT ONE IS A STEP HARDER - EASY TO NORMAL, NORMAL TO HARD",
+    "WEN DIE HELE SPEL EN DIE VOLGENDE IS 'N TREE MOEILIKER - MAKLIK NA NORMAAL, NORMAAL NA MOEILIK",
+    "WYGRAJ CAŁĄ GRĘ, A NASTĘPNA BĘDZIE O STOPIEŃ TRUDNIEJSZA - Z ŁATWEGO NA NORMALNY, Z NORMALNEGO NA TRUDNY",
+  ],
   // (v2.1.4) FEWER LIVES ON EASY
   ["FEWER LIVES ON EASY", "MINDER LEWENS OP MAKLIK", "MNIEJ ŻYĆ NA ŁATWYM"],
   [
@@ -13440,6 +13475,9 @@ const DICT_PAT                             = [
   [/^FINAL SCORE  (\d+)$/, "EINDTELLING  $1", "WYNIK KOŃCOWY  $1"],
   [/^CUSTOMERS SERVED  (\d+)$/, "KLANTE BEDIEN  $1", "OBSŁUŻENI KLIENCI  $1"],
   [/^DIFFICULTY  (.+)$/, "MOEILIKHEID  $1", "POZIOM TRUDNOŚCI  $1"],
+  // (v2.1.5: winning the whole game moves the next one up a step - the credits say so)
+  [/^NEXT GAME ON  NORMAL!$/, "VOLGENDE SPEL OP  NORMAAL!", "NASTĘPNA GRA: NORMALNY!"],
+  [/^NEXT GAME ON  HARD!$/, "VOLGENDE SPEL OP  MOEILIK!", "NASTĘPNA GRA: TRUDNY!"],
   [/^([\d,]+) LIGHT-YEARS TO GO$/, "NOG $1 LIGJARE", "JESZCZE $1 LAT ŚWIETLNYCH"],
   [/^WARP TO (.+)$/, "KOERS NA $1", "KURS NA: $1"],
   [/^HELLO, (.+)$/, "HALLO, $1", "WITAJ, $1"],
@@ -16649,6 +16687,25 @@ const nextLifeMark = (x) => (difficulty === "easy" ? 25000 + 2 * (x - 25000) + 1
 // how many of these lives there's room for (everything on NORMAL and HARD)
 const lifeRoom = (have, n = 1) =>
   difficulty === "easy" ? Math.max(0, Math.min(n, EASY_MAX_LIVES - have)) : n;
+// (v2.1.5) WIN THE WHOLE GAME, AND THE NEXT ONE IS HARDER, AS THE OWNER ASKED: a tour won from the first stop (alone or
+//  with two) moves the difficulty up a step for the next game - EASY to NORMAL, NORMAL to HARD. It's saved straight
+//  away, but this game (and its next tour) keeps its own rules; the menu shows the new one when you're back there.
+//  KID mode stays as it is (it's for young players), and HARD has nowhere higher to go. Not RELAX, the demo or a cup
+let DIFF_UP                = null;
+function diffEarn() {
+  const nx = { easy: "normal", normal: "hard" }[difficulty];
+  if (!nx || DIFF_UP) return;
+  DIFF_UP = nx;
+  store.set("diff2", nx);
+}
+// (the new difficulty takes over: back at the menu, or as the next game starts)
+function diffApply() {
+  if (!DIFF_UP) return;
+  difficulty = DIFF_UP;
+  DIFF_UP = null;
+  store.set("diff2", difficulty);
+  diffText();
+}
 function cycleDiff() {
   difficulty = { kid: "easy", easy: "normal", normal: "hard", hard: "kid" }[difficulty];
   store.set("diff2", difficulty);
@@ -17205,6 +17262,9 @@ function startLevel() {
 }
 function startGame() {
   keepScore(); // (v1.5.41: a new high score left unsaved on the GAME OVER screen goes in the table first)
+  diffApply(); // (v2.1.5: a difficulty earned by winning the last game)
+  CORNER.a = 1; // (v2.1.5: the corner's words start clear - not faded from the last game)
+  CORNER.box = null;
   G.contN = 0;
   G.pourLock = [true, true];
   G.runPerf = G.runCombo = 0;
@@ -17285,6 +17345,7 @@ function toMenu(quit ) {
     CUP.back = true;
   } // (a cup match left half-way: it can be played again)
   resetGame(true);
+  diffApply(); // (v2.1.5: the menu shows the difficulty earned by winning)
   G.state = "menu";
   showPanels();
   if (CUP.back) {
@@ -24314,6 +24375,7 @@ function startEnding(kind = "final") {
     // (v1.8.59) THE WHOLE TOUR, REALLY: START AT LEVEL (or the map) can begin at any stop - begun at stop 40, one served
     // stop won GALACTIC CHAMPION. The ending still plays from anywhere; the trophy needs a tour begun at the first stop
     if (!G.free && G.fromStart) funWon(); // (v1.8.48: not in RELAX mode, where you can't lose - GALACTIC CHAMPION is for the real tour)
+    if (!G.free && G.fromStart && !G.demo && !CUP.match) diffEarn(); // (v2.1.5: the next game a step harder - setup.ts)
     G.won = true;
     contRemember(); // (v1.8.88: the tour is won - an old CONTINUE is cleared now, not only at a game over; after PLAY ON it offered the won tour again)
   }
@@ -56233,6 +56295,7 @@ function kidHud(g, s, t, fD, sx, sy) {
     }
   }
   specHud(g, s, sx, sy); // (v2.0.0: the STOP SPECIALS over the bars - specials.ts)
+  playerTagsHud(g, s, sx, sy); // (v2.1.5: P1 / P2 over the bartenders with two players - fun.ts)
   nameTagsHud(g, s, sx, sy);
   g.textBaseline = "top";
 }
@@ -72659,6 +72722,92 @@ const miniSkipText = () =>
 // ---- HUD bits ----
 // (v1.8.42) THE STORY'S WORDS FOLLOW THE TEXT SIZE setting (BIG, HUGE) - the postcard box wraps and grows to fit
 const storySz = (s) => Math.max(12, Math.min(19 * s, cssW / 34)) * TXT();
+// (v2.1.5) THE CORNER WORDS MAKE WAY FOR THE BARTENDER: the lines in the bottom-left corner (your FLAVOUR, the order on
+// your bar, the team goal, the race, HOUSE SPECIAL READY) sat over the near end of the bottom bars, and a bartender who
+// ran down there for a tip or an empty glass went out of sight behind them. Now the corner's box from last frame is
+// checked against every bartender in play, and while one is in it the words fade right down (and come back as they leave)
+const CORNER = { box: null                   , nb: null                   , a: 1, t: 0 };
+function cornerAdd(x, y, w, h) {
+  const b = CORNER.nb,
+    r = [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
+  CORNER.nb = b
+    ? [Math.min(b[0], r[0]), Math.min(b[1], r[1]), Math.max(b[2], r[2]), Math.max(b[3], r[3])]
+    : r;
+}
+// where a bartender is on the screen: from the feet (behind the bar) to the top of the head - each bartender's own
+// height (buildOf: tall, short...)
+function barkeepBox(p, sx, sy) {
+  const bh = buildOf(p).h || 1,
+    top = 30 - 92 * bh;
+  let fx, fy, hy, k;
+  if (VERT) {
+    const [vx, vy, sc] = vpt(p.lane, vMx(p.x), 0, VSIDE.p);
+    fx = vx;
+    fy = vy + 30 * sc;
+    hy = vy + top * sc;
+    k = sc;
+  } else {
+    [fx, fy] = projL(p.lane, p.x + 8, LY(p.lane, p.x) + 34);
+    hy = projL(p.lane, p.x + 8, LY(p.lane, p.x) + top)[1];
+    k = pS(p.lane, p.x);
+  }
+  const X = sx(fx),
+    u = Math.abs(sx(fx + 10 * k) - X) / 10;
+  return [X - 34 * u, Math.min(sy(fy), sy(hy)), X + 34 * u, Math.max(sy(fy), sy(hy))];
+}
+function cornerFade(sx, sy) {
+  const b = CORNER.box,
+    now = performance.now(),
+    dt = Math.min(0.1, Math.max(0, (now - (CORNER.t || now)) / 1000));
+  CORNER.t = now;
+  let near = false;
+  if (b)
+    for (const p of active()) {
+      if (!p.alive) continue;
+      const r = barkeepBox(p, sx, sy);
+      if (r[0] < b[2] && r[2] > b[0] && r[1] < b[3] && r[3] > b[1]) near = true;
+    }
+  CORNER.a += ((near ? 0.18 : 1) - CORNER.a) * Math.min(1, dt * 9);
+  CORNER.nb = null;
+  return CORNER.a;
+}
+// (v2.1.5) WHO IS WHO IN TWO-PLAYER GAMES, AS THE OWNER ASKED: the only sign of which bartender was yours was a tiny
+//  pink or blue triangle over the head - easy to lose in a busy bar, worse on a mirror stop. Now each bartender
+//  carries a P1 (pink) or P2 (blue) tag above the head, with the flavour that player has on the tap; and when the
+//  next customer on their bar wants another flavour, an arrow and the one wanted - so each player sees their own
+//  order right where they are, not only player 1's in the corner. Dimmed while that player is down
+function playerTagsHud(g, s, sx, sy) {
+  if (!twoP() || G.demo || !["play", "lost"].includes(G.state)) return;
+  g.save();
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  for (const p of PL) {
+    const r = barkeepBox(p, sx, sy),
+      pc = p.id ? "#5fb0ff" : "#ff5fa8",
+      fl = COMFORT.flav && !autoFlav(),
+      f = p.flav ?? 0,
+      o = fl && p.alive ? laneOrder(p.lane) : null,
+      wrong = o !== null && o !== f,
+      txt = "P" + (p.id + 1) + (fl ? " " + FLAV_ICON[f] : "") + (wrong ? " ➜ " + FLAV_ICON[o] : "");
+    g.font = Math.round(12 * s) + "px " + FD;
+    const w = g.measureText(T(txt)).width + 14 * s,
+      h = 20 * s,
+      x = Math.max(w / 2 + 4 * s, Math.min(cssW - w / 2 - 4 * s, (r[0] + r[2]) / 2)),
+      y = Math.max((HUD_TOP.low || 0) + h, r[1] - 2 * s);
+    g.globalAlpha = p.alive ? 1 : 0.45;
+    g.fillStyle = "rgba(10,6,18,.8)";
+    g.beginPath();
+    g.roundRect ? g.roundRect(x - w / 2, y - h / 2, w, h, h / 2) : g.rect(x - w / 2, y - h / 2, w, h);
+    g.fill();
+    g.lineWidth = 2 * s;
+    g.strokeStyle = wrong && Math.sin(G.time * 8) > 0 ? "#ffc34d" : pc; // (a wrong flavour blinks amber)
+    g.stroke();
+    g.fillStyle = pc;
+    g.fillText(txt, x, y + 1 * s);
+    hudObs(x, y, w, h); // (the floating words and the name tags keep clear of it)
+  }
+  g.restore();
+}
 function funHud(g, s, t, fD, sx, sy) {
   g.textAlign = "center";
   g.textBaseline = "middle";
@@ -73334,6 +73483,7 @@ function funHud(g, s, t, fD, sx, sy) {
     g.globalAlpha = 1;
   }
   if (G.state === "play" && !G.demo) {
+    g.globalAlpha = cornerFade(sx, sy); // (v2.1.5: faded while a bartender is behind the corner's words)
     // your flavour, the endless counter
     if (COMFORT.flav) {
       const f = P1.flav ?? 0;
@@ -73341,10 +73491,13 @@ function funHud(g, s, t, fD, sx, sy) {
       // drawn under the BAR buttons - "FLAVOUR: CHOCOLATE" ran through the BAR label). fy is where the lower line goes
       const tbs = touchTops(),
         fy = tbs ? Math.min(cssH - 40 * s, tbs.l - 12 * s) : cssH - 40 * s,
-        fy0 = fy - 16 * s;
+        fy0 = fy - 16 * s,
+        // (v2.1.5) WITH TWO, PLAYER 1'S LINE ON TOP: player 2's was drawn above player 1's, which read backwards - now
+        //  P1, then P2 under it (in the rows they had)
+        p1y = twoP() ? fy0 - 16 * s : fy0;
       g.font = fD(12);
       g.textAlign = "left";
-      HUDHIT.flav = [8 * s, fy0 - 10 * s, 260 * s, 22 * s]; // (click it - or right-click anywhere - to change flavour)
+      HUDHIT.flav = [8 * s, p1y - 10 * s, 260 * s, 22 * s]; // (click it - or right-click anywhere - to change flavour)
       const ft =
         (twoP() ? "P1 FLAVOUR: " : "FLAVOUR: ") + // (v1.6.3: whose, with two players)
         FLAV_NAMES[f] +
@@ -73358,10 +73511,11 @@ function funHud(g, s, t, fD, sx, sy) {
       // (v1.4.77) a dark edge round the letters, and chocolate a shade lighter - dark brown on a dark bar was hard to read
       g.lineWidth = 3 * s;
       g.strokeStyle = "rgba(8,4,16,.8)";
-      g.strokeText(ft, 16 * s, fy0);
+      g.strokeText(ft, 16 * s, p1y);
       g.fillStyle = FLAV_TXT[f];
-      g.fillText(ft, 16 * s, fy0);
-      hudObs(16 * s + g.measureText(ft).width / 2, fy0, g.measureText(ft).width + 12 * s, 20 * s); // (v1.5.39: the floating words keep clear of it)
+      g.fillText(ft, 16 * s, p1y);
+      hudObs(16 * s + g.measureText(ft).width / 2, p1y, g.measureText(ft).width + 12 * s, 20 * s); // (v1.5.39: the floating words keep clear of it)
+      cornerAdd(16 * s + g.measureText(ft).width / 2, p1y, g.measureText(ft).width + 12 * s, 20 * s); // (v2.1.5: and the corner's box, for the fade)
       // (v1.6.3) PLAYER 2'S FLAVOUR TOO: with two players only player 1's was shown, so player 2 poured blind. Their own
       // line, just above, in their flavour's colour - with their key (R) or SELECT on their controller
       if (twoP()) {
@@ -73370,15 +73524,18 @@ function funHud(g, s, t, fD, sx, sy) {
             "P2 FLAVOUR: " +
             FLAV_NAMES[f2] +
             (autoFlav() ? "  (AUTO)" : lastDev === "pad" ? "  (SELECT)" : "  (R)"),
-          fy2 = fy0 - 16 * s;
+          fy2 = fy0; // (v2.1.5: under player 1's now)
         g.strokeText(ft2, 16 * s, fy2);
         g.fillStyle = FLAV_TXT[f2];
         g.fillText(ft2, 16 * s, fy2);
         hudObs(16 * s + g.measureText(ft2).width / 2, fy2, g.measureText(ft2).width + 12 * s, 20 * s);
+        cornerAdd(16 * s + g.measureText(ft2).width / 2, fy2, g.measureText(ft2).width + 12 * s, 20 * s);
       }
       {
         const o = laneOrder(P1.lane);
-        if (o !== null && !autoFlav()) {
+        // (v2.1.5: one player only - with two it told player 2 about player 1's bar; each player's tag over their head
+        //  shows their own bar's order now, see playerTagsHud)
+        if (o !== null && !autoFlav() && !twoP()) {
           // (v1.6.10: not when the flavour is picked for you - with two on a touch screen it asked for a hidden button)
           const ok = o === f;
           g.font = fD(11);
@@ -73409,6 +73566,7 @@ function funHud(g, s, t, fD, sx, sy) {
           g.fillStyle = ok ? "#5ff5c8" : "#ffc34d";
           g.fillText(ot, 16 * s, fy);
           hudObs(16 * s + g.measureText(ot).width / 2, fy, g.measureText(ot).width + 12 * s, 18 * s);
+          cornerAdd(16 * s + g.measureText(ot).width / 2, fy, g.measureText(ot).width + 12 * s, 18 * s);
         }
       } // (what this bar wants) g.textAlign = "center";
     } // (v1.4.5: none of this when flavour orders are off)
@@ -73439,6 +73597,7 @@ function funHud(g, s, t, fD, sx, sy) {
       g.fillStyle = tg.done ? "#5ff5c8" : "#ffd24d";
       g.fillText(txt, 16 * s, gy);
       hudObs(16 * s + g.measureText(txt).width / 2, gy, g.measureText(txt).width + 12 * s, 18 * s); // (floating words keep clear)
+      cornerAdd(16 * s + g.measureText(txt).width / 2, gy, g.measureText(txt).width + 12 * s, 18 * s); // (v2.1.5: and the corner's box, for the fade)
     }
     // (v1.7.3) THE RACE WITH THE BLACK HOLE BISTRO, in the same corner - above the team goal when there is one
     if (G.rival) {
@@ -73447,6 +73606,7 @@ function funHud(g, s, t, fD, sx, sy) {
         tgOn = G.tg && coopOn() && (!G.tg.done || G.time - (G.tg.doneT ?? G.time) < 4),
         ry = fy - ((COMFORT.flav ? (twoP() ? 50 : 34) : 0) + (tgOn ? 16 : 0)) * s;
       rivalHud(g, s, fD, ry);
+      if (rivalShown()) cornerAdd(cssW * 0.2, ry, cssW * 0.4, 18 * s); // (v2.1.5: the race line's room, roughly)
     }
     // (v1.8.1) THE HOUSE SPECIAL IS WAITING: a reminder in the same corner, above the others, until you pour it
     // (v1.8.23) AND COMING SOON: for the last three serves before a special, a softer line counting down - "HOUSE
@@ -73474,10 +73634,13 @@ function funHud(g, s, t, fD, sx, sy) {
       g.fillStyle = soon ? "rgba(255,226,160,.75)" : Math.sin(G.time * 5) > -0.4 ? "#ffd24d" : "#fff3c0";
       g.fillText(txt, 16 * s, cy);
       hudObs(16 * s + g.measureText(txt).width / 2, cy, g.measureText(txt).width + 12 * s, 18 * s);
+      cornerAdd(16 * s + g.measureText(txt).width / 2, cy, g.measureText(txt).width + 12 * s, 18 * s);
     }
     // (v1.5.71) the ENDLESS line is written with TIME ATTACK's and BOSS RUSH's now, in the top left (modes.ts modesTxt)
     // - here in the middle it ran across the announcements on a phone held upright
     // (v1.5.42: the FLAVOUR lines above leave it set to "left" - this line started at the middle and ran off the right edge)
+    CORNER.box = CORNER.nb; // (v2.1.5: the corner's box, for next frame's check)
+    g.globalAlpha = 1;
     g.textAlign = "center";
     modesHud(g, s, fD);
     freeHud(g, s, fD);
@@ -73528,6 +73691,10 @@ function continueGame() {
   const keep = fromLevel;
   // (v1.9.9) A CONTINUE GOES ON AT ITS OWN DIFFICULTY: a game lost on HARD could be continued in KID MODE - the score
   //  kept, the lives endless, and the high-score table then called it all KID MODE. It's played on as it was saved
+  // (v2.1.5) ...AND A STEP EARNED BY WINNING WAITS: after a won tour and PLAY ON, a CONTINUE went on one step harder
+  //  (startGame applied the earned step). It's set aside here, and kept for the next new game
+  const up = DIFF_UP;
+  DIFF_UP = null;
   if (c.df && DIFFS[c.df] && c.df !== difficulty) {
     difficulty = c.df;
     store.set("diff2", difficulty);
@@ -73537,6 +73704,10 @@ function continueGame() {
   G.introShown = true;
   G.contLoop = c.lp || 0; // (v1.8.88: the tour, for startGame - see there)
   startGame();
+  if (up) {
+    DIFF_UP = up; // (v2.1.5: the earned step, for the menu or the next new game)
+    store.set("diff2", up);
+  }
   fromLevel = keep;
   G.score = c.g;
   P1.score = c.p1;
@@ -88399,7 +88570,30 @@ function drawAttract0(g, s, t) {
     if (playMode) {
       g.font = Math.round(12 * s) + "px " + FD;
       g.fillStyle = CS.who ? "#5fb0ff" : "#ff5fa8";
-      g.fillText(CS.who ? "PLAYER 2" : "PLAYER 1", x, (PH * 0.12 + oy) * u);
+      // (v2.1.5: not on an upright screen - it landed on the stop's name there; the badge below says it now)
+      if (cssH <= cssW) g.fillText(CS.who ? "PLAYER 2" : "PLAYER 1", x, (PH * 0.12 + oy) * u);
+      // (v2.1.5) A BIG P1 / P2 BADGE beside the bartender's name, in the player's colour - the small "PLAYER 1" up top
+      //  was easy to miss, and with two players it's the one thing that says whose bartender is dancing (next to the
+      //  name, so it never lands on the stop's name at the top of an upright phone)
+      const pc = CS.who ? "#5fb0ff" : "#ff5fa8",
+        nf = Math.round(Math.min(26 * s, (cssW * 0.9) / Math.max(1, b.name.length) / 0.62));
+      g.font = nf + "px " + FD;
+      const bw = 40 * s,
+        bh = 26 * s,
+        bx = Math.max(bw / 2 + 6 * s, x - g.measureText(T(b.name)).width / 2 - bw / 2 - 12 * s),
+        by = y + 40 * s;
+      g.fillStyle = pc;
+      g.shadowColor = pc;
+      g.shadowBlur = 14 * s;
+      g.beginPath();
+      g.roundRect
+        ? g.roundRect(bx - bw / 2, by - bh / 2, bw, bh, bh / 2)
+        : g.rect(bx - bw / 2, by - bh / 2, bw, bh);
+      g.fill();
+      g.shadowBlur = 0;
+      g.font = Math.round(16 * s) + "px " + FD;
+      g.fillStyle = "#160b1c";
+      g.fillText(CS.who ? "P2" : "P1", bx, by + 1 * s);
     }
     g.textBaseline = "top";
     return;
@@ -89183,7 +89377,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.1.4",
+const GAME_VERSION = "v2.1.5",
   GAME_DATE = "28.11.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -91239,6 +91433,8 @@ function drawEndingHud(g, s, fD, fB) {
         ["FINAL SCORE  " + String(G.score).padStart(6, "0"), "#5ff5c8", 1],
         ["CUSTOMERS SERVED  " + (G.servedAll || 0), "#fff3e2", 0],
         ["DIFFICULTY  " + DIFFS[difficulty].name, "#fff3e2", 0],
+        // (v2.1.5: and the one the next game is played on, when winning moved it up)
+        ...(DIFF_UP ? [["NEXT GAME ON  " + DIFFS[DIFF_UP].name + "!", "#ffd24d", 1]] : []),
         ["", "", 0],
         ["STARRING", "#c8b8ff", 0],
         [names.join("  &  "), "#fff3e2", 1],
@@ -96573,6 +96769,28 @@ function refreshChars() {
   for (const el of $("csList").children) el.classList.toggle("on", +el.dataset.i === cur);
   $("csP1").classList.toggle("on", CS.who === 0);
   $("csP2").classList.toggle("on", CS.who === 1);
+  // (v2.1.5) WHO PICKED WHICH, AT A GLANCE, AS THE OWNER ASKED: with two players the list only lit up the one being
+  //  chosen now, so player 2 couldn't see who player 1 had taken (and both PLAYER buttons looked the same). Now each
+  //  player's bartender wears a P1 (pink) or P2 (blue) badge in the list, the PLAYER buttons are in the player's colour
+  //  with the name they picked, and the panel's title, the highlight and the stage take the colour of whoever is choosing
+  for (const el of Array.from($("csList").children)                 ) {
+    for (const o of Array.from(el.querySelectorAll(".pb"))) o.remove();
+    if (!playMode) continue;
+    const i = +el.dataset.i;
+    for (const id of [0, 1])
+      if (PL[id].char === i) {
+        const sp = document.createElement("span");
+        sp.className = "pb p" + (id + 1) + (id && P1.char === i ? " both" : "");
+        sp.textContent = "P" + (id + 1);
+        el.appendChild(sp);
+      }
+  }
+  for (const id of [0, 1]) {
+    const bt = $(id ? "csP2" : "csP1");
+    bt.innerHTML = "PLAYER " + (id + 1) + "<small>" + barShort(PL[id].char) + "</small>";
+  }
+  $("chars").classList.toggle("p1", !!playMode && CS.who === 0);
+  $("chars").classList.toggle("p2", !!playMode && CS.who === 1);
   charsText();
   // starting a game: player 1 picks, then player 2, then PLAY
   $("csTitle").textContent = CS.start
@@ -97286,6 +97504,16 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.1.5",
+    title: "WHO IS WHO",
+    items: [
+      "WITH TWO PLAYERS EACH BARTENDER WEARS A P1 OR P2 TAG WITH THEIR FLAVOUR - AND AN ARROW WHEN THEIR BAR WANTS ANOTHER",
+      "CHOOSING BARTENDERS, EACH PLAYER'S PICK WEARS A P1 OR P2 BADGE IN THEIR OWN COLOUR",
+      "THE WORDS IN THE BOTTOM CORNER FADE AWAY WHILE A BARTENDER IS BEHIND THEM",
+      "WIN THE WHOLE GAME AND THE NEXT ONE IS A STEP HARDER - EASY TO NORMAL, NORMAL TO HARD",
+    ],
+  },
   {
     ver: "v2.1.4",
     title: "FEWER LIVES ON EASY",

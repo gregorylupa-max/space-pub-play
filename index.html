@@ -8476,6 +8476,29 @@ const DICT_ROWS                             = [
     "DAAGLIKSE UITDAGING KLAAR!  +2 STERRE",
     "WYZWANIE DNIA UKOŃCZONE!  +2 GWIAZDKI",
   ],
+  // (v2.1.9) MIND THE BARTENDERS
+  ["MIND THE BARTENDERS", "PAS OP VIR DIE KROEGMANNE", "UWAGA NA BARMANÓW"],
+  [
+    "SIGNS OVER CUSTOMERS (TWINS, ENVOY, COCKTAIL, VIP) LIFT OFF THE BARTENDERS AND THEIR TAGS BY THE TAPS",
+    "BORDE OOR KLANTE (TWEELING, GESANT, KELKIE, VIP) LIG BO DIE KROEGMANNE EN HUL ETIKETTE BY DIE KRANE",
+    "NAPISY NAD KLIENTAMI (BLIŹNIAKI, POSEŁ, KOKTAJL, VIP) UNOSZĄ SIĘ NAD BARMANAMI I ICH ZNACZKAMI PRZY KRANACH",
+  ],
+  [
+    "THE TWO PLAYERS' KEY CARD SHOWS HOLY WATER AND THE CROSS TOO",
+    "DIE TWEE SPELERS SE SLEUTELKAART WYS OOK WYWATER EN DIE KRUIS",
+    "KARTA KLAWISZY DLA DWÓCH GRACZY POKAZUJE TEŻ WODĘ ŚWIĘCONĄ I KRZYŻ",
+  ],
+  [
+    "CLICKING OR TAPPING YOUR PARTNER'S BAR TAKES YOU NEXT TO THEM, NOT ROUND TO THE FAR END",
+    "AS JY OP JOU MAAT SE KROEG KLIK OF TIK, GAAN JY LANGS HULLE, NIE NA DIE VER KANT NIE",
+    "KLIKNIĘCIE LUB DOTKNIĘCIE BARU PARTNERA STAWIA CIĘ OBOK NIEGO, A NIE NA DRUGIM KOŃCU",
+  ],
+  // (v2.1.9: the two players' key card - holy water and the cross)
+  [
+    "HOLY WATER:  P1 H  ·  P2 .     CROSS:  P1 Q  ·  P2 ,",
+    "WYWATER:  P1 H  ·  P2 .     KRUIS:  P1 Q  ·  P2 ,",
+    "WODA ŚWIĘCONA:  P1 H  ·  P2 .     KRZYŻ:  P1 Q  ·  P2 ,",
+  ],
   // (v2.1.8) FAIR SHARES
   ["FAIR SHARES", "BILLIKE AANDELE", "UCZCIWY PODZIAŁ"],
   [
@@ -19043,16 +19066,26 @@ function update(dt) {
       }
       if (inp.up || inp.down) P.rep = Math.max(P.rep, 0.22);
     }
+    let jumpTo = inp.jump >= 0 && inp.jump < LANES && inp.jump !== P.lane ? inp.jump : -1;
+    // (v2.1.9) A JUMP TO YOUR PARTNER'S BAR STOPS JUST SHORT: clicking or tapping the bar your partner stands on hopped
+    //  you over them - from bar 2, clicking bar 4 (theirs) sent you round to bar 1. Now you land on the bar before
+    //  theirs, on your side; if that's where you already are, you stay put
+    if (jumpTo >= 0 && twoP()) {
+      const o = PL[1 - P.id];
+      if (o.alive && o.lane === jumpTo) {
+        const l2 = jumpTo - Math.sign(jumpTo - P.lane);
+        jumpTo = l2 === P.lane ? -1 : l2;
+      }
+    }
     if (!demo && (pourMode === "tap" || oneBtn())) {
       // TAP: one press starts a pour that fills and slides by itself
       const raw = inp.pour,
         edge = raw && !P.pourRaw;
       P.pourRaw = raw;
       if (edge) P.autoPour = true;
-      if (inp.up || inp.down || inp.left || (inp.jump >= 0 && inp.jump !== P.lane)) P.autoPour = false;
+      if (inp.up || inp.down || inp.left || jumpTo >= 0) P.autoPour = false; // (v2.1.9: the jump as it really goes - see above)
       inp.pour = !!P.autoPour;
     } else P.autoPour = false;
-    const jumpTo = inp.jump >= 0 && inp.jump < LANES && inp.jump !== P.lane ? inp.jump : -1;
     if (inp.up || inp.down || jumpTo >= 0) {
       P.from = P.lane;
       P.fromX = P.x;
@@ -89897,7 +89930,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.1.8",
+const GAME_VERSION = "v2.1.9",
   GAME_DATE = "29.11.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -91528,6 +91561,7 @@ function helpLines() {
       "P1:  W S bars  ·  A D run  ·  SPACE pour",
       "P2:  ↑ ↓ bars  ·  ← → run  ·  ENTER pour   (or a controller each)",
       tap ? "TAP POUR: the shake fills and slides by itself" : "HOLD POUR to fill  ·  LET GO to slide",
+      "HOLY WATER:  P1 H  ·  P2 .     CROSS:  P1 Q  ·  P2 ,", // (v2.1.9: they were only in the devils' first callout)
     ];
   if (lastDev === "pad")
     return [
@@ -91701,7 +91735,31 @@ function drawSigns(g, s, t, sx, sy) {
   // (v1.9.2) THE SIGNS OVER HEADS STAY BELOW THE HUD: on a phone held sideways "✉ ENVOY" sat on "SHAKE FEVER x2" and
   //  neither could be read - ENVOY, COCKTAIL, THE QUEEN, CHEF GRUMBLO, TWINS and the others are held just under it
   //  (by 14 pixels at most - further down it came onto the customer's own order bubble)
-  const sgY = (y) => Math.max(sy(y), Math.min((HUD_TOP.low || 0) + 8 * s, sy(y) + 14 * s));
+  const sgY0 = (y) => Math.max(sy(y), Math.min((HUD_TOP.low || 0) + 8 * s, sy(y) + 14 * s));
+  // (v2.1.9) ...AND OFF THE BARTENDERS: by the taps, a sign over a customer (TWINS, ENVOY, ★ COCKTAIL, VIP...) sat at the
+  //  height of the next bar's bartender - in co-op often your partner - or on their P1 / P2 tag. One that would land
+  //  on a bartender (with the tag, with two) is lifted just above them - never up under the HUD
+  const bks =
+      G.state === "play" || G.state === "lost"
+        ? active()
+            .map((p) => {
+              const r = barkeepBox(p, sx, sy);
+              return [r[0], r[1] - (twoP() && !G.demo ? 24 * s : 0), r[2], r[3]];
+            })
+            .sort((a, b) => b[1] - a[1]) // (the lowest on the screen first - see sgY)
+        : [],
+    // (hw, hh: half the sign's size - a wide pill is tested as wide as it is; checked from the lowest bartender up,
+    //  twice, so a sign lifted off one never comes to rest on the other; only ever lifted, never pushed down)
+    sgY = (y, wx , hw = 40 * s, hh = 8 * s) => {
+      let Y = sgY0(y);
+      if (wx === undefined) return Y;
+      const X = sx(wx);
+      for (let pass = 0; pass < 2; pass++)
+        for (const b of bks)
+          if (X + hw > b[0] && X - hw < b[2] && Y + hh > b[1] && Y - hh < b[3])
+            Y = Math.min(Y, Math.max((HUD_TOP.low || 0) + 8 * s, b[1] - hh - 2 * s));
+      return Y;
+    };
   if (G.state === "bonus" || CS.open || (ATTRACT.on && ATTRACT.phase !== "demo")) return;
   g.textAlign = "center";
   g.textBaseline = "middle";
@@ -91717,14 +91775,14 @@ function drawSigns(g, s, t, sx, sy) {
       const lw = g.measureText(lbl).width + 16 * s,
         lh = 20 * s;
       g.fillStyle = "rgba(14,6,24,.82)";
-      rbox(g, sx(x) - lw / 2, sgY(y) - lh / 2, lw, lh, lh / 2);
+      rbox(g, sx(x) - lw / 2, sgY(y, x, lw / 2, lh / 2) - lh / 2, lw, lh, lh / 2);
       g.fill();
       g.strokeStyle = "rgba(255,95,216,.7)";
       g.lineWidth = 1.5 * s;
       g.stroke();
       g.fillStyle = "#ff8ae6";
-      g.fillText(lbl, sx(x), sgY(y) + 1);
-      hudObs(sx(x), sgY(y), lw, lh);
+      g.fillText(lbl, sx(x), sgY(y, x, lw / 2, lh / 2) + 1);
+      hudObs(sx(x), sgY(y, x, lw / 2, lh / 2), lw, lh);
     } // how hungry is he still?
     // (v1.7.1) an envoy from Andromeda: a light-blue ENVOY sign over their head (fun.ts envoySpawn)
     if (c.envoy && c.state === "walk") {
@@ -91733,9 +91791,9 @@ function drawSigns(g, s, t, sx, sy) {
       g.fillStyle = Math.sin(t * 5) > -0.6 ? "#9fe8ff" : "#ffffff";
       g.strokeStyle = "rgba(10,6,20,.85)";
       g.lineWidth = 3 * s;
-      g.strokeText("✉ ENVOY", sx(x), sgY(y));
-      g.fillText("✉ ENVOY", sx(x), sgY(y));
-      hudObs(sx(x), sgY(y), g.measureText(T("✉ ENVOY")).width + 8 * s, 14 * s);
+      g.strokeText("✉ ENVOY", sx(x), sgY(y, x));
+      g.fillText("✉ ENVOY", sx(x), sgY(y, x));
+      hudObs(sx(x), sgY(y, x), g.measureText(T("✉ ENVOY")).width + 8 * s, 14 * s);
     }
     // (v1.8.6) the connoisseur: a gold sign - they want the house cocktail
     if (c.conn && c.state === "walk") {
@@ -91744,9 +91802,9 @@ function drawSigns(g, s, t, sx, sy) {
       g.fillStyle = Math.sin(t * 5) > -0.5 ? "#ffd24d" : "#fff3c0";
       g.strokeStyle = "rgba(10,6,20,.85)";
       g.lineWidth = 3 * s;
-      g.strokeText("★ COCKTAIL", sx(x), sgY(y));
-      g.fillText("★ COCKTAIL", sx(x), sgY(y));
-      hudObs(sx(x), sgY(y), g.measureText("★ COCKTAIL").width + 8 * s, 14 * s);
+      g.strokeText("★ COCKTAIL", sx(x), sgY(y, x));
+      g.fillText("★ COCKTAIL", sx(x), sgY(y, x));
+      hudObs(sx(x), sgY(y, x), g.measureText("★ COCKTAIL").width + 8 * s, 14 * s);
     }
     // (v1.7.4) the Queen of Andromeda: a gold QUEEN sign over her head, gently pulsing
     if (c.queen && c.state === "walk") {
@@ -91755,9 +91813,9 @@ function drawSigns(g, s, t, sx, sy) {
       g.fillStyle = Math.sin(t * 4) > -0.5 ? "#ffd24d" : "#fff3c0";
       g.strokeStyle = "rgba(10,6,20,.85)";
       g.lineWidth = 3 * s;
-      g.strokeText("THE QUEEN", sx(x), sgY(y));
-      g.fillText("THE QUEEN", sx(x), sgY(y));
-      hudObs(sx(x), sgY(y), g.measureText("THE QUEEN").width + 8 * s, 16 * s);
+      g.strokeText("THE QUEEN", sx(x), sgY(y, x));
+      g.fillText("THE QUEEN", sx(x), sgY(y, x));
+      hudObs(sx(x), sgY(y, x), g.measureText("THE QUEEN").width + 8 * s, 16 * s);
     }
     // (v1.7.6) Chef Grumblo: a purple sign over his head
     if (c.grumblo && c.state === "walk") {
@@ -91766,9 +91824,9 @@ function drawSigns(g, s, t, sx, sy) {
       g.fillStyle = "#c69bff";
       g.strokeStyle = "rgba(10,6,20,.85)";
       g.lineWidth = 3 * s;
-      g.strokeText("CHEF GRUMBLO", sx(x), sgY(y));
-      g.fillText("CHEF GRUMBLO", sx(x), sgY(y));
-      hudObs(sx(x), sgY(y), g.measureText("CHEF GRUMBLO").width + 8 * s, 14 * s);
+      g.strokeText("CHEF GRUMBLO", sx(x), sgY(y, x));
+      g.fillText("CHEF GRUMBLO", sx(x), sgY(y, x));
+      hudObs(sx(x), sgY(y, x), g.measureText("CHEF GRUMBLO").width + 8 * s, 14 * s);
     }
     // (v1.5.85) the twins in co-op: a gold label over each, pulsing while the other has been served and the clock runs
     if (c.twin && c.state === "walk") {
@@ -91778,14 +91836,14 @@ function drawSigns(g, s, t, sx, sy) {
       g.fillStyle = hurry && Math.sin(t * 16) > 0 ? "#fff3e2" : "#ffd24d";
       g.strokeStyle = "rgba(10,6,20,.85)";
       g.lineWidth = 3 * s;
-      g.strokeText("TWINS", sx(x), sgY(y));
-      g.fillText("TWINS", sx(x), sgY(y));
-      hudObs(sx(x), sgY(y), g.measureText(T("TWINS")).width + 8 * s, 14 * s);
+      g.strokeText("TWINS", sx(x), sgY(y, x));
+      g.fillText("TWINS", sx(x), sgY(y, x));
+      hudObs(sx(x), sgY(y, x), g.measureText(T("TWINS")).width + 8 * s, 14 * s);
     }
     if ((c.outlaw && c.hold) || (c.vip > 0 && !c.vipDone)) {
       const [x, y] = projL(c.lane, c.x + 12, LY(c.lane, c.x) - 128, VSIDE.c),
         X = sx(x),
-        Y = sgY(y);
+        Y = sgY(y, x);
       if (c.outlaw) {
         const drawn = G.tw && G.tw.o && G.tw.o.draw;
         g.font = Math.round((drawn ? 16 : 11) * s) + "px " + FD;
@@ -98097,6 +98155,15 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.1.9",
+    title: "MIND THE BARTENDERS",
+    items: [
+      "SIGNS OVER CUSTOMERS (TWINS, ENVOY, COCKTAIL, VIP) LIFT OFF THE BARTENDERS AND THEIR TAGS BY THE TAPS",
+      "THE TWO PLAYERS' KEY CARD SHOWS HOLY WATER AND THE CROSS TOO",
+      "CLICKING OR TAPPING YOUR PARTNER'S BAR TAKES YOU NEXT TO THEM, NOT ROUND TO THE FAR END",
+    ],
+  },
   {
     ver: "v2.1.8",
     title: "FAIR SHARES",

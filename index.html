@@ -8476,6 +8476,28 @@ const DICT_ROWS                             = [
     "DAAGLIKSE UITDAGING KLAAR!  +2 STERRE",
     "WYZWANIE DNIA UKOŃCZONE!  +2 GWIAZDKI",
   ],
+  // (v2.1.8) FAIR SHARES
+  ["FAIR SHARES", "BILLIKE AANDELE", "UCZCIWY PODZIAŁ"],
+  [
+    "IN CO-OP, WHEN THE GAME CALLS \"PLAYER 2: BAR 3!\" AND NOBODY GOES, THE LOST LIFE IS PLAYER 2'S - NOT THE OTHER'S",
+    "IN SAMESPEL, AS DIE SPEL ROEP \"PLAYER 2: BAR 3!\" EN NIEMAND GAAN NIE, IS DIE VERLORE LEWE SPELER 2 S'N - NIE DIE ANDER S'N NIE",
+    'W KOOPERACJI, GDY GRA WOŁA "PLAYER 2: BAR 3!" I NIKT NIE IDZIE, UTRACONE ŻYCIE JEST GRACZA 2 - NIE TEGO DRUGIEGO',
+  ],
+  [
+    "THE CALL NEVER NAMES A PLAYER LYING DIZZY ON THE FLOOR",
+    "DIE ROEP NOEM NOOIT 'N SPELER WAT DUISELIG OP DIE VLOER LÊ NIE",
+    "WEZWANIE NIGDY NIE WSKAZUJE GRACZA, KTÓRY LEŻY OSZOŁOMIONY NA PODŁODZE",
+  ],
+  [
+    "THE P1 / P2 TAG SHOWS THE LEADER'S CROWN AND A DIZZY PLAYER'S STARS - THEY WERE HIDDEN UNDER IT",
+    "DIE P1 / P2-ETIKET WYS DIE LEIER SE KROON EN 'N DUISELIGE SPELER SE STERRE - HULLE WAS DAARONDER VERSTEEK",
+    "ZNACZEK P1 / P2 POKAZUJE KORONĘ LIDERA I GWIAZDKI OSZOŁOMIONEGO GRACZA - BYŁY POD NIM UKRYTE",
+  ],
+  [
+    "MORE WORDS SAY WHOSE THEY ARE, AND A FRIEND WHO DROPS IN GETS THE KEY CARD TOO",
+    "MEER WOORDE SÊ WIE S'N HULLE IS, EN 'N VRIEND WAT INSPRING KRY OOK DIE SLEUTELKAART",
+    "WIĘCEJ NAPISÓW MÓWI, CZYJE SĄ, A PRZYJACIEL, KTÓRY DOŁĄCZA, TEŻ DOSTAJE KARTĘ Z KLAWISZAMI",
+  ],
   // (v2.1.7) TEAM PLAYERS
   ["TEAM PLAYERS", "SPANSPELERS", "GRACZE DRUŻYNOWI"],
   [
@@ -19203,6 +19225,7 @@ function update(dt) {
       sfx("bless", P.x);
       G.callouts.push({
         text: "✝ READY",
+        who: P.id, // (v2.1.8: with two, whose cross - a P1 / P2 beside the word, hud.ts)
         x: projL(P.lane, P.x, 0, VSIDE.p)[0],
         y: projL(P.lane, P.x, LY(P.lane, P.x) - 110, VSIDE.p)[1],
         world: true,
@@ -19232,6 +19255,7 @@ function update(dt) {
         sfx("tick");
         G.callouts.push({
           text: "CROSS READY IN " + Math.ceil(P.crossCD),
+          who: P.id, // (v2.1.8: whose)
           x: projL(P.lane, P.x, 0, VSIDE.p)[0],
           y: projL(P.lane, P.x, LY(P.lane, P.x) - 110, VSIDE.p)[1],
           world: true,
@@ -20406,7 +20430,7 @@ function update(dt) {
         if (!c.alarmed) {
           c.alarmed = true;
           sfx(DF().kid ? "dangertick" : "danger", c.x); // (v1.8.48: KID MODE - a soft tick, not the klaxon)
-          coopCall(c.lane, c.x, demo); // (v1.5.94: in co-op, who should go)
+          c.callBy = coopCall(c.lane, c.x, demo); // (v1.5.94: in co-op, who should go) (v2.1.8: remembered - see the grab)
           lightFx(lx, ly, 170, [1, 0.15, 0.2, 1], 0.6);
           G.dangerTickT = G.time;
         } else if (G.time - (G.dangerTickT || 0) > 0.5) {
@@ -20417,9 +20441,16 @@ function update(dt) {
       } else if (c.x < X1 - 260) {
         c.warned = false;
         c.alarmed = false;
+        c.callBy = undefined; // (v2.1.8: and the call is made afresh)
       } // (pushed well back: it can warn again next time)
       if (c.x >= X1 - 12 && !demo) {
-        LOSER = nearestTo(c.lane);
+        // (v2.1.8) THE ONE THE GAME CALLED: in co-op the call said "PLAYER 2: BAR 2!" and then a grab there was put
+        //  on player 1 (nearer the taps) - when nobody is on that bar, it's the player who was called
+        const cb = c.callBy !== undefined ? PL[c.callBy] : null;
+        LOSER =
+          coopOn() && cb && active().includes(cb) && !active().some((p) => p.lane === c.lane)
+            ? cb
+            : nearestTo(c.lane);
         lose("grab", c.lane, c.x);
         return;
       }
@@ -21600,13 +21631,16 @@ function update(dt) {
       // (v1.5.40: the JUST IN TIME bonus is counted on its own, so its word shows the points it really gave - "+150"
       //  was wrong in a SHAKE FEVER or on HARD)
       const gotT = m.saved ? addScore(150) : 0;
-      if (!demo && m.saved) worldText("JUST IN TIME!  +" + gotT, { lane: m.lane, x: m.x - 10 }, "#ffd24a");
+      if (!demo && m.saved)
+        worldText("JUST IN TIME!  +" + gotT, { lane: m.lane, x: m.x - 10 }, "#ffd24a", undefined, by); // (v2.1.8: whose)
       // (v1.5.22: caught after its alarm went off - you ran over in time)
       else if (!demo && (run || chain % 5 === 0))
         worldText(
           run ? "RUNNING CATCH!" : "CATCH CHAIN x" + chain + "!",
           { lane: m.lane, x: m.x - 10 },
-          run ? "#7dffc8" : "#9fd8ff"
+          run ? "#7dffc8" : "#9fd8ff",
+          undefined,
+          by // (v2.1.8: whose)
         );
       SCORER = null;
       sfx("grab", m.x);
@@ -21626,7 +21660,7 @@ function update(dt) {
       const [lx, ly] = at(m.lane, TAPX, LY(m.lane, TAPX) - 30);
       if (m.dTick === undefined) {
         sfx("dangertick", m.x);
-        coopCall(m.lane, m.x, demo); // (v1.5.94: in co-op, who should go)
+        m.callBy = coopCall(m.lane, m.x, demo); // (v1.5.94: in co-op, who should go) (v2.1.8: remembered - see the drop)
       }
       m.dTick = G.time;
       lightFx(lx, ly, 130, [1, 0.15, 0.2, 1], 0.3);
@@ -21642,7 +21676,16 @@ function update(dt) {
           .filter((p) => p.lane === m.lane)
           .sort((a, b) => Math.abs(a.x - TAPX) - Math.abs(b.x - TAPX))[0],
         srv = m.by !== undefined ? PL[m.by] : null;
-      LOSER = on || (srv && active().includes(srv) ? srv : nearestTo(m.lane));
+      // (v2.1.8: in co-op, with nobody on that bar, the player the game called for it comes first - before whoever
+      //  served that customer - as for a grab)
+      const cb = m.callBy !== undefined ? PL[m.callBy] : null;
+      LOSER =
+        on ||
+        (coopOn() && cb && active().includes(cb)
+          ? cb
+          : srv && active().includes(srv)
+            ? srv
+            : nearestTo(m.lane));
       lose("empty", m.lane, TAPX + 26);
       empties = empties.filter((m2) => !m2.dead); // (v1.8.80: the same for an empty glass - see the shakes above)
       return;
@@ -23380,6 +23423,13 @@ function joinP2() {
   G.coopG = G.coopG || { served: [0, 0], caught: [0, 0], helps: [0, 0], crowns: [0, 0] };
   G.score = P1.score + P2.score;
   if ((store.get("coopTips", 0) | 0) < 3) G.tipAt = 4; // (the team tips, for a new team)
+  // (v2.1.8: and the card with both players' keys for a friend dropping in - the one most likely not to know them)
+  if (
+    lastDev !== "touch" &&
+    !document.body.classList.contains("touch2p") &&
+    (store.get("coopHow", 0) | 0) < 5
+  )
+    G.coopHowDue = true;
   callout("PLAYER 2 JOINS THE TEAM!", "#5fb0ff", 2.6);
   sfx("chime", TAPX, 2);
   fStat("dropIns");
@@ -23492,8 +23542,13 @@ function feedersBonus(c, pts) {
 function coopWho(lane) {
   const free = PL.filter((p) => p.alive !== false);
   if (!free.length || free.some((p) => p.lane === lane)) return null;
+  // (v2.1.8: never a player lying dizzy or slipped - "PLAYER 1: BAR 2!" named someone flat on the floor)
+  const down = (p) => ((p.stunT || 0) > 0 || (p.slipT || 0) > 0 ? 1 : 0);
   free.sort(
-    (a, b) => Math.abs(a.lane - lane) - Math.abs(b.lane - lane) || (a.pouring ? 1 : 0) - (b.pouring ? 1 : 0)
+    (a, b) =>
+      down(a) - down(b) ||
+      Math.abs(a.lane - lane) - Math.abs(b.lane - lane) ||
+      (a.pouring ? 1 : 0) - (b.pouring ? 1 : 0)
   );
   return free[0];
 }
@@ -23501,11 +23556,13 @@ function coopCall(lane, x, demo) {
   if (demo || !coopOn() || G.state !== "play") return;
   const by = coopWho(lane);
   if (!by) return; // (somebody's on it already)
+  // (v2.1.8: who was called is returned - the customer or glass remembers it, update.ts)
   worldText(
     "PLAYER " + (by.id + 1) + ": BAR " + (lane + 1) + "!",
     { lane, x: x - 30 },
     by.id ? "#5fb0ff" : "#ff5fa8"
   );
+  return by.id;
 }
 // (v1.5.87) A HELPING HAND IN CO-OP: slipped on a banana or knocked dizzy, a bartender is stuck for a second or so - and if
 // the partner is right there on the same bar, they pull them straight back up: HELPING HAND (+100 for the helper). Run over
@@ -23523,7 +23580,7 @@ function coopHelp(demo) {
     SCORER = mate;
     const got = addScore(100) || 100; // (the points really given - the difficulty and SHAKE FEVER change them)
     SCORER = null;
-    worldText("HELPING HAND!  +" + got, { lane: p.lane, x: (p.x + mate.x) / 2 }, "#7dffc8");
+    worldText("HELPING HAND!  +" + got, { lane: p.lane, x: (p.x + mate.x) / 2 }, "#7dffc8", undefined, mate); // (v2.1.8: the helper's)
     sfx("boing", p.x);
     G.helps = (G.helps || 0) + 1;
     fStat("helps"); // (v1.6.5: the GOOD MATES trophy)
@@ -73172,7 +73229,18 @@ function playerTagsHud(g, s, sx, sy) {
       f = p.flav ?? 0,
       o = fl && p.alive ? laneOrder(p.lane) : null,
       wrong = o !== null && o !== f,
-      txt = "P" + (p.id + 1) + (fl ? " " + FLAV_ICON[f] : "") + (wrong ? " ➜ " + FLAV_ICON[o] : "");
+      // (v2.1.8) THE CROWN AND THE DIZZY STARS ON THE TAG: the leader's little crown and the stars of a bartender
+      //  knocked dizzy or slipped are drawn just where this tag sits - hidden under it. The tag carries them now: 👑 for
+      //  the one ahead, 💫 while down (and it blinks in mint in co-op - your partner can pull you up, HELPING HAND)
+      crown = G.crown === p.id && (coopOn() || G.versus) && G.state === "play",
+      down = (p.stunT || 0) > 0.2 || (p.slipT || 0) > 0.2,
+      txt =
+        "P" +
+        (p.id + 1) +
+        (crown ? " 👑" : "") +
+        (down ? " 💫" : "") +
+        (fl ? " " + FLAV_ICON[f] : "") +
+        (wrong ? " ➜ " + FLAV_ICON[o] : "");
     g.font = Math.round(12 * s) + "px " + FD;
     const w = g.measureText(T(txt)).width + 14 * s,
       h = 20 * s,
@@ -73184,7 +73252,12 @@ function playerTagsHud(g, s, sx, sy) {
     g.roundRect ? g.roundRect(x - w / 2, y - h / 2, w, h, h / 2) : g.rect(x - w / 2, y - h / 2, w, h);
     g.fill();
     g.lineWidth = 2 * s;
-    g.strokeStyle = wrong && Math.sin(G.time * 8) > 0 ? "#ffc34d" : pc; // (a wrong flavour blinks amber)
+    g.strokeStyle =
+      down && coopOn() && Math.sin(G.time * 10) > 0
+        ? "#7dffc8"
+        : wrong && Math.sin(G.time * 8) > 0
+          ? "#ffc34d"
+          : pc; // (a wrong flavour blinks amber) (v2.1.8: a player who's down, mint)
     g.stroke();
     g.fillStyle = pc;
     g.fillText(txt, x, y + 1 * s);
@@ -76467,7 +76540,7 @@ function specUpdate(dt) {
         sfx("chime", st.x, 3);
         fStat("spStars"); // (v2.0.1: for STAR CATCHER)
         specProg("star", by);
-        worldText("CAUGHT A STAR!", { lane: st.lane, x: st.x }, SPECIALS.star.c);
+        worldText("CAUGHT A STAR!", { lane: st.lane, x: st.x }, SPECIALS.star.c, undefined, by); // (v2.1.8: whose)
         sparkle(st.x, LY(st.lane, st.x) - 14, [1, 0.9, 0.4, 1], 14, st.lane);
       } else if (st.t > 8) st.dead = true;
     }
@@ -76540,7 +76613,7 @@ function specUpdate(dt) {
         specScore(400, by, d.lane, d.x);
         coins(d.lane, d.x, LY(d.lane, d.x) - 10, 8);
         sfx("grab", d.x);
-        worldText("CAUGHT THE DONUT!", { lane: d.lane, x: d.x }, SPECIALS.donut.c);
+        worldText("CAUGHT THE DONUT!", { lane: d.lane, x: d.x }, SPECIALS.donut.c, undefined, by); // (v2.1.8: whose)
         specProg("donut", by);
       } else if (d.x > X1 - 40) {
         d.dead = true;
@@ -89824,7 +89897,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.1.7",
+const GAME_VERSION = "v2.1.8",
   GAME_DATE = "29.11.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -91526,9 +91599,14 @@ function drawHelp(g, s, t, fD, fB, sx, sy) {
     g.font = fD(9);
     g.fillStyle = "#ffffff";
     g.fillText("!", X, Y - r * 0.15);
-    hudObs(X, Y, r * 2.4, r * 2.4); // (v1.9.2: a floating "+300" no longer covers it)
+    // (v2.1.8: with the P1 / P2 under it, the box reaches down over that too)
+    // (v2.1.8: the player the game already called for this bar, if still in - so the label and the blame agree)
+    const called = [...customers, ...empties].find(
+        (o) => o.lane === l && o.callBy !== undefined && active().includes(PL[o.callBy])
+      ),
+      who = coopOn() ? (called ? PL[called.callBy] : coopWho(l)) : null;
+    hudObs(X, Y + (who ? 6 * s : 0), r * 2.4, r * 2.4 + (who ? 16 * s : 0)); // (v1.9.2: a floating "+300" no longer covers it)
     // (v1.6.1) in co-op, whose bar to run to: "P1" or "P2" under the arrow, in their colour (as the call - twists.ts)
-    const who = coopOn() ? coopWho(l) : null;
     if (who) {
       g.font = fD(10);
       g.fillStyle = who.id ? "#5fb0ff" : "#ff5fa8";
@@ -91548,11 +91626,19 @@ function drawHelp(g, s, t, fD, fB, sx, sy) {
       const [x, y] = projL(p.lane, TAPX - 20, LY(p.lane, TAPX) - 70, VSIDE.bar);
       g.font = fD(Math.max(9, 10 / s)); // (v1.8.99: at least 10 pixels - about 5 on a phone)
       g.fillStyle = "#ff5f5f";
-      g.fillText(
-        customers.some((c) => c.lane === p.lane && c.state === "walk") ? "DEVILS ONLY!" : "NOBODY THERE!",
-        sx(x),
-        sy(y)
-      );
+      // (v2.1.8) ABOVE THE P1 / P2 TAG, with two: it was drawn just where the tag is now - and floating words keep off it
+      let nx = sx(x),
+        ny = sy(y);
+      if (twoP()) {
+        const r = barkeepBox(p, sx, sy);
+        nx = (r[0] + r[2]) / 2;
+        ny = Math.max(r[1] - 32 * s, (HUD_TOP.low || 0) + 12 * s); // (never up under the HUD)
+      }
+      const nt = customers.some((c) => c.lane === p.lane && c.state === "walk")
+        ? "DEVILS ONLY!"
+        : "NOBODY THERE!";
+      g.fillText(nt, nx, ny);
+      hudObs(nx, ny, g.measureText(nt).width + 8 * s, 14 * s);
     }
   g.textBaseline = "top";
   if (!(G.howT > 0)) return;
@@ -98011,6 +98097,16 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.1.8",
+    title: "FAIR SHARES",
+    items: [
+      "IN CO-OP, WHEN THE GAME CALLS \"PLAYER 2: BAR 3!\" AND NOBODY GOES, THE LOST LIFE IS PLAYER 2'S - NOT THE OTHER'S",
+      "THE CALL NEVER NAMES A PLAYER LYING DIZZY ON THE FLOOR",
+      "THE P1 / P2 TAG SHOWS THE LEADER'S CROWN AND A DIZZY PLAYER'S STARS - THEY WERE HIDDEN UNDER IT",
+      "MORE WORDS SAY WHOSE THEY ARE, AND A FRIEND WHO DROPS IN GETS THE KEY CARD TOO",
+    ],
+  },
   {
     ver: "v2.1.7",
     title: "TEAM PLAYERS",

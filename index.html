@@ -3934,6 +3934,27 @@ const DICT_ROWS                             = [
     "OBSŁUŻ CAŁY PRZYSTANEK PRZED NIMI!",
   ],
   ["WHERE IS IT?", "WAAR IS DIT?", "GDZIE TO JEST?"],
+  // (v2.1.6: the two-player cups round - a spotlight each)
+  [
+    "FIND IT - THE FASTER PLAYER WINS!",
+    "VIND DIT - DIE VINNIGSTE SPELER WEN!",
+    "ZNAJDŹ GO - WYGRYWA SZYBSZY GRACZ!",
+  ],
+  [
+    "EACH ON YOUR OWN CONTROLLER: D-PAD, THEN A",
+    "ELKEEN OP SY EIE BEHEERDER: D-PAD, DAN A",
+    "KAŻDY NA SWOIM KONTROLERZE: KRZYŻAK, POTEM A",
+  ],
+  [
+    "TAP A CUP - PLAYER 1 FIRST, THEN PLAYER 2",
+    "TIK 'N KOPPIE - SPELER 1 EERSTE, DAN SPELER 2",
+    "DOTKNIJ KUBKA - NAJPIERW GRACZ 1, POTEM GRACZ 2",
+  ],
+  [
+    "P1: A D, THEN SPACE  ·  P2: ← →, THEN ENTER",
+    "P1: A D, DAN SPASIE  ·  P2: ← →, DAN ENTER",
+    "P1: A D, POTEM SPACJA  ·  P2: ← →, POTEM ENTER",
+  ],
   ["BONUS ROUND: FIND THE ALIEN", "BONUSRONDE: VIND DIE RUIMTEWESE", "RUNDA BONUSOWA: ZNAJDŹ KOSMITĘ"],
   ["NO SERVICE", "GEEN DIENS", "NIE OBSŁUGUJEMY"],
   ["ASTRO CAFÉ CUSTOMERS ONLY", "SLEGS VIR ASTRO CAFÉ-KLANTE", "TYLKO DLA GOŚCI ASTRO CAFÉ"],
@@ -8453,6 +8474,28 @@ const DICT_ROWS                             = [
     "DAILY CHALLENGE DONE!  +2 STARS",
     "DAAGLIKSE UITDAGING KLAAR!  +2 STERRE",
     "WYZWANIE DNIA UKOŃCZONE!  +2 GWIAZDKI",
+  ],
+  // (v2.1.6) CLEAR VIEW FOR TWO
+  ["CLEAR VIEW FOR TWO", "HELDER UITSIG VIR TWEE", "CZYSTY WIDOK DLA DWOJGA"],
+  [
+    "FIND THE ALIEN WITH TWO: A SPOTLIGHT EACH, THE SAME CUP ALLOWED - THE FASTER FINDER WINS",
+    "VIND DIE RUIMTEWESE MET TWEE: ELKEEN 'N KOLLIG, DIESELFDE KOPPIE MAG - DIE VINNIGSTE VINDER WEN",
+    "ZNAJDŹ KOSMITĘ WE DWOJE: KAŻDY MA SWÓJ REFLEKTOR, MOŻNA WYBRAĆ TEN SAM KUBEK - WYGRYWA SZYBSZY",
+  ],
+  [
+    "WORDS AND ICONS STEP ROUND THE BARTENDERS AND THE CUSTOMERS' FACES INSTEAD OF COVERING THEM",
+    "WOORDE EN IKONE GAAN OM DIE KROEGMANNE EN DIE KLANTE SE GESIGTE IN PLAAS VAN OM HULLE TE BEDEK",
+    "NAPISY I IKONY OMIJAJĄ BARMANÓW I TWARZE KLIENTÓW, ZAMIAST JE ZASŁANIAĆ",
+  ],
+  [
+    "WITH TWO, EACH SHAKE SLIDES ON A COASTER IN ITS POURER'S COLOUR, AND A LOST LIFE SAYS WHOSE IT WAS",
+    "MET TWEE GLY ELKE MELKSKOMMEL OP 'N ONDERLEGGER IN SY SKINKER SE KLEUR, EN 'N VERLORE LEWE SÊ WIE S'N DIT WAS",
+    "WE DWOJE KAŻDY KOKTAJL SUNIE NA PODKŁADCE W KOLORZE GRACZA, A UTRACONE ŻYCIE MÓWI, CZYJE BYŁO",
+  ],
+  [
+    "BOTH FLAVOURS ON ONE ROW IN THE CORNER, WHICH FADES FOR CUSTOMERS COMING IN TOO",
+    "ALBEI GEURE OP EEN RY IN DIE HOEK, WAT OOK VERVAAG VIR KLANTE WAT INKOM",
+    "OBA SMAKI W JEDNYM RZĘDZIE W ROGU, KTÓRY BLEDNIE TEŻ PRZY WCHODZĄCYCH KLIENTACH",
   ],
   // (v2.1.5) WHO IS WHO
   ["WHO IS WHO", "WIE IS WIE", "KTO JEST KIM"],
@@ -13478,6 +13521,26 @@ const DICT_PAT                             = [
   // (v2.1.5: winning the whole game moves the next one up a step - the credits say so)
   [/^NEXT GAME ON  NORMAL!$/, "VOLGENDE SPEL OP  NORMAAL!", "NASTĘPNA GRA: NORMALNY!"],
   [/^NEXT GAME ON  HARD!$/, "VOLGENDE SPEL OP  MOEILIK!", "NASTĘPNA GRA: TRUDNY!"],
+  // (v2.1.6: with two players, a lost life says whose it was)
+  [
+    /^PLAYER (\d)'S SHAKE - NOBODY CAUGHT IT!$/,
+    "SPELER $1 SE MELKSKOMMEL - NIEMAND HET DIT GEVANG NIE!",
+    "KOKTAJL GRACZA $1 - NIKT GO NIE ZŁAPAŁ!",
+  ],
+  [
+    /^PLAYER (\d) MISSED THE EMPTY!$/,
+    "SPELER $1 HET DIE LEË GLAS GEMIS!",
+    "GRACZ $1 NIE ZŁAPAŁ PUSTEJ SZKLANKI!",
+  ],
+  [/^A CUSTOMER GOT TO PLAYER (\d)!$/, "'N KLANT HET BY SPELER $1 UITGEKOM!", "KLIENT DOTARŁ DO GRACZA $1!"],
+  [/^A DEVIL GOT TO PLAYER (\d)!$/, "'N DUIWEL HET BY SPELER $1 UITGEKOM!", "DIABEŁ DOTARŁ DO GRACZA $1!"],
+  [/^A DEMON GOT TO PLAYER (\d)!$/, "'N DEMOON HET BY SPELER $1 UITGEKOM!", "DEMON DOTARŁ DO GRACZA $1!"],
+  [/^A VAMPIRE GOT TO PLAYER (\d)!$/, "'N VAMPIER HET BY SPELER $1 UITGEKOM!", "WAMPIR DOTARŁ DO GRACZA $1!"],
+  [
+    /^A WEREWOLF GOT TO PLAYER (\d)!$/,
+    "'N WEERWOLF HET BY SPELER $1 UITGEKOM!",
+    "WILKOŁAK DOTARŁ DO GRACZA $1!",
+  ],
   [/^([\d,]+) LIGHT-YEARS TO GO$/, "NOG $1 LIGJARE", "JESZCZE $1 LAT ŚWIETLNYCH"],
   [/^WARP TO (.+)$/, "KOERS NA $1", "KURS NA: $1"],
   [/^HELLO, (.+)$/, "HALLO, $1", "WITAJ, $1"],
@@ -13780,6 +13843,7 @@ const DICT_PAT                             = [
   [/^PLAYER (\d+) DID THEIR SHARE!$/, "SPELER $1 HET HUL DEEL GEDOEN!", "GRACZ $1: SWOJA CZĘŚĆ ZROBIONA!"],
   // (v1.5.88) the bonus round's two picks in co-op
   [/^PLAYER (\d+) FOUND IT!  \+(\d+)$/, "SPELER $1 HET DIT GEKRY!  +$2", "GRACZ $1 GO ZNALAZŁ!  +$2"],
+  [/^PLAYER (\d+) WAS FASTER!  \+(\d+)$/, "SPELER $1 WAS VINNIGER!  +$2", "GRACZ $1 BYŁ SZYBSZY!  +$2"], // (v2.1.6)
   // (v1.5.87) a helping hand in co-op
   [/^HELPING HAND!  \+(\d+)$/, "HELPENDE HAND!  +$1", "POMOCNA DŁOŃ!  +$1"],
   // (v1.5.86) the co-op team's line on the game-over card
@@ -17639,6 +17703,18 @@ window.addEventListener("keydown", (e) => {
     if (k === "ArrowUp" || k === "KeyW" || k === "KeyE") {
       bonusPeek();
     }
+    // (v2.1.6) TWO SPOTLIGHTS: player 1 moves theirs with A / D and chooses with Space (or F, left Shift / Ctrl);
+    //  player 2 with the arrows and Enter (or right Shift / Ctrl, Numpad 0, /) - as they play
+    if (bonus.duo) {
+      if (k === "KeyA") bonusStepP(0, -1);
+      if (k === "KeyD") bonusStepP(0, 1);
+      if (k === "ArrowLeft") bonusStepP(1, -1);
+      if (k === "ArrowRight") bonusStepP(1, 1);
+      if (["Space", "KeyF", "ShiftLeft", "ControlLeft", "KeyX", "KeyK"].includes(k)) pickDomeP(0, bonus.sel);
+      if (["Enter", "NumpadEnter", "ControlRight", "ShiftRight", "Numpad0", "Slash"].includes(k))
+        pickDomeP(1, bonus.sel2);
+      return;
+    }
     if (k === "ArrowLeft" || k === "KeyA") {
       bonusStep(-1);
     }
@@ -17949,6 +18025,17 @@ function readPads() {
     }
     // (v1.8.33: player 2's controller moves the spotlight too - in co-op player 2 could only pick wherever player 1
     //  had left it, even on "PLAYER 2: PICK ANOTHER CUP")
+    // (v2.1.6: with two spotlights, each controller moves and picks with its own player's)
+    if (bonus.duo) {
+      if (pad.left && !pad.leftW) bonusStepP(0, -1);
+      if (pad.right && !pad.rightW) bonusStepP(0, 1);
+      if (pad2.left && !pad2.leftW) bonusStepP(1, -1);
+      if (pad2.right && !pad2.rightW) bonusStepP(1, 1);
+      if (pad.pour && !pad.pourW) pickDomeP(0, bonus.sel);
+      if (pad2.pour && !pad2.pourW) pickDomeP(1, bonus.sel2);
+      if (pad.pour || pad.up || pad.down) audio();
+      return;
+    }
     if ((pad.left && !pad.leftW) || (pad2.left && !pad2.leftW)) {
       bonusStep(-1);
     }
@@ -24046,7 +24133,20 @@ function lose(why, lane, x) {
     }
     sfx(DF().kid ? "boing" : "smash", x); // (v1.8.48: see above)
     // (v1.5.39: the reason goes straight to the front of the sign - see calloutNow in endgame.ts)
-    if (!DF().kid) calloutNow(why === "shake" ? "NOBODY CAUGHT IT!" : "YOU MISSED THE EMPTY!", "#ff5fa8", 2);
+    // (v2.1.6) WITH TWO, WHOSE IT WAS: "YOU MISSED THE EMPTY!" left both players asking who - now it names them, in
+    //  their colour ("PLAYER 2 MISSED THE EMPTY!", "PLAYER 1'S SHAKE - NOBODY CAUGHT IT!")
+    if (!DF().kid)
+      calloutNow(
+        twoP() && !G.demo
+          ? why === "shake"
+            ? "PLAYER " + (who.id + 1) + "'S SHAKE - NOBODY CAUGHT IT!"
+            : "PLAYER " + (who.id + 1) + " MISSED THE EMPTY!"
+          : why === "shake"
+            ? "NOBODY CAUGHT IT!"
+            : "YOU MISSED THE EMPTY!",
+        twoP() && !G.demo && who.id ? "#5fb0ff" : "#ff5fa8",
+        2
+      );
   } else if (DF().kid) {
     // (v1.8.65) KID MODE: A STUMBLE, NOT A THROW - the bartender was still flung spinning down the bar
     P.slipT = 1.3;
@@ -24063,8 +24163,9 @@ function lose(why, lane, x) {
     const gc = customers.find((c) => c.lane === lane && c.x > X1 - 40);
     if (!DF().kid)
       calloutNow(
-        gc && gc.type.evil ? "A " + gc.type.kind.toUpperCase() + " GOT TO YOU!" : "A CUSTOMER GOT TO YOU!",
-        "#ff5fa8",
+        (gc && gc.type.evil ? "A " + gc.type.kind.toUpperCase() + " GOT TO " : "A CUSTOMER GOT TO ") +
+          (twoP() && !G.demo ? "PLAYER " + (P.id + 1) + "!" : "YOU!"), // (v2.1.6: with two, which of you)
+        twoP() && !G.demo && P.id ? "#5fb0ff" : "#ff5fa8",
         2
       ); // (v1.8.48: not in kid mode - see above)
     for (const c of customers) if (c.lane === lane && c.x > X1 - 40) c.angry = true;
@@ -24898,6 +24999,15 @@ function updateBonus(dt) {
     const tx = domePos(b.sel)[0];
     b.spotX = b.spotX === undefined ? tx : b.spotX + (tx - b.spotX) * Math.min(1, dt * 16);
   } // (the spotlight glides from cup to cup)
+  if (b.duo && b.sel2 !== undefined) {
+    const tx = domePos(b.sel2)[0];
+    b.spotX2 = b.spotX2 === undefined ? tx : b.spotX2 + (tx - b.spotX2) * Math.min(1, dt * 16);
+    // (v2.1.6: once one has chosen, the other has 8 seconds - then their spotlight's cup is taken as their choice)
+    if (b.phase === "pick" && b.lk && (b.lk[0] || b.lk[1]) && !(b.lk[0] && b.lk[1])) {
+      b.lkWait += dt;
+      if (b.lkWait >= 8) pickDomeP(b.lk[0] ? 1 : 0, b.lk[0] ? b.sel2 : b.sel);
+    }
+  }
   // (v1.8.65) ONE-BUTTON MODE: the spotlight moves along the cups by itself, one a second, and POUR picks the lit one -
   // with one button there was no way to move it, only the cup it started on could be chosen
   if (b.phase === "pick" && oneBtn() && !G.demo) {
@@ -24934,7 +25044,18 @@ function updateBonus(dt) {
           // had it ride along with that cup - and it lit up the winning place when the shuffle was over
           b.sel = Math.max(0, b.pos.indexOf(Math.floor(b.n / 2)));
           b.spotX = undefined;
-          callout("WHERE IS IT?", "#5ff5c8", 2.5);
+          // (v2.1.6) TWO PLAYERS, TWO SPOTLIGHTS, AS THE OWNER ASKED: player 1 picked a cup, then player 2 had to pick
+          //  a different one. Now each has a spotlight of their own (pink and blue), both starting on the middle cup;
+          //  each moves theirs and locks it in with their own keys or controller, and both may choose the same cup. If
+          //  both find the alien, the faster one wins. (Not in one-button mode, where the spotlight walks by itself)
+          b.duo = twoP() && !G.demo && !oneBtn() && active().length === 2; // (both still in - a versus player who's out sits it out)
+          if (b.duo) {
+            b.sel2 = b.sel;
+            b.spotX2 = undefined;
+            b.lk = [null, null];
+            b.lkWait = 0;
+            callout("FIND IT - THE FASTER PLAYER WINS!", "#5ff5c8", 2.5);
+          } else callout("WHERE IS IT?", "#5ff5c8", 2.5);
         }
       }
     }
@@ -25094,12 +25215,97 @@ function bonusStep(d) {
     sfx("tick");
   }
 }
+// (v2.1.6) each player's own spotlight in the two-player cups round: along the table, as bonusStep - a player who has
+//  chosen can't move theirs any more
+function bonusStepP(id, d) {
+  const b = bonus;
+  if (!b || b.phase !== "pick" || !b.duo || b.lk[id]) return;
+  const cur = id ? b.sel2 : b.sel,
+    i = b.pos.indexOf((b.pos[cur] + d + b.n) % b.n);
+  if (i < 0) return;
+  if (id) b.sel2 = i;
+  else b.sel = i;
+  sfx("tick");
+}
+// (v2.1.6) a player locks in their cup (the same as the other's is fine); when both have, the drum roll
+function pickDomeP(id, i) {
+  const b = bonus;
+  if (!b || b.phase !== "pick" || !b.duo || b.lk[id]) return;
+  b.lk[id] = { i, t: performance.now() }; // (to the millisecond - two presses in one frame are rarely a tie)
+  if (id) b.sel2 = i;
+  else b.sel = i;
+  sfx("click");
+  if (!(b.lk[0] && b.lk[1])) return;
+  b.sel = b.lk[0].i; // (the lids that lift - see cups.ts)
+  b.sel1 = b.lk[1].i;
+  b.phase = "drum";
+  b.t = 0.8;
+  b.drumT = 0;
+  sfx("drumroll");
+}
+// (v2.1.6) the two-player cups round on the HUD: a P1 and a P2 tag under each player's spotlight (filled, with a tick,
+//  once that player has chosen - side by side when they're on the same cup), and the line saying whose keys do what
+function bonusDuoHud(g, s, fD, sx, sy, py) {
+  const b = bonus;
+  if (!b || !b.duo || !b.lk) return;
+  g.save();
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.font = fD(13);
+  for (const id of [0, 1]) {
+    const lk = b.lk[id],
+      ci = lk ? lk.i : id ? b.sel2 : b.sel,
+      oi = b.lk[1 - id] ? b.lk[1 - id].i : id ? b.sel : b.sel2,
+      wx =
+        (lk ? domePos(ci)[0] : ((id ? b.spotX2 : b.spotX) ?? domePos(ci)[0])) +
+        (oi === ci ? (id ? 24 : -24) : 0),
+      txt = "P" + (id + 1) + (lk ? " ✔" : ""),
+      pc = id ? "#5fb0ff" : "#ff5fa8",
+      w = g.measureText(txt).width + 16 * s,
+      h = 22 * s,
+      x = sx(wx),
+      y = sy(424);
+    g.beginPath();
+    g.roundRect ? g.roundRect(x - w / 2, y - h / 2, w, h, h / 2) : g.rect(x - w / 2, y - h / 2, w, h);
+    g.fillStyle = lk ? pc : "rgba(10,6,18,.85)";
+    g.fill();
+    g.lineWidth = 2 * s;
+    g.strokeStyle = pc;
+    g.stroke();
+    g.fillStyle = lk ? "#160b1c" : pc;
+    g.fillText(txt, x, y + 1 * s);
+  }
+  if (!G.demo) {
+    const how =
+      lastDev === "pad"
+        ? "EACH ON YOUR OWN CONTROLLER: D-PAD, THEN A"
+        : lastDev === "touch" || coarse
+          ? "TAP A CUP - PLAYER 1 FIRST, THEN PLAYER 2"
+          : "P1: A D, THEN SPACE  ·  P2: ← →, THEN ENTER";
+    g.font = fD(15);
+    const tw = g.measureText(how).width;
+    if (tw > cssW - 20 * s) g.font = fD((15 * (cssW - 20 * s)) / tw);
+    g.lineJoin = "round";
+    g.lineWidth = 3 * s;
+    g.strokeStyle = "rgba(8,4,16,.85)";
+    g.fillStyle = "#5ff5c8";
+    const hy = py - 24 * s;
+    g.strokeText(how, cssW / 2, hy);
+    g.fillText(how, cssW / 2, hy);
+  }
+  g.restore();
+}
 // (v1.5.88) TWO PICKS IN CO-OP: the bonus round had one pick, and its points always went to player 1 - player 2 never got
 // anything from it. With two players, PLAYER 1 picks a cup, then PLAYER 2 picks another; both are lifted. Whoever finds
 // the alien gets the points, and the partner half of them - a guess you make together
 function pickDome(i) {
   const b = bonus;
   if (!b || b.phase !== "pick") return;
+  // (v2.1.6: with two spotlights, a tap on a cup is the choice of whoever hasn't chosen yet - player 1 first)
+  if (b.duo) {
+    pickDomeP(b.lk[0] ? 1 : 0, i);
+    return;
+  }
   if (coopOn() && b.n >= 3) {
     if (b.sel1 === undefined) {
       b.sel1 = i;
@@ -25125,6 +25331,39 @@ function revealDome() {
     i = b.sel;
   b.phase = "reveal";
   b.t = 2.6;
+  // (v2.1.6) TWO SPOTLIGHTS: whoever found it wins the points - when both did, the one who chose first. In co-op the
+  //  partner still gets half, as before (a find for the team); in versus the winner takes it all
+  if (b.duo && b.lk && b.lk[0] && b.lk[1]) {
+    const fs = [0, 1].filter((id) => b.lk[id].i === b.alien);
+    b.result = fs.length > 0;
+    b.revT = 0;
+    if (fs.length) {
+      const pts = 3000 + 500 * G.level,
+        w = fs.length === 2 ? (b.lk[0].t <= b.lk[1].t ? 0 : 1) : fs[0];
+      SCORER = PL[w];
+      const got = addScore(pts) || pts;
+      if (coopOn()) {
+        SCORER = PL[1 - w];
+        addScore(Math.round(pts / 2));
+      }
+      SCORER = null;
+      callout(
+        "PLAYER " + (w + 1) + (fs.length === 2 ? " WAS FASTER!  +" : " FOUND IT!  +") + got,
+        w ? "#5fb0ff" : "#ff5fa8",
+        2.4
+      );
+      sfx("tip");
+      for (let k = 0; k < 40; k++) confetti(domeX(b.pos[b.alien]) + rnd(-60, 60), 200, 1);
+      fireworks(3);
+    } else if (kidOn()) {
+      callout("SO CLOSE! IT WAS OVER THERE", "#ffd24d", 2.2);
+      sfx("boing");
+    } else {
+      callout("EMPTY! IT WAS OVER THERE", "#ff5fa8", 2.2);
+      sfx("aww");
+    }
+    return;
+  }
   b.result = i === b.alien || b.sel1 === b.alien;
   b.revT = 0;
   if (b.result && b.sel1 !== undefined) {
@@ -26055,6 +26294,7 @@ function draw() {
           }
           if (!OUT) glowE(s.x, gb + 1, 10, 2.4, withA(C.black, 0.34)); // (v1.4.61: a soft contact shadow on the bar)
           barReflect(s.x, gb, s.flavor, 1, 0, t);
+          shakeOwnerMark(s, gb); // (v2.1.6: whose it is, with two players - fun.ts)
           shakeLight(s, gb, t); // (v1.5.17: its colour lights up the bar round it - juice.ts)
           if (!OUT && Math.abs(s.x - (s._wx ?? s.x + 99)) > 13) {
             s._wx = s.x;
@@ -38895,7 +39135,8 @@ function drawVert(V, t) {
         vAt(sh.lane, sh.x, 0, () =>
           sh.holy
             ? drawHoly(sh.x, LY(sh.lane, sh.x) - 3, t)
-            : (shakeRibbon(sh, LY(sh.lane, sh.x) - 3, t), // (v1.5.5)
+            : (shakeOwnerMark(sh, LY(sh.lane, sh.x) - 3), // (v2.1.6: whose it is, with two players - fun.ts)
+              shakeRibbon(sh, LY(sh.lane, sh.x) - 3, t), // (v1.5.5)
               (GLASS_CK = sh.special ?? -1), // (v1.8.1: a house cocktail - drawGlass inside bigGlass picks it up)
               bigGlass(
                 sh.lane,
@@ -52075,7 +52316,7 @@ function drawBonus(t) {
       R.setAdd(false);
     }
     // (v1.5.88) player 1's cup in co-op keeps a pink spotlight and marker while player 2 picks
-    if ((pick || drum) && i === b.sel1 && i !== b.sel) {
+    if ((pick || drum) && i === b.sel1 && i !== b.sel && !b.duo) {
       R.setAdd(true);
       quad4(
         x - 20,
@@ -52095,7 +52336,36 @@ function drawBonus(t) {
       R.setAdd(false);
       tri(x - 13, 430, x + 13, 430, x, 412, col("#ff5fa8"));
     }
-    if ((pick || drum) && i === b.sel) {
+    // (v2.1.6) TWO SPOTLIGHTS: each player's beam in their colour - gliding while they choose, held on their cup once
+    //  they have (a stronger glow then). Two on the same cup lean a little apart. The P1 / P2 tags are on the HUD (kids.ts)
+    if ((pick || drum) && b.duo)
+      for (const id of [0, 1]) {
+        const lk = b.lk && b.lk[id],
+          ci = lk ? lk.i : id ? b.sel2 : b.sel;
+        if (i !== ci) continue;
+        const both = (b.lk && b.lk[1 - id] ? b.lk[1 - id].i : id ? b.sel : b.sel2) === ci,
+          x = (lk ? d.x : ((id ? b.spotX2 : b.spotX) ?? d.x)) + (both ? (id ? 22 : -22) : 0),
+          bc = id ? "#a8d4ff" : "#ffb0d8",
+          gc = id ? "#5fb0ff" : "#ff5fa8";
+        R.setAdd(true);
+        quad4(
+          x - 16,
+          -10,
+          x + 16,
+          -10,
+          x + 70 * s,
+          380,
+          x - 70 * s,
+          380,
+          withA(col(bc), lk ? 0.2 : 0.14),
+          withA(col(bc), lk ? 0.2 : 0.14),
+          withA(C.white, 0.02),
+          withA(C.white, 0.02)
+        );
+        glow(x, 400, 66, withA(col(gc), lk ? 0.55 : 0.38));
+        R.setAdd(false);
+      }
+    if ((pick || drum) && i === b.sel && !b.duo) {
       const x = b.spotX ?? d.x;
       R.setAdd(true);
       quad4(
@@ -56228,7 +56498,9 @@ function kidHud(g, s, t, fD, sx, sy) {
     HUDHIT.peek = [px - pw / 2 - 10 * s, py - 16 * s, pw + 20 * s, 32 * s];
     // (v1.8.77) WHAT TO DO NOW: once the cups stop, nothing said to pick one - a new player waited for something to
     // happen. A line under the stage, the way your hands work
-    if (!G.demo) {
+    if (bonus.duo)
+      bonusDuoHud(g, s, fD, sx, sy, py); // (v2.1.6: two spotlights - endgame.ts)
+    else if (!G.demo) {
       const how = oneBtn()
         ? "WHERE'S THE ALIEN?  POUR WHEN IT'S LIT" // (v1.8.77: ONE-BUTTON - the spotlight walks by itself)
         : lastDev === "pad"
@@ -56294,8 +56566,8 @@ function kidHud(g, s, t, fD, sx, sy) {
       if (got) drawStickerFact(g, s, it, tx, (VERT ? 58 : 46) * s); // (at the top, above the spotlight)
     }
   }
+  playerTagsHud(g, s, sx, sy); // (v2.1.5: P1 / P2 over the bartenders with two players - fun.ts) (v2.1.6: first - the specials' icons step round them)
   specHud(g, s, sx, sy); // (v2.0.0: the STOP SPECIALS over the bars - specials.ts)
-  playerTagsHud(g, s, sx, sy); // (v2.1.5: P1 / P2 over the bartenders with two players - fun.ts)
   nameTagsHud(g, s, sx, sy);
   g.textBaseline = "top";
 }
@@ -72755,6 +73027,25 @@ function barkeepBox(p, sx, sy) {
     u = Math.abs(sx(fx + 10 * k) - X) / 10;
   return [X - 34 * u, Math.min(sy(fy), sy(hy)), X + 34 * u, Math.max(sy(fy), sy(hy))];
 }
+// (v2.1.6) where a customer is on the screen, feet to the top of the head - as barkeepBox, on their side of the bar
+function custBox(c, sx, sy) {
+  let fx, fy, hy, k;
+  if (VERT) {
+    const [vx, vy, sc] = vpt(c.lane, vMx(c.x), 0, VSIDE.c);
+    fx = vx;
+    fy = vy + 22 * sc;
+    hy = vy - 95 * sc;
+    k = sc;
+  } else {
+    [fx, fy] = projL(c.lane, c.x, LY(c.lane, c.x) + 22);
+    hy = projL(c.lane, c.x, LY(c.lane, c.x) - 95)[1];
+    k = pS(c.lane, c.x);
+  }
+  const X = sx(fx),
+    u = Math.abs(sx(fx + 10 * k) - X) / 10;
+  return [X - 26 * u, Math.min(sy(fy), sy(hy)), X + 26 * u, Math.max(sy(fy), sy(hy))];
+}
+const custSeen = (c) => c.state === "walk" && (c.alpha ?? 1) >= 0.6; // (v2.1.6: a customer you can see, coming in)
 function cornerFade(sx, sy) {
   const b = CORNER.box,
     now = performance.now(),
@@ -72767,9 +73058,37 @@ function cornerFade(sx, sy) {
       const r = barkeepBox(p, sx, sy);
       if (r[0] < b[2] && r[2] > b[0] && r[1] < b[3] && r[3] > b[1]) near = true;
     }
+  // (v2.1.6) ...AND FOR A CUSTOMER COMING IN UNDER THEM: in co-op the corner's lines sat over the door end of the bottom
+  //  bars, where new customers walk in - they fade for them too
+  if (b && !near)
+    for (const c of customers) {
+      if (!custSeen(c)) continue;
+      const r = custBox(c, sx, sy);
+      if (r[0] < b[2] && r[2] > b[0] && r[1] < b[3] && r[3] > b[1]) {
+        near = true;
+        break;
+      }
+    }
   CORNER.a += ((near ? 0.18 : 1) - CORNER.a) * Math.min(1, dt * 9);
   CORNER.nb = null;
   return CORNER.a;
+}
+// (v2.1.6) WHOSE SHAKE IS THIS? With two players every shake looked the same - nobody could tell whether the one
+//  sliding down bar 3 was theirs to follow up or their partner's. Now each one slides on a little coaster of its
+//  pourer's colour, pink for player 1 and blue for player 2, with a soft glow round it (a plain glow was lost under the
+//  shake's own light). Not a holy water, and not in the demo
+function shakeOwnerMark(s, gb) {
+  if (!twoP() || G.demo || s.holy || OUT) return;
+  const c = col(s.owner ? "#5fb0ff" : "#ff5fa8");
+  push();
+  translate(s.x, gb + 1);
+  scaleXY(1, 0.3);
+  disc(0, 0, 15, withA(c, 0.95), 18);
+  disc(0, 0, 11, withA(C.black, 0.35), 18);
+  pop();
+  R.setAdd(true);
+  glowE(s.x, gb + 1, 20, 5, withA(c, 0.45));
+  R.setAdd(false);
 }
 // (v2.1.5) WHO IS WHO IN TWO-PLAYER GAMES, AS THE OWNER ASKED: the only sign of which bartender was yours was a tiny
 //  pink or blue triangle over the head - easy to lose in a busy bar, worse on a mirror stop. Now each bartender
@@ -73494,7 +73813,9 @@ function funHud(g, s, t, fD, sx, sy) {
         fy0 = fy - 16 * s,
         // (v2.1.5) WITH TWO, PLAYER 1'S LINE ON TOP: player 2's was drawn above player 1's, which read backwards - now
         //  P1, then P2 under it (in the rows they had)
-        p1y = twoP() ? fy0 - 16 * s : fy0;
+        // (v2.1.6) ...AND ON ONE ROW: the two lines stood a row higher over the near end of the bottom bars, where new
+        //  customers come in - player 2's flavour now follows player 1's on the same row (shrunk to fit if need be)
+        p1y = twoP() ? fy : fy0; // (and with two, on the bottom row - the ORDER line's, one player only now)
       g.font = fD(12);
       g.textAlign = "left";
       HUDHIT.flav = [8 * s, p1y - 10 * s, 260 * s, 22 * s]; // (click it - or right-click anywhere - to change flavour)
@@ -73508,28 +73829,36 @@ function funHud(g, s, t, fD, sx, sy) {
             : lastDev === "pad"
               ? "  (SELECT)"
               : "  (E)");
+      const ft2 = twoP()
+        ? "P2 FLAVOUR: " +
+          FLAV_NAMES[P2.flav ?? 0] +
+          (autoFlav() ? "  (AUTO)" : lastDev === "pad" ? "  (SELECT)" : "  (R)")
+        : "";
+      if (twoP()) {
+        const room = (tbs && p1y > tbs.r - 4 * s ? tbs.rx : cssW) - 32 * s,
+          w2 = g.measureText(ft).width + 18 * s + g.measureText(ft2).width;
+        if (room > 40 && w2 > room) g.font = fD(Math.max(7, (12 * room) / w2));
+      }
       // (v1.4.77) a dark edge round the letters, and chocolate a shade lighter - dark brown on a dark bar was hard to read
       g.lineWidth = 3 * s;
       g.strokeStyle = "rgba(8,4,16,.8)";
       g.strokeText(ft, 16 * s, p1y);
       g.fillStyle = FLAV_TXT[f];
       g.fillText(ft, 16 * s, p1y);
+      if (twoP()) HUDHIT.flav[2] = g.measureText(ft).width + 16 * s; // (v2.1.6: only P1's words - P2's follow on the row)
       hudObs(16 * s + g.measureText(ft).width / 2, p1y, g.measureText(ft).width + 12 * s, 20 * s); // (v1.5.39: the floating words keep clear of it)
       cornerAdd(16 * s + g.measureText(ft).width / 2, p1y, g.measureText(ft).width + 12 * s, 20 * s); // (v2.1.5: and the corner's box, for the fade)
       // (v1.6.3) PLAYER 2'S FLAVOUR TOO: with two players only player 1's was shown, so player 2 poured blind. Their own
       // line, just above, in their flavour's colour - with their key (R) or SELECT on their controller
       if (twoP()) {
         const f2 = P2.flav ?? 0,
-          ft2 =
-            "P2 FLAVOUR: " +
-            FLAV_NAMES[f2] +
-            (autoFlav() ? "  (AUTO)" : lastDev === "pad" ? "  (SELECT)" : "  (R)"),
-          fy2 = fy0; // (v2.1.5: under player 1's now)
-        g.strokeText(ft2, 16 * s, fy2);
+          fy2 = p1y, // (v2.1.5: under player 1's now) (v2.1.6: beside it, on the same row)
+          x2 = 16 * s + g.measureText(ft).width + 18 * s;
+        g.strokeText(ft2, x2, fy2);
         g.fillStyle = FLAV_TXT[f2];
-        g.fillText(ft2, 16 * s, fy2);
-        hudObs(16 * s + g.measureText(ft2).width / 2, fy2, g.measureText(ft2).width + 12 * s, 20 * s);
-        cornerAdd(16 * s + g.measureText(ft2).width / 2, fy2, g.measureText(ft2).width + 12 * s, 20 * s);
+        g.fillText(ft2, x2, fy2);
+        hudObs(x2 + g.measureText(ft2).width / 2, fy2, g.measureText(ft2).width + 12 * s, 20 * s);
+        cornerAdd(x2 + g.measureText(ft2).width / 2, fy2, g.measureText(ft2).width + 12 * s, 20 * s);
       }
       {
         const o = laneOrder(P1.lane);
@@ -73576,7 +73905,7 @@ function funHud(g, s, t, fD, sx, sy) {
       const tg = G.tg,
         tbs = touchTops(),
         fy = tbs ? Math.min(cssH - 40 * s, tbs.l - 12 * s) : cssH - 40 * s,
-        gy = fy - (COMFORT.flav ? (twoP() ? 50 : 34) : 0) * s, // (v1.6.3: above player 2's flavour line too)
+        gy = fy - (COMFORT.flav ? (twoP() ? 18 : 34) : 0) * s, // (v1.6.3: above player 2's flavour line too) (v2.1.6: one row for both now)
         txt = tg.done
           ? "✔ TEAM GOAL DONE!"
           : tg.kind === "hifive"
@@ -73604,7 +73933,7 @@ function funHud(g, s, t, fD, sx, sy) {
       const tbs = touchTops(),
         fy = tbs ? Math.min(cssH - 40 * s, tbs.l - 12 * s) : cssH - 40 * s,
         tgOn = G.tg && coopOn() && (!G.tg.done || G.time - (G.tg.doneT ?? G.time) < 4),
-        ry = fy - ((COMFORT.flav ? (twoP() ? 50 : 34) : 0) + (tgOn ? 16 : 0)) * s;
+        ry = fy - ((COMFORT.flav ? (twoP() ? 18 : 34) : 0) + (tgOn ? 16 : 0)) * s;
       rivalHud(g, s, fD, ry);
       if (rivalShown()) cornerAdd(cssW * 0.2, ry, cssW * 0.4, 18 * s); // (v2.1.5: the race line's room, roughly)
     }
@@ -73620,7 +73949,7 @@ function funHud(g, s, t, fD, sx, sy) {
       const tbs = touchTops(),
         fy = tbs ? Math.min(cssH - 40 * s, tbs.l - 12 * s) : cssH - 40 * s,
         tgOn = G.tg && coopOn() && (!G.tg.done || G.time - (G.tg.doneT ?? G.time) < 4),
-        cy = fy - ((COMFORT.flav ? (twoP() ? 50 : 34) : 0) + (tgOn ? 16 : 0) + (rivalShown() ? 18 : 0)) * s, // (v1.8.26: rivalShown)
+        cy = fy - ((COMFORT.flav ? (twoP() ? 18 : 34) : 0) + (tgOn ? 16 : 0) + (rivalShown() ? 18 : 0)) * s, // (v1.8.26: rivalShown)
         txt = soon
           ? "HOUSE SPECIAL IN " + soon
           : twoP()
@@ -76362,6 +76691,8 @@ function specScr(lane, x, dy, sx, sy, side ) {
   return { x: X, y: Y, u };
 }
 // the specials drawn over the bars (on the HUD layer, like the name tags)
+// (v2.1.6) the step each icon took to keep clear, kept for half a second (see iconAt in specHud)
+const ICON_STEP = new Map                                  ();
 function specHud(g, s, sx, sy) {
   const S = G.sp;
   if (!S || !specOn() || !["play", "lost"].includes(G.state)) return; // (every stop has specials - and its events)
@@ -76375,14 +76706,63 @@ function specHud(g, s, sx, sy) {
       px = Math.max(VERT ? 20 : 14, Math.min(46, size * p.u)); // (v2.0.2: a little bigger at least, on a phone)
     // (v2.0.3: never up over the HUD - with two players its block is taller, and a sign by the door covered it)
     if (p.y - px / 2 < (HUD_TOP.low || 0)) return p;
+    iconAt(e, p.x, p.y, px, a);
+    return p;
+  };
+  // (v2.1.6) drawn at a spot on the screen - and lifted clear of the words already there (a P1 / P2 tag, a sign): the
+  //  🏆 over the taps sat on player 2's tag, and stepping up a little at a time it finds a free place
+  const iconAt = (e, x, y, px, a = 1, own ) => {
+    // (v2.1.3) never half off the side of the screen - over a bartender at the first bar of the tall view the 🧠 was cut
+    // (the bartenders count too - the 🏆 over the taps stood on the bartender there; not the one it belongs beside)
+    const bx = active()
+        .filter((p) => p !== own)
+        .map((p) => {
+          const r = barkeepBox(p, sx, sy);
+          return { x: (r[0] + r[2]) / 2, y: (r[1] + r[3]) / 2, hw: (r[2] - r[0]) / 2, h: r[3] - r[1] };
+        }),
+      hit = (xx, yy) =>
+        HUD_OBS.cur
+          .concat(bx)
+          .some((b) => Math.abs(b.x - xx) < b.hw + px * 0.45 && Math.abs(b.y - yy) < b.h / 2 + px * 0.45);
+    let ix = Math.max(px * 0.6, Math.min(cssW - px * 0.6, x)),
+      iy = y;
+    // (up a little at a time, then out to the side - away from the screen's nearer edge; no better place: where it was)
+    const side = ix > cssW / 2 ? -1 : 1,
+      tries = [0, 1, 2, 3]
+        .map((k) => [ix, y - k * px * 0.6])
+        .concat([1, 2, 3].map((k) => [ix + side * k * px, y]));
+    let ok = tries.find(([xx, yy]) => !hit(xx, yy) && yy - px / 2 >= (HUD_TOP.low || 0));
+    // (v2.1.6: the step chosen is kept a moment - a bobbing icon beside a tag flicked up and back with every bob)
+    const key = e + "|" + Math.round(x / 16),
+      kept = ICON_STEP.get(key),
+      now = performance.now();
+    if (kept && now - kept.t < 500) ok = tries[kept.k];
+    else {
+      if (ICON_STEP.size > 200) ICON_STEP.clear();
+      ICON_STEP.set(key, { k: ok ? tries.indexOf(ok) : 0, t: now });
+    }
+    if (ok) [ix, iy] = ok;
+    ix = Math.max(px * 0.6, Math.min(cssW - px * 0.6, ix));
     g.globalAlpha = a;
     g.font = Math.round(px) + "px sans-serif";
-    // (v2.1.3) never half off the side of the screen - over a bartender at the first bar of the tall view the 🧠 was cut
-    const ix = Math.max(px * 0.6, Math.min(cssW - px * 0.6, p.x));
-    g.fillText(e, ix, p.y);
+    g.fillText(e, ix, iy);
     g.globalAlpha = 1;
-    hudObs(ix, p.y, px, px);
-    return p;
+    hudObs(ix, iy, px, px);
+  };
+  // (v2.1.6) AN ICON ON A BARTENDER, NOT ON THE ONE ABOVE: the 🧠 of telepathy and mind freeze floated 130 up - in the
+  //  wide view that's the height of the next bar's bartender (in co-op, your partner's head). Now it sits just beside
+  //  the bartender's own head, on the bar side (over the head in the tall view, as before)
+  const headIcon = (e, p) => {
+    if (VERT) {
+      const q = specScr(p.lane, p.x, -150, sx, sy),
+        qx = Math.max(20, Math.min(46, 30 * q.u));
+      if (q.y - qx / 2 >= (HUD_TOP.low || 0)) iconAt(e, q.x, q.y, qx, 1, p); // (over their own head - not stepping round it)
+      return;
+    }
+    const r = barkeepBox(p, sx, sy),
+      u0 = (r[2] - r[0]) / 68,
+      px = Math.max(14, Math.min(46, 30 * u0));
+    iconAt(e, r[0] - px * 0.5, r[1] + px * 0.95, px, 1, p); // (under the P1 / P2 tag, by the face)
   };
   if (S.balloon) {
     const b = S.balloon;
@@ -76412,7 +76792,10 @@ function specHud(g, s, sx, sy) {
     ); // (over the tap, not the bartender)
   // (v2.0.1: the golden shake waiting - a gold star over each player's taps)
   // (a trophy, not a star - players had learnt to run over stars)
-  if (S.gold) for (const p of active()) icon("🏆", p.lane, TAPX + 20, (VERT ? -110 : -55) + 5 * bob(6), 36);
+  // (v2.1.6: in the wide view out past the tap, in the open - over it, it stood on the bartender there)
+  if (S.gold)
+    for (const p of active())
+      icon("🏆", p.lane, TAPX + (VERT ? 20 : 74), (VERT ? -110 : -40) + 5 * bob(6), 36);
   if (S.bell)
     icon("🔔", S.bell.lane, TAPX - 90, -60 + 6 * bob(9), 36, S.bell.t < 1.5 && bob(14) < 0 ? 0.4 : 1);
   for (const pc of S.parcels) icon("📦", pc.lane, pc.x, -22, 28, pc.t > 10 && bob(14) < 0 ? 0.4 : 1);
@@ -76432,7 +76815,7 @@ function specHud(g, s, sx, sy) {
         g.fillText(e, p.x, p.y);
       } else icon(e, c.lane, c.x, -112 + 4 * bob(3), 30); // (v2.0.2: right over the head)
     }
-  evHud(g, s, sx, sy, icon, bob); // (v2.0.4: the SPACE EVENTS)
+  evHud(g, s, sx, sy, icon, bob, headIcon); // (v2.0.4: the SPACE EVENTS) (v2.1.6: and headIcon)
   // the windows: how long tip rain and happy hour still run - small, at the right, under the LIVES (clear of the
   //  stage show in the middle)
   const wins = [];
@@ -77079,7 +77462,7 @@ function evServed(c, who) {
   }
 }
 // the events drawn over the bars and the sky (from specHud)
-function evHud(g, s, sx, sy, icon, bob) {
+function evHud(g, s, sx, sy, icon, bob, headIcon) {
   const E = G.ev;
   if (!E || !E.on) return;
   // the UFO and its beam
@@ -77123,7 +77506,7 @@ function evHud(g, s, sx, sy, icon, bob) {
         g.arc(p.x, p.y, (10 + 22 * ph) * p.u, 0, Math.PI * 2);
         g.stroke();
       }
-    for (const p of active()) icon("🧠", p.lane, p.x, VERT ? -150 : -130, 30);
+    for (const p of active()) headIcon("🧠", p); // (v2.1.6: beside the head - see headIcon)
   }
   // (v2.0.7) mind freeze: frosty rings round every held head, and a brain over whoever's pouring
   if (E.mind > 0) {
@@ -77138,8 +77521,7 @@ function evHud(g, s, sx, sy, icon, bob) {
           g.stroke();
         }
     }
-    for (const p of active())
-      if (p.pour > 0 && !(E.tele > 0)) icon("🧠", p.lane, p.x, VERT ? -150 : -130, 30);
+    for (const p of active()) if (p.pour > 0 && !(E.tele > 0)) headIcon("🧠", p); // (v2.1.6: beside the head)
   }
   // (v2.1.0) the mind swap: pink swirls on both of them
   if (E.swap)
@@ -89377,8 +89759,8 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.1.5",
-  GAME_DATE = "28.11.2026",
+const GAME_VERSION = "v2.1.6",
+  GAME_DATE = "29.11.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
 let FD = '"Bungee", "Impact", sans-serif';
@@ -90649,6 +91031,23 @@ function drawHud(fps) {
   let subY = 0;
   WBOX.length = 0; // (v1.4.78: where this frame's floating words have gone - see below)
   for (const o of HUD_OBS.prev) WBOX.push(o); // (and the other words on the screen - name tags, tips, captions)
+  // (v2.1.6) AND NEVER ON A BARTENDER OR A FACE: a word at your tap (PERFECT, FULL!, TURBO!) rose up to the height of the
+  //  bar above - onto the bartender there, in co-op your partner - and the words over the bars landed on customers'
+  //  heads. Each bartender in play (with their P1 / P2 tag, with two) and the head of every customer you can see are
+  //  places the floating words step round now
+  if (G.state === "play" || G.state === "lost") {
+    for (const p of active()) {
+      const r = barkeepBox(p, sx, sy),
+        top = r[1] - (twoP() && !G.demo ? 24 * s : 0);
+      WBOX.push({ x: (r[0] + r[2]) / 2, y: (top + r[3]) / 2, hw: (r[2] - r[0]) / 2, h: r[3] - top });
+    }
+    for (const c of customers) {
+      if (!(custSeen(c) || (c.state === "pushed" && (c.alpha ?? 1) >= 0.6))) continue; // (and one sliding back)
+      const r = custBox(c, sx, sy),
+        hb = (r[3] - r[1]) * 0.45; // (the head and shoulders)
+      WBOX.push({ x: (r[0] + r[2]) / 2, y: r[1] + hb / 2, hw: (r[2] - r[0]) / 2, h: hb });
+    }
+  }
   const headBig = G.callouts.find((c) => !c.world && !c.sub);
   // (v1.2.0: fewer words at once - only the three newest floating words over the bars, the two newest lines of a message)
   const liveW = new Set(G.callouts.filter((c) => c.world && c.life > 0).slice(-3)),
@@ -90697,10 +91096,34 @@ function drawHud(fps) {
             (b) => Math.abs(b.x - cxw) < b.hw + hw - 4 * s && Math.abs(b.y - y) < (b.h + tall) / 2 + 1
           );
       // (the nearest free place: where it wants to be, then a step up, a step down, two up, two down...)
+      // (v2.1.6) AND WHEN NOWHERE IS FREE, THE LEAST COVERED: in a busy co-op bar (two bartenders, their tags, the words)
+      //  every step could be taken - the word then went to the last place tried, six rows down, often right across a
+      //  bartender. Now it goes to the place it would cover least of
+      const cover = (y) => {
+        let a = 0;
+        for (const b of WBOX) {
+          const ox2 = Math.min(b.x + b.hw, cxw + hw) - Math.max(b.x - b.hw, cxw - hw),
+            oy2 = Math.min(b.y + b.h / 2, y + tall / 2) - Math.max(b.y - b.h / 2, y - tall / 2);
+          if (ox2 > 0 && oy2 > 0) a += ox2 * oy2;
+        }
+        return a;
+      };
       let cyw = want;
-      for (let k = 1; k <= 12 && !free(cyw); k++) {
-        const y = want + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * (tall + 2 * s);
-        if (y >= topY) cyw = y;
+      if (!free(want)) {
+        let bestA = cover(want);
+        for (let k = 1; k <= 12; k++) {
+          const y = want + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * (tall + 2 * s);
+          if (y < topY) continue;
+          if (free(y)) {
+            cyw = y;
+            break;
+          }
+          const a = cover(y);
+          if (a < bestA) {
+            bestA = a;
+            cyw = y;
+          }
+        }
       }
       // (v1.5.36) GLIDING, NOT JUMPING: when a new word arrived and this one had to make room, it used to jump to its new
       // place in a single frame - a few words popping up together twitched about. Now each one slides there (in screen
@@ -97504,6 +97927,16 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.1.6",
+    title: "CLEAR VIEW FOR TWO",
+    items: [
+      "FIND THE ALIEN WITH TWO: A SPOTLIGHT EACH, THE SAME CUP ALLOWED - THE FASTER FINDER WINS",
+      "WORDS AND ICONS STEP ROUND THE BARTENDERS AND THE CUSTOMERS' FACES INSTEAD OF COVERING THEM",
+      "WITH TWO, EACH SHAKE SLIDES ON A COASTER IN ITS POURER'S COLOUR, AND A LOST LIFE SAYS WHOSE IT WAS",
+      "BOTH FLAVOURS ON ONE ROW IN THE CORNER, WHICH FADES FOR CUSTOMERS COMING IN TOO",
+    ],
+  },
   {
     ver: "v2.1.5",
     title: "WHO IS WHO",

@@ -8476,6 +8476,28 @@ const DICT_ROWS                             = [
     "DAAGLIKSE UITDAGING KLAAR!  +2 STERRE",
     "WYZWANIE DNIA UKOŃCZONE!  +2 GWIAZDKI",
   ],
+  // (v2.2.2) TWO ON SMALL SCREENS
+  ["TWO ON SMALL SCREENS", "TWEE OP KLEIN SKERMS", "DWOJE NA MAŁYCH EKRANACH"],
+  [
+    "FIND THE ALIEN WITH TWO ON A PHONE HELD UPRIGHT: THE P1 / P2 TAGS SIT RIGHT UNDER THE CUPS",
+    "VIND DIE RUIMTEWESE MET TWEE OP 'N FOON REGOP GEHOU: DIE P1 / P2-ETIKETTE SIT REG ONDER DIE KOPPIES",
+    "ZNAJDŹ KOSMITĘ WE DWOJE NA TELEFONIE TRZYMANYM PIONOWO: ZNACZKI P1 / P2 SĄ TUŻ POD KUBKAMI",
+  ],
+  [
+    "IN THE CHERRY DUEL AND THE STORK RACE, 'OUT' AND 'ASTEROID' WORDS NO LONGER COVER THE OTHER PLAYER'S GAME",
+    "IN DIE KERSIE-TWEEGEVEG EN DIE OOIEVAARRESIES BEDEK 'UIT'- EN 'ASTEROÏED'-WOORDE NIE MEER DIE ANDER SPELER SE SPEL NIE",
+    "W POJEDYNKU NA WIŚNIE I WYŚCIGU BOCIANÓW NAPISY 'ODPADA' I 'ASTEROIDA' NIE ZASŁANIAJĄ JUŻ GRY DRUGIEGO GRACZA",
+  ],
+  [
+    "THE DUEL'S P1 / P2 TAGS STAY CLEAR OF THE SKIP LINE, AND A STORK'S TAG OFF THE OTHER STORK",
+    "DIE TWEEGEVEG SE P1 / P2-ETIKETTE BLY WEG VAN DIE OORSLAAN-REËL, EN 'N OOIEVAAR SE ETIKET VAN DIE ANDER OOIEVAAR AF",
+    "ZNACZKI P1 / P2 W POJEDYNKU NIE NACHODZĄ NA LINIĘ POMIJANIA, A ZNACZEK BOCIANA NA DRUGIEGO BOCIANA",
+  ],
+  [
+    "THE MANAGER'S BUBBLE AT GAME OVER NO LONGER COVERS PLAYER 2, AND A TIE AT THE END NAMES YOU BOTH",
+    "DIE BESTUURDER SE BORRELTJIE BY SPEL VERBY BEDEK NIE MEER SPELER 2 NIE, EN 'N GELYKOP AAN DIE EINDE NOEM JULLE ALBEI",
+    "DYMEK KIEROWNIKA PO PRZEGRANEJ NIE ZASŁANIA JUŻ GRACZA 2, A REMIS NA KOŃCU WYMIENIA WAS OBU",
+  ],
   // (v2.2.1) BEHIND YOU
   ["BEHIND YOU", "AGTER JOU", "ZA TOBĄ"],
   [
@@ -24581,7 +24603,7 @@ function startFired() {
   G.fire = {
     t: 0,
     who,
-    lane: who[0].lane,
+    lane: Math.min(...who.map((p) => p.lane)), // (v2.2.2: the top-most fired bartender - by player 1 the bubble sat on player 2 a bar above)
     bx: PW + 60,
     bwalk: 0,
     items: [],
@@ -25506,19 +25528,21 @@ function bonusDuoHud(g, s, fD, sx, sy, py) {
   g.textAlign = "center";
   g.textBaseline = "middle";
   g.font = fD(13);
+  // (v2.2.2) WHERE THE CUPS REALLY ARE: on a phone held upright the cups are drawn through the fitted camera (withFit) -
+  //  these tags used the pub's own mapping and floated far above the cups there. fitCssX / fitCssY follow the cups
+  //  (and are the plain mapping where nothing is fitted). Two on one cup sit side by side by their measured widths
+  const pillY = fitCssY(424),
+    h = 22 * s;
   for (const id of [0, 1]) {
     const lk = b.lk[id],
       ci = lk ? lk.i : id ? b.sel2 : b.sel,
       oi = b.lk[1 - id] ? b.lk[1 - id].i : id ? b.sel : b.sel2,
-      wx =
-        (lk ? domePos(ci)[0] : ((id ? b.spotX2 : b.spotX) ?? domePos(ci)[0])) +
-        (oi === ci ? (id ? 24 : -24) : 0),
       txt = "P" + (id + 1) + (lk ? " ✔" : ""),
       pc = id ? "#5fb0ff" : "#ff5fa8",
-      w = g.measureText(txt).width + 16 * s,
-      h = 22 * s,
-      x = sx(wx),
-      y = sy(424);
+      w = g.measureText(T(txt)).width + 16 * s,
+      cx = fitCssX(lk ? domePos(ci)[0] : ((id ? b.spotX2 : b.spotX) ?? domePos(ci)[0])),
+      x = cx + (oi === ci ? (id ? 1 : -1) * (w / 2 + 3 * s) : 0),
+      y = pillY;
     g.beginPath();
     g.roundRect ? g.roundRect(x - w / 2, y - h / 2, w, h, h / 2) : g.rect(x - w / 2, y - h / 2, w, h);
     g.fillStyle = lk ? pc : "rgba(10,6,18,.85)";
@@ -25543,7 +25567,7 @@ function bonusDuoHud(g, s, fD, sx, sy, py) {
     g.lineWidth = 3 * s;
     g.strokeStyle = "rgba(8,4,16,.85)";
     g.fillStyle = "#5ff5c8";
-    const hy = py - 24 * s;
+    const hy = Math.max(py - 24 * s, pillY + h / 2 + 10 * s * TXT()); // (v2.2.2: never up on the tags)
     g.strokeText(how, cssW / 2, hy);
     g.fillText(how, cssW / 2, hy);
   }
@@ -56742,8 +56766,12 @@ function kidHud(g, s, t, fD, sx, sy) {
     // wherever they are, peeks (input.ts), as well as a tap on the old spot
     g.textAlign = "center";
     const pw = g.measureText(pt).width,
-      px = Math.max(sx(80), pw / 2 + 10 * s),
-      py = sy(470);
+      px = Math.max(fitCssX(80), pw / 2 + 10 * s), // (v2.2.2: where the cups really are - fitted on an upright phone)
+      py0 = fitCssY(470),
+      // (v2.2.2: with two spotlights the key line sits under the P1 / P2 tags - this line goes under it, not across it)
+      py = bonus.duo
+        ? Math.max(py0, Math.max(py0 - 24 * s, fitCssY(424) + 11 * s + 10 * s * TXT()) + 22 * s * TXT())
+        : py0;
     g.lineJoin = "round";
     g.lineWidth = 3 * s;
     g.strokeStyle = "rgba(8,4,16,.85)"; // (and a dark edge - yellow over the gold frame was hard to read)
@@ -56753,7 +56781,7 @@ function kidHud(g, s, t, fD, sx, sy) {
     // (v1.8.77) WHAT TO DO NOW: once the cups stop, nothing said to pick one - a new player waited for something to
     // happen. A line under the stage, the way your hands work
     if (bonus.duo)
-      bonusDuoHud(g, s, fD, sx, sy, py); // (v2.1.6: two spotlights - endgame.ts)
+      bonusDuoHud(g, s, fD, sx, sy, py0); // (v2.1.6: two spotlights - endgame.ts)
     else if (!G.demo) {
       const how = oneBtn()
         ? "WHERE'S THE ALIEN?  POUR WHEN IT'S LIT" // (v1.8.77: ONE-BUTTON - the spotlight walks by itself)
@@ -73425,11 +73453,19 @@ function funHud(g, s, t, fD, sx, sy) {
     if (M.gl)
       for (const gl of M.gl) {
         g.globalAlpha = gl.wrong || gl.crashed ? 0.45 : 1;
+        // (v2.2.2) the counter tags kept above the SKIP line (on a small screen they ran into it); a stork's tag goes
+        //  under it when the other stork is just below - over its head it sat on the other stork
+        const ot = M.gl.find((o) => o !== gl),
+          under = M.kind === "stork" && ot && Math.abs(gl.y - ot.y) < 90 && gl.y > ot.y,
+          tagY = Math.min(
+            fitCssY(M.kind === "stork" ? (under ? gl.y + 54 : gl.y - 62) : MINI_GY + 30),
+            cssH - (VERT ? 40 : 30) * s - 16 * s * TXT()
+          ); // (a stork's too - under one low down it reached the SKIP line)
         neon2(
           g,
           "P" + (gl.id + 1),
           fitCssX(gl.x),
-          fitCssY(M.kind === "stork" ? gl.y - 62 : MINI_GY + 30), // (v1.5.96: over a stork's head)
+          tagY, // (v1.5.96: over a stork's head)
           15 * s,
           gl.id ? "#5fb0ff" : "#ff5fa8"
         );
@@ -73627,8 +73663,8 @@ function funHud(g, s, t, fD, sx, sy) {
               g,
               "PLAYER " + (b.id + 1) + " HIT AN ASTEROID!",
               cssW / 2,
-              msgY + b.id * 34 * s,
-              (VERT ? 17 : 22) * s,
+              msgY + b.id * 24 * s,
+              (VERT ? 12 : 15) * s, // (v2.2.2: smaller - big, it covered the stars and asteroids the other stork was chasing)
               b.id ? "#5fb0ff" : "#ff5fa8"
             );
             g.globalAlpha = 1;
@@ -73646,14 +73682,21 @@ function funHud(g, s, t, fD, sx, sy) {
                 chili: "A CHILLI",
               }[gl.wrong] || "THE WRONG THING";
             g.globalAlpha = Math.min(1, gl.hurt * 2);
-            neon2(
-              g,
-              "PLAYER " + (gl.id + 1) + " IS OUT - " + wn + "!",
-              cssW / 2,
-              msgY + gl.id * 34 * s,
-              (VERT ? 17 : 22) * s,
-              gl.id ? "#5fb0ff" : "#ff5fa8"
-            );
+            // (v2.2.2: over that player's own glass and smaller - centred and big, it covered the other player's cherries)
+            {
+              const ot = "PLAYER " + (gl.id + 1) + " IS OUT - " + wn + "!",
+                fs = (VERT ? 12 : 15) * s;
+              g.font = Math.round(fs) + "px " + FD;
+              const hw = g.measureText(T(ot)).width / 2 + 8 * s;
+              neon2(
+                g,
+                ot,
+                Math.max(hw, Math.min(cssW - hw, fitCssX(gl.x))),
+                msgY + gl.id * 24 * s, // (a row each - the two glasses can stand close together)
+                fs,
+                gl.id ? "#5fb0ff" : "#ff5fa8"
+              );
+            }
             g.globalAlpha = 1;
           }
       if (M.kind === "cherry" && M.wrong) {
@@ -90051,7 +90094,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.2.1",
+const GAME_VERSION = "v2.2.2",
   GAME_DATE = "29.11.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -92157,7 +92200,9 @@ function drawEndingHud(g, s, fD, fB) {
       two = names.length === 2;
     const title = two
       ? G.versus
-        ? names[0] + " WINS " + (fin ? "THE UNIVERSE!" : "THE MILKY WAY!")
+        ? P1.score === P2.score
+          ? names.join(" & ") // (v2.2.2: a tie - not player 1 as the winner)
+          : names[0] + " WINS " + (fin ? "THE UNIVERSE!" : "THE MILKY WAY!")
         : names[0] + " & " + names[1]
       : names[0];
     const ta = fin ? Math.min(1, Math.max(0, (25.5 - et) * 2)) : Math.min(1, Math.max(0, (23.6 - et) * 2)); // (the title makes way for the credits)
@@ -98283,6 +98328,16 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.2.2",
+    title: "TWO ON SMALL SCREENS",
+    items: [
+      "FIND THE ALIEN WITH TWO ON A PHONE HELD UPRIGHT: THE P1 / P2 TAGS SIT RIGHT UNDER THE CUPS",
+      "IN THE CHERRY DUEL AND THE STORK RACE, 'OUT' AND 'ASTEROID' WORDS NO LONGER COVER THE OTHER PLAYER'S GAME",
+      "THE DUEL'S P1 / P2 TAGS STAY CLEAR OF THE SKIP LINE, AND A STORK'S TAG OFF THE OTHER STORK",
+      "THE MANAGER'S BUBBLE AT GAME OVER NO LONGER COVERS PLAYER 2, AND A TIE AT THE END NAMES YOU BOTH",
+    ],
+  },
   {
     ver: "v2.2.1",
     title: "BEHIND YOU",

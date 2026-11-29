@@ -2865,6 +2865,7 @@ const DICT_ROWS                             = [
   ["CRT TV", "OU TV", "TELEWIZOR CRT"],
   ["FLAT", "PLAT", "PŁASKI"],
   ["LIVES", "LEWENS", "ŻYCIA"],
+  ["TEAM LIVES", "SPAN SE LEWENS", "ŻYCIA DRUŻYNY"], // (v2.1.7: co-op shares them)
   ["OFF (PIXEL LOOKS ONLY)", "AF (NET PIXEL-VOORKOMS)", "WYŁ. (TYLKO WYGLĄD PIKSELOWY)"],
   ["SCANLINES", "SKANDERLYNE", "LINIE SKANOWANIA"],
   ["GRAPHICS:", "GRAFIKA:", "GRAFIKA:"],
@@ -8474,6 +8475,28 @@ const DICT_ROWS                             = [
     "DAILY CHALLENGE DONE!  +2 STARS",
     "DAAGLIKSE UITDAGING KLAAR!  +2 STERRE",
     "WYZWANIE DNIA UKOŃCZONE!  +2 GWIAZDKI",
+  ],
+  // (v2.1.7) TEAM PLAYERS
+  ["TEAM PLAYERS", "SPANSPELERS", "GRACZE DRUŻYNOWI"],
+  [
+    "WITH TWO PLAYERS, PERFECT, FULL!, TURBO! AND QUICK HANDS! SAY WHOSE THEY ARE - P1 OR P2",
+    "MET TWEE SPELERS SÊ PERFECT, FULL!, TURBO! EN QUICK HANDS! WIE S'N HULLE IS - P1 OF P2",
+    "PRZY DWÓCH GRACZACH PERFECT, FULL!, TURBO! I QUICK HANDS! MÓWIĄ, CZYJE SĄ - P1 CZY P2",
+  ],
+  [
+    "CO-OP SAYS TEAM LIVES - THE TWO OF YOU SHARE THEM",
+    "SAMESPEL SÊ SPAN SE LEWENS - JULLE TWEE DEEL HULLE",
+    "W KOOPERACJI WIDAĆ ŻYCIA DRUŻYNY - DZIELICIE JE WE DWOJE",
+  ],
+  [
+    "A NEW PAIR SEES WHO PRESSES WHAT AS THEIR FIRST STOP STARTS",
+    "'N NUWE PAAR SIEN WIE WAT DRUK AS HUL EERSTE STOP BEGIN",
+    "NOWA PARA WIDZI, KTO CO NACISKA, GDY ZACZYNA SIĘ PIERWSZY PRZYSTANEK",
+  ],
+  [
+    "ON A NARROW PHONE HELD UPRIGHT THE BARTENDER BY THE LAST BAR IS NO LONGER CUT OFF",
+    "OP 'N SMAL FOON REGOP GEHOU WORD DIE KROEGMAN BY DIE LAASTE KROEG NIE MEER AFGESNY NIE",
+    "NA WĄSKIM TELEFONIE TRZYMANYM PIONOWO BARMAN PRZY OSTATNIM BARZE NIE JEST JUŻ UCIĘTY",
   ],
   // (v2.1.6) CLEAR VIEW FOR TWO
   ["CLEAR VIEW FOR TWO", "HELDER UITSIG VIR TWEE", "CZYSTY WIDOK DLA DWOJGA"],
@@ -14686,6 +14709,14 @@ function resize() {
     // now its bars spread out sideways into the room there is - up to 1.7 times as wide - while the people and the
     // glasses keep their own shape
     TV.wx = clamp((W / TV.s / 500) * 0.8, 1, 1.7);
+    // (v2.1.7) ...AND ON A NARROW PHONE A LITTLE CLOSER TOGETHER: held upright, the four bars filled the width exactly, so
+    //  the bartender beside the last bar stood half off the right edge (and a customer at the first bar's near end
+    //  was cut at the left). Where the width is what limits the view, the bars come 10% closer (the people and glasses
+    //  keep their size), easing back to normal as the screen gets wider
+    {
+      const r = W / TV.s / 500;
+      if (r < 1.12) TV.wx = 0.9 + clamp((r - 1) / 0.12, 0, 1) * 0.1;
+    }
   }
   if (typeof layoutText === "function" && $("vLayout")) layoutText();
   dpr = gfx === "cpu" || (R && R.kind === "CPU") ? 1 : Math.min(2, window.devicePixelRatio || 1);
@@ -17349,6 +17380,15 @@ function startGame() {
   G.fromStart = fromLevel === 1; // (v1.8.59: a tour begun at the first stop - only that one earns GALACTIC CHAMPION, endgame.ts)
   G.callouts = [];
   startLevel();
+  // (v2.1.7) WHO PRESSES WHAT, WITH TWO: the coach keeps quiet with two players, so a new pair had nothing saying which
+  //  keys were whose. On the first stop of a two-player game (the first five such games) the little card with both
+  //  players' keys shows for a few seconds as the stop starts - before the first customers are near. Keyboard and
+  //  controllers in the wide view only (touch pads are labelled P1 / P2 already, and in the tall view it would sit
+  //  over the taps)
+  G.coopHowDue = false;
+  if (twoP() && !G.demo && lastDev !== "touch" && !document.body.classList.contains("touch2p")) {
+    if ((store.get("coopHow", 0) | 0) < 5) G.coopHowDue = true; // (counted when it really shows - update.ts)
+  }
   G.state = "play";
   funAfterStart();
   showPanels();
@@ -18926,6 +18966,15 @@ function update(dt) {
     return;
   }
   const demo = G.state === "menu";
+  // (v2.1.7: the two players' key card, once the first stop is really under way - see startGame)
+  // (once, on the first frame of play: in the tall view it's simply dropped - not shown later in the game, nor counted)
+  if (!demo && G.state === "play" && G.coopHowDue) {
+    G.coopHowDue = false;
+    if (!VERT) {
+      G.howT = 5.5;
+      store.set("coopHow", (store.get("coopHow", 0) | 0) + 1);
+    }
+  }
   if (!demo && G.howT > 0) G.howT -= dt;
   if (demo) {
     G.demoT = (G.demoT || 0) + dt;
@@ -19025,7 +19074,7 @@ function update(dt) {
           P.dashCD = 0.8;
           P.dashDir = d;
           sfx("turbo", P.x);
-          worldText("TURBO!", { lane: P.lane, x: P.x - 20 }, "#ffd040");
+          worldText("TURBO!", { lane: P.lane, x: P.x - 20 }, "#ffd040", undefined, P); // (v2.1.7: whose)
         }
         if (d < 0) P.tL = G.time;
         else P.tR = G.time;
@@ -19243,7 +19292,13 @@ function update(dt) {
           rings.push({ x: gx, y: gy, r: 44, life: 0.4, max: 0.4 });
           lightFx(gx, gy, 110, [0.45, 1, 0.6, 1], 0.45);
           if (!demo && !P.autoPour)
-            worldText(afBartender(P) ? "VOL!" : "FULL!", { lane: P.lane, x: TAPX - 40 }, "#7dff9a");
+            worldText(
+              afBartender(P) ? "VOL!" : "FULL!",
+              { lane: P.lane, x: TAPX - 40 },
+              "#7dff9a",
+              undefined,
+              P
+            ); // (v2.1.7: whose)
         } else if (
           P.fullT > 0.3 &&
           !P.autoPour &&
@@ -19251,7 +19306,13 @@ function update(dt) {
         ) {
           lightFx(gx, gy, 80, [1, 0.75, 0.25, 1], 0.3);
           if (!demo && Math.floor(P.fullT / 0.35) === 1)
-            worldText(afBartender(P) ? "LOS!" : "LET GO!", { lane: P.lane, x: TAPX - 40 }, "#ffc34d");
+            worldText(
+              afBartender(P) ? "LOS!" : "LET GO!",
+              { lane: P.lane, x: TAPX - 40 },
+              "#ffc34d",
+              undefined,
+              P
+            ); // (v2.1.7: whose)
         }
       }
       if (P.autoPour && P.pour >= POUR_TIME && P.fullT > 0.06) P.autoPour = false; // TAP mode: full, so off it goes
@@ -19309,7 +19370,9 @@ function update(dt) {
           worldText(
             (afBartender(P) ? "PERFEK" : "PERFECT") + (P.perfects >= 3 ? " x" + P.perfects + "!" : "!"),
             { lane: P.lane, x: TAPX - 60 },
-            "#ffe060"
+            "#ffe060",
+            undefined,
+            P // (v2.1.7: whose)
           );
           sfx("chime", TAPX);
         } else if (!perfect) P.perfects = 0;
@@ -23540,7 +23603,8 @@ function dragonFire(d, s, demo) {
     );
   }
 }
-function worldText(text, c, colr, note ) {
+// (v2.1.7: who - the player it's about; with two players a little P1 / P2 goes beside the word, in their colour)
+function worldText(text, c, colr, note , who ) {
   const near = G.callouts
     .filter((o) => o.world && o.lane === c.lane && Math.abs(o.wx - c.x) < 120 && o.life > o.max - 0.9)
     .reduce((n, o) => n + (o.note ? 1.7 : 1), 0); // (stack them, so they never sit on top of each other)
@@ -23553,6 +23617,7 @@ function worldText(text, c, colr, note ) {
     y: projL(c.lane, c.x + 20, LY(c.lane, c.x) - 140, VSIDE.c)[1] - near * 18,
     world: true,
     c: colr,
+    who: who ? who.id : undefined,
     life: note ? 1.7 : 1.3,
     max: note ? 1.7 : 1.3,
   });
@@ -85718,7 +85783,7 @@ function coachSlid(P0, demo) {
     // word, with the points you really got
     const got = addScore(200);
     SCORER = null;
-    worldText("QUICK HANDS! +" + got, { lane: P0.lane, x: TAPX - 70 }, "#5ff5c8");
+    worldText("QUICK HANDS! +" + got, { lane: P0.lane, x: TAPX - 70 }, "#5ff5c8", undefined, P0); // (v2.1.7: whose)
     sfx("chime", TAPX, 1);
     G.style = (G.style || 0) + 1;
   }
@@ -89759,7 +89824,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.1.6",
+const GAME_VERSION = "v2.1.7",
   GAME_DATE = "29.11.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -89805,6 +89870,9 @@ const TOUCHB = { at: -1e9, w: 0, h: 0, l: 0, r: 0, lx: 0, rx: 0, help: 0 };
 // used it every frame (the score, LIVES, the cross, the sign - and SHAKE FEVER's frame round the whole screen). Once the
 // game has had to lower its drawing quality (QUAL, automatic) to keep up, the HUD's glows are left off
 const GLOW = () => (QUAL >= 2 ? 1 : 0);
+// (v2.1.7) TEAM LIVES IN CO-OP: the two of you share one stock of lives, but it only said "LIVES 5" - a new team
+//  thought each had their own. It says so now (the layout measures this word, so the row makes room for it)
+const livesWord = () => (coopOn() ? "TEAM LIVES" : "LIVES");
 function touchTops() {
   const el = $("touch");
   if (!el || el.hidden) return null;
@@ -90155,7 +90223,7 @@ function drawHud(fps) {
     HUDB.right = HUDB.under ? cssW - 14 * s : (btnAt || cssW - 14 * s) - 12 * s;
     // (and the sign stays left of the "LIVES 3" - v1.4.80: measured, "ŻYCIA 9" and "LEWENS 9" are wider)
     g.font = fD(17);
-    const livesTxtW = G.versus ? 0 : g.measureText(T("LIVES") + " 99").width + 20 * s;
+    const livesTxtW = G.versus ? 0 : g.measureText(T(livesWord()) + " 99").width + 20 * s;
     g.font = fD(px);
     HUDB.lives = HUDB.under ? cssW : HUDB.right - (G.versus ? 10 * s : Math.max(120 * s, livesTxtW));
     // (v1.5.67) ...and with BIG or HUGE TEXT the score is that much wider, so the room it takes grows with it - the sign's
@@ -90175,7 +90243,7 @@ function drawHud(fps) {
     let livesW = 84 * s;
     if (drop && !G.versus) {
       g.font = fD(17);
-      livesW = Math.max(livesW, g.measureText(T("LIVES") + " 99").width + 34 * s);
+      livesW = Math.max(livesW, g.measureText(T(livesWord()) + " 99").width + 34 * s);
       g.font = fD(px);
     }
     // (v1.8.68: dropped to its own row, it starts after the holy water and crosses too - it ran over them from stop 2 on)
@@ -90780,7 +90848,7 @@ function drawHud(fps) {
       nL = G.versus ? 0 : Math.max(0, G.lives);
     if (!G.versus && inGame) {
       const ly = HUDB.under ? HUDB.b + 6 * s : pad + 2 * s,
-        txt = T("LIVES") + " " + (unl ? "\u221E" : String(nL));
+        txt = T(livesWord()) + " " + (unl ? "\u221E" : String(nL));
       g.textAlign = "right";
       g.textBaseline = "middle";
       g.font = fD(17);
@@ -91082,14 +91150,21 @@ function drawHud(fps) {
       const half =
           Math.max(g.measureText(c.text).width, c.note ? g.measureText(c.note).width * 0.7 : 0) / 2 + 6 * s,
         // (v1.4.79: allowing for the pop - a word popping in is a quarter wider and slipped off the edge for a moment)
-        cxw = clamp(sx(c.x), half * Math.max(1, pop), cssW - half * Math.max(1, pop)),
+        cxw = clamp(
+          sx(c.x),
+          half * Math.max(1, pop) + (c.who !== undefined && twoP() && !G.demo ? 24 * s : 0), // (v2.1.7: room for the P1 / P2 on its left)
+          cssW - half * Math.max(1, pop)
+        ),
         fh = 15 * s * big * Math.max(1, pop), // (as big as it is right now - a word popping in is a quarter bigger)
         topY = (liveHud ? HUD_TOP.low : 0) + fh;
       // (v1.4.78) ...and kept below the top of the HUD (a "thank you" over the far bar went off the top of the screen),
       // and never on top of another floating word: one that would land on an earlier one moves up beside it (or below,
       // if there's no room up there)
+      // (v2.1.7) WHOSE WORD: with two players PERFECT, FULL!, TURBO! and QUICK HANDS! looked the same for both - and could
+      //  float up by the other bartender. A small P1 or P2 in the player's colour goes before the word now
+      const tagW = c.who !== undefined && twoP() && !G.demo ? 22 * s : 0;
       const tall = fh + (c.note ? 13 * u : 0),
-        hw = half * Math.max(1, pop),
+        hw = half * Math.max(1, pop) + tagW / 2,
         want = Math.max(sy(c.y - rise), topY),
         free = (y) =>
           !WBOX.some(
@@ -91144,6 +91219,15 @@ function drawHud(fps) {
       g.strokeText(c.text, 0, 0);
       g.fillStyle = c.c;
       g.fillText(c.text, 0, 0);
+      if (tagW) {
+        const tx = -g.measureText(c.text).width / 2 - 13 * s,
+          f0 = g.font;
+        g.font = fD(11);
+        g.strokeText("P" + (c.who + 1), tx, 0);
+        g.fillStyle = c.who ? "#5fb0ff" : "#ff5fa8";
+        g.fillText("P" + (c.who + 1), tx, 0);
+        g.font = f0;
+      }
       if (c.note) {
         g.font = fB(10, 700);
         g.lineWidth = 3 * s;
@@ -97927,6 +98011,16 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.1.7",
+    title: "TEAM PLAYERS",
+    items: [
+      "WITH TWO PLAYERS, PERFECT, FULL!, TURBO! AND QUICK HANDS! SAY WHOSE THEY ARE - P1 OR P2",
+      "CO-OP SAYS TEAM LIVES - THE TWO OF YOU SHARE THEM",
+      "A NEW PAIR SEES WHO PRESSES WHAT AS THEIR FIRST STOP STARTS",
+      "ON A NARROW PHONE HELD UPRIGHT THE BARTENDER BY THE LAST BAR IS NO LONGER CUT OFF",
+    ],
+  },
   {
     ver: "v2.1.6",
     title: "CLEAR VIEW FOR TWO",

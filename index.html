@@ -8476,6 +8476,28 @@ const DICT_ROWS                             = [
     "DAAGLIKSE UITDAGING KLAAR!  +2 STERRE",
     "WYZWANIE DNIA UKOŃCZONE!  +2 GWIAZDKI",
   ],
+  // (v2.2.0) ONE EACH
+  ["ONE EACH", "EEN ELK", "PO JEDNYM"],
+  [
+    "TWINS SERVED TOGETHER MEANS ONE TWIN EACH - A PAIR SERVED BY ONE PLAYER ALONE PAYS LESS",
+    "TWEELINGE SAAM BEDIEN BETEKEN EEN TWEELING ELK - 'N PAAR DEUR EEN SPELER ALLEEN BEDIEN BETAAL MINDER",
+    "BLIŹNIAKI OBSŁUŻONE RAZEM TO PO JEDNYM NA GRACZA - PARA OBSŁUŻONA PRZEZ JEDNEGO GRACZA DAJE MNIEJ",
+  ],
+  [
+    "A FRIEND WHO DROPS IN MID-STOP GETS THE STOP'S TEAM GOAL STRAIGHT AWAY",
+    "'N VRIEND WAT HALFPAD INSPRING KRY DADELIK DIE STOP SE SPANDOEL",
+    "PRZYJACIEL, KTÓRY DOŁĄCZA W TRAKCIE PRZYSTANKU, OD RAZU DOSTAJE CEL DRUŻYNY",
+  ],
+  [
+    "WITH TWO PLAYERS, A POWER-UP SAYS WHO PICKED IT UP",
+    "MET TWEE SPELERS SÊ 'N KRAGBONUS WIE DIT OPGETEL HET",
+    "PRZY DWÓCH GRACZACH BONUS MÓWI, KTO GO PODNIÓSŁ",
+  ],
+  [
+    "ON A PHONE HELD UPRIGHT THE COMEDIAN'S JOKE NO LONGER COVERS THE STOP'S CHALLENGE",
+    "OP 'N FOON REGOP GEHOU BEDEK DIE KOMEDIANT SE GRAP NIE MEER DIE STOP SE UITDAGING NIE",
+    "NA TELEFONIE TRZYMANYM PIONOWO ŻART KOMIKA NIE ZASŁANIA JUŻ WYZWANIA PRZYSTANKU",
+  ],
   // (v2.1.9) MIND THE BARTENDERS
   ["MIND THE BARTENDERS", "PAS OP VIR DIE KROEGMANNE", "UWAGA NA BARMANÓW"],
   [
@@ -13934,6 +13956,18 @@ const DICT_PAT                             = [
     "TWEELINGE SAAM BEDIEN!  +$1 ELK",
     "BLIŹNIAKI OBSŁUŻONE RAZEM!  +$1 KAŻDY",
   ],
+  // (v2.2.0: the twins' call - one each)
+  [
+    /^TWINS ON BARS (\d+) AND (\d+)!  ONE EACH, TOGETHER$/,
+    "TWEELINGE BY TOONBANKE $1 EN $2!  EEN ELK, SAAM",
+    "BLIŹNIAKI PRZY LADACH $1 I $2!  PO JEDNYM, RAZEM",
+  ],
+  // (v2.2.0: a pair served by one player alone)
+  [
+    /^TWINS SERVED - BY PLAYER (\d) ALONE!  \+(\d+)$/,
+    "TWEELINGE BEDIEN - DEUR SPELER $1 ALLEEN!  +$2",
+    "BLIŹNIAKI OBSŁUŻONE - PRZEZ SAMEGO GRACZA $1!  +$2",
+  ],
   // (v1.5.84) co-op teamwork: the high five, team spirit, and the team report at the end of a stop
   [/^HIGH FIVE!  \+(\d+)$/, "HOË VYF!  +$1", "PIĄTKA!  +$1"],
   // (v1.6.11) the high-five chain, with and without the team goal's count
@@ -18761,7 +18795,8 @@ function updatePowers(dt, demo) {
       }
       // (v1.5.61) the power-up's name is translated before its "!" goes on - "DECAF! SO... TIRED..." has its own
       // "!" and dots inside, so the general "WORD!" pattern never caught it and it stayed in English
-      if (!demo) callout(T(P0.name) + "!", P0.c, 1.8);
+      // (v2.2.0: with two players, who picked it up - "P2 · MAGNET!"; the parts either side of " · " translate apart)
+      if (!demo) callout((twoP() ? "P" + (by.id + 1) + "  ·  " : "") + T(P0.name) + "!", P0.c, 1.8);
       sfx("power", u.x);
       buzz("power");
       sfx(u.type === "freeze" ? "freeze" : u.type === "shield" ? "shieldup" : "click", u.x);
@@ -23382,7 +23417,7 @@ function coopTwins(dt, demo) {
             (Math.min(cs[0].lane, cs[1].lane) + 1) +
             " AND " +
             (Math.max(cs[0].lane, cs[1].lane) + 1) +
-            "!  SERVE THEM TOGETHER",
+            "!  ONE EACH, TOGETHER", // (v2.2.0: it said SERVE THEM TOGETHER - one each is what counts now)
           "#ffd24d",
           2.4
         );
@@ -23398,6 +23433,22 @@ function coopTwinServed(c, s, demo) {
   c.twinServed = true;
   if (G.twin.served1 === undefined) {
     G.twin.served1 = G.time;
+    G.twin.by1 = s.owner || 0; // (v2.2.0: who served the first)
+    return;
+  }
+  // (v2.2.0) TOGETHER MEANS ONE EACH: one bartender could run between the two bars and serve both twins - and that was
+  //  TWINS SERVED TOGETHER, team goal and all. Now a pair served by one of you alone is a smaller TWINS SERVED (+250
+  //  for that one, a few coins), and only one twin each is the real thing
+  if ((s.owner || 0) === G.twin.by1) {
+    const p1 = PL[s.owner || 0];
+    SCORER = p1;
+    const got = addScore(250) || 250;
+    SCORER = null;
+    addCoins(2, "TWINS");
+    callout("TWINS SERVED - BY PLAYER " + (p1.id + 1) + " ALONE!  +" + got, "#ffc34d", 2.2);
+    sfx("chime", c.x, 2);
+    for (const t of G.twin.cs) t.twin = false;
+    G.twin = null;
     return;
   }
   // the second twin, in time
@@ -23454,6 +23505,23 @@ function joinP2() {
   p.lastServeT = -9;
   G.lives += 2; // (as a co-op game starts with two more)
   G.coopG = G.coopG || { served: [0, 0], caught: [0, 0], helps: [0, 0], crowns: [0, 0] };
+  // (v2.2.0) A TEAM GOAL STRAIGHT AWAY: a friend dropping in mid-stop got no team goal until the next stop - the stop's
+  //  goal is set now (as at a stop's start), keeping what player 1 has served so far
+  // (joined from the pause menu too; sized to what's left of the stop - none when only a few customers remain, and a
+  //  pair of twins, which needs time, becomes high fives)
+  if (!G.tg) {
+    const keep = P1.lvServed || 0,
+      left = (G.total || 0) - (G.served || 0);
+    coopLevelStart();
+    P1.lvServed = keep;
+    const g = G.tg;
+    if (g && left < 10) G.tg = null;
+    else if (g && g.kind === "each") g.n = clamp(Math.round(left * 0.3), 3, 30);
+    else if (g && g.kind === "twins") {
+      g.kind = "hifive";
+      g.n = clamp(Math.round(left / 12), 2, 6);
+    } else if (g) g.n = Math.min(g.n, clamp(Math.round(left / 12), 2, 6));
+  }
   G.score = P1.score + P2.score;
   if ((store.get("coopTips", 0) | 0) < 3) G.tipAt = 4; // (the team tips, for a new team)
   // (v2.1.8: and the card with both players' keys for a friend dropping in - the one most likely not to know them)
@@ -77017,6 +77085,20 @@ function specHud(g, s, sx, sy) {
     // (v2.0.3: on a phone held upright, below the stage's LIVE caption - the first line ran into it)
     const cap = STAGE_CAP.box;
     if (VERT && cap && performance.now() - cap.t < 500) y = Math.max(y, cap.y + cap.h / 2 + 12 * s);
+    // (v2.2.0) ...AND BELOW THE COMEDIAN'S JOKE: on a phone held upright the joke's bubble goes just under that caption
+    //  too, and it sat on "★ POP 3 BALLOONS" - while a joke is up and reaches this column, the lines go under it
+    {
+      const J = STAGE_CAP.joke;
+      if (VERT && J && performance.now() - J.t < 500) {
+        const ww = Math.max(
+          ...wins.map(
+            ([n, left]) =>
+              g.measureText(T(n) + "  " + (typeof left === "number" ? Math.ceil(left) : left)).width
+          )
+        );
+        if (J.x + J.hw > xr - ww - 8 * s) y = Math.max(y, J.y + J.h / 2 + 12 * s);
+      }
+    }
     for (const [n, left, colr] of wins) {
       const txt = T(n) + "  " + (typeof left === "number" ? Math.ceil(left) : left);
       // (v2.0.3: on a dark strip in the tall view - on a mirror stop the taps are up here, under the words)
@@ -89930,7 +90012,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.1.9",
+const GAME_VERSION = "v2.2.0",
   GAME_DATE = "29.11.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -98155,6 +98237,16 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.2.0",
+    title: "ONE EACH",
+    items: [
+      "TWINS SERVED TOGETHER MEANS ONE TWIN EACH - A PAIR SERVED BY ONE PLAYER ALONE PAYS LESS",
+      "A FRIEND WHO DROPS IN MID-STOP GETS THE STOP'S TEAM GOAL STRAIGHT AWAY",
+      "WITH TWO PLAYERS, A POWER-UP SAYS WHO PICKED IT UP",
+      "ON A PHONE HELD UPRIGHT THE COMEDIAN'S JOKE NO LONGER COVERS THE STOP'S CHALLENGE",
+    ],
+  },
   {
     ver: "v2.1.9",
     title: "MIND THE BARTENDERS",

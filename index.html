@@ -8476,6 +8476,23 @@ const DICT_ROWS                             = [
     "DAAGLIKSE UITDAGING KLAAR!  +2 STERRE",
     "WYZWANIE DNIA UKOŃCZONE!  +2 GWIAZDKI",
   ],
+  // (v2.2.10) EYES ON THE SKY
+  ["EYES ON THE SKY", "OË OP DIE LUG", "OCZY NA NIEBO"],
+  [
+    "BOGDAN'S DELIVERY: A SMALL RED ARROW AT THE EDGE WARNS OF AN ASTEROID ABOUT TO FLY IN - AT ITS HEIGHT",
+    "BOGDAN SE AFLEWERING: 'N KLEIN ROOI PYLTJIE AAN DIE RAND WAARSKU VIR 'N ASTEROÏDE WAT NET-NET INVLIEG - OP SY HOOGTE",
+    "DOSTAWA BOGDANA: MAŁA CZERWONA STRZAŁKA PRZY KRAWĘDZI OSTRZEGA PRZED ASTEROIDĄ, KTÓRA ZARAZ WLECI - NA JEJ WYSOKOŚCI",
+  ],
+  [
+    "MOST USEFUL ON A PHONE HELD UPRIGHT, WHERE THE SKY IS NARROW",
+    "VERAL NUTTIG OP 'N FOON WAT REGOP GEHOU WORD, WAAR DIE LUG SMAL IS",
+    "NAJBARDZIEJ PRZYDATNE NA TELEFONIE TRZYMANYM PIONOWO, GDZIE NIEBO JEST WĄSKIE",
+  ],
+  [
+    "ON A SMALL SCREEN THE MINI-GAME'S PLAYER 1 / VS / PLAYER 2 ROW NO LONGER RUNS TOGETHER",
+    "OP 'N KLEIN SKERM LOOP DIE MINISPELETJIE SE SPELER 1 / TEEN / SPELER 2-RY NIE MEER INMEKAAR NIE",
+    "NA MAŁYM EKRANIE RZĄD GRACZ 1 / VS / GRACZ 2 W MINIGRZE JUŻ SIĘ NIE ZLEWA",
+  ],
   // (v2.2.9) A PAD EACH
   ["A PAD EACH", "'N BLOKKIE ELK", "KAŻDEMU SWÓJ PAD"],
   [
@@ -73917,9 +73934,18 @@ function funHud(g, s, t, fD, sx, sy) {
       if (M.gl) {
         const hy = cssH * 0.13,
           off = Math.min(cssW * 0.22, 130 * s);
-        neon2(g, "PLAYER 1", cssW / 2 - off, hy, 16 * s, "#ff5fa8");
-        neon2(g, M.team || (M.kind === "stork" && coopOn()) ? "&" : "VS", cssW / 2, hy, 16 * s, "#fff3e2"); // (v1.5.97: a team, not a duel) (v2.2.8: the co-op storks too)
-        neon2(g, "PLAYER 2", cssW / 2 + off, hy, 16 * s, "#5fb0ff");
+        // (v2.2.9) THE ROW KEPT CLEAR OF THE CORNER BUTTONS AS ONE: on a phone held sideways "PLAYER 2" reached the
+        //  buttons and neon2 slid it left - onto the VS. Now the whole row moves left together when it has to
+        g.font = Math.round(16 * s) + "px " + FD;
+        topBtns();
+        const lw = g.measureText(T("PLAYER 2")).width + 16 * s * 0.4,
+          cx0 =
+            NEON_TB.l > 0 && hy - 16 * s * 0.6 < NEON_TB.b
+              ? Math.min(cssW / 2, NEON_TB.l - 12 - off - lw / 2)
+              : cssW / 2;
+        neon2(g, "PLAYER 1", cx0 - off, hy, 16 * s, "#ff5fa8");
+        neon2(g, M.team || (M.kind === "stork" && coopOn()) ? "&" : "VS", cx0, hy, 16 * s, "#fff3e2"); // (v1.5.97: a team, not a duel) (v2.2.8: the co-op storks too)
+        neon2(g, "PLAYER 2", cx0 + off, hy, 16 * s, "#5fb0ff");
       } else if (twoP())
         neon2(
           g,
@@ -74067,6 +74093,38 @@ function funHud(g, s, t, fD, sx, sy) {
           ? g.roundRect(cssW / 2 - bw / 2, ty - 3 * s, bw * f, 6 * s, 3 * s)
           : g.rect(cssW / 2 - bw / 2, ty - 3 * s, bw * f, 6 * s);
         g.fill();
+      }
+      // (v2.2.10) ASTEROID AHEAD: a rock that hasn't come into view yet shows a small red arrow at the right edge, at its
+      //  height, for the last second and a half before it does - on a phone held upright the sky is narrow and rocks
+      //  came in with little warning
+      if (M.kind === "stork" && M.phase === "go") {
+        const edge = cssW - 4 * s;
+        for (const it of M.items) {
+          if (it.kind !== "rock" || it.dead) continue;
+          const ex = fitCssX(it.x - it.r);
+          if (ex <= edge) continue;
+          const wx = (edge - fitCssX(0)) / ((fitCssX(100) - fitCssX(0)) / 100), // (the world x of the right edge)
+            tIn = (it.x - it.r - wx) / Math.max(1, -it.vx); // (seconds until it shows)
+          // (v2.2.10 review: only where rocks really spend a while out of sight - on a wide screen the edge is at about
+          //  960 and they come in at 1000, and the arrow just blinked red for a few frames on every one)
+          if (tIn > 1.5 || wx > 940) continue;
+          const ay = fitCssY(it.y),
+            a = clamp(1 - tIn / 1.5, 0.25, 1),
+            ax = cssW - 10 * s,
+            r = (8 + 4 * Math.min(1, it.r / 34)) * s;
+          g.globalAlpha = a;
+          g.fillStyle = "#ff5a4a";
+          g.strokeStyle = "rgba(20,6,10,.85)";
+          g.lineWidth = 2 * s;
+          g.beginPath();
+          g.moveTo(ax - r * 1.6, ay);
+          g.lineTo(ax, ay - r);
+          g.lineTo(ax, ay + r);
+          g.closePath();
+          g.stroke();
+          g.fill();
+          g.globalAlpha = 1;
+        }
       }
       // (v1.4.94) and the "+1"s floating up from the catches
       for (const p of M.pops || []) {
@@ -90552,7 +90610,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.2.9",
+const GAME_VERSION = "v2.2.10",
   GAME_DATE = "30.11.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -98789,6 +98847,15 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.2.10",
+    title: "EYES ON THE SKY",
+    items: [
+      "BOGDAN'S DELIVERY: A SMALL RED ARROW AT THE EDGE WARNS OF AN ASTEROID ABOUT TO FLY IN - AT ITS HEIGHT",
+      "MOST USEFUL ON A PHONE HELD UPRIGHT, WHERE THE SKY IS NARROW",
+      "ON A SMALL SCREEN THE MINI-GAME'S PLAYER 1 / VS / PLAYER 2 ROW NO LONGER RUNS TOGETHER",
+    ],
+  },
   {
     ver: "v2.2.9",
     title: "A PAD EACH",

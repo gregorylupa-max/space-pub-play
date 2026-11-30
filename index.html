@@ -8476,6 +8476,51 @@ const DICT_ROWS                             = [
     "DAAGLIKSE UITDAGING KLAAR!  +2 STERRE",
     "WYZWANIE DNIA UKOŃCZONE!  +2 GWIAZDKI",
   ],
+  // (v2.2.7) A CLEAN GLASS
+  ["A CLEAN GLASS", "'N SKOON GLAS", "CZYSTA SZKLANKA"],
+  ["A CLEAN GLASS!", "'N SKOON GLAS!", "CZYSTA SZKLANKA!"],
+  [
+    "CHERRY DUEL IN CO-OP: A WRONG CATCH PUTS YOUR GLASS OUT FOR 3.5 SECONDS, THEN IT COMES BACK CLEAN",
+    "KERSIE-TWEEGEVEG IN SPAN-SPEL: 'N VERKEERDE VANG SIT JOU GLAS VIR 3,5 SEKONDES UIT, DAN KOM DIT SKOON TERUG",
+    "WIŚNIOWY POJEDYNEK W KOOPERACJI: ZŁY CHWYT WYŁĄCZA TWOJĄ SZKLANKĘ NA 3,5 SEKUNDY, POTEM WRACA CZYSTA",
+  ],
+  [
+    "YOUR CHERRIES STILL COUNT WHEN IT DOES - IN VERSUS, OUT IS STILL OUT",
+    "JOU KERSIES TEL STEEDS WANNEER DIT GEBEUR - IN TEEN-SPEL IS UIT STEEDS UIT",
+    "TWOJE WIŚNIE NADAL SIĘ LICZĄ - W TRYBIE NA WYNIK ODPADNIĘCIE TO WCIĄŻ KONIEC",
+  ],
+  [
+    "HELPING HAND REACHES FURTHER: STAND NEAR YOUR KNOCKED-DOWN PARTNER ON THE NEXT BAR TO PULL THEM UP",
+    "HELPENDE HAND REIK VERDER: STAAN NABY JOU NEERGESLANE MAAT OP DIE VOLGENDE TOONBANK OM HULLE OP TE TREK",
+    "POMOCNA DŁOŃ SIĘGA DALEJ: STAŃ BLISKO POWALONEGO PARTNERA NA SĄSIEDNIEJ LADZIE, BY GO PODNIEŚĆ",
+  ],
+  [
+    "Two glasses: pink is player 1, blue is player 2. Catch ONLY the cherries - the most cherries wins! Catch anything else and your glass is out for a few seconds.",
+    "Twee glase: pienk is speler 1, blou is speler 2. Vang NET die kersies - die meeste kersies wen! Vang enigiets anders en jou glas is vir 'n paar sekondes uit.",
+    "Dwie szklanki: różowa to gracz 1, niebieska to gracz 2. Łap TYLKO wiśnie - kto złapie więcej, wygrywa! Złap coś innego, a twoja szklanka odpada na kilka sekund.",
+  ],
+  // (v2.2.6) FRIENDLY STARS
+  ["FRIENDLY STARS", "VRIENDELIKE STERRE", "PRZYJAZNE GWIAZDY"],
+  [
+    "BOGDAN'S DELIVERY: A STAR THAT PASSES CLOSE DRIFTS IN TO THE STORK - MORE GENTLY ON NORMAL, MORE ON EASY AND KID MODE",
+    "BOGDAN SE AFLEWERING: 'N STER WAT NABY VERBYGAAN, DRYF NA DIE OOIEVAAR TOE - SAGGIES OP NORMAAL, MEER OP MAKLIK EN KINDERMODUS",
+    "DOSTAWA BOGDANA: GWIAZDKA, KTÓRA PRZELATUJE BLISKO, SAMA PODPŁYWA DO BOCIANA - LEKKO NA NORMALNYM, MOCNIEJ NA ŁATWYM I W TRYBIE DZIECIĘCYM",
+  ],
+  [
+    "MORE STARS AND FEWER ASTEROIDS IN THE SKY ON EASY AND IN KID MODE",
+    "MEER STERRE EN MINDER ASTEROÏDES IN DIE LUG OP MAKLIK EN IN KINDERMODUS",
+    "WIĘCEJ GWIAZDEK I MNIEJ ASTEROID NA NIEBIE NA ŁATWYM I W TRYBIE DZIECIĘCYM",
+  ],
+  [
+    "FIND THE ALIEN IN CO-OP: WHEN ONE OF YOU FINDS IT, YOU BOTH GET THE FULL POINTS",
+    "VIND DIE RUIMTEWESE IN SPAN-SPEL: AS EEN VAN JULLE DIT VIND, KRY JULLE ALBEI DIE VOLLE PUNTE",
+    "ZNAJDŹ KOSMITĘ W KOOPERACJI: GDY JEDNO Z WAS GO ZNAJDZIE, OBOJE DOSTAJECIE PEŁNE PUNKTY",
+  ],
+  [
+    "A PLAYER WHO DROPS IN MID-STOP BRINGS THE TEAM'S SECOND FREE SAVE, AND A BLOCKED MOVE TICKS JUST ONCE",
+    "'N SPELER WAT MIDDEL IN 'N STOP INSPRING, BRING DIE SPAN SE TWEEDE GRATIS REDDING, EN 'N GEBLOKTE SKUIF TIK NET EENKEER",
+    "GRACZ, KTÓRY DOŁĄCZA W TRAKCIE PRZYSTANKU, PRZYNOSI DRUŻYNIE DRUGI DARMOWY RATUNEK, A ZABLOKOWANY RUCH TYKA TYLKO RAZ",
+  ],
   // (v2.2.5) EASIER TOGETHER
   ["EASIER TOGETHER", "MAKLIKER SAAM", "ŁATWIEJ RAZEM"],
   [
@@ -19254,7 +19299,9 @@ function update(dt) {
         to = (P.lane + (inp.up ? -1 : 1) + LANES) % LANES;
       if (o && o.alive !== false && o.lane === to) {
         inp.up = inp.down = false;
-        sfx("tick", P.x);
+        // (v2.2.6 review: one tick, not one every repeat while the key is held against them)
+        if (G.time - (P.blockT ?? -9) > 0.5) sfx("tick", P.x);
+        P.blockT = G.time;
       }
     }
     if (!demo && (pourMode === "tap" || oneBtn())) {
@@ -23642,6 +23689,9 @@ function joinP2() {
   if (!canJoin()) return false;
   G.players = 2;
   G.versus = false;
+  // (v2.2.6 review) a player joining mid-stop: if the one alone has used the stop's free save, the team's second one
+  //  is still to come (two a stop in co-op - coach.ts freeSave)
+  if (G.freeSaveN === 1) G.freeSaved = false;
   playMode = 1; // (PLAY AGAIN after this game: the two of you again)
   $("vPlayers").textContent = MODES[playMode]; // (and the menu says so)
   const p = P2;
@@ -23841,7 +23891,8 @@ function coopHelp(demo) {
     if (!mate || !mate.alive || (mate.slipT || 0) > 0 || (mate.stunT || 0) > 0) continue;
     // (v1.8.32: from the bar next door - two bartenders can never stand on the same bar (changing bars hops over your
     //  partner), so the HELPING HAND, its award and the GOOD MATES trophy could never happen at all)
-    if (Math.abs(mate.lane - p.lane) > 1 || Math.abs(mate.x - p.x) > 56) continue;
+    // (v2.2.7: the reach 90 px, was 56 - side by side by the taps, on the next bar, it was rare to be that close)
+    if (Math.abs(mate.lane - p.lane) > 1 || Math.abs(mate.x - p.x) > 90) continue;
     p.slipT = p.stunT = 0;
     SCORER = mate;
     const got = addScore(100) || 100; // (the points really given - the difficulty and SHAKE FEVER change them)
@@ -25694,6 +25745,7 @@ function bonusDuoHud(g, s, fD, sx, sy, py) {
 // (v1.5.88) TWO PICKS IN CO-OP: the bonus round had one pick, and its points always went to player 1 - player 2 never got
 // anything from it. With two players, PLAYER 1 picks a cup, then PLAYER 2 picks another; both are lifted. Whoever finds
 // the alien gets the points, and the partner half of them - a guess you make together
+// (v2.2.6: the partner gets the full points now - see revealDome)
 function pickDome(i) {
   const b = bonus;
   if (!b || b.phase !== "pick") return;
@@ -25729,6 +25781,7 @@ function revealDome() {
   b.t = 2.6;
   // (v2.1.6) TWO SPOTLIGHTS: whoever found it wins the points - when both did, the one who chose first. In co-op the
   //  partner still gets half, as before (a find for the team); in versus the winner takes it all
+  //  (v2.2.6: in co-op the partner gets the full points now)
   if (b.duo && b.lk && b.lk[0] && b.lk[1]) {
     const fs = [0, 1].filter((id) => b.lk[id].i === b.alien);
     b.result = fs.length > 0;
@@ -25740,7 +25793,7 @@ function revealDome() {
       const got = addScore(pts) || pts;
       if (coopOn()) {
         SCORER = PL[1 - w];
-        addScore(Math.round(pts / 2));
+        addScore(pts); // (v2.2.6: a find for the team - the partner gets the full points too, not half)
       }
       SCORER = null;
       callout(
@@ -25763,13 +25816,13 @@ function revealDome() {
   b.result = i === b.alien || b.sel1 === b.alien;
   b.revT = 0;
   if (b.result && b.sel1 !== undefined) {
-    // (v1.5.88: co-op - the finder gets the points, the partner half)
+    // (v1.5.88: co-op - the finder gets the points, the partner half) (v2.2.6: the full points too)
     const pts = 3000 + 500 * G.level,
       finder = b.sel1 === b.alien ? 0 : 1;
     SCORER = PL[finder];
     const got = addScore(pts) || pts;
     SCORER = PL[finder ? 0 : 1];
-    addScore(Math.round(pts / 2));
+    addScore(pts); // (v2.2.6: the full points for the partner too - a find for the team)
     SCORER = null;
     callout("PLAYER " + (finder + 1) + " FOUND IT!  +" + got, finder ? "#5fb0ff" : "#ff5fa8", 2.2);
     sfx("tip");
@@ -70900,6 +70953,9 @@ const STORK_RACE_HELP =
   "Two storks: pink is player 1, blue is player 2. Up and down to fly - the most stars wins! Each feather shield takes one bump; the second asteroid ends that delivery.";
 const STORK_COOP_HELP =
   "Two storks: pink is player 1, blue is player 2. Up and down to fly and collect the stars together! A feather shield takes one bump, and a crashed stork flies back in.";
+// (v2.2.7: in co-op a glass that's out comes back - see miniDuelStep)
+const DUEL_COOP_HELP =
+  "Two glasses: pink is player 1, blue is player 2. Catch ONLY the cherries - the most cherries wins! Catch anything else and your glass is out for a few seconds.";
 const DUEL_HELP =
   "Two glasses: pink is player 1, blue is player 2. Catch ONLY the cherries - the most cherries wins! Catch anything else and your glass is out.";
 const MINI_HELP = {
@@ -71120,6 +71176,20 @@ function miniInp(inp) {
 //  back in 3 seconds later - the team's stars keep coming. Versus stays a race: out is out
 const storkNear = (it, x, y) =>
   Math.hypot(it.x - x, it.y - y) < (it.kind === "star" ? it.r + 26 : it.r * 0.8 + 16);
+// (v2.2.6) FRIENDLY STARS: a star passing close to a flying stork drifts in to it (within 110 px, faster in KID MODE
+//  and on EASY) - a near miss of a star was the commonest disappointment - and there are more stars among the rocks
+//  on the gentler settings (KID MODE about 6 in 10 things are stars, EASY a little over half)
+function storkPull(it, x, y, dt, on) {
+  if (!on || it.dead || it.kind !== "star") return;
+  const dx = x - it.x,
+    dy = y - it.y,
+    d = Math.hypot(dx, dy);
+  if (d > 110 || d < 1) return;
+  const v = (DF().kid ? 230 : DF().easy ? 170 : 120) * dt;
+  it.x += (dx / d) * Math.min(v, d);
+  it.y += (dy / d) * Math.min(v, d);
+}
+const storkStarK = (k) => (DF().kid ? k + 0.17 : DF().easy ? k + 0.07 : k);
 // a stork (the one-player mini-game, or one of the race's two) bumping a rock: true when the shield took it
 function storkBump(M, b, it, bx) {
   if (!(b.shield > 0)) return false;
@@ -71235,11 +71305,12 @@ function funMiniUpdate(dt) {
     M.spawn -= dt;
     if (M.spawn <= 0 && M.endIn === undefined) {
       M.spawn = rnd(0.45, 0.8);
-      M.items.push(storkItem(M, Math.random() < 0.45)); // (v1.8.38: storkItem)
+      M.items.push(storkItem(M, Math.random() < storkStarK(0.45))); // (v1.8.38: storkItem) (v2.2.6: storkStarK)
     }
     for (const it of M.items) {
       it.x += it.vx * dt;
       it.rot += dt;
+      storkPull(it, storkX(), M.y, dt, !M.crashed); // (v2.2.6: stars drift in)
       // (v2.2.4: storkNear - a fairer hit zone; no hit while blinking from a shield bump)
       if (!it.dead && !M.crashed && storkNear(it, storkX(), M.y) && !(it.kind === "rock" && M.hurt > 0)) {
         if (it.kind === "star") {
@@ -71462,12 +71533,18 @@ function storkDuelStep(M, dt, inp0) {
   M.spawn -= dt;
   if (M.spawn <= 0 && M.endIn === undefined) {
     M.spawn = rnd(0.4, 0.7); // (a little busier: there are two of you)
-    M.items.push(storkItem(M, Math.random() < 0.5)); // (v1.8.38: storkItem)
+    M.items.push(storkItem(M, Math.random() < storkStarK(0.5))); // (v1.8.38: storkItem) (v2.2.6: storkStarK)
   }
   for (const it of M.items) {
     it.x += it.vx * dt;
     it.rot += dt;
     if (it.dead) continue;
+    // (v2.2.6: stars drift in - to the nearer stork that's still flying)
+    {
+      const up = M.gl.filter((o) => !o.crashed),
+        nb = up.sort((p, q) => Math.abs(p.y - it.y) - Math.abs(q.y - it.y))[0];
+      if (nb) storkPull(it, nb.x, nb.y, dt, true);
+    }
     for (const b of M.gl) {
       // (v2.2.4: storkNear - a fairer hit zone; a blinking stork can't be hit by a rock)
       if (b.crashed || !storkNear(it, b.x, b.y) || (it.kind === "rock" && b.hurt > 1.6)) continue;
@@ -71487,7 +71564,8 @@ function storkDuelStep(M, dt, inp0) {
         G.shake = 10;
         M.fx.push({ kind: "boom", x: it.x, y: it.y, t: 0, r: it.r, bx: b.x, by: b.y });
         if (coopOn()) b.backT = 3; // (v2.2.4: a team game - back in 3 s)
-        if (M.gl.every((o) => o.crashed)) M.endIn = 1.8; // (both down: the delivery is over)
+        // (v2.2.7 review: not in co-op - both storks fly back in there, as both glasses come back in the duel)
+        if (!coopOn() && M.gl.every((o) => o.crashed)) M.endIn = 1.8; // (both down: the delivery is over)
       }
       break;
     }
@@ -71506,6 +71584,17 @@ function miniDuelStep(M, dt, inp0) {
     }
     gl.x = clamp(gl.x, lo, hi);
     gl.hurt = Math.max(0, gl.hurt - dt);
+    // (v2.2.7) A CLEAN GLASS IN CO-OP: a wrong catch put that glass out for the rest of the duel - in a team game it
+    //  comes back 3.5 seconds later, emptied (its cherries still count), and plays on. Versus stays out
+    if (gl.wrong && gl.backT !== undefined && (gl.backT -= dt) <= 0 && M.endIn === undefined) {
+      for (const o of M.items) if (o.inG && o.g === gl.id) o.dead = true;
+      if (gl.pile) gl.pile = gl.pile.filter((q) => !q.bad); // (v2.2.7 review: the wrong thing had settled into the pile by now)
+      gl.wrong = null;
+      gl.backT = undefined;
+      gl.hurt = 0;
+      miniPop(M, gl.x, MINI_GY - 150, "A CLEAN GLASS!");
+      sfx("chime", gl.x, 2);
+    }
     if (gl.splash && (gl.splash.t -= dt) <= 0) gl.splash = null;
     if (gl.pop && (gl.pop.t -= dt) <= 0) gl.pop = null;
   }
@@ -71602,10 +71691,12 @@ function miniDuelStep(M, dt, inp0) {
           it.vy = 150;
           gl.wrong = it.kind;
           gl.hurt = 2.4;
+          if (coopOn()) gl.backT = 3.5; // (v2.2.7: a team game - back in 3.5 s, see above)
           G.shake = Math.max(G.shake || 0, 5);
           sfx("bonk");
           sfx("aww");
-          if (M.gl.every((o) => o.wrong)) M.endIn = 2.2; // (both out: the round is over)
+          // (v2.2.7 review: not in co-op - both glasses come back there)
+          if (!coopOn() && M.gl.every((o) => o.wrong)) M.endIn = 2.2; // (both out: the round is over)
         } else {
           it.vy = 190;
           gl.pop = { x: it.x, t: 0.4, c: ING.cherry };
@@ -73738,7 +73829,9 @@ function funHud(g, s, t, fD, sx, sy) {
                 : STORK_RACE_HELP
               : M.team
                 ? TEAM_MIX_HELP
-                : DUEL_HELP
+                : coopOn()
+                  ? DUEL_COOP_HELP // (v2.2.7)
+                  : DUEL_HELP
             : MINI_HELP[M.kind]
         ),
         cssW * (VERT ? 0.86 : 0.56)
@@ -90320,7 +90413,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.2.5",
+const GAME_VERSION = "v2.2.7",
   GAME_DATE = "30.11.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -98554,6 +98647,25 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.2.7",
+    title: "A CLEAN GLASS",
+    items: [
+      "CHERRY DUEL IN CO-OP: A WRONG CATCH PUTS YOUR GLASS OUT FOR 3.5 SECONDS, THEN IT COMES BACK CLEAN",
+      "YOUR CHERRIES STILL COUNT WHEN IT DOES - IN VERSUS, OUT IS STILL OUT",
+      "HELPING HAND REACHES FURTHER: STAND NEAR YOUR KNOCKED-DOWN PARTNER ON THE NEXT BAR TO PULL THEM UP",
+    ],
+  },
+  {
+    ver: "v2.2.6",
+    title: "FRIENDLY STARS",
+    items: [
+      "BOGDAN'S DELIVERY: A STAR THAT PASSES CLOSE DRIFTS IN TO THE STORK - MORE GENTLY ON NORMAL, MORE ON EASY AND KID MODE",
+      "MORE STARS AND FEWER ASTEROIDS IN THE SKY ON EASY AND IN KID MODE",
+      "FIND THE ALIEN IN CO-OP: WHEN ONE OF YOU FINDS IT, YOU BOTH GET THE FULL POINTS",
+      "A PLAYER WHO DROPS IN MID-STOP BRINGS THE TEAM'S SECOND FREE SAVE, AND A BLOCKED MOVE TICKS JUST ONCE",
+    ],
+  },
   {
     ver: "v2.2.5",
     title: "EASIER TOGETHER",

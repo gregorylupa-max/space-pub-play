@@ -8478,6 +8478,18 @@ const DICT_ROWS                             = [
     "DAAGLIKSE UITDAGING KLAAR!  +2 STERRE",
     "WYZWANIE DNIA UKOŃCZONE!  +2 GWIAZDKI",
   ],
+  // (v2.2.12) ROOM AT THE TOP
+  ["ROOM AT THE TOP", "PLEK BO-AAN", "MIEJSCE NA GÓRZE"],
+  [
+    "TWO PLAYERS ON A PHONE HELD UPRIGHT: THE STOP'S NAME UNDER THE CORNER BUTTONS NO LONGER RUNS OVER THE TEAM SCORE",
+    "TWEE SPELERS OP 'N FOON WAT REGOP GEHOU WORD: DIE STOP SE NAAM ONDER DIE HOEKKNOPPIES LOOP NIE MEER OOR DIE SPAN SE TELLING NIE",
+    "DWÓCH GRACZY NA TELEFONIE TRZYMANYM PIONOWO: NAZWA PRZYSTANKU POD PRZYCISKAMI W ROGU NIE NACHODZI JUŻ NA WYNIK DRUŻYNY",
+  ],
+  [
+    "MOST SEEN IN FIND THE ALIEN, WHERE ITS LONG TITLE STARTED ON TOP OF THE HI SCORE (WHEN THERE IS ROOM)",
+    "MEESTAL GESIEN IN VIND DIE RUIMTEWESE, WAAR DIE LANG TITEL BO-OP DIE HOOGSTE TELLING BEGIN HET (AS DAAR PLEK IS)",
+    "NAJCZĘŚCIEJ W ZNAJDŹ KOSMITĘ, GDZIE DŁUGI TYTUŁ ZACZYNAŁ SIĘ NA NAJLEPSZYM WYNIKU (GDY JEST MIEJSCE)",
+  ],
   // (v2.2.11) QUIET BUTTONS
   ["QUIET BUTTONS", "STIL KNOPPIES", "CICHE PRZYCISKI"],
   [
@@ -90640,7 +90652,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.2.11",
+const GAME_VERSION = "v2.2.12",
   GAME_DATE = "30.11.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -91063,10 +91075,20 @@ function drawHud(fps) {
       g.font = fD(px);
     }
     // (v1.8.68: dropped to its own row, it starts after the holy water and crosses too - it ran over them from stop 2 on)
-    const dropL = Math.max(
-      scoreW,
-      G.level >= 2 && G.state !== "bonus" && HUDB.holyR ? HUDB.holyR + 8 * s : 0
-    ); // (not in the bonus round - no holy row there)
+    // (v2.2.12) AND WITH TWO PLAYERS, AFTER THE TEAM LINE: the dropped row is level with "TEAM 000000   HI 000000" under
+    //  the two scores - on a phone held upright "BONUS · FIND THE ALIEN" started on top of its HI score
+    //  (v2.2.12 review: only when the name still comes out at 9 px or more there - on a small phone, with Polish or
+    //  HUGE text, the gap after the TEAM line is tiny and the name shrank to nothing; then it keeps the old place)
+    const dropL0 = Math.max(
+        scoreW,
+        G.level >= 2 && G.state !== "bonus" && HUDB.holyR ? HUDB.holyR + 8 * s : 0
+      ), // (not in the bonus round - no holy row there)
+      teamL = twoP() && !G.versus ? 14 * s + coopW() + 8 * s : 0,
+      dropL =
+        teamL > dropL0 &&
+        px * s * TXT() * Math.min(1, (cssW - teamL - livesW - 16 * s) / g.measureText(name).width) >= 9
+          ? teamL
+          : dropL0;
     signX = drop
       ? (dropL + cssW - (G.versus ? 0 : livesW)) / 2
       : btnL
@@ -91090,7 +91112,7 @@ function drawHud(fps) {
             : Math.max(140, 2 * Math.min(signX - 160 * s, HUDB.lives - signX)), // (v1.4.78: a little more room for the score)
       wd = g.measureText(name).width;
     HUDB.room = room;
-    if (wd > room) px *= room / wd;
+    if (wd > room) px *= Math.max(1, room) / wd; // (v2.2.12 review: never below zero - "-13px" left the font at full size)
     g.font = fD(px);
     // (v1.4.79) and never off the edge of the screen - in Time Attack, with the corner buttons hidden, the sign followed
     // the zoomed camera and a long venue name ran off the left side of a phone
@@ -98892,6 +98914,14 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.2.12",
+    title: "ROOM AT THE TOP",
+    items: [
+      "TWO PLAYERS ON A PHONE HELD UPRIGHT: THE STOP'S NAME UNDER THE CORNER BUTTONS NO LONGER RUNS OVER THE TEAM SCORE",
+      "MOST SEEN IN FIND THE ALIEN, WHERE ITS LONG TITLE STARTED ON TOP OF THE HI SCORE (WHEN THERE IS ROOM)",
+    ],
+  },
   {
     ver: "v2.2.11",
     title: "QUIET BUTTONS",

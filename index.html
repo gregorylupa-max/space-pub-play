@@ -363,6 +363,8 @@ body.touch2p #touch .tp { display: grid; grid-template-columns: repeat(3, 60px);
 body.touch2p #touch .tp button { width: 60px; height: 60px; border-radius: 16px; font-size: 20px; }
 body.touch2p #touch .tp button.pour { font-size: 13px; font-weight: 700; }
 body.touch2p #touch .tp button.holy { width: 60px; height: 60px; font-size: 11px; flex-direction: column; }
+/* (v2.2.11) pad buttons with no job right now are dimmed: HOLY in the mini-games and at stop 1, HOLY and the down arrow in the cups round */
+body.touch2p.tpMini #touch .tp button.holy, body.touch2p.tpCups #touch .tp button.holy, body.touch2p.tpCups #touch .tp button.d { opacity: 0.25; filter: grayscale(1); }
 #touch .tp1 button { border-color: rgba(255, 95, 168, .85); }
 #touch .tp2 button { border-color: rgba(95, 176, 255, .85); }
 #touch .tp .who { position: absolute; top: -18px; left: 0; font: 700 12px var(--disp, sans-serif); color: #ff5fa8; }
@@ -8475,6 +8477,28 @@ const DICT_ROWS                             = [
     "DAILY CHALLENGE DONE!  +2 STARS",
     "DAAGLIKSE UITDAGING KLAAR!  +2 STERRE",
     "WYZWANIE DNIA UKOŃCZONE!  +2 GWIAZDKI",
+  ],
+  // (v2.2.11) QUIET BUTTONS
+  ["QUIET BUTTONS", "STIL KNOPPIES", "CICHE PRZYCISKI"],
+  [
+    "TWO PLAYERS ON ONE TOUCH SCREEN: PAD BUTTONS THAT DO NOTHING RIGHT NOW ARE DIMMED",
+    "TWEE SPELERS OP EEN RAAKSKERM: KNOPPIES OP DIE BLOK WAT NOU NIKS DOEN NIE, IS DOWWER",
+    "DWÓCH GRACZY NA JEDNYM EKRANIE DOTYKOWYM: PRZYCISKI, KTÓRE TERAZ NIC NIE ROBIĄ, SĄ PRZYGASZONE",
+  ],
+  [
+    "HOLY IS DIMMED IN THE MINI-GAMES AND AT THE FIRST STOP, BEFORE THERE IS ANY HOLY WATER",
+    "HOLY IS DOWWER IN DIE MINI-SPELETJIES EN BY DIE EERSTE STOP, VOOR DAAR ENIGE HEILIGE WATER IS",
+    "HOLY JEST PRZYGASZONY W MINIGRACH I NA PIERWSZYM PRZYSTANKU, ZANIM POJAWI SIĘ WODA ŚWIĘCONA",
+  ],
+  [
+    "IN FIND THE ALIEN, HOLY AND THE DOWN ARROW ARE DIMMED - MOVE, PEEK AND POUR ARE ALL YOU NEED",
+    "IN VIND DIE RUIMTEWESE IS HOLY EN DIE AF-PYLTJIE DOWWER - SKUIF, LOER EN SKINK IS AL WAT JY NODIG HET",
+    "W ZNAJDŹ KOSMITĘ HOLY I STRZAŁKA W DÓŁ SĄ PRZYGASZONE - RUCH, ZERKNIĘCIE I NALEWANIE TO WSZYSTKO, CZEGO TRZEBA",
+  ],
+  [
+    "AND ON A PHONE HELD UPRIGHT, THE TWO-PLAYER CUPS ROUND SHOWS ITS PAD AND PEEK LINES AGAIN",
+    "EN OP 'N FOON WAT REGOP GEHOU WORD, WYS DIE KOPPIE-RONDTE VIR TWEE SPELERS WEER SY BLOK- EN LOERREËLS",
+    "A NA TELEFONIE TRZYMANYM PIONOWO RUNDA Z KUBKAMI DLA DWÓCH GRACZY ZNÓW POKAZUJE LINIJKI O PADZIE I ZERKANIU",
   ],
   // (v2.2.10) EYES ON THE SKY
   ["EYES ON THE SKY", "OË OP DIE LUG", "OCZY NA NIEBO"],
@@ -25823,13 +25847,16 @@ function bonusDuoHud(g, s, fD, sx, sy, py) {
           : "P1: A D, THEN SPACE  ·  P2: ← →, THEN ENTER";
     g.font = fD(15);
     const tw = g.measureText(how).width;
-    const room = tb ? tb.rx - tb.lx - 16 - 20 * s : cssW - 20 * s; // (v2.2.9 review: between the pads when they show)
+    const hy = Math.max(py - 24 * s, pillY + h / 2 + 10 * s * TXT()); // (v2.2.2: never up on the tags)
+    // (v2.2.9 review: between the pads when they show)
+    // (v2.2.11: only when the line is down among them - on a phone held upright it is well above the pads, and the
+    //  narrow gap between them shrank it to nothing)
+    const room = tb && hy + 10 * s > Math.min(tb.l, tb.r) ? tb.rx - tb.lx - 16 - 20 * s : cssW - 20 * s;
     if (tw > room) g.font = fD((15 * room) / tw);
     g.lineJoin = "round";
     g.lineWidth = 3 * s;
     g.strokeStyle = "rgba(8,4,16,.85)";
     g.fillStyle = "#5ff5c8";
-    const hy = Math.max(py - 24 * s, pillY + h / 2 + 10 * s * TXT()); // (v2.2.2: never up on the tags)
     g.strokeText(how, cssW / 2, hy);
     g.fillText(how, cssW / 2, hy);
   }
@@ -57067,21 +57094,24 @@ function kidHud(g, s, t, fD, sx, sy) {
     // ("MAGNIFYING GLASS - PEEK: TAP HERE") was off the left edge. Now it slides in to fit - and a tap on the words,
     // wherever they are, peeks (input.ts), as well as a tap on the old spot
     g.textAlign = "center";
+    const py0 = fitCssY(470),
+      // (v2.2.2: with two spotlights the key line sits under the P1 / P2 tags - this line goes under it, not across it)
+      py = bonus.duo
+        ? Math.max(py0, Math.max(py0 - 24 * s, fitCssY(424) + 11 * s + 10 * s * TXT()) + 22 * s * TXT())
+        : py0;
     // (v2.2.9 review: with the pads showing, small enough to fit between them - in Polish it ran under them)
+    // (v2.2.11) ONLY WHEN IT IS DOWN AMONG THE PADS: on a phone held upright the line sits well above the pads, and
+    //  squeezed into the narrow gap between them it shrank to a few pixels - the peek line was simply gone there
     if (bonus.duo && touchWanted()) {
       const tb = touchTops(),
-        room = tb ? tb.rx - tb.lx - 16 - 20 * s : cssW - 20 * s, // (16 px more: the font size is rounded)
+        low = !!tb && py + 10 * s > Math.min(tb.l, tb.r),
+        room = low ? tb.rx - tb.lx - 16 - 20 * s : cssW - 20 * s, // (16 px more: the font size is rounded)
         w0 = g.measureText(pt).width;
       if (w0 > room) g.font = fD((12 * room) / w0);
     }
     const pw = g.measureText(pt).width,
       // (v2.2.9: with the two pads showing, in the middle between them - at the left it ran under player 1's pad)
-      px = bonus.duo && touchWanted() ? cssW / 2 : Math.max(fitCssX(80), pw / 2 + 10 * s), // (v2.2.2: where the cups really are - fitted on an upright phone)
-      py0 = fitCssY(470),
-      // (v2.2.2: with two spotlights the key line sits under the P1 / P2 tags - this line goes under it, not across it)
-      py = bonus.duo
-        ? Math.max(py0, Math.max(py0 - 24 * s, fitCssY(424) + 11 * s + 10 * s * TXT()) + 22 * s * TXT())
-        : py0;
+      px = bonus.duo && touchWanted() ? cssW / 2 : Math.max(fitCssX(80), pw / 2 + 10 * s); // (v2.2.2: where the cups really are - fitted on an upright phone)
     g.lineJoin = "round";
     g.lineWidth = 3 * s;
     g.strokeStyle = "rgba(8,4,16,.85)"; // (and a dark edge - yellow over the gold frame was hard to read)
@@ -90610,7 +90640,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.2.10",
+const GAME_VERSION = "v2.2.11",
   GAME_DATE = "30.11.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -97443,6 +97473,20 @@ const touchWanted = () =>
     (twoP() && !G.demo && G.state === "mini") ||
     // (v2.2.9: and in the two-spotlight cups round - each player steers, peeks and picks on their own pad)
     (twoP() && !G.demo && G.state === "bonus" && !!bonus && !!bonus.duo && bonus.phase === "pick"));
+// (v2.2.11) THE PAD BUTTONS THAT DO NOTHING HERE ARE DIMMED: in the mini-games HOLY does nothing, and in the cups round
+// HOLY and ▼ do nothing either - they lit up when pressed, and players kept trying them (head.html tpMini/tpCups rules)
+// (and HOLY at stop 1, where the holy bottles aren't shown yet - the one-player HOLY button is hidden there). Called
+// every frame from frameWork: showPanels isn't run when a mini-game or the cups round starts or ends, so the classes
+// went stale (a pause in the cups round left ▼ dimmed for the next stop)
+function padIdle() {
+  const on = twoP() && !G.demo,
+    st = G.state === "paused" ? G.prev : G.state,
+    b = document.body.classList,
+    mi = on && (st === "mini" || G.level < 2),
+    cu = on && st === "bonus";
+  if (b.contains("tpMini") !== mi) b.toggle("tpMini", mi);
+  if (b.contains("tpCups") !== cu) b.toggle("tpCups", cu);
+}
 function showPanels() {
   $("menu").hidden = G.state !== "menu" || ATTRACT.on || JB.open || CS.open || SB.open || WD.open || fpAny();
   $("shop").hidden = !FP.shop;
@@ -97470,6 +97514,7 @@ function showPanels() {
   $("over").hidden = G.state !== "over";
   $("touch").hidden = !touchWanted(); // (v1.6.8: see touchWanted)
   document.body.classList.toggle("touch2p", twoP() && !G.demo); // (v1.6.8: a pad for each player - head.html)
+  padIdle(); // (v2.2.11: the dimmed pad buttons - also every frame, main.ts frameWork)
   $("tHoly").hidden = G.level < 2;
   $("tFlav").hidden = !COMFORT.flav;
   $("tCross").hidden = G.level < 2;
@@ -98847,6 +98892,16 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.2.11",
+    title: "QUIET BUTTONS",
+    items: [
+      "TWO PLAYERS ON ONE TOUCH SCREEN: PAD BUTTONS THAT DO NOTHING RIGHT NOW ARE DIMMED",
+      "HOLY IS DIMMED IN THE MINI-GAMES AND AT THE FIRST STOP, BEFORE THERE IS ANY HOLY WATER",
+      "IN FIND THE ALIEN, HOLY AND THE DOWN ARROW ARE DIMMED - MOVE, PEEK AND POUR ARE ALL YOU NEED",
+      "AND ON A PHONE HELD UPRIGHT, THE TWO-PLAYER CUPS ROUND SHOWS ITS PAD AND PEEK LINES AGAIN",
+    ],
+  },
   {
     ver: "v2.2.10",
     title: "EYES ON THE SKY",
@@ -102921,6 +102976,7 @@ function frameWork(ts) {
     const tw = touchWanted(),
       te = $("touch");
     if (te && te.hidden === tw) te.hidden = !tw;
+    padIdle(); // (v2.2.11: the dimmed pad buttons follow the game too - menus.ts)
     // (v1.8.68) THE PAUSE BUTTON FOLLOWS THE GAME TOO: it was only set when the panels were redrawn - a game begins on
     // the arrival screen (no pause there), so from v1.8.46 on the button never came back once the stop began, and a
     // phone had no way to pause

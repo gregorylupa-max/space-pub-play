@@ -8476,6 +8476,54 @@ const DICT_ROWS                             = [
     "DAAGLIKSE UITDAGING KLAAR!  +2 STERRE",
     "WYZWANIE DNIA UKOŃCZONE!  +2 GWIAZDKI",
   ],
+  // (v2.2.9) A PAD EACH
+  ["A PAD EACH", "'N BLOKKIE ELK", "KAŻDEMU SWÓJ PAD"],
+  [
+    "FIND THE ALIEN, TWO ON ONE TOUCH SCREEN: EACH PLAYER MOVES THEIR OWN SPOTLIGHT, PEEKS AND PICKS ON THEIR OWN PAD",
+    "VIND DIE RUIMTEWESE, TWEE OP EEN RAAKSKERM: ELKE SPELER SKUIF SY EIE KOLLIG, LOER EN KIES OP SY EIE BLOKKIE",
+    "ZNAJDŹ KOSMITĘ, DWOJE NA JEDNYM EKRANIE DOTYKOWYM: KAŻDY GRACZ PRZESUWA SWÓJ REFLEKTOR, ZERKA I WYBIERA NA SWOIM PADZIE",
+  ],
+  [
+    "A TAP ON A CUP NO LONGER COUNTS AS PLAYER 1'S CHOICE WHEN TWO ARE PLAYING ON TOUCH",
+    "'N TIK OP 'N KOPPIE TEL NIE MEER AS SPELER 1 SE KEUSE WANNEER TWEE OP 'N RAAKSKERM SPEEL NIE",
+    "DOTKNIĘCIE KUBKA NIE LICZY SIĘ JUŻ JAKO WYBÓR GRACZA 1, GDY DWOJE GRA NA EKRANIE DOTYKOWYM",
+  ],
+  [
+    "ON A PHONE HELD SIDEWAYS THE STORKS - AND THE STARS AND ASTEROIDS - STAY ABOVE THE TWO PLAYERS' PADS",
+    "OP 'N FOON WAT DWARS GEHOU WORD, BLY DIE OOIEVAARS - EN DIE STERRE EN ASTEROÏDES - BO DIE TWEE SPELERS SE BLOKKIES",
+    "NA TELEFONIE TRZYMANYM POZIOMO BOCIANY - ORAZ GWIAZDKI I ASTEROIDY - ZOSTAJĄ NAD PADAMI OBOJGA GRACZY",
+  ],
+  [
+    "YOUR PAD: ◀ ▶ MOVE, ▲ PEEK, POUR PICKS",
+    "JOU BLOKKIE: ◀ ▶ SKUIF, ▲ LOER, GIET KIES",
+    "TWÓJ PAD: ◀ ▶ RUCH, ▲ ZERKNIJ, NALEWAJ WYBIERA",
+  ],
+  ["▲ ON YOUR PAD", "▲ OP JOU BLOKKIE", "▲ NA TWOIM PADZIE"],
+  // (v2.2.8) STORK TEAM
+  ["STORK TEAM", "OOIEVAARSPAN", "DRUŻYNA BOCIANÓW"],
+  [
+    "IN CO-OP THE STORK FLIGHT IS A TEAM GAME: STORK TEAM, NO WINNER - TEAMWORK!",
+    "IN SPAN-SPEL IS DIE OOIEVAARVLUG 'N SPANSPEL: OOIEVAARSPAN, GEEN WENNER - SPANWERK!",
+    "W KOOPERACJI LOT BOCIANÓW TO GRA DRUŻYNOWA: DRUŻYNA BOCIANÓW, BEZ ZWYCIĘZCY - PRACA ZESPOŁOWA!",
+  ],
+  [
+    "IN THE STORK RACE A STAR REACHING BOTH STORKS GOES TO THE NEARER ONE - PLAYER 1 USED TO GET EVERY TIE",
+    "IN DIE OOIEVAARWEDLOOP GAAN 'N STER WAT ALBEI OOIEVAARS BEREIK NA DIE NAASTE EEN - SPELER 1 HET ELKE GELYKOPSPEL GEKRY",
+    "W WYŚCIGU BOCIANÓW GWIAZDKA, KTÓRA DOCIERA DO OBU, TRAFIA DO BLIŻSZEGO - KAŻDY REMIS DOSTAWAŁ GRACZ 1",
+  ],
+  [
+    "FIND THE ALIEN: THE CUPS NEVER SHUFFLE FASTER THAN AT THE EARLY STOPS, AND TWO PLAYERS FACE AT MOST 12 SWAPS",
+    "VIND DIE RUIMTEWESE: DIE KOPPIES SKOMMEL NOOIT VINNIGER AS BY DIE VROEË STOPS NIE, EN TWEE SPELERS KRY HOOGSTENS 12 OMRUILINGS",
+    "ZNAJDŹ KOSMITĘ: KUBKI NIGDY NIE TASUJĄ SIĘ SZYBCIEJ NIŻ NA PIERWSZYCH PRZYSTANKACH, A DWOJE GRACZY MA NAJWYŻEJ 12 ZAMIAN",
+  ],
+  [
+    "THE TWO-PLAYER MINI-GAME CARDS SAY WHOSE KEYS ARE WHOSE",
+    "DIE TWEESPELER-MINISPELETJIE-KAARTE SÊ WIE SE SLEUTELS WIE S'N IS",
+    "KARTY MINIGIER DLA DWOJGA MÓWIĄ, CZYJE KLAWISZE SĄ CZYJE",
+  ],
+  ["EACH ON YOUR OWN CONTROLLER", "ELKEEN OP JOU EIE BEHEERDER", "KAŻDY NA SWOIM KONTROLERZE"],
+  ["P1: W S  ·  P2: ↑ ↓", "P1: W S  ·  P2: ↑ ↓", "P1: W S  ·  P2: ↑ ↓"],
+  ["P1: A D  ·  P2: ◀ ▶", "P1: A D  ·  P2: ◀ ▶", "P1: A D  ·  P2: ◀ ▶"],
   // (v2.2.7) A CLEAN GLASS
   ["A CLEAN GLASS", "'N SKOON GLAS", "CZYSTA SZKLANKA"],
   ["A CLEAN GLASS!", "'N SKOON GLAS!", "CZYSTA SZKLANKA!"],
@@ -18535,6 +18583,18 @@ for (const n of [1, 2]) {
         e.preventDefault();
         audio();
         setDev("touch");
+        // (v2.2.9) THE CUPS ROUND ON TWO PADS: each player moves their own spotlight (◀ ▶), peeks under it (▲) and
+        //  picks it (POUR) - on one touch screen player 2 had no way to steer, and a tap on a cup always counted
+        //  as player 1's first
+        if (G.state === "bonus" && bonus && bonus.duo && bonus.phase === "pick") {
+          const id = n - 1;
+          if (k === "left") bonusStepP(id, -1);
+          else if (k === "right") bonusStepP(id, 1);
+          else if (k === "up") bonusPeek(id);
+          else if (k === "pour") pickDomeP(id, id ? bonus.sel2 : bonus.sel);
+          el.classList.add("on");
+          return;
+        }
         held[k] = true;
         if (k !== "pour") edge()[k] = true;
         else held.pourTap = true; // (v1.8.35: a quick tap on a two-player pad's POUR is kept until read, too)
@@ -18660,6 +18720,14 @@ function bindPointer(canvas) {
           e.clientX - hr.left <= pk[0] + pk[2] &&
           e.clientY - hr.top >= pk[1] &&
           e.clientY - hr.top <= pk[1] + pk[3]; // (v1.5.42: on the words themselves, wherever they are - kids.ts)
+      // (v2.2.9: with the two players' pads up, a touch on the picture chooses for nobody - the pads do it)
+      if (
+        e.pointerType === "touch" &&
+        bonus.duo &&
+        document.body.classList.contains("touch2p") &&
+        touchWanted()
+      )
+        return;
       if (onPeek || (Math.abs(wx - 80) < 70 && wy > 420)) {
         bonusPeek();
         return;
@@ -25409,11 +25477,13 @@ function startBonus() {
   // speeds up gently - a few more swaps and a touch quicker each time, never as frantic as before
   const first = Math.max(0, G.level - 1), // (rounds since the first, after level 1)
     duo0 = twoP() && !G.demo && !oneBtn() && active().length === 2, // (v2.2.5 review: as b.duo below - one-button has one spotlight) // (v2.2.4: two at the table - see dur)
-    count = Math.min(18, 8 + Math.floor(first / 3)) - (duo0 ? 2 : 0), // (v1.5.10: one more swap every third stop - it was every stop)
+    // (v2.2.8: with two players at most 12 swaps - 16 at the last stops was a lot to follow for a pair)
+    count = Math.min(duo0 ? 12 : 18, 8 + Math.floor(first / 3) - (duo0 ? 2 : 0)), // (v1.5.10: one more swap every third stop - it was every stop)
     // (v1.5.3) 10% FASTER from the very first round - the same gentle climb after it (every swap takes 1/1.1 the time)
     // (v1.5.4) and another 20% faster on top of that: every swap takes 1 / (1.1 x 1.2) of the old time - the same climb
     dur =
-      (Math.max(0.17, 0.24 - first * 0.0018) / 1.32) * // (v1.5.10: the swaps quicken less than half as fast as before)
+      // (v2.2.8: they stop quickening at 0.20 s a swap - 0.17 at the far stops was a blur on a phone's small cups)
+      (Math.max(0.2, 0.24 - first * 0.0018) / 1.32) * // (v1.5.10: the swaps quicken less than half as fast as before)
       (COMFORT.calm || kidOn() ? 1.4 : 1) * // (v1.8.33: gentler in calm mode and kid mode - up to 18 swaps of 0.13 s)
       // (v2.2.4) A LITTLE EASIER TO FOLLOW, AS THE OWNER ASKED: every swap 15% slower - and with two players at the
       //  table 35% slower and two swaps fewer (two pairs of eyes on one alien, and each has their own spotlight to steer)
@@ -25700,8 +25770,11 @@ function bonusDuoHud(g, s, fD, sx, sy, py) {
   // (v2.2.2) WHERE THE CUPS REALLY ARE: on a phone held upright the cups are drawn through the fitted camera (withFit) -
   //  these tags used the pub's own mapping and floated far above the cups there. fitCssX / fitCssY follow the cups
   //  (and are the plain mapping where nothing is fitted). Two on one cup sit side by side by their measured widths
-  const pillY = fitCssY(424),
-    h = 22 * s;
+  // (v2.2.9 review) ABOVE THE CUPS WHEN THE PADS ARE IN THE WAY: on a small phone held sideways the two players'
+  //  pads came up over the outer cups' tags - then the tags go over the cups' tops instead
+  const tb = touchWanted() ? touchTops() : null,
+    h = 22 * s,
+    pillY = tb && Math.min(tb.l, tb.r) < fitCssY(424) + h ? fitCssY(262) : fitCssY(424);
   for (const id of [0, 1]) {
     const lk = b.lk[id],
       ci = lk ? lk.i : id ? b.sel2 : b.sel,
@@ -25727,11 +25800,14 @@ function bonusDuoHud(g, s, fD, sx, sy, py) {
       lastDev === "pad"
         ? "EACH ON YOUR OWN CONTROLLER: D-PAD, THEN A"
         : lastDev === "touch" || coarse
-          ? "TAP A CUP - PLAYER 1 FIRST, THEN PLAYER 2"
+          ? touchWanted()
+            ? "YOUR PAD: ◀ ▶ MOVE, ▲ PEEK, POUR PICKS" // (v2.2.9: each on their own pad - input.ts)
+            : "TAP A CUP - PLAYER 1 FIRST, THEN PLAYER 2"
           : "P1: A D, THEN SPACE  ·  P2: ← →, THEN ENTER";
     g.font = fD(15);
     const tw = g.measureText(how).width;
-    if (tw > cssW - 20 * s) g.font = fD((15 * (cssW - 20 * s)) / tw);
+    const room = tb ? tb.rx - tb.lx - 16 - 20 * s : cssW - 20 * s; // (v2.2.9 review: between the pads when they show)
+    if (tw > room) g.font = fD((15 * room) / tw);
     g.lineJoin = "round";
     g.lineWidth = 3 * s;
     g.strokeStyle = "rgba(8,4,16,.85)";
@@ -56958,7 +57034,9 @@ function kidHud(g, s, t, fD, sx, sy) {
           (lastDev === "pad"
             ? "D-PAD UP"
             : lastDev === "touch" || coarse
-              ? "TAP HERE"
+              ? bonus.duo && touchWanted()
+                ? "▲ ON YOUR PAD" // (v2.2.9: each their own - input.ts)
+                : "TAP HERE"
               : bonus.duo
                 ? "P1: W  ·  P2: ↑" // (v2.2.4: a peek each - see bonusPeek)
                 : "↑ OR E") +
@@ -56972,8 +57050,16 @@ function kidHud(g, s, t, fD, sx, sy) {
     // ("MAGNIFYING GLASS - PEEK: TAP HERE") was off the left edge. Now it slides in to fit - and a tap on the words,
     // wherever they are, peeks (input.ts), as well as a tap on the old spot
     g.textAlign = "center";
+    // (v2.2.9 review: with the pads showing, small enough to fit between them - in Polish it ran under them)
+    if (bonus.duo && touchWanted()) {
+      const tb = touchTops(),
+        room = tb ? tb.rx - tb.lx - 16 - 20 * s : cssW - 20 * s, // (16 px more: the font size is rounded)
+        w0 = g.measureText(pt).width;
+      if (w0 > room) g.font = fD((12 * room) / w0);
+    }
     const pw = g.measureText(pt).width,
-      px = Math.max(fitCssX(80), pw / 2 + 10 * s), // (v2.2.2: where the cups really are - fitted on an upright phone)
+      // (v2.2.9: with the two pads showing, in the middle between them - at the left it ran under player 1's pad)
+      px = bonus.duo && touchWanted() ? cssW / 2 : Math.max(fitCssX(80), pw / 2 + 10 * s), // (v2.2.2: where the cups really are - fitted on an upright phone)
       py0 = fitCssY(470),
       // (v2.2.2: with two spotlights the key line sits under the P1 / P2 tags - this line goes under it, not across it)
       py = bonus.duo
@@ -71203,14 +71289,27 @@ function storkBump(M, b, it, bx) {
   miniPop(M, bx, b.y - 70, "SHIELD GONE!"); // (over its head, not across it)
   return true;
 }
+// (v2.2.9) THE STORKS STAY ABOVE THE TOUCH PADS: on a phone held sideways, two players' pads cover the bottom of the
+//  sky - a stork low down flew under player 1's buttons and low rocks came in under player 2's. With the pads showing,
+//  the lowest a stork flies (and a star or rock comes in) is kept 45 px above the higher of the pads' tops
+function storkHi() {
+  const tb = typeof touchTops === "function" ? touchTops() : null;
+  if (!tb) return 480;
+  const top = Math.min(tb.l, tb.r),
+    a = fitCssY(0),
+    k = (fitCssY(100) - a) / 100;
+  if (!(k > 0) || top >= cssH) return 480;
+  return clamp((top - a) / k - 45, 260, 480);
+}
 // (v1.8.38) WHAT FLIES AT THE STORK: a star or a rock coming in from the right. A new rock keeps at least 120 pixels
 // above or below the last one - two rocks (of different speeds) could arrive together a little apart in height and
 // pinch the stork between them with no way through. And on a tall screen, where they come into view later (at about
 // 810 instead of 960), everything flies 15% slower so you get the same warning
 function storkItem(M, star) {
   const lastRock = [...M.items].reverse().find((q) => q.kind === "rock" && !q.dead);
-  let y = rnd(60, 480);
-  if (!star && lastRock) for (let k = 0; k < 8 && Math.abs(y - lastRock.y) < 120; k++) y = rnd(60, 480);
+  const hi = storkHi(); // (v2.2.9: above the touch pads)
+  let y = rnd(60, hi);
+  if (!star && lastRock) for (let k = 0; k < 8 && Math.abs(y - lastRock.y) < 120; k++) y = rnd(60, hi);
   return {
     kind: star ? "star" : "rock",
     x: 1000,
@@ -71264,7 +71363,9 @@ function funMiniUpdate(dt) {
       // (v1.5.95) the duel's result: both glasses' cherries count for the coins
       const [a, b] = M.gl;
       if (!M.team) M.score = a.score + b.score; // (the team mixer counts its shakes as it goes)
-      M.duelWin = M.team ? -2 : a.score > b.score ? 0 : b.score > a.score ? 1 : -1;
+      // (v2.2.8: the co-op stork flight is a team's too, as its help card says - no winner, TEAMWORK!)
+      M.duelWin =
+        M.team || (M.kind === "stork" && coopOn()) ? -2 : a.score > b.score ? 0 : b.score > a.score ? 1 : -1;
       if (M.duelWin >= 0) fStat("duelWins"); // (v1.6.5: the DUEL CHAMPION trophy - whichever of you won)
       M.reward = Math.max(3, M.kind === "stork" ? M.score * 2 : M.kind === "mixer" ? M.score * 4 : M.score); // (v1.5.96: a star is worth two, as alone) (v1.5.97: a shake four)
       addCoins(M.reward);
@@ -71300,7 +71401,7 @@ function funMiniUpdate(dt) {
       M.spin = (M.spin || 0) + dt * 9;
     } else M.vy += ((up ? -1 : 0) + (dn ? 1 : 0)) * 1400 * dt; // (after a crash he tumbles down)
     M.vy *= Math.exp(-dt * (M.crashed ? 0.5 : 4));
-    M.y = clamp(M.y + M.vy * dt, 60, M.crashed ? 620 : 480);
+    M.y = clamp(M.y + M.vy * dt, 60, M.crashed ? 620 : storkHi()); // (v2.2.9: storkHi)
     M.fx = (M.fx || []).filter((f) => (f.t += dt) < 0.9);
     M.spawn -= dt;
     if (M.spawn <= 0 && M.endIn === undefined) {
@@ -71514,7 +71615,7 @@ function storkDuelStep(M, dt, inp0) {
       b.spin += dt * 9;
     } else b.vy += ((up ? -1 : 0) + (dn ? 1 : 0)) * 1400 * dt;
     b.vy *= Math.exp(-dt * (b.crashed ? 0.5 : 4));
-    b.y = clamp(b.y + b.vy * dt, 60, b.crashed ? 620 : 480);
+    b.y = clamp(b.y + b.vy * dt, 60, b.crashed ? 620 : storkHi()); // (v2.2.9: storkHi)
     b.hurt = Math.max(0, b.hurt - dt);
     // (v2.2.4) BACK IN THE SKY: in co-op a crashed stork flies back in after 3 seconds (blinking - nothing hits it for
     //  a second and a half), without a shield; the round goes on while either is up
@@ -71542,10 +71643,19 @@ function storkDuelStep(M, dt, inp0) {
     // (v2.2.6: stars drift in - to the nearer stork that's still flying)
     {
       const up = M.gl.filter((o) => !o.crashed),
-        nb = up.sort((p, q) => Math.abs(p.y - it.y) - Math.abs(q.y - it.y))[0];
+        // (v2.2.8: by the real distance - by height alone a tie always went to player 1)
+        nb = up.sort((p, q) => Math.hypot(p.x - it.x, p.y - it.y) - Math.hypot(q.x - it.x, q.y - it.y))[0];
       if (nb) storkPull(it, nb.x, nb.y, dt, true);
     }
-    for (const b of M.gl) {
+    // (v2.2.8) NO TIES TO PLAYER 1: the storks were tried in order, so a star (or rock) reaching both at once always
+    //  went to player 1's - now the nearer stork is tried first (and on an exact tie, by turns from item to item)
+    const ord =
+      Math.hypot(M.gl[1].x - it.x, M.gl[1].y - it.y) < Math.hypot(M.gl[0].x - it.x, M.gl[0].y - it.y) ||
+      (Math.hypot(M.gl[1].x - it.x, M.gl[1].y - it.y) === Math.hypot(M.gl[0].x - it.x, M.gl[0].y - it.y) &&
+        (M.items.indexOf(it) & 1) === 1)
+        ? [M.gl[1], M.gl[0]]
+        : M.gl;
+    for (const b of ord) {
       // (v2.2.4: storkNear - a fairer hit zone; a blinking stork can't be hit by a rock)
       if (b.crashed || !storkNear(it, b.x, b.y) || (it.kind === "rock" && b.hurt > 1.6)) continue;
       if (it.kind === "rock" && storkBump(M, b, it, b.x)) break; // (v2.2.4: the feather shield took it)
@@ -73791,7 +73901,9 @@ function funHud(g, s, t, fD, sx, sy) {
         g,
         M.gl
           ? M.kind === "stork"
-            ? "STORK RACE"
+            ? coopOn()
+              ? "STORK TEAM" // (v2.2.8: together in co-op - see STORK_COOP_HELP)
+              : "STORK RACE"
             : M.team
               ? "TEAM MIXER"
               : "CHERRY DUEL"
@@ -73806,7 +73918,7 @@ function funHud(g, s, t, fD, sx, sy) {
         const hy = cssH * 0.13,
           off = Math.min(cssW * 0.22, 130 * s);
         neon2(g, "PLAYER 1", cssW / 2 - off, hy, 16 * s, "#ff5fa8");
-        neon2(g, M.team ? "&" : "VS", cssW / 2, hy, 16 * s, "#fff3e2"); // (v1.5.97: a team, not a duel)
+        neon2(g, M.team || (M.kind === "stork" && coopOn()) ? "&" : "VS", cssW / 2, hy, 16 * s, "#fff3e2"); // (v1.5.97: a team, not a duel) (v2.2.8: the co-op storks too)
         neon2(g, "PLAYER 2", cssW / 2 + off, hy, 16 * s, "#5fb0ff");
       } else if (twoP())
         neon2(
@@ -73819,6 +73931,11 @@ function funHud(g, s, t, fD, sx, sy) {
         );
       g.font = "600 " + Math.round(15 * s * TXT()) + "px " + FB; // (v1.8.65: BIG / HUGE TEXT too - the spacing had it already)
       g.fillStyle = "#fff3e2";
+      // (v2.2.8) THE CARD BESIDE THE STORKS, NOT ACROSS THEM: on a wide screen the help ran over player 1's stork -
+      //  with storks it's centred in the open sky to their right
+      const sR = M.kind === "stork" && !VERT ? fitCssX(storkX() + 150) : 0,
+        hx = sR ? (sR + cssW) / 2 : cssW / 2,
+        hw = sR ? Math.min(cssW * 0.28, (cssW - sR) / 2 - 16 * s) : (cssW * (VERT ? 0.86 : 0.56)) / 2;
       wrapLines(
         g,
         T(
@@ -73834,10 +73951,32 @@ function funHud(g, s, t, fD, sx, sy) {
                   : DUEL_HELP
             : MINI_HELP[M.kind]
         ),
-        cssW * (VERT ? 0.86 : 0.56)
-      ).forEach((ln, i, a) =>
-        g.fillText(ln, cssW / 2, cssH * 0.42 + (i - (a.length - 1) / 2) * 19 * s * TXT())
-      ); // (wrapped to fit the screen)
+        hw * 2
+      ).forEach((ln, i, a) => {
+        g.fillText(ln, hx, cssH * 0.42 + (i - (a.length - 1) / 2) * 19 * s * TXT());
+        // (v2.2.8) WHOSE KEYS: with two storks or two glasses, a line under the card saying which keys are whose - a
+        //  pair at one keyboard had to guess (touch: the pads say it; controllers: one each)
+        if (M.gl && !M.team && i === a.length - 1 && !G.demo) {
+          const kl =
+            lastDev === "pad"
+              ? "EACH ON YOUR OWN CONTROLLER"
+              : lastDev === "touch" || coarse
+                ? ""
+                : M.kind === "stork"
+                  ? "P1: W S  ·  P2: ↑ ↓"
+                  : "P1: A D  ·  P2: ◀ ▶"; // (v2.2.8 review: ◀ ▶ - the display font draws ← → as two tiny dashes)
+          if (kl) {
+            const f0 = g.font,
+              c0 = g.fillStyle;
+            g.font = fD(15);
+            g.fillStyle = "#5ff5c8";
+            // (v2.2.8 review: over the gravity card when there is one - on a short sideways phone they touched)
+            g.fillText(kl, cssW / 2, M.grav ? cssH * 0.74 - 32 * s : cssH * 0.695); // (under the countdown - clear of GET READY and the gravity card)
+            g.font = f0;
+            g.fillStyle = c0;
+          }
+        }
+      }); // (wrapped to fit the screen)
       // (v1.4.95) the countdown, big and bouncing: 3... 2... 1...
       const cd = Math.ceil(3.2 - M.t),
         fr = 1 - (3.2 - M.t - (cd - 1)); // (0 as each number appears, up to 1)
@@ -90413,7 +90552,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.2.7",
+const GAME_VERSION = "v2.2.9",
   GAME_DATE = "30.11.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -97242,7 +97381,10 @@ function toggleSound() {
 // duels and races need player 2's buttons; player 1 can steer with a finger, but player 2 couldn't play at all)
 const touchWanted = () =>
   (lastDev === "touch" || (coarse && lastDev !== "pad")) &&
-  (G.state === "play" || (twoP() && !G.demo && G.state === "mini"));
+  (G.state === "play" ||
+    (twoP() && !G.demo && G.state === "mini") ||
+    // (v2.2.9: and in the two-spotlight cups round - each player steers, peeks and picks on their own pad)
+    (twoP() && !G.demo && G.state === "bonus" && !!bonus && !!bonus.duo && bonus.phase === "pick"));
 function showPanels() {
   $("menu").hidden = G.state !== "menu" || ATTRACT.on || JB.open || CS.open || SB.open || WD.open || fpAny();
   $("shop").hidden = !FP.shop;
@@ -98647,6 +98789,25 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.2.9",
+    title: "A PAD EACH",
+    items: [
+      "FIND THE ALIEN, TWO ON ONE TOUCH SCREEN: EACH PLAYER MOVES THEIR OWN SPOTLIGHT, PEEKS AND PICKS ON THEIR OWN PAD",
+      "A TAP ON A CUP NO LONGER COUNTS AS PLAYER 1'S CHOICE WHEN TWO ARE PLAYING ON TOUCH",
+      "ON A PHONE HELD SIDEWAYS THE STORKS - AND THE STARS AND ASTEROIDS - STAY ABOVE THE TWO PLAYERS' PADS",
+    ],
+  },
+  {
+    ver: "v2.2.8",
+    title: "STORK TEAM",
+    items: [
+      "IN CO-OP THE STORK FLIGHT IS A TEAM GAME: STORK TEAM, NO WINNER - TEAMWORK!",
+      "IN THE STORK RACE A STAR REACHING BOTH STORKS GOES TO THE NEARER ONE - PLAYER 1 USED TO GET EVERY TIE",
+      "FIND THE ALIEN: THE CUPS NEVER SHUFFLE FASTER THAN AT THE EARLY STOPS, AND TWO PLAYERS FACE AT MOST 12 SWAPS",
+      "THE TWO-PLAYER MINI-GAME CARDS SAY WHOSE KEYS ARE WHOSE",
+    ],
+  },
   {
     ver: "v2.2.7",
     title: "A CLEAN GLASS",

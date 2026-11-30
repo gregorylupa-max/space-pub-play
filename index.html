@@ -8476,6 +8476,23 @@ const DICT_ROWS                             = [
     "DAAGLIKSE UITDAGING KLAAR!  +2 STERRE",
     "WYZWANIE DNIA UKOŃCZONE!  +2 GWIAZDKI",
   ],
+  // (v2.2.3) STAR OF THE STOP
+  ["STAR OF THE STOP", "STER VAN DIE STOP", "GWIAZDA PRZYSTANKU"],
+  [
+    "AFTER A CO-OP STOP, STAR OF THE STOP NOW REALLY SHOWS - THE SCREEN USED TO END FIRST",
+    "NA 'N SAMESPEL-STOP WYS STER VAN DIE STOP NOU REGTIG - DIE SKERM HET VROEËR EERSTE GEËINDIG",
+    "PO PRZYSTANKU W KOOPERACJI GWIAZDA PRZYSTANKU NAPRAWDĘ SIĘ POKAZUJE - WCZEŚNIEJ EKRAN KOŃCZYŁ SIĘ PIERWSZY",
+  ],
+  [
+    "THE TEAM REPORT AND A MISSED TEAM GOAL GO BY A LITTLE QUICKER TO MAKE ROOM FOR IT",
+    "DIE SPANVERSLAG EN 'N GEMISTE SPANDOEL GAAN 'N BIETJIE VINNIGER VERBY OM PLEK DAARVOOR TE MAAK",
+    "RAPORT DRUŻYNY I NIEOSIĄGNIĘTY CEL DRUŻYNY MIJAJĄ TROCHĘ SZYBCIEJ, BY ZROBIĆ JEJ MIEJSCE",
+  ],
+  [
+    "THE CO-OP STOP-CLEAR SCREEN STAYS UP A LITTLE LONGER",
+    "DIE SAMESPEL SE STOP-KLAAR-SKERM BLY 'N BIETJIE LANGER",
+    "EKRAN KOŃCA PRZYSTANKU W KOOPERACJI ZOSTAJE TROCHĘ DŁUŻEJ",
+  ],
   // (v2.2.2) TWO ON SMALL SCREENS
   ["TWO ON SMALL SCREENS", "TWEE OP KLEIN SKERMS", "DWOJE NA MAŁYCH EKRANACH"],
   [
@@ -21894,7 +21911,7 @@ function update(dt) {
       else kidLevelClear(); // (v1.8.40: an endless stop gives no tour stars - see "ENDLESS MOVES ON")
       funLevelClear();
       coopLevelClear(demo); // (v1.5.84: the TEAM REPORT in co-op)
-      G.clearT = G.versus ? 4.2 : 4.8; // (time to see the stars - and the galaxy map, as the ship hops on)
+      G.clearT = G.versus ? 4.2 : coopOn() ? 5.6 : 4.8; // (time to see the stars - and the galaxy map, as the ship hops on) (v2.2.3: co-op a little longer - its TEAM REPORT lines)
       const bonusPts = 1000 * G.level + (G.perfect ? 2000 : 0);
       // (v1.5.40: the sign shows the bonus you really got - with FLAWLESS x1.1 it said "+6000" and gave 6600)
       // (v1.8.78: in CO-OP the team shares one bonus - each player got all of it, and the team score, the two added up,
@@ -23377,9 +23394,10 @@ function coopLevelClear(demo) {
     text:
       "TEAM REPORT:  " + na + " " + sa + "  ·  " + nb + " " + sb + "  ·  " + (G.hiFives || 0) + " HIGH FIVES",
     c: "#ffe6a0",
-    life: 4,
-    max: 4,
+    life: 2.2, // (v2.2.3: was 4 - see STAR OF THE STOP below)
+    max: 2.2,
     sub: true,
+    keep: true, // (v2.2.3: never trimmed from the queue - with the coins and the specials' lines it was dropped unseen)
   });
   // (v1.6.14) A DREAM SHIFT: a stop cleared with no life lost AND the team goal met - the best a team can do - gets
   // its own moment, just after the LEVEL CLEAR sign: a bonus for each of you, coins, a fanfare and a shower of confetti
@@ -23399,22 +23417,27 @@ function coopLevelClear(demo) {
       for (let k = 0; k < (COMFORT.calm ? 12 : 40); k++) confetti(rnd(0, PW), -10, 1);
     }, 1300);
   }
+  // (v2.2.3) ALL THREE IN TIME: these lines show one after another (after the coins line, and before the specials'),
+  //  and the stop-clear screen was over before STAR OF THE STOP came. Now the report and the missed goal are shorter,
+  //  the star comes before the missed goal, both the report and the star are kept in the queue, and the co-op
+  //  stop-clear screen lasts a little longer (update.ts)
+  if (sa !== sb && sa + sb >= 4)
+    G.callouts.push({
+      text: "STAR OF THE STOP: " + (sa > sb ? na : nb),
+      c: "#ffd24d",
+      life: 1.8,
+      max: 1.8,
+      sub: true,
+      keep: true,
+    });
   // (v1.5.91) a team goal not reached: how close you came
   if (G.tg && !G.tg.done) G.tgStreak = 0; // (v1.6.2: and the goal streak starts again)
   if (G.tg && !G.tg.done && !DF().kid)
     G.callouts.push({
       text: "TEAM GOAL MISSED: " + Math.min(tgProg(G.tg), G.tg.n) + " / " + G.tg.n,
       c: "#ffb08a",
-      life: 3,
-      max: 3,
-      sub: true,
-    });
-  if (sa !== sb && sa + sb >= 4)
-    G.callouts.push({
-      text: "STAR OF THE STOP: " + (sa > sb ? na : nb),
-      c: "#ffd24d",
-      life: 3,
-      max: 3,
+      life: 1.8,
+      max: 1.8,
       sub: true,
     });
 }
@@ -90094,7 +90117,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.2.2",
+const GAME_VERSION = "v2.2.3",
   GAME_DATE = "29.11.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -98328,6 +98351,15 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.2.3",
+    title: "STAR OF THE STOP",
+    items: [
+      "AFTER A CO-OP STOP, STAR OF THE STOP NOW REALLY SHOWS - THE SCREEN USED TO END FIRST",
+      "THE TEAM REPORT AND A MISSED TEAM GOAL GO BY A LITTLE QUICKER TO MAKE ROOM FOR IT",
+      "THE CO-OP STOP-CLEAR SCREEN STAYS UP A LITTLE LONGER",
+    ],
+  },
   {
     ver: "v2.2.2",
     title: "TWO ON SMALL SCREENS",

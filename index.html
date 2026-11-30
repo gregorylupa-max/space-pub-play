@@ -8478,6 +8478,28 @@ const DICT_ROWS                             = [
     "DAAGLIKSE UITDAGING KLAAR!  +2 STERRE",
     "WYZWANIE DNIA UKOŃCZONE!  +2 GWIAZDKI",
   ],
+  // (v2.3.0) HEARD THE FIRST TIME
+  ["HEARD THE FIRST TIME", "DIE EERSTE KEER GEHOOR", "SŁYCHAĆ ZA PIERWSZYM RAZEM"],
+  [
+    "EACH STOP'S RULES - THE TWIST, THE MIRROR BAR, THE BISTRO RACE, VAMPIRES AND DEVILS - ARE NEVER SKIPPED NOW",
+    "ELKE STOP SE REËLS - DIE KINKEL, DIE SPIEËLKROEG, DIE BISTRO-WEDREN, VAMPIERE EN DUIWELS - WORD NOOIT MEER OORGESLAAN",
+    "ZASADY KAŻDEGO PRZYSTANKU - ZWROT AKCJI, LUSTRZANY BAR, WYŚCIG Z BISTRO, WAMPIRY I DIABŁY - NIE SĄ JUŻ POMIJANE",
+  ],
+  [
+    "THE ARRIVAL CARD'S LINES NO LONGER PLAY AGAIN AT GO, AND THE HOUSE SPECIAL IS ANNOUNCED IN FULL ONLY TWICE A GAME",
+    "DIE AANKOMSKAART SE REËLS SPEEL NIE WEER BY GO NIE, EN DIE HUISSPESIALE WORD NET TWEE KEER 'N SPEL VOLLEDIG AANGEKONDIG",
+    "LINIJKI Z KARTY PRZYLOTU NIE POWTARZAJĄ SIĘ JUŻ PRZY START, A SPECJAŁ DOMU JEST W PEŁNI OGŁASZANY TYLKO DWA RAZY NA GRĘ",
+  ],
+  [
+    "THE HELPER POINTS TO THE FIRST CUSTOMER'S BAR AT ONCE",
+    "DIE HELPER WYS DADELIK NA DIE EERSTE KLANT SE KROEG",
+    "POMOCNIK OD RAZU WSKAZUJE BAR PIERWSZEGO KLIENTA",
+  ],
+  [
+    "POUR MOVES ON FROM THE STOP-CLEAR SCREEN AFTER A MOMENT",
+    "SKINK GAAN NA 'N OOMBLIK AAN VAN DIE STOP-KLAAR-SKERM",
+    "NALEWANIE PO CHWILI PRZECHODZI DALEJ Z EKRANU UKOŃCZENIA PRZYSTANKU",
+  ],
   // (v2.2.12) ROOM AT THE TOP
   ["ROOM AT THE TOP", "PLEK BO-AAN", "MIEJSCE NA GÓRZE"],
   [
@@ -17652,8 +17674,12 @@ function startLevel() {
     G.fadeT = 0.45;
   }
   if (!G.demo) {
+    // (v2.3.0) SAID ONCE: the stop's name, its line, the region and the DID YOU KNOW are all on the arrival card - these
+    //  copies are marked `arr` and startApproach (fun.ts) leaves them out, so they no longer play again at GO and push
+    //  the stop's own rules (the twist, the mirror bar) out of the queue unseen. Without an arrival screen they still show
     callout(levelOfTour(" OF ") + "  ·  " + here().name, "#5ff5c8", 2.6); // (v1.4.77: "TOUR 2  ·  LEVEL 7 OF 40")
-    G.callouts.push({ text: here().sub, c: "#ffc34d", life: 2.6, max: 2.6, sub: true });
+    G.callouts[G.callouts.length - 1].arr = true;
+    G.callouts.push({ text: here().sub, c: "#ffc34d", life: 2.6, max: 2.6, sub: true, arr: true });
     {
       const pv = VENUES[tourStop() - 1];
       if (pv && pv.region !== here().region)
@@ -17669,7 +17695,7 @@ function startLevel() {
           3.4
         );
     }
-    G.callouts.push({ text: here().region, c: "#9fd0ff", life: 3, max: 3, sub: true });
+    G.callouts.push({ text: here().region, c: "#9fd0ff", life: 3, max: 3, sub: true, arr: true });
     if (here().fact)
       G.callouts.push({
         text: "DID YOU KNOW?  " + here().fact,
@@ -17677,6 +17703,7 @@ function startLevel() {
         life: 5.5,
         max: 5.5,
         sub: true,
+        arr: true,
       });
     if (G.level === LAST_LEVEL) {
       callout("THE FINAL BAR!", "#ff5fa8", 3);
@@ -19313,6 +19340,23 @@ function update(dt) {
   }
   if (G.state === "clear") {
     G.clearT -= dt;
+    // (v2.3.0) THE STOP-CLEAR SCREEN CAN BE HURRIED: after 2.5 s (the stars and the bonus are up by then) a fresh POUR -
+    //  either player's - moves on, as the arrival screen and the jump already let you; it held every stop for 4.8 s
+    //  (5.6 with two). A pour still held from the last serve doesn't count (clearHeld)
+    if (!G.demo) {
+      const ci = playerInput(0),
+        c2 = twoP() ? playerInput(1) : null,
+        cp = !!(ci.pour || (c2 && c2.pour));
+      G.clearEl = (G.clearEl || 0) + dt;
+      if (G.clearEl < 0.1) G.clearHeld = cp;
+      // (v2.3.0 review: and only once there's nothing left to see - the surprise gift opened and read (it drops at 1.5 s
+      //  and opens at 2.8), and at most the one big line showing: MILESTONE +1 LIFE, UNLOCKED and co-op's TEAM REPORT
+      //  lines wait behind LEVEL CLEAR, and the cups round / next stop clears the queue)
+      const giftDone = !G.gift || (G.gift.opened && G.time - G.gift.at > 3.8),
+        bigLeft = G.callouts.filter((c) => !c.world && !c.sub && c.life > 0).length;
+      if (cp && !G.clearHeld && G.clearEl > 2.5 && giftDone && bigLeft <= 1) G.clearT = Math.min(G.clearT, 0);
+      if (!cp) G.clearHeld = false;
+    }
     // (v1.4.42) a jetpack flyer or the propeller postman who was just taking off keeps flying away while the level-
     // cleared screen shows (instead of hanging frozen in mid-air)
     for (const c of customers)
@@ -19980,6 +20024,7 @@ function update(dt) {
       G.vampIntro = true;
       G.callouts.push({
         text: "A VAMPIRE! HOLY WATER MAKES HIM HUMAN AGAIN",
+        keep: true, // (v2.3.0: the rule for this new face - kept in the queue)
         c: "#ff7aa8",
         life: 2.6,
         max: 2.6,
@@ -19990,6 +20035,7 @@ function update(dt) {
       G.devilIntro = true;
       G.callouts.push({
         text: "HOLY WATER TURNS THE DEVIL INTO AN ANGEL!",
+        keep: true, // (v2.3.0: the rule for this new face - kept in the queue)
         c: "#ffe070",
         life: 2.6,
         max: 2.6,
@@ -22148,6 +22194,7 @@ function update(dt) {
     !(G.queenAt > 0)
   ) {
     G.state = "clear";
+    G.clearEl = 0; // (v2.3.0: time on the clear screen - a POUR may end it after 2.5 s)
     // (v1.9.7) THE LIGHTS COME BACK FOR THE CELEBRATION: the twists don't run on the clear screen, so a stop ended in
     //  LIGHTS OUT, a flare, a sandstorm or fog kept it frozen over the stars, the fireworks and the map
     G.flare = G.dark = G.sand = G.warp = G.fog = 0;
@@ -22545,7 +22592,8 @@ function startTwist() {
   G.tw = T ? { kind: T.kind, def: T, next: rnd(12, 18), seq: [], ev: null, evT: 0 } : null;
   if (T && !G.demo) {
     callout("NEW: " + T.name, "#ffd24d", 3.6);
-    G.callouts.push({ text: T.how, c: "#fff3e2", life: 4.2, max: 4.2, sub: true });
+    // (v2.3.0: kept - the queue trimming threw the rule away unseen at most first stops; it's how the twist works)
+    G.callouts.push({ text: T.how, c: "#fff3e2", life: 4.2, max: 4.2, sub: true, keep: true });
   }
 }
 // ---- SPACEKOM LOAD SHEDDING (any planet, from level 2, now and then): the lights die, the spotlights sweep - then the
@@ -59180,6 +59228,7 @@ function kids2LevelStart() {
       life: 3.4,
       max: 3.4,
       sub: true,
+      keep: true, // (v2.3.0: kept - it was often trimmed away unseen, and the whole bar is the other way round)
     });
   if (G.free) G.total = 1e9; // (the customers just keep coming)
   mouseLevelStart();
@@ -70306,6 +70355,7 @@ function ckLevelStart() {
 function ckGameStart() {
   G.ckN = [0, 0]; // (each player's own count - v1.8.1 review: in versus, one player's serves earned the other the special)
   G.ckReady = -1; // (whose next pour is the special: 0 or 1, or -1)
+  G.ckTold = 0; // (v2.3.0: how many times the full announcement was made this game - see ckCount)
 }
 // (counted on each serve: the special gets ready)
 function ckCount(demo, id = 0) {
@@ -70325,15 +70375,21 @@ function ckCount(demo, id = 0) {
   for (const o of customers) o.conn = false;
   const ck = HOUSE_CK[tourStop()];
   // (straight to the front of the queue - it's about your next pour) (v1.8.55: with two players, whose it is)
-  calloutNow(twoP() ? "HOUSE SPECIAL READY - P" + (id + 1) + "!" : "HOUSE SPECIAL READY!", "#ffd24d", 2.2);
+  // (v2.3.0) SAID IN FULL TWICE A GAME, THEN JUST THE CHIME: it came every ten serves - an urgent sign at the front of the
+  //  queue plus two lines each time, 26 times in a long game, pushing out news that mattered. After the first two the
+  //  chime, the cocktail's name and the bottom-left "★ HOUSE SPECIAL READY - POUR IT!" line say it
+  G.ckTold = (G.ckTold || 0) + 1;
+  if (G.ckTold <= 2)
+    calloutNow(twoP() ? "HOUSE SPECIAL READY - P" + (id + 1) + "!" : "HOUSE SPECIAL READY!", "#ffd24d", 2.2);
   G.callouts.push({ text: ck.n, c: ckText(ck), life: 2.4, max: 2.4, sub: true });
-  G.callouts.push({
-    text: "YOUR NEXT POUR IS THE HOUSE COCKTAIL - SLIDE IT TO ANYONE",
-    c: "#fff3e2",
-    life: 3,
-    max: 3,
-    sub: true,
-  });
+  if (G.ckTold <= 2)
+    G.callouts.push({
+      text: "YOUR NEXT POUR IS THE HOUSE COCKTAIL - SLIDE IT TO ANYONE",
+      c: "#fff3e2",
+      life: 3,
+      max: 3,
+      sub: true,
+    });
   sfx("chime", X1, 3);
 }
 // (v1.8.6) THE CONNOISSEUR: as the house special gets ready, one customer on the bar - an ordinary one, still walking in -
@@ -72601,6 +72657,7 @@ function rivalLevelStart() {
     text: DF().kid
       ? "SERVE THE WHOLE STOP BEFORE THEY DO!"
       : "SERVE THE WHOLE STOP BEFORE THEY DO - EVERY SLIP HELPS THEM",
+    keep: true, // (v2.3.0: the race's rule, kept in the queue)
     c: "#e2ccff",
     life: 3.6,
     max: 3.6,
@@ -75556,7 +75613,7 @@ const WORLDS          = [
   { core: 1 }, // the Andromeda core
 ];
 function startApproach() {
-  G.apprCalls = G.callouts;
+  G.apprCalls = G.callouts; // (v2.3.0: the `arr` lines among them are dropped at the exit below - if the card was read)
   G.callouts = [];
   G.appr = { t: 0, orbit: !!G.fromJump }; // (orbit: straight after the trip - no warp, no "WARP TO...")
   G.fromJump = false;
@@ -75585,7 +75642,9 @@ function funApproachUpdate(dt) {
     G.state = "play";
     // (v1.8.64: and what was said during the arrival screen is kept too - the CONTINUE line, the festival stamps paid on a
     //  continue at stop 40, RELAX / ENDLESS / TIME ATTACK / BOSS RUSH's opening lines were all thrown away here)
-    G.callouts = (G.apprCalls || []).concat(G.callouts || []);
+    // (v2.3.0) the card's own lines (setup.ts startLevel marks them `arr`) are left out when the card was up 2.5 s or more
+    //  - the name, region and fact are on it by then; skipped sooner, they still come up at GO
+    G.callouts = (G.apprCalls || []).filter((c) => !c.arr || A0.t < 2.5).concat(G.callouts || []);
     G.readyT = 1.9;
     G.pourLock = [true, true];
     G.fadeT = 0.45;
@@ -86677,7 +86736,9 @@ function coachHud(g, s, t, fD, sx, sy) {
       //  IT" was the very first thing a new player was told, and it was wrong there)
       text: K.pour + (pourMode === "tap" || oneBtn() ? " - IT SLIDES BY ITSELF" : " - LET GO TO SLIDE IT"),
     };
-  else if (!one && d.pour && !d.lane && waiting.length && !waiting.some((c) => c.lane === P0.lane)) {
+  // (v2.3.0: before the first pour too - at GO the first customer often walks in on another bar, and the coach said
+  //  nothing for five seconds while the player waited at an empty one)
+  else if (!one && !d.lane && waiting.length && !waiting.some((c) => c.lane === P0.lane)) {
     const c = waiting[0];
     tip = {
       lane: c.lane,
@@ -90652,8 +90713,8 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.2.12",
-  GAME_DATE = "30.11.2026",
+const GAME_VERSION = "v2.3.0",
+  GAME_DATE = "01.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
 let FD = '"Bungee", "Impact", sans-serif';
@@ -98914,6 +98975,16 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.0",
+    title: "HEARD THE FIRST TIME",
+    items: [
+      "EACH STOP'S RULES - THE TWIST, THE MIRROR BAR, THE BISTRO RACE, VAMPIRES AND DEVILS - ARE NEVER SKIPPED NOW",
+      "THE ARRIVAL CARD'S LINES NO LONGER PLAY AGAIN AT GO, AND THE HOUSE SPECIAL IS ANNOUNCED IN FULL ONLY TWICE A GAME",
+      "THE HELPER POINTS TO THE FIRST CUSTOMER'S BAR AT ONCE",
+      "POUR MOVES ON FROM THE STOP-CLEAR SCREEN AFTER A MOMENT",
+    ],
+  },
   {
     ver: "v2.2.12",
     title: "ROOM AT THE TOP",

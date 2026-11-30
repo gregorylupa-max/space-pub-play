@@ -8478,6 +8478,28 @@ const DICT_ROWS                             = [
     "DAAGLIKSE UITDAGING KLAAR!  +2 STERRE",
     "WYZWANIE DNIA UKOŃCZONE!  +2 GWIAZDKI",
   ],
+  // (v2.3.1) A SAVE IS A SAVE
+  ["A SAVE IS A SAVE", "GERED IS GERED", "URATOWANE TO URATOWANE"],
+  [
+    "A CUSTOMER PUSHED BACK BY YOUR SHIELD, A FREE SAVE OR YOUR PET NOW CATCHES A SHAKE SENT RIGHT AFTER",
+    "'N KLANT WAT DEUR JOU SKILD, 'N GRATIS REDDING OF JOU TROETELDIER TERUGGESTOOT IS, VANG NOU 'N SKEIK WAT DADELIK DAARNA KOM",
+    "KLIENT ODEPCHNIĘTY PRZEZ TARCZĘ, DARMOWY RATUNEK LUB TWOJEGO ZWIERZAKA ŁAPIE TERAZ KOKTAJL WYSŁANY ZARAZ POTEM",
+  ],
+  [
+    "A SAVE ON A FALLING EMPTY GLASS ALSO TAKES THE ONE JUST BEHIND IT",
+    "'N REDDING VAN 'N LEË GLAS WAT VAL, NEEM OOK DIE EEN NET AGTER DIT",
+    "RATUNEK SPADAJĄCEJ PUSTEJ SZKLANKI ZABIERA TEŻ TĘ TUŻ ZA NIĄ",
+  ],
+  [
+    "AN EMPTY GLASS STARTED CLOSE TO YOUR END SLIDES SLOWER, SO THE ALARM ALWAYS GIVES ITS FULL WARNING",
+    "'N LEË GLAS WAT NABY JOU KANT BEGIN, GLY STADIGER, SODAT DIE ALARM ALTYD SY VOLLE WAARSKUWING GEE",
+    "PUSTA SZKLANKA RUSZAJĄCA BLISKO TWOJEGO KOŃCA SUNIE WOLNIEJ, WIĘC ALARM ZAWSZE DAJE PEŁNE OSTRZEŻENIE",
+  ],
+  [
+    "THE HYPNO-WAVE LEAVES A BAR ALONE WHILE A SHAKE IS SLIDING DOWN IT",
+    "DIE HIPNO-GOLF LOS 'N KROEG UIT TERWYL 'N SKEIK DAARLANGS GLY",
+    "HIPNO-FALA OMIJA BAR, PO KTÓRYM SUNIE KOKTAJL",
+  ],
   // (v2.3.0) HEARD THE FIRST TIME
   ["HEARD THE FIRST TIME", "DIE EERSTE KEER GEHOOR", "SŁYCHAĆ ZA PIERWSZYM RAZEM"],
   [
@@ -19783,7 +19805,17 @@ function update(dt) {
           owed =
             customers.filter(
               // (v1.8.35: in reach - not still queued far outside the door - and not a bat in mid-flutter)
-              (c) => c.lane === P.lane && c.state === "walk" && !c.type.evil && c.x > X0 - 200 && !(c.bat > 0)
+              (c) =>
+                c.lane === P.lane &&
+                // (v2.3.1: and one pushed back without a shake - they catch now, see bigEater)
+                (c.state === "walk" ||
+                  (c.dry &&
+                    !c.refused &&
+                    !(c.left >= 9000) &&
+                    (c.state === "pushed" || c.state === "drink"))) &&
+                !c.type.evil &&
+                c.x > X0 - 200 &&
+                !(c.bat > 0)
             ).length > shakes.filter((q) => q.lane === P.lane && !q.extra && !q.holy).length;
         for (
           let k = 0;
@@ -21114,9 +21146,9 @@ function update(dt) {
       //  customer takes a last little sip first - a tenth of a second at a time, half a second at most
       if (c.drinkT <= 0 && (c.sipT || 0) < 0.5 && !demo) {
         const ev = prm.empty * emptyK(),
-          at = (m) => (ev > 0 ? (TAPX + 26 - m) / ev : 9),
-          mine = at(c.x + 26);
-        if (empties.some((m) => m.lane !== c.lane && Math.abs(at(m.x) - mine) < 0.35)) {
+          at = (m, k = 1) => (ev > 0 ? (TAPX + 26 - m) / (ev * k) : 9), // (v2.3.1: k - a glass's own pace, `slow`)
+          mine = Math.max(EMPTY_WARN, at(c.x + 26)); // (v2.3.1: a glass this close comes back slower - see the push below)
+        if (empties.some((m) => m.lane !== c.lane && Math.abs(at(m.x, m.slow || 1) - mine) < 0.35)) {
           c.drinkT = 0.1;
           c.sipT = (c.sipT || 0) + 0.1;
         }
@@ -21136,7 +21168,15 @@ function update(dt) {
         c.moving = false;
         c.timer = 0.5;
         c.slideT = G.time; // (v1.4.44: the hand that slides the empty back - characters.ts)
-        empties.push({ lane: c.lane, x: c.x + 26, spin: 0, by: c.servedBy }); // (v1.8.32: who served it - see the drop)
+        // (v2.3.1) EVERY EMPTY GIVES ITS WARNING: a customer served near your end drinks only a few hundred pixels out,
+        //  and the glass came back with 0.55-1.0 s to go - less than the 1.2 s the EMPTY ALARM is there to give (at stop 40
+        //  four in ten did). Such a glass slides that much slower (`slow`, at least half speed) so it takes 1.2 s
+        {
+          const ev0 = prm.empty * emptyK(),
+            eta0 = ev0 > 0 ? (TAPX + 26 - (c.x + 26)) / ev0 : 9,
+            slow = eta0 < EMPTY_WARN ? Math.max(0.5, eta0 / EMPTY_WARN) : 1;
+          empties.push({ lane: c.lane, x: c.x + 26, spin: 0, by: c.servedBy, slow }); // (v1.8.32: who served it - see the drop)
+        }
         sfx("clink", c.x); // (v1.8.44: where the glass is)
         if ((c.type.tipper || Math.random() < 0.18) && !tips.some((t) => t.lane === c.lane))
           tips.push({ lane: c.lane, x: c.x + 10, t: 0 }); // (a businessman always tips)
@@ -21198,7 +21238,16 @@ function update(dt) {
         (c.fed || 0) < (c.type.need || GLUTTON_FED)) ||
       // (v2.0.0: and a BIG APPETITE half fed - "MORE, PLEASE!" - takes the second shake while still drinking the
       //  first; it flew past them and cost a life - specials.ts)
-      (c.spk === "big" && c.bigHalf && (c.state === "pushed" || c.state === "drink"));
+      (c.spk === "big" && c.bigHalf && (c.state === "pushed" || c.state === "drink")) ||
+      // (v2.3.1) A SAVED CUSTOMER CATCHES TOO: the shield, a free save, a pet or the charm push the grabber back without a
+      //  shake (`dry`) - and for about a second and a half they stood there while a shake sent straight at them slid
+      //  through and fell off the end: the save was used and a life went anyway. Now they take it like anyone walking
+      // (v2.3.1 review: not one on their way out - the VIP who left in a huff, the outlaw: `refused`, left 9999)
+      (c.dry &&
+        !c.type.evil &&
+        !c.refused &&
+        !(c.left >= 9000) &&
+        (c.state === "pushed" || c.state === "drink"));
     // (v1.5.39) THE DOORWAY CATCHES TOO: a customer who'd only just come in stands in the doorway, a few steps short of
     // the bar's end - and a shake sent to them fell off the end right in front of their nose ("NOBODY CAUGHT IT!", with
     // someone standing right there). Anyone waiting in the doorway (still walking in, held up by a show, a freeze or
@@ -22026,7 +22075,7 @@ function update(dt) {
   // ---- empties slide back to you ----
   for (const m of empties) {
     if (m.dead) continue; // (v2.0.5: one already gone this frame - a SPACE EVENT's black hole swallowed it, specials.ts)
-    m.x += prm.empty * emptyK() * dt * (hasPw("magnet") ? 2.2 : 1); // (v1.8.31: emptyK - see there)
+    m.x += prm.empty * emptyK() * (m.slow || 1) * dt * (hasPw("magnet") ? 2.2 : 1); // (v1.8.31: emptyK - see there) (v2.3.1: slow - see the drink)
     m.spin += dt * 6;
     if (hasPw("magnet") && m.x > TAPX - 40) {
       const by = pwOwner("magnet"); // (v1.8.32: was always the first player)
@@ -22076,7 +22125,7 @@ function update(dt) {
     }
     // (v1.5.22) EMPTY ALARM: an empty glass about a second from falling off your end of a bar with nobody behind it -
     // it glows red with a "!" over it, a tick sounds and a red light flashes at that bar's taps, so you can run over in time
-    const ev = prm.empty * emptyK(),
+    const ev = prm.empty * emptyK() * (m.slow || 1), // (v2.3.1: this glass's own pace)
       eta = ev > 0 ? (TAPX + 26 - m.x) / ev : 9,
       // (v1.5.39) ...and also when you ARE on that bar but up it, behind the glass (gone for a tip, say): it slides past
       // you to the taps and falls, and the alarm used to stay quiet because you were "on the bar"
@@ -24657,6 +24706,14 @@ function refuse(c, demo, how = "kick") {
   }
 }
 let LOSER = null;
+// (v2.3.1) A SAVE ON A FALLING EMPTY CLEARS THAT BAR'S END: the shield, the free save and a pet's save took away only the
+//  one glass - a second empty just behind it on the same bar fell a moment later (0.05-0.25 s) and cost the life the
+//  save was meant to keep. Every empty on that bar within 150 px of the taps goes with it (the glasses update.ts lets
+//  fall are filtered out right after lose)
+function saveEmpties(why, lane) {
+  if (why !== "empty") return;
+  for (const m of empties) if (m.lane === lane && m.x > TAPX - 150) m.dead = true;
+}
 // (v1.8.32: a tie - one player a bar above, the other a bar below - goes to whoever is nearer the taps, where the
 //  trouble is; it always went to player 1)
 const nearestTo = (lane) =>
@@ -24684,6 +24741,7 @@ function lose(why, lane, x) {
           c.left = 220;
           c.happy = 0;
         }
+    saveEmpties(why, lane); // (v2.3.1)
     const [sx2, sy2] = projL(lane, x, LY(lane, x) - 20);
     lightFx(sx2, sy2, 180, [0.4, 1, 0.8, 1], 0.4);
     rings.push({ x: sx2, y: sy2, r: 110, life: 0.5, max: 0.5 });
@@ -70704,6 +70762,7 @@ function funSave(why, lane, x) {
         c.left = 220;
         c.happy = 0;
       }
+  saveEmpties(why, lane); // (v2.3.1: the glass just behind it too - twists.ts)
   const [sx2, sy2] = projL(lane, x, LY(lane, x) - 20);
   rings.push({ x: sx2, y: sy2, r: 110, life: 0.5, max: 0.5 });
   sparkle(x, LY(lane, x) - 20, [1, 0.6, 0.9, 1], 20, lane);
@@ -77970,8 +78029,12 @@ function evStart(k) {
     sfx("meteors");
   } else if (k === "hypno") {
     // an alien telepath's HYPNO-WAVE: everyone walking on one bar steps back towards the door for a moment
-    const lanes = [...Array(LANES).keys()].filter((l) =>
-      customers.some((c) => c.lane === l && c.state === "walk" && c.x > X0 + 120)
+    // (v2.3.1: never a bar with a shake on its way down it - as the wormhole and the mind swap already check; the
+    //  shake's customer stepped back and a second shake poured for the one behind went past them: a life lost)
+    const lanes = [...Array(LANES).keys()].filter(
+      (l) =>
+        customers.some((c) => c.lane === l && c.state === "walk" && c.x > X0 + 120) &&
+        !shakes.some((q) => q.lane === l && !q.dead)
     );
     if (!lanes.length) return false;
     const l = lanes[Math.floor(Math.random() * lanes.length)];
@@ -86832,6 +86895,7 @@ function freeSave(why, lane, x) {
         c.left = 220;
         c.happy = 0;
       }
+  saveEmpties(why, lane); // (v2.3.1: the glass just behind it too - twists.ts)
   sparkle(x, LY(lane, x) - 20, [0.6, 1, 0.9, 1], 18, lane);
   return true;
 }
@@ -90713,7 +90777,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.0",
+const GAME_VERSION = "v2.3.1",
   GAME_DATE = "01.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -92412,7 +92476,10 @@ function drawHelp(g, s, t, fD, fB, sx, sy) {
     const ev = params().empty * emptyK(),
       em = empties.some(
         (m) =>
-          m.lane === l && ev > 0 && (TAPX + 26 - m.x) / ev < 1.3 && !onL.some((p) => p.x + 34 * cw >= m.x)
+          m.lane === l &&
+          ev > 0 &&
+          (TAPX + 26 - m.x) / (ev * (m.slow || 1)) < 1.3 && // (v2.3.1: a glass's own pace, `slow` - update.ts)
+          !onL.some((p) => p.x + 34 * cw >= m.x)
       ),
       cu = !onL.length && customers.some((c) => c.lane === l && c.state === "walk" && X1 - c.x < 110);
     if (!em && !cu) continue;
@@ -98975,6 +99042,16 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.1",
+    title: "A SAVE IS A SAVE",
+    items: [
+      "A CUSTOMER PUSHED BACK BY YOUR SHIELD, A FREE SAVE OR YOUR PET NOW CATCHES A SHAKE SENT RIGHT AFTER",
+      "A SAVE ON A FALLING EMPTY GLASS ALSO TAKES THE ONE JUST BEHIND IT",
+      "AN EMPTY GLASS STARTED CLOSE TO YOUR END SLIDES SLOWER, SO THE ALARM ALWAYS GIVES ITS FULL WARNING",
+      "THE HYPNO-WAVE LEAVES A BAR ALONE WHILE A SHAKE IS SLIDING DOWN IT",
+    ],
+  },
   {
     ver: "v2.3.0",
     title: "HEARD THE FIRST TIME",

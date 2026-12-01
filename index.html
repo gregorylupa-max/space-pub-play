@@ -8499,6 +8499,28 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ LUB WODA",
   ],
+  // (v2.3.13) POWER TO YOU
+  ["POWER TO YOU", "KRAG VIR JOU", "MOC DLA CIEBIE"],
+  [
+    "TRIPLE SHOT NO LONGER BREAKS YOUR ORDER STREAK WHEN ITS EXTRA SHAKES REACH CUSTOMERS WHO WANTED ANOTHER FLAVOUR",
+    "DRIEDUBBELE SKOOT BREEK NIE MEER JOU BESTELLINGREEKS AS SY EKSTRA SKOMMELS KLANTE BEREIK WAT 'N ANDER GEUR WOU HÊ NIE",
+    "POTRÓJNY STRZAŁ NIE PRZERYWA JUŻ SERII ZAMÓWIEŃ, GDY JEGO DODATKOWE SHAKE'I TRAFIAJĄ DO KLIENTÓW, KTÓRZY CHCIELI INNY SMAK",
+  ],
+  [
+    "A PET'S SAVE IS ALWAYS ANNOUNCED, THE DECAF SHOWS ITS TIMER, AND ROCKET SHOES START WHEN THE FIRST CUSTOMER COMES IN",
+    "'N TROETELDIER SE REDDING WORD ALTYD AANGEKONDIG, DIE DEKAF WYS SY TYDHOUER, EN VUURPYLSKOENE BEGIN WANNEER DIE EERSTE KLANT INKOM",
+    "RATUNEK ZWIERZAKA JEST ZAWSZE OGŁASZANY, BEZKOFEINOWA POKAZUJE SWÓJ CZAS, A RAKIETOWE BUTY RUSZAJĄ, GDY WEJDZIE PIERWSZY KLIENT",
+  ],
+  [
+    "THE MAGNET'S CATCHES COUNT FOR SHAKE FEVER AND THE CATCH CHAIN, AND THE ROBO-PUP BEEPS EARLIER",
+    "DIE MAGNEET SE VANGSTE TEL VIR SKOMMELKOORS EN DIE VANGKETTING, EN DIE ROBOHONDJIE PIEP VROEËR",
+    "ZŁAPANIA MAGNESU LICZĄ SIĘ DO GORĄCZKI SHAKE'ÓW I ŁAŃCUCHA ZŁAPAŃ, A ROBOPIESEK PISZCZY WCZEŚNIEJ",
+  ],
+  [
+    "GEYSERA IS A LITTLE GENTLER ON HARD - IT WAS THE ONE WALL IN THE TOUR",
+    "GEYSERA IS 'N BIETJIE SAGTER OP MOEILIK - DIT WAS DIE EEN MUUR IN DIE TOER",
+    "GEYSERA JEST NIECO ŁAGODNIEJSZA NA TRUDNYM - TO BYŁA JEDYNA ŚCIANA W TRASIE",
+  ],
   // (v2.3.12) HANDS OFF THE BAR
   ["HANDS OFF THE BAR", "HANDE WEG VAN DIE TOONBANK", "RĘCE PRZY SOBIE"],
   [
@@ -17517,6 +17539,9 @@ const STOP_EVEN_HARD = {
   "NGC 206": 0.3,
   "THE GIANT STREAM": 0.2, // (v1.9.2: 13.6 lives against 11.2 and 11.8 either side, 12 tries)
   "S ANDROMEDAE": 0.45,
+  // (v2.3.13: 6.4 lives against 4.3 and 4.7 either side, 12 tries - its steam sprites (sp 1.1) on a light world walk
+  //  ~1.19x, on top of HARD's speed; 0.25 measured 4.4)
+  GEYSERA: 0.25,
 };
 const evened = (p) => {
   const a =
@@ -19371,7 +19396,8 @@ function spawnPower() {
   powerups.push({
     type,
     lane: Math.floor(Math.random() * LANES),
-    x: POWERS[type].bad ? rnd(X0 + 140, X1 - 90) : rnd(X1 - 320, X1 - 90),
+    // (v2.3.13: the DECAF not in the last 200 px either - where the empties are caught on the run)
+    x: POWERS[type].bad ? rnd(X0 + 140, X1 - 200) : rnd(X1 - 320, X1 - 90),
     t: 0,
   });
   sfx("beamin", 480);
@@ -20097,6 +20123,9 @@ function update(dt) {
             flavor: fl, // (v1.8.86: all three your flavour - the other two flavours went to the customers who'd ordered yours)
             t: 0,
             born: G.time, // (v2.3.10: when it was poured - see G.bigFull)
+            // (v2.3.13: a TRIPLE SHOT's - its shakes reach three customers who may each want another flavour; see funServe)
+            //  (v2.3.13 review: the two extras only - k 2 reaches the front customer first, the one you poured for)
+            tri: k < 2 && hasPw("triple") && (!G.versus || pwOwner("triple") === P),
             owner: P.id,
             extra: k > 0,
             batch,
@@ -21207,6 +21236,7 @@ function update(dt) {
         coopRecall(c, c.lane, c.x, demo);
       } else if (c.x < X1 - 260) {
         c.warned = false;
+        c.robWarn = false; // (v2.3.13: the robo-pup beeps again - fun.ts)
         c.alarmed = false;
         c.callBy = undefined; // (v2.1.8: and the call is made afresh)
       } // (pushed well back: it can warn again next time)
@@ -22421,8 +22451,10 @@ function update(dt) {
       const by = pwOwner("magnet"); // (v1.8.32: was always the first player)
       m.dead = true;
       by.grabT = 0;
+      feverAdd(0.5, demo); // (v2.3.13: and the fever and the catch chain, as your own catch - the magnet stalled both)
+      const chain = (G.catchChain = (G.catchChain || 0) + 1);
       SCORER = by;
-      addScore(100, m.x, LY(m.lane, m.x) - 50);
+      addScore(100 + Math.min(250, (chain - 1) * 25), m.x, LY(m.lane, m.x) - 50);
       SCORER = null;
       sfx("grab", m.x);
       sparkle(m.x, LY(m.lane, m.x) - 14, [1, 0.4, 0.4, 1], 6, m.lane);
@@ -70490,6 +70522,7 @@ function funGameStart() {
     }
     // (v1.8.55: in VERSUS neither - the ROCKET SHOES only ever sped up player 1, and the LUCKY CHARM saved whoever
     //  slipped first, the opponent too)
+    G.shoesDue = false; // (v2.3.13 review: shoes waiting from a game quit during READY don't carry over)
     G.shoes = !G.versus && !recRun && invUse("shoes");
     // (v1.8.69: the LUCKY CHARM is only taken from your pocket when it actually saves you - taken at the start, an unused
     //  one was simply gone after the game)
@@ -70581,10 +70614,10 @@ function funLevelStart() {
     G.eventSaid = true;
     G.callouts.push({ text: EVENT_NAMES[G.event], c: "#ffd24d", life: 2.4, max: 2.4, sub: true });
   }
+  // (v2.3.13: they start once the first customer is in - see funUpdate; 40-50% of their 12 s ran out on an empty bar)
   if (!G.demo && G.shoes) {
     G.shoes = false;
-    G.pw.speed = 12;
-    G.callouts.push({ text: "ROCKET SHOES!  SUPER SPEED", c: "#ffd040", life: 2, max: 2, sub: true });
+    G.shoesDue = true;
   }
   if (!G.demo && G.startMsg) {
     G.callouts.push({ text: G.startMsg, c: "#ff3b4f", life: 2, max: 2, sub: true });
@@ -70609,7 +70642,9 @@ function funServe(c, s, demo) {
         if (!autoFlav()) fStat("orders"); // (v1.8.48: ORDER EXPERT only when you picked the flavour yourself)
         orderStreak(true, s);
       }
-    } else if (!demo) {
+    } else if (!demo && !s.tri) {
+      // (v2.3.13: not a TRIPLE SHOT's - its three shakes are all one flavour and land on three customers; the order streak
+      //  broke on the ones behind, which you couldn't help - a careful player's best streak fell from ~20 to ~5)
       orderStreak(false, s);
       worldText(
         ["NOT MY FLAVOUR... BUT OK!", "HMM, I ORDERED " + FLAV_NAMES[c.want] + "!", "OOPS - WRONG FLAVOUR!"][
@@ -71190,7 +71225,7 @@ function funSave(why, lane, x) {
   }
   if (!by) return false;
   if (!by.startsWith("YOUR")) fStat("petSaves");
-  callout(by, "#ff9fe0", 2);
+  calloutNow(by, "#ff9fe0", 2); // (v2.3.13: at once, like the shield's - the queue could drop it: a life kept, never told why)
   sfx("shieldpop", x);
   if (P0) P0.petJoy = 1.5;
   if (why === "grab")
@@ -71211,6 +71246,13 @@ function funSave(why, lane, x) {
 // every frame of play: pet powers that act by themselves, eggs, perks, flavour keys on the controller, one-button mode
 function funUpdate(dt, demo) {
   if (demo || G.state !== "play") return;
+  // (v2.3.13) ROCKET SHOES WHEN THERE'S SOMEONE TO RUN FOR: bought in the shop, they used to start at the stop's start
+  if (G.shoesDue && !(G.readyT > 0) && customers.some((c) => c.state === "walk" && c.x > X0)) {
+    G.shoesDue = false;
+    G.pw.speed = 12;
+    (G.pwMax || (G.pwMax = {})).speed = 12; // (the HUD's bar runs down from 12, not the pickup's 8)
+    G.callouts.push({ text: "ROCKET SHOES!  SUPER SPEED", c: "#ffd040", life: 2, max: 2, sub: true });
+  }
   rivalUpdate(dt); // (v1.7.3: the Black Hole Bistro's race)
   rivalHole(dt); // (v1.7.7: and Chef Grumblo's black hole)
   queenUpdate(); // (v1.7.4: the Queen of Andromeda, at the Grand Festival)
@@ -71289,7 +71331,9 @@ function funUpdate(dt, demo) {
     }
     if (pet === "robot")
       for (const c of customers)
-        if (c.state === "walk" && c.x > X1 - 170 && !c.robWarn && (!G.versus || nearestTo(c.lane) === P0)) {
+        // (v2.3.13: at X1 - 240, ahead of the game's own grumble at X1 - 170 - it beeped on the same frame, adding
+        //  nothing; and again for a customer who comes back up - robWarn is cleared with `warned`, update.ts)
+        if (c.state === "walk" && c.x > X1 - 240 && !c.robWarn && (!G.versus || nearestTo(c.lane) === P0)) {
           c.robWarn = true;
           sfx("tick");
         }
@@ -78603,7 +78647,7 @@ function evStart(k) {
         !c.protest &&
         !c.abd
       ) {
-        c.alarmed = c.warned = false; // (the full alarm again when they walk back up)
+        c.alarmed = c.warned = c.robWarn = false; // (the full alarm again when they walk back up) (v2.3.13 review)
         c.state = "pushed";
         c.left = Math.min(90, c.x - X0 - 60); // (a few steps - never out of the door: that would count as served)
         c.leftMax = c.left;
@@ -78850,7 +78894,7 @@ function evUpdate(dt) {
             }
           c.lane = H.to;
           c.x = H.x2;
-          c.alarmed = c.warned = false; // (a new bar - its alarm from the start)
+          c.alarmed = c.warned = c.robWarn = false; // (a new bar - its alarm from the start) (v2.3.13 review: the robo-pup's too)
           worldText("WHOOSH!", c, "#7fe0ff");
           sfx("beamin", c.x);
         }
@@ -78903,6 +78947,7 @@ function evUpdate(dt) {
         b.lane = la;
         b.x = xa;
         a.alarmed = a.warned = b.alarmed = b.warned = false;
+        a.robWarn = b.robWarn = false; // (v2.3.13 review: the robo-pup beeps for them on their new bars)
         worldText("SWAP!", a, "#ff9fe0");
         sfx("beamin", a.x);
       }
@@ -91370,7 +91415,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.12",
+const GAME_VERSION = "v2.3.13",
   GAME_DATE = "01.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -92549,6 +92594,26 @@ function drawHud(fps) {
         }
         // (v1.5.39: "LONG SLIDE!" landed on the SHIELD timer - the floating words keep clear of it now)
         row++;
+      }
+      // (v2.3.13) THE DECAF GETS A ROW TOO: it isn't in G.pw (it's the bartender's own `tired`), so the only sign was the
+      //  Zzz over his head - and it quietly turns TURBO off. One player: its name and seven seconds running down
+      if (!twoP() && P1.tired > 0) {
+        const y =
+          pad +
+          72 * s +
+          (holyOn ? 20 * s : 0) +
+          (modesTxt() ? (ghostDiff() !== null ? 36 : 20) * s : 0) +
+          (G.time - (HUDB.flawDown ?? -9) < 0.5 ? 16 * s : 0) +
+          row * 22 * s;
+        g.fillStyle = POWERS.decaf.c;
+        g.font = fD(10);
+        g.fillText(POWERS.decaf.name, pad, y);
+        g.fillStyle = "rgba(255,255,255,.15)";
+        g.fillRect(pad, y + 13 * s, 110 * s, 4 * s);
+        g.fillStyle = POWERS.decaf.c;
+        g.fillRect(pad, y + 13 * s, 110 * s * Math.min(1, P1.tired / 7), 4 * s);
+        const nw = Math.max(110 * s, g.measureText(T(POWERS.decaf.name)).width) + 14 * s;
+        hudObs(pad + nw / 2 - 7 * s, y + 9 * s, nw, 24 * s);
       }
     }
     flawHud(g, s, pad, fD);
@@ -99635,6 +99700,16 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.13",
+    title: "POWER TO YOU",
+    items: [
+      "TRIPLE SHOT NO LONGER BREAKS YOUR ORDER STREAK WHEN ITS EXTRA SHAKES REACH CUSTOMERS WHO WANTED ANOTHER FLAVOUR",
+      "A PET'S SAVE IS ALWAYS ANNOUNCED, THE DECAF SHOWS ITS TIMER, AND ROCKET SHOES START WHEN THE FIRST CUSTOMER COMES IN",
+      "THE MAGNET'S CATCHES COUNT FOR SHAKE FEVER AND THE CATCH CHAIN, AND THE ROBO-PUP BEEPS EARLIER",
+      "GEYSERA IS A LITTLE GENTLER ON HARD - IT WAS THE ONE WALL IN THE TOUR",
+    ],
+  },
   {
     ver: "v2.3.12",
     title: "HANDS OFF THE BAR",

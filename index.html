@@ -375,7 +375,9 @@ body.touch2p.tpMini #touch .tp button.holy, body.touch2p.tpCups #touch .tp butto
 #touch .tp2 button { border-color: rgba(95, 176, 255, .85); }
 #touch .tp .who { position: absolute; top: -18px; left: 0; font: 700 12px var(--disp, sans-serif); color: #ff5fa8; }
 #touch .tp2 .who { left: auto; right: 0; color: #5fb0ff; }
-@media (max-width: 480px), (max-height: 480px) { body.touch2p #touch .tp { grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(2, 50px); gap: 5px; }
+@media (max-width: 480px), (max-height: 480px) { body.touch2p #touch .tp { grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(2, 50px); gap: 9px; } /* (v2.3.16: 9px, was 5 - HOLY was pressed by a thumb meant for the bar change beside it) */
+@media (max-width: 370px) { body.touch2p #touch .tp { gap: 6px 9px; } } /* (v2.3.16 review: narrow upright phones - 6px between the columns, or the two pads met in the middle) */
+#touch .tp.tfade { opacity: .55; } /* (v2.3.16 review: the two players' pads fade less - on some screens one is under a bartender most of the time) */
   body.touch2p #touch .tp button { width: 50px; height: 50px; font-size: 17px; } body.touch2p #touch .tp button.holy, body.touch2p #touch .tp button.pour { width: 50px; height: 50px; font-size: 10px; } }
 #touch .row2 { display: flex; gap: 6px; } #touch .row2 button.holy { width: 53px; flex-direction: column; gap: 0; font-size: 12px; }
 #touch button.cross { border-color: rgba(255, 210, 77, .85); background: rgba(90, 60, 10, .55); font-size: 18px !important; }
@@ -6717,6 +6719,11 @@ const DICT_ROWS                             = [
     "W TYM POZIOMIE NIE MA JUŻ WODY ŚWIĘCONEJ",
   ],
   [
+    "NO HOLY WATER LEFT THIS LEVEL - RUN UP TO IT!",
+    "GEEN WYWATER OOR IN HIERDIE VLAK NIE - HARDLOOP NA HOM TOE!",
+    "W TYM POZIOMIE NIE MA JUŻ WODY ŚWIĘCONEJ - PODBIEGNIJ DO NIEGO!",
+  ], // (v2.3.16: the two touch pads)
+  [
     "NO HOLY WATER LEFT THIS LEVEL - SHOW THE CROSS!",
     "GEEN WYWATER OOR IN HIERDIE VLAK NIE - WYS DIE KRUIS!",
     "W TYM POZIOMIE NIE MA JUŻ WODY ŚWIĘCONEJ - POKAŻ KRZYŻ!",
@@ -8503,6 +8510,50 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ LUB WODA",
+  ],
+  // (v2.3.16) ONE SCREEN, TWO PAIRS OF HANDS
+  ["ONE SCREEN, TWO PAIRS OF HANDS", "EEN SKERM, TWEE PAAR HANDE", "JEDEN EKRAN, DWIE PARY RĄK"],
+  [
+    "TWO PLAYERS ON ONE TOUCH SCREEN: A PAD FADES WHEN A BARTENDER OR A CUSTOMER IS UNDER IT",
+    "TWEE SPELERS OP EEN RAAKSKERM: 'N KONTROLEBORD VERVAAG AS 'N KROEGMAN OF 'N KLANT DAARONDER IS",
+    "DWÓCH GRACZY NA JEDNYM EKRANIE DOTYKOWYM: PANEL BLEDNIE, GDY JEST POD NIM BARMAN ALBO KLIENT",
+  ],
+  [
+    "THE DEVILS' WARNING NO LONGER ASKS FOR A CROSS BUTTON THE TWO PADS DON'T HAVE",
+    "DIE DUIWELS SE WAARSKUWING VRA NIE MEER VIR 'N KRUISKNOPPIE WAT DIE TWEE KONTROLEBORDE NIE HET NIE",
+    "OSTRZEŻENIE PRZED DIABŁAMI NIE KAŻE JUŻ UŻYWAĆ PRZYCISKU KRZYŻA, KTÓREGO DWA PANELE NIE MAJĄ",
+  ],
+  [
+    "MORE ROOM BETWEEN THE PAD BUTTONS ON A PHONE, SO HOLY WATER ISN'T PRESSED BY MISTAKE",
+    "MEER RUIMTE TUSSEN DIE KNOPPIES OP 'N FOON, SODAT WYWATER NIE PER ONGELUK GEDRUK WORD NIE",
+    "WIĘCEJ MIEJSCA MIĘDZY PRZYCISKAMI PANELU NA TELEFONIE, WIĘC WODA ŚWIĘCONA NIE WCISKA SIĘ PRZYPADKIEM",
+  ],
+  [
+    "AUTO FLAVOUR POURS TONIGHT'S FLAVOUR WHEN NOBODY HAS ORDERED ONE",
+    "OUTOMATIESE GEUR SKINK VANAAND SE GEUR AS NIEMAND EEN BESTEL HET NIE",
+    "AUTOMATYCZNY SMAK NALEWA SMAK WIECZORU, GDY NIKT NIE ZAMÓWIŁ INNEGO",
+  ],
+  // (v2.3.15) WRITTEN IN THE STARS
+  ["WRITTEN IN THE STARS", "IN DIE STERRE GESKRYF", "ZAPISANE W GWIAZDACH"],
+  [
+    "A SPACE EVENT'S INSTRUCTIONS SHOW AT ONCE, NOT AFTER IT'S OVER",
+    "'N RUIMTEGEBEURTENIS SE AANWYSINGS WYS DADELIK, NIE NADAT DIT VERBY IS NIE",
+    "WSKAZÓWKI ZDARZENIA KOSMICZNEGO POJAWIAJĄ SIĘ OD RAZU, A NIE PO JEGO ZAKOŃCZENIU",
+  ],
+  [
+    "THE STOP'S OWN EVENT, PROMISED ON THE ARRIVAL SCREEN, NEARLY ALWAYS COMES NOW",
+    "DIE STOP SE EIE GEBEURTENIS, BELOOF OP DIE AANKOMSSKERM, KOM NOU AMPER ALTYD",
+    "WŁASNE ZDARZENIE PRZYSTANKU, OBIECANE NA EKRANIE PRZYLOTU, PRAWIE ZAWSZE TERAZ NADCHODZI",
+  ],
+  [
+    "AN ABDUCTED CUSTOMER COMES BACK AT ONCE WHEN THE BAR IS EMPTY, AND THE VISITORS' SAUCER NEVER COMES TWICE A STOP",
+    "'N ONTVOERDE KLANT KOM DADELIK TERUG AS DIE KROEG LEEG IS, EN DIE BESOEKERS SE PIERING KOM NOOIT TWEE KEER 'N STOP NIE",
+    "PORWANY KLIENT WRACA OD RAZU, GDY BAR JEST PUSTY, A SPODEK GOŚCI NIGDY NIE PRZYLATUJE DWA RAZY NA PRZYSTANEK",
+  ],
+  [
+    "COMETS AND MIND FREEZES DON'T HOLD THE VIP OR A CUSTOMER IN A HURRY",
+    "KOMETE EN BREINVRIES HOU NIE DIE BBP OF 'N HAASTIGE KLANT TEE NIE",
+    "KOMETY I ZAMROŻENIA UMYSŁU NIE ZATRZYMUJĄ VIP-A ANI KLIENTA, KTÓREMU SIĘ SPIESZY",
   ],
   // (v2.3.14) GOALS IN REACH
   ["GOALS IN REACH", "DOELWITTE BINNE BEREIK", "CELE W ZASIĘGU"],
@@ -14711,6 +14762,11 @@ const DICT_PAT                             = [
   [/^BARTENDER LEVEL (\d+)!  (.+)$/, "KROEGMAN VLAK $1!  $2", "POZIOM BARMANA $1!  $2"],
   [/^\+(\d+) COINS  ·  (.+)$/, "+$1 MUNTE  ·  $2", "+$1 MONET  ·  $2"],
   [
+    /^A (DEMON|DEVIL|VAMPIRE|WEREWOLF)! SEND HOLY WATER \((.+)\) OR RUN UP TO IT$/,
+    "'N $1! STUUR WYWATER ($2) OF HARDLOOP NA HOM TOE",
+    "$1! POŚLIJ WODĘ ŚWIĘCONĄ ($2) ALBO PODBIEGNIJ DO NIEGO",
+  ], // (v2.3.16: two players on one touch screen - no cross button)
+  [
     // (v1.5.41: the werewolf too - his warning stayed in English)
     /^A (DEMON|DEVIL|VAMPIRE|WEREWOLF)! SHOW THE CROSS \((.+)\), SEND HOLY WATER \((.+)\) OR RUN UP TO IT$/,
     "'N $1! WYS DIE KRUIS ($2), STUUR WYWATER ($3) OF HARDLOOP NA HOM TOE",
@@ -19984,7 +20040,14 @@ function update(dt) {
       } else if (P.holy <= 0) {
         sfx("tick");
         callout(
-          "NO HOLY WATER LEFT THIS LEVEL" + (P.crossCD <= 0 ? " - SHOW THE CROSS!" : ""),
+          "NO HOLY WATER LEFT THIS LEVEL" +
+            // (v2.3.16: with the two touch pads there's no cross to show - run up to it)
+            // (review: touch2p is set for any two players - the pads only on touch, as the devil intro tests)
+            (twoP() && lastDev === "touch" && document.body.classList.contains("touch2p")
+              ? " - RUN UP TO IT!"
+              : P.crossCD <= 0
+                ? " - SHOW THE CROSS!"
+                : ""),
           "#7fd8ff",
           1.4
         );
@@ -20374,6 +20437,13 @@ function update(dt) {
       if (oneBtn())
         calloutKeep(
           "A " + type.kind.toUpperCase() + "! THE CROSS GOES UP BY ITSELF - DON'T POUR FOR IT",
+          "#ff3b4f",
+          3.4
+        );
+      // (v2.3.16: two players on one touch screen have no cross button on their pads - the cross isn't offered)
+      else if (twoP() && lastDev === "touch" && document.body.classList.contains("touch2p"))
+        calloutKeep(
+          "A " + type.kind.toUpperCase() + "! SEND HOLY WATER (HOLY) OR RUN UP TO IT",
           "#ff3b4f",
           3.4
         );
@@ -23230,6 +23300,7 @@ function ufoVisit(dt, demo) {
       ),
       lane = counts.indexOf(Math.min(...counts));
     G.ufo = { t: 0, lane, x: X0 + 150, vis: [], served: 0, go: 0 };
+    if (G.ev) G.ev.ufoCame = true; // (v2.3.15 review: a saucer came this stop - the VISITORS event won't send a second)
     G.ufoT = 1e9;
     sfx("ufo", X0 + 150);
     if (!demo) {
@@ -71222,6 +71293,9 @@ function funPourFlavor(P0, demo) {
     const n = nextOnLane(P0.lane),
       f = n && n.want !== undefined ? n : null;
     if (f) P0.flav = f.want;
+    // (v2.3.16: no order - TONIGHT'S FLAVOUR, when it's on: two players on touch, kid and one-button players can't pick
+    //  it, and lost about half the special's bonus)
+    else if (!demo && specHas("flavour") && G.sp && G.sp.flav !== undefined) P0.flav = G.sp.flav;
     else if (demo) P0.flav = Math.floor(Math.random() * 3);
   }
   return P0.flav ?? 0;
@@ -74523,7 +74597,9 @@ function cornerFade(sx, sy) {
 const TFADE = { at: 0, els: []                 , rc: []               };
 function touchFade(sx, sy) {
   const el = $("touch");
-  if (!el || el.hidden || G.state !== "play" || document.body.classList.contains("touch2p")) {
+  // (v2.3.16: the two players' pads too - on a mirror stop, phone sideways, P1's pad sat on the taps of bars 3 and 4,
+  //  over a bartender in 499 frames of 500; and the bartenders count as well as the customers)
+  if (!el || el.hidden || G.state !== "play") {
     for (const e of TFADE.els) e.classList.remove("tfade");
     return;
   }
@@ -74540,9 +74616,12 @@ function touchFade(sx, sy) {
     const b = TFADE.rc[i];
     let hid = false;
     if (b && b[3] > b[1])
-      for (const c of customers) {
-        if (!custSeen(c)) continue;
-        const r = custBox(c, sx, sy),
+      // (v2.3.16 review: the bartenders only with the two players' pads - one player's buttons faded under their own
+      //  bartender half the time on a small sideways phone)
+      for (const c of [...customers, ...(document.body.classList.contains("touch2p") ? active() : [])]) {
+        const isP = PL.includes(c);
+        if (!isP && !custSeen(c)) continue;
+        const r = isP ? barkeepBox(c, sx, sy) : custBox(c, sx, sy),
           ow = Math.max(0, Math.min(r[2], b[2]) - Math.max(r[0], b[0])),
           oh = Math.max(0, Math.min(r[3], b[3]) - Math.max(r[1], b[1])),
           ar = Math.max(1, (r[2] - r[0]) * (r[3] - r[1]));
@@ -77926,8 +78005,19 @@ function specLevelStart() {
 }
 // (v2.0.2 playtest) A SPECIAL'S NEWS IS KEPT: arriving with the stop's own burst of news, "NEW: LUCKY TAP" and its
 //  hint were cut from the queue unseen - these wait their turn ("keep", update.ts) instead
+// (v2.3.15) AN EVENT'S LINES COME NEXT: pushed on the end of the queue they waited behind the arrival lines and the
+//  facts - "SERVE THEM BEFORE THE BEAM TAKES THEM" came after BEAMED UP!, the whale's line with its song nearly over.
+//  While an event starts (SPEC_SOON) its lines go right after the line showing now, not at the end
+let SPEC_SOON = false;
 function specCall(text, c, sec, sub = false) {
-  G.callouts.push({ text, c, life: sec, max: sec, keep: true, sub });
+  const line      = { text, c, life: sec, max: sec, keep: true, sub };
+  if (SPEC_SOON) {
+    const head = G.callouts.findIndex((o) => !o.world && !!o.sub === sub && o.life > 0);
+    let i = head < 0 ? G.callouts.length : head + 1;
+    while (i < G.callouts.length && G.callouts[i].soonEv) i++; // (after this event's own earlier line)
+    line.soonEv = true;
+    G.callouts.splice(i, 0, line);
+  } else G.callouts.push(line);
   say(text);
 }
 // tell the player what's on tonight - a moment after the stop's own arrival lines, NEW the first time ever
@@ -78529,6 +78619,7 @@ const fDs = (s, n) => "700 " + Math.round(n * s * TXT()) + "px " + FD;
 //  to ABDUCT a customer (serve them before the beam takes them - or they come back later, "back from space"), the
 //  bartender's TELEPATHY turns every order to the flavour you're holding, a COMET makes everyone stop and look, the
 //  SPACE WHALE sings and the customers slow down to listen; and little UFOs cross the sky. Never a life to lose.
+//  (v2.3.15: but the VISITORS' saucer brings two green customers who are served like anyone - and missed like anyone)
 //  (Where the stop specials run - specOn - and each event at most once a stop)
 // =====================================================================================
 const EVENT_KINDS = [
@@ -78620,7 +78711,8 @@ function tipWorth(t) {
 function evSig(i, loop = G.loop || 0) {
   if (i < 2) return null;
   const k = EV_AT[2 + ((i - 2 + 13 * loop) % 38)];
-  return k === "telepathy" && !COMFORT.flav ? "comet" : k; // (telepathy needs FLAVOUR ORDERS on)
+  // (v2.3.15: and a flavour you choose yourself - autoFlav)
+  return k === "telepathy" && (!COMFORT.flav || autoFlav()) ? "comet" : k; // (telepathy needs FLAVOUR ORDERS on)
 }
 function evLevelStart() {
   G.ev = {
@@ -78638,7 +78730,7 @@ function evLevelStart() {
   };
   // (v2.0.8) the stop's own event first, a little sooner (and up to 25 s of tries before it gives up its turn)
   G.ev.sig = G.ev.on ? evSig(tourStop()) : null;
-  G.ev.sigTry = 25;
+  G.ev.sigTry = 45; // (v2.3.15: was 25 - the stop's own event, promised on the arrival screen, missed 8 stops in 106)
   if (G.ev.sig) G.ev.t = rnd(14, 22);
 }
 // a customer free to be taken by a UFO: walking in, in the middle stretch of the bar, nobody special
@@ -78646,13 +78738,21 @@ const evAbductable = (c) =>
   specPickable(c) && c.x > X0 + 150 && c.x < TAPX - 260 && !(c.napT > 0) && c.alpha > 0.9;
 // (v2.0.7) who a mind freeze holds (and who gets the frosty ring): not the bosses or the glutton - and not someone
 //  still fading in or out (review)
-const evFreezable = (c) => c.state === "walk" && !c.type.boss && !c.type.glutton && c.alpha > 0.5;
+// (v2.3.15: nor the VIP or a customer in a hurry - see the comet)
+const evFreezable = (c) =>
+  c.state === "walk" && !c.type.boss && !c.type.glutton && !c.vip && !c.hurry && c.alpha > 0.5;
 // (v2.1.2) how far back the wormhole's traveller may come out (tried in this order)
 const EV_HOLE_BACK = [160, 220, 100, 280, 340];
 function evStart(k) {
   const E = G.ev;
   if (k === "abduct") {
-    const cand = customers.filter(evAbductable);
+    let cand = customers.filter(evAbductable);
+    // (v2.3.15: or, for the stop's own, anyone a little way in - a quick player served everyone before the middle
+    //  stretch and the Moon Diner's abduction, the first event a player meets, missed 2 stops in 3)
+    if (!cand.length && E.sig === "abduct")
+      cand = customers.filter(
+        (c) => specPickable(c) && c.x > X0 + 40 && c.x < TAPX - 260 && !(c.napT > 0) && c.alpha > 0.9
+      );
     if (!cand.length) return false;
     const c = cand[Math.floor(Math.random() * cand.length)];
     c.abd = true;
@@ -78662,6 +78762,12 @@ function evStart(k) {
     sfx("ufo", c.x);
   } else if (k === "telepathy") {
     if (!COMFORT.flav) return false; // (only one flavour to pour - nothing for the thoughts to change)
+    // (v2.3.15: the flavour picks itself - "SWITCH FLAVOUR" asked for what you can't do) (review: and it gives up its
+    //  turn as the stop's own event - it won't change this stop)
+    if (autoFlav()) {
+      if (E.sig === k) E.sigTry = 0;
+      return false;
+    }
     E.tele = 10;
     specCall("TELEPATHY!  EVERYONE WANTS YOUR FLAVOUR", "#ff8fff", 2.2);
     specCall("SWITCH FLAVOUR - THEIR ORDERS FOLLOW YOUR THOUGHTS", "#ffe8ff", 3.4, true);
@@ -78672,14 +78778,22 @@ function evStart(k) {
     sfx("whoosh");
     let n = 0;
     for (const c of customers)
-      if (c.state === "walk" && !c.type.boss && !c.type.glutton) {
+      // (v2.3.15: not the VIP or a customer in a hurry - their countdowns ran on while they stood looking)
+      if (c.state === "walk" && !c.type.boss && !c.type.glutton && !c.vip && !c.hurry) {
         c.napT = Math.max(c.napT || 0, 2.6);
         c.moving = false;
         if (n++ < 2) worldText("OOOH!", c, "#9fe8ff");
       }
   } else if (k === "visitors") {
     // (more UFOs: the little green visitors' saucer comes now - ufoVisit, twists.ts)
-    if (G.ufo || G.ls || G.gf || G.protest) return false;
+    // (v2.3.15: not while ufoVisit would wait anyway (zero-G, dark) - it was counted as seen and came late or never)
+    // (v2.3.15 review: and not a second saucer - E.ufoCame, set when one comes this stop; a saucer the twist only plans
+    //  is simply brought forward, as before - G.ufoLevel is set when it's planned, and was left from earlier games)
+    if (E.ufoCame) {
+      if (E.sig === k) E.sigTry = 0; // (it can't come this stop - the other events have their turn)
+      return false;
+    }
+    if (G.ufo || G.ls || G.gf || G.protest || G.lowg > 0 || G.dark > 0) return false;
     G.ufoT = 0;
   } else if (k === "meteors") {
     // a meteor shower: three falling stars land at once, on different bars - run over them (specials' stars)
@@ -78844,7 +78958,14 @@ function evUpdate(dt) {
       // (v2.0.8: the stop's own event first)
       const sig = E.sig && left.includes(E.sig) && E.sigTry > 0;
       const k = sig ? E.sig : left[Math.floor(Math.random() * left.length)];
-      if (evStart(k)) {
+      SPEC_SOON = true;
+      let ok = false;
+      try {
+        ok = evStart(k);
+      } finally {
+        SPEC_SOON = false;
+      }
+      if (ok) {
         E.done.push(k);
         // (v2.0.9: the kinds of event seen, for STARGAZER)
         const seen = store.get("evSeen", {});
@@ -78895,6 +79016,9 @@ function evUpdate(dt) {
       }
     }
   }
+  // (v2.3.15: back at once when nobody else is in the bar - the stop clear waits for them, and an empty bar sat for 7 s)
+  if (E.away.length && !customers.some((o) => o.state !== "out"))
+    for (const w of E.away) w.back = Math.min(w.back, G.time + 1);
   for (const w of E.away)
     if (G.time >= w.back) {
       const c = w.c;
@@ -91487,7 +91611,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.14",
+const GAME_VERSION = "v2.3.16",
   GAME_DATE = "01.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -99772,6 +99896,26 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.16",
+    title: "ONE SCREEN, TWO PAIRS OF HANDS",
+    items: [
+      "TWO PLAYERS ON ONE TOUCH SCREEN: A PAD FADES WHEN A BARTENDER OR A CUSTOMER IS UNDER IT",
+      "THE DEVILS' WARNING NO LONGER ASKS FOR A CROSS BUTTON THE TWO PADS DON'T HAVE",
+      "MORE ROOM BETWEEN THE PAD BUTTONS ON A PHONE, SO HOLY WATER ISN'T PRESSED BY MISTAKE",
+      "AUTO FLAVOUR POURS TONIGHT'S FLAVOUR WHEN NOBODY HAS ORDERED ONE",
+    ],
+  },
+  {
+    ver: "v2.3.15",
+    title: "WRITTEN IN THE STARS",
+    items: [
+      "A SPACE EVENT'S INSTRUCTIONS SHOW AT ONCE, NOT AFTER IT'S OVER",
+      "THE STOP'S OWN EVENT, PROMISED ON THE ARRIVAL SCREEN, NEARLY ALWAYS COMES NOW",
+      "AN ABDUCTED CUSTOMER COMES BACK AT ONCE WHEN THE BAR IS EMPTY, AND THE VISITORS' SAUCER NEVER COMES TWICE A STOP",
+      "COMETS AND MIND FREEZES DON'T HOLD THE VIP OR A CUSTOMER IN A HURRY",
+    ],
+  },
   {
     ver: "v2.3.14",
     title: "GOALS IN REACH",

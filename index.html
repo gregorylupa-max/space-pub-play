@@ -8493,6 +8493,53 @@ const DICT_ROWS                             = [
     "DAAGLIKSE UITDAGING KLAAR!  +2 STERRE",
     "WYZWANIE DNIA UKOŃCZONE!  +2 GWIAZDKI",
   ],
+  // (v2.3.9) the coach's devil tip
+  [
+    "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
+    "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
+    "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ LUB WODA",
+  ],
+  // (v2.3.10) BOSS BEATEN, LIFE KEPT
+  ["BOSS BEATEN, LIFE KEPT", "BAAS VERSLAAN, LEWE BEHOU", "BOSS POKONANY, ŻYCIE ZOSTAJE"],
+  [
+    "A SHAKE TOO MANY AT A FULL BOSS OR THE GLUTTON NO LONGER FALLS OFF THE END AND COSTS A LIFE - HE WAVES IT AWAY",
+    "'N SKOMMEL TE VEEL VIR 'N VERSADIGDE BAAS OF DIE VRAAT VAL NIE MEER VAN DIE PUNT AF EN KOS 'N LEWE NIE - HY WAAI DIT WEG",
+    "SHAKE ZA DUŻO DLA NAJEDZONEGO BOSSA LUB ŻARŁOKA NIE SPADA JUŻ Z KOŃCA I NIE KOSZTUJE ŻYCIA - ON GO ODPRAWIA",
+  ],
+  [
+    "A BOSS WAITS UNTIL HIS EMPTY GLASS IS HALFWAY BACK BEFORE HE WALKS ON, SO YOU CAN CATCH IT",
+    "'N BAAS WAG TOTDAT SY LEË GLAS HALFPAD TERUG IS VOORDAT HY AANSTAP, SODAT JY DIT KAN VANG",
+    "BOSS CZEKA, AŻ JEGO PUSTA SZKLANKA BĘDZIE W POŁOWIE DROGI, ZANIM RUSZY DALEJ, WIĘC ZDĄŻYSZ JĄ ZŁAPAĆ",
+  ],
+  [
+    "THE BOSS AND GLUTTON BONUS SHOWS THE POINTS YOU REALLY GOT",
+    "DIE BAAS- EN VRAATBONUS WYS DIE PUNTE WAT JY REGTIG GEKRY HET",
+    "PREMIA ZA BOSSA I ŻARŁOKA POKAZUJE PUNKTY, KTÓRE NAPRAWDĘ DOSTAŁEŚ",
+  ],
+  // a full boss waves away an extra shake
+  ["NO MORE!", "NIE MEER NIE!", "JUŻ DOŚĆ!"],
+  // (v2.3.9) ONE THING AT A TIME
+  ["ONE THING AT A TIME", "EEN DING OP 'N SLAG", "JEDNA RZECZ NA RAZ"],
+  [
+    "THE COACH SHOWS HOW TO DEAL WITH A DEVIL: DON'T POUR FOR IT - SHOW THE CROSS OR SEND HOLY WATER",
+    "DIE AFRIGTER WYS HOE OM 'N DUIWEL TE HANTEER: MOENIE VIR HOM SKINK NIE - WYS DIE KRUIS OF STUUR HEILIGE WATER",
+    "TRENER POKAZUJE, CO ZROBIĆ Z DIABŁEM: NIE NALEWAJ MU - POKAŻ KRZYŻ ALBO WYŚLIJ WODĘ ŚWIĘCONĄ",
+  ],
+  [
+    "THE FIRST STOPS BRING NEW THINGS ONE AT A TIME: THE EAGLE, FANS, PROTESTS AND GRAVITY FAILURES COME LATER",
+    "DIE EERSTE STOPPE BRING NUWE DINGE EEN OP 'N SLAG: DIE AREND, ONDERSTEUNERS, BETOGINGS EN SWAARTEKRAG-ONDERBREKINGS KOM LATER",
+    "PIERWSZE PRZYSTANKI WPROWADZAJĄ NOWOŚCI PO KOLEI: ORZEŁ, KIBICE, PROTESTY I AWARIE GRAWITACJI PRZYCHODZĄ PÓŹNIEJ",
+  ],
+  [
+    "A NEW RULE IS NEVER SKIPPED WHEN LOTS OF NEWS ARRIVES AT ONCE",
+    "'N NUWE REËL WORD NOOIT OORGESLAAN AS BAIE NUUS GELYK AANKOM NIE",
+    "NOWA ZASADA NIGDY NIE ZOSTAJE POMINIĘTA, GDY NARAZ PRZYCHODZI WIELE WIADOMOŚCI",
+  ],
+  [
+    "ON THE VERY FIRST STOP THE NEW TWIST WAITS UNTIL YOU'VE POURED YOUR FIRST SHAKE",
+    "OP DIE HEEL EERSTE STOP WAG DIE NUWE DRAAI TOTDAT JY JOU EERSTE SKOMMEL GESKINK HET",
+    "NA SAMYM PIERWSZYM PRZYSTANKU NOWA ATRAKCJA CZEKA, AŻ NALEJESZ PIERWSZEGO SHAKE'A",
+  ],
   // (v2.3.8) BOSSES FIRST
   ["BOSSES FIRST", "BAASE EERSTE", "NAJPIERW BOSSOWIE"],
   [
@@ -14458,6 +14505,11 @@ const DICT_PAT                             = [
   [/^BOSS!  (.+) WANTS (\d+) SHAKES!$/, "BAAS!  $1 WIL $2 SKOMMELS HÊ!", "BOSS!  $1 CHCE $2 KOKTAJLI!"],
   [/^BOSS!  (.+)$/, "BAAS!  $1", "BOSS!  $1"],
   [
+    /^THE GALACTIC GLUTTON IS FULL!  \+(\d+)$/,
+    "DIE GALAKTIESE VRAAT IS VERSADIG!  +$1",
+    "GALAKTYCZNY ŻARŁOK JEST NAJEDZONY!  +$1",
+  ], // (v2.3.10: the real points)
+  [
     /^(.+) IS FULL!  BOSS BEATEN  \+(\d+)$/,
     "$1 IS VOL!  BAAS GEKLOP  +$2",
     "$1 MA DOŚĆ!  BOSS POKONANY  +$2",
@@ -14525,6 +14577,11 @@ const DICT_PAT                             = [
     "'N FOOITJIE! HARDLOOP $1 OM DIT TE VAT",
     "NAPIWEK! BIEGNIJ $1, BY GO ZŁAPAĆ",
   ],
+  [
+    /^DON'T POUR FOR IT! CROSS: (\w) - HOLY WATER: (\w)$/,
+    "MOENIE VIR HOM SKINK NIE! KRUIS: $1 - HEILIGE WATER: $2",
+    "NIE NALEWAJ MU! KRZYŻ: $1 - WODA ŚWIĘCONA: $2",
+  ], // (v2.3.9: the coach's devil tip)
   [
     /^SOMEONE'S WAITING HERE! CHANGE BAR: (.+)$/,
     "IEMAND WAG HIER! VERANDER TOONBANK: $1",
@@ -17922,6 +17979,7 @@ function startGame() {
   G.howT = 0;
   G.spillHints = 0;
   G.evilIntro = G.holyIntro = false;
+  G.rugbyIntro = G.protestIntro = false; // (v2.3.9 review: their first telling each game is kept in the queue)
   G.evilHints = 0;
   G.recRun = null; // (v1.5.9: a new game starts the records from the top - records.ts)
   JB.radio = null; // (v1.5.9: the music box's song stops - the game's music takes over)
@@ -19997,6 +20055,7 @@ function update(dt) {
             x: TAPX - 34 - k * 46,
             flavor: fl, // (v1.8.86: all three your flavour - the other two flavours went to the customers who'd ordered yours)
             t: 0,
+            born: G.time, // (v2.3.10: when it was poured - see G.bigFull)
             owner: P.id,
             extra: k > 0,
             batch,
@@ -20186,6 +20245,7 @@ function update(dt) {
         G.zombieIntro = true;
         G.callouts.push({
           text: "A ZOMBIE! IT NEVER STOPS - A SHAKE CURES IT",
+          keep: true, // (v2.3.9: a once-only rule - kept in the queue)
           c: "#9fd07a",
           life: 2.4,
           max: 2.4,
@@ -20207,15 +20267,16 @@ function update(dt) {
     }
     if (!demo && type.evil && !G.evilIntro) {
       G.evilIntro = true;
+      // (v2.3.9: calloutKeep - the only line that names the cross and holy-water keys; the queue used to drop it)
       // (v1.8.96: ONE-BUTTON mode has no cross or holy water key - it's told what happens instead)
       if (oneBtn())
-        callout(
+        calloutKeep(
           "A " + type.kind.toUpperCase() + "! THE CROSS GOES UP BY ITSELF - DON'T POUR FOR IT",
           "#ff3b4f",
           3.4
         );
       else
-        callout(
+        calloutKeep(
           "A " +
             type.kind.toUpperCase() +
             "! SHOW THE CROSS (" +
@@ -20633,7 +20694,8 @@ function update(dt) {
     }
   }
   // ---- THE RUGBY PACK (from level 2): three big green-and-gold forwards come in together on one bar - heavy to push ----
-  if (G.level >= 2) {
+  // (v2.3.9: from stop 3, was 2 - the first stops teach the basics one thing at a time)
+  if (G.level >= 3 || laterTour()) {
     G.packT = (G.packT ?? rnd(40, 60)) - dt;
     const free = G.total - G.served - customers.filter((c) => c.state !== "out").length;
     if (G.packT <= 0 && free >= 3 && !G.protest && !G.fans) {
@@ -20656,11 +20718,20 @@ function update(dt) {
         });
       sfx("fanfare");
       sfx("door", X0);
-      if (!demo) callout("RUGBY PACK ON BAR " + (lane + 1) + "!  PUSH HARD", "#ffb81c", 2.8);
+      if (!demo) {
+        // (v2.3.9 review: kept in the queue the first time a game only - it names a bar, so a late repeat would mislead)
+        (G.rugbyIntro ? callout : calloutKeep)(
+          "RUGBY PACK ON BAR " + (lane + 1) + "!  PUSH HARD",
+          "#ffb81c",
+          2.8
+        );
+        G.rugbyIntro = true;
+      }
     }
   }
   // ---- AN EAGLE (from level 3) swoops down a bar and snatches the first glass it meets: an empty (a free catch!) or a full shake ----
-  if (G.level >= 3) {
+  // (v2.3.9: from stop 5, was 3 - stop 4 piled up the eagle, the Bistro race, the UFO, the dust devils and more at once)
+  if (G.level >= 5 || laterTour()) {
     G.eagleT = (G.eagleT ?? rnd(25, 40)) - dt;
     if ((G.eagleT <= 0 && !G.eagle && G.state === "play") || (demo && G.eagleT <= 0 && !G.eagle)) {
       const withEmpties = [0, 1, 2, 3].filter((l) => empties.some((m) => m.lane === l)),
@@ -20673,7 +20744,7 @@ function update(dt) {
       sfx("screech", TAPX);
       if (!demo && !G.eagleIntro) {
         G.eagleIntro = true;
-        callout("AN EAGLE!  IT GRABS THE FIRST GLASS IT MEETS", "#e0b070", 2.2);
+        calloutKeep("AN EAGLE!  IT GRABS THE FIRST GLASS IT MEETS", "#e0b070", 2.2);
       }
     }
     const E = G.eagle;
@@ -20729,7 +20800,17 @@ function update(dt) {
   G.fansT = (G.fansT ?? rnd(25, 40)) - dt;
   {
     const free = G.total - G.served - customers.filter((c) => c.state !== "out").length;
-    if (G.level >= 2 && G.fansT <= 0 && !G.fans && !G.protest && free >= 4) {
+    // (v2.3.9: from stop 5, was 2 - four fans on one bar were the early stops' biggest spike; and they wait while the
+    // walking queue is already near the bar's limit)
+    const walking = customers.filter((c) => c.state === "walk").length;
+    if (
+      (G.level >= 5 || laterTour()) &&
+      G.fansT <= 0 &&
+      !G.fans &&
+      !G.protest &&
+      free >= 4 &&
+      walking + 4 <= prm.maxOn + 2
+    ) {
       const nation = FAN_ORDER[(G.fansN = (G.fansN || 0) + 1) % FAN_ORDER.length],
         counts = [0, 0, 0, 0];
       for (const c of customers) counts[c.lane]++;
@@ -20806,7 +20887,8 @@ function update(dt) {
   }
   G.protestT = (G.protestT ?? rnd(18, 30)) - dt;
   const leftN = G.total - G.served - customers.filter((c) => c.state !== "out").length;
-  if (G.level >= 3 && G.protestT <= 0 && !G.protest && !G.fans && leftN >= 3) {
+  // (v2.3.9: from stop 6, was 3 - one new thing at a time on the early stops)
+  if ((G.level >= 6 || laterTour()) && G.protestT <= 0 && !G.protest && !G.fans && leftN >= 3) {
     const n = Math.min(leftN, 3 + (Math.random() < 0.4 ? 1 : 0)),
       counts = [0, 0, 0, 0];
     for (const c of customers) counts[c.lane]++;
@@ -20840,7 +20922,13 @@ function update(dt) {
     G.protest = { lane, group, chant: 0 };
     G.protestT = rnd(40, 65);
     if (!demo) {
-      callout("PROTEST ON BAR " + (lane + 1) + "!  SERVE THEM TO CALM THEM DOWN", "#ffc34d", 2.6);
+      // (v2.3.9 review: kept the first time a game only - see the rugby pack)
+      (G.protestIntro ? callout : calloutKeep)(
+        "PROTEST ON BAR " + (lane + 1) + "!  SERVE THEM TO CALM THEM DOWN",
+        "#ffc34d",
+        2.6
+      );
+      G.protestIntro = true;
     }
     sfx("door", X0);
     sfx("whistle", X0);
@@ -21300,8 +21388,8 @@ function update(dt) {
         if (c.type.boss && !demo) kidBossDone(c);
         else if (c.type.glutton) G.gluttonDone = true;
         if (c.type.glutton && !c.type.boss && !demo) {
-          feedersBonus(c, 5000); // (v1.5.98: to whoever fed it, with two players - twists.ts)
-          callout("THE GALACTIC GLUTTON IS FULL!  +5000", "#ff5fd8", 2.6);
+          const got = feedersBonus(c, 5000); // (v1.5.98: to whoever fed it, with two players - twists.ts)
+          callout("THE GALACTIC GLUTTON IS FULL!  +" + got, "#ff5fd8", 2.6); // (v2.3.10: the real points)
           for (let i = 0; i < 40; i++) confetti(rnd(0, PW), -10, 1);
           fireworks(4);
         }
@@ -21362,6 +21450,10 @@ function update(dt) {
             eta0 = ev0 > 0 ? (TAPX + 26 - (c.x + 26)) / ev0 : 9,
             slow = eta0 < EMPTY_WARN ? Math.max(0.5, eta0 / EMPTY_WARN) : 1;
           empties.push({ lane: c.lane, x: c.x + 26, spin: 0, by: c.servedBy, slow }); // (v1.8.32: who served it - see the drop)
+          // (v2.3.10) A BOSS LETS YOU CATCH HIS GLASS: he set off again the moment his empty left, and FURIOUS at the far
+          //  stops he covered ~270 px while you caught it and poured - 9 of 24 boss stops lost a life that way. He waits
+          //  now until his glass is about halfway home (1.5 s at most)
+          if (c.type.glutton) c.timer = 0.5 + Math.min(1.5, eta0 / slow / 2);
         }
         sfx("clink", c.x); // (v1.8.44: where the glass is)
         if ((c.type.tipper || Math.random() < 0.18) && !tips.some((t) => t.lane === c.lane))
@@ -21434,6 +21526,18 @@ function update(dt) {
         !c.refused &&
         !(c.left >= 9000) &&
         (c.state === "pushed" || c.state === "drink"));
+    // (v2.3.10) FULL IS FULL - BUT HE'S STILL THERE: the shake that fills a boss (or the Glutton) sets him leaving, and
+    //  a shake already sliding at him went straight through and fell off the end - "NOBODY CAUGHT IT!" and a life gone
+    //  on top of BOSS BEATEN (game over at the moment of victory, on the last life). He stops it now: no points, no fed,
+    //  no empty back - just "NO MORE!"
+    // (v2.3.10 review: really full - the dragon's fire also sets left 9999 on a hungry boss - and not while someone
+    //  walks in behind him on his bar: the shake goes on to them, as before)
+    const bigFull = (c) =>
+      c.type.glutton &&
+      c.left >= 9000 &&
+      (c.fed || 0) >= (c.type.need || GLUTTON_FED) &&
+      (c.state === "pushed" || c.state === "drink") &&
+      !customers.some((o) => o !== c && o.lane === c.lane && o.state === "walk");
     // (v1.5.39) THE DOORWAY CATCHES TOO: a customer who'd only just come in stands in the doorway, a few steps short of
     // the bar's end - and a shake sent to them fell off the end right in front of their nose ("NOBODY CAUGHT IT!", with
     // someone standing right there). Anyone waiting in the doorway (still walking in, held up by a show, a freeze or
@@ -21442,7 +21546,7 @@ function update(dt) {
     for (const c of customers)
       if (
         c.lane === s.lane &&
-        (c.state === "walk" || bigEater(c)) &&
+        (c.state === "walk" || bigEater(c) || (bigFull(c) && !s.holy)) &&
         (!s.holy || c.type.evil) &&
         !(c.bat > 0 && !s.holy) &&
         // (v1.8.80: from where they started this frame - a quick customer could step clean through a shake between two
@@ -21525,6 +21629,13 @@ function update(dt) {
       s.dead = true;
       sparkle(X0, LY(s.lane, X0) - 14, [0.5, 0.85, 1, 1], 8, s.lane);
       continue; // nobody to banish: it just fizzles out
+    } else if (catcher && bigFull(catcher)) {
+      // (v2.3.10: full - he waves the extra shake away; it just splashes on the bar - see bigFull)
+      s.dead = true;
+      G.caught = G.caught || new Set();
+      G.caught.add(s.batch);
+      splash(s.lane, catcher.x + 20, LY(s.lane, catcher.x) - 18, s.flavor);
+      if (!demo) worldText("NO MORE!", catcher, "#ffd24d");
     } else if (catcher && catcher.type.evil) {
       // you served a devil! it laughs, drinks it, and keeps coming
       s.dead = true;
@@ -22231,7 +22342,11 @@ function update(dt) {
       }
     } else if (s.x < X0 - 8) {
       s.dead = true;
-      const spare = s.extra || hasPwBatch(s) || s.owed; // a triple-shot shake whose batch already found a customer (v1.8.31: or one whose customer was taken away while it slid - see "owed")
+      // (v2.3.10: or one poured just as a big eater on that bar filled up - see twistServed)
+      const bf = G.bigFull,
+        lateBig =
+          !!bf && bf.lane === s.lane && s.born !== undefined && s.born < bf.at + 1 && s.born > bf.at - 30;
+      const spare = s.extra || lateBig || hasPwBatch(s) || s.owed; // a triple-shot shake whose batch already found a customer (v1.8.31: or one whose customer was taken away while it slid - see "owed")
       if (demo || spare) {
         if (spare) {
           const [qx, qy] = projL(s.lane, X0, LY(s.lane, X0) - 14);
@@ -22803,7 +22918,8 @@ function startTwist() {
   {
     const last = G.gfLevel ?? -9,
       own = here().tw !== undefined && TWISTS[here().tw] && TWISTS[here().tw].kind === "lowg",
-      want = G.level >= 3 && !own && Math.abs(G.level - last) >= 2 && Math.random() < 0.38;
+      // (v2.3.9: from stop 7, was 3 - it came on top of the early stops' first rules)
+      want = (G.level >= 7 || laterTour()) && !own && Math.abs(G.level - last) >= 2 && Math.random() < 0.38;
     G.gf = null;
     G.gfT = want ? rnd(15, 35) : 1e9;
     if (want) G.gfLevel = G.level;
@@ -22811,7 +22927,8 @@ function startTwist() {
   // (v1.5.16) A UFO VISIT: on about one stage in three (from stage 4, never on two stages running), 18 to 45 seconds in
   {
     const last = G.ufoLevel ?? -9,
-      want = G.level >= 4 && Math.abs(G.level - last) >= 2 && Math.random() < 0.38;
+      // (v2.3.9: from stop 6, was 4 - Mars, stop 4, already has its own visitors in the sky)
+      want = (G.level >= 6 || laterTour()) && Math.abs(G.level - last) >= 2 && Math.random() < 0.38;
     G.ufo = null;
     G.ufoT = want ? rnd(18, 45) : 1e9;
     if (want) G.ufoLevel = G.level;
@@ -22820,16 +22937,29 @@ function startTwist() {
   G.monkey = null;
   G.glutton = false;
   G.gluttonDone = false;
+  G.bigFull = null; // (v2.3.10: see twistServed)
   G.heat = G.rain = G.wind = G.roll = G.lowg = G.fog = 0;
   G.geyser = null;
   const T = here().tw !== undefined ? TWISTS[here().tw] : null;
   G.tw = T ? { kind: T.kind, def: T, next: rnd(12, 18), seq: [], ev: null, evT: 0 } : null;
+  G.twIntroDue = false;
+  G.twIntroT = 0;
   if (T && !G.demo) {
-    callout("NEW: " + T.name, "#ffd24d", 3.6);
-    // (v2.3.0: kept - the queue trimming threw the rule away unseen at most first stops; it's how the twist works)
-    G.callouts.push({ text: T.how, c: "#fff3e2", life: 4.2, max: 4.2, sub: true, keep: true });
+    if (newbieHold()) G.twIntroDue = true;
+    else twistIntro(T);
   }
 }
+function twistIntro(T) {
+  callout("NEW: " + T.name, "#ffd24d", 3.6);
+  // (v2.3.0: kept - the queue trimming threw the rule away unseen at most first stops; it's how the twist works)
+  G.callouts.push({ text: T.how, c: "#fff3e2", life: 4.2, max: 4.2, sub: true, keep: true });
+}
+// (v2.3.9) THE FIRST POUR FIRST: on stop 1 a brand-new player got two NEW rule cards (the twist and the special) and the
+//  stop's news in the first three seconds, on top of the coach's HOLD SPACE TO POUR - now the twist (its card and its
+//  spells) and the special's card wait until the first shake has been poured, or 20 seconds at most
+// (v2.3.9 review) the later starts are for a first tour only - G.level starts again at 1 on tour 2 and in Endless
+const laterTour = () => (G.loop || 0) > 0 || !!G.endless;
+const newbieHold = () => G.level === 1 && !G.demo && !twoP() && !coachDone().pour;
 // ---- SPACEKOM LOAD SHEDDING (any planet, from level 2, now and then): the lights die, the spotlights sweep - then the
 //      pub's old backup generator coughs, splutters and kicks in ----
 const LS_BACK = [
@@ -22849,6 +22979,7 @@ function loadShedding(dt, demo) {
       G.lsBanner = { t: 0, stage: G.ls.stage };
       G.callouts.push({
         text: "THE LIGHTS ARE OUT!  (THE SOLAR PANELS KEEP THE SHAKE TAPS GOING)",
+        keep: true, // (v2.3.9: a once-only rule - kept in the queue)
         c: "#fff3e2",
         life: 3.4,
         max: 3.4,
@@ -22920,10 +23051,11 @@ function gravityFail(dt, demo) {
     sfx("alarm");
     if (!demo) {
       // (v1.9.9: kid mode - fun, not a red alarm)
-      if (DF().kid) callout("WHEE! THE GRAVITY IS OFF!", "#9fe8ff", 2.2);
-      else callout("ARTIFICIAL GRAVITY FAILURE!", "#ff6a6a", 2.2);
+      if (DF().kid) calloutKeep("WHEE! THE GRAVITY IS OFF!", "#9fe8ff", 2.2);
+      else calloutKeep("ARTIFICIAL GRAVITY FAILURE!", "#ff6a6a", 2.2);
       G.callouts.push({
         text: "EVERYTHING FLOATS - THE CUSTOMERS AND YOUR SHAKES DRIFT ALONG SLOWER",
+        keep: true, // (v2.3.9: a once-only rule - kept in the queue)
         c: "#e6d4ff",
         life: 3.6,
         max: 3.6,
@@ -22990,9 +23122,10 @@ function ufoVisit(dt, demo) {
     G.ufoT = 1e9;
     sfx("ufo", X0 + 150);
     if (!demo) {
-      callout("A UFO!  VISITORS FROM ANOTHER WORLD", "#9fffd0", 2.4);
+      calloutKeep("A UFO!  VISITORS FROM ANOTHER WORLD", "#9fffd0", 2.4);
       G.callouts.push({
         text: "SERVE THE LITTLE GREEN VISITORS FOR A COSMIC TIP",
+        keep: true, // (v2.3.9: a once-only rule - kept in the queue)
         c: "#e8fff4",
         life: 3.6,
         max: 3.6,
@@ -23108,6 +23241,14 @@ function updateTwist(dt, demo) {
     } else if (G.tipAt <= 0) G.tipAt = 1; // (the line is busy: a second later)
   }
   if (!W) return;
+  if (G.twIntroDue) {
+    // (v2.3.9: held for a brand-new player's first pour - see newbieHold)
+    G.twIntroT = (G.twIntroT || 0) + dt;
+    if (!newbieHold() || G.twIntroT > 20) {
+      G.twIntroDue = false;
+      if (W.def) twistIntro(W.def);
+    } else return;
+  }
   const kind = W.kind === "core" ? W.ev || "" : W.kind,
     say = (W.def && W.def.say) || "";
   const K = (W.def && W.def.mild ? 0.5 : 1) * (DF().kid ? 0.5 : 1),
@@ -23637,7 +23778,14 @@ function twistServed(c, s, demo) {
     if (twoP()) (c.fedBy || (c.fedBy = [0, 0]))[s.owner ? 1 : 0]++; // (v1.5.98: who fed it, for its big bonus)
     c.gulpT = 0.6;
     c.fedAt = G.time;
-    if (c.fed >= (c.type.need || GLUTTON_FED)) c.left = 9999; // full at last: off he waddles
+    if (c.fed >= (c.type.need || GLUTTON_FED)) {
+      c.left = 9999; // full at last: off he waddles
+      // (v2.3.10) THE SHAKES STILL COMING AT HIM DON'T COUNT AGAINST YOU: streamed shakes (as a boss teaches you to) were
+      //  still on the bar when he filled and walked out - they fell off the end, a life gone at BOSS BEATEN. Those, and
+      //  any poured in the next second (you can't stop on the frame), fizzle out at the door like the STOMP's (kids.ts)
+      for (const q of shakes) if (q.lane === c.lane && !q.holy) q.extra = true;
+      G.bigFull = { lane: c.lane, at: G.time };
+    }
     if (!demo && Math.random() < 0.45) {
       sfx("burp", c.x);
       worldText(
@@ -24214,9 +24362,10 @@ function feedersBonus(c, pts) {
   const fb = c.fedBy;
   if (!twoP() || !fb || fb[0] + fb[1] <= 0) {
     SCORER = P1;
-    addScore(pts);
+    // (v2.3.10: returns the points really given - "BOSS BEATEN +3000" was printed whatever EASY or SHAKE FEVER made it)
+    const got = addScore(pts) || pts;
     SCORER = null;
-    return;
+    return got;
   }
   const [a, b] = fb,
     give = (p, n) => {
@@ -24227,11 +24376,7 @@ function feedersBonus(c, pts) {
       return got;
     };
   if (G.versus) {
-    if (a === b) {
-      give(P1, Math.round(pts / 2));
-      give(P2, Math.round(pts / 2));
-      return;
-    }
+    if (a === b) return give(P1, Math.round(pts / 2)) + give(P2, Math.round(pts / 2));
     const w = a > b ? 0 : 1,
       got = give(PL[w], pts);
     G.callouts.push({
@@ -24241,10 +24386,9 @@ function feedersBonus(c, pts) {
       max: 2.6,
       sub: true,
     });
-    return;
+    return got;
   }
-  give(P1, Math.round((pts * a) / (a + b)));
-  give(P2, Math.round((pts * b) / (a + b)));
+  const tot = give(P1, Math.round((pts * a) / (a + b))) + give(P2, Math.round((pts * b) / (a + b)));
   if (a > 0 && b > 0) {
     G.callouts.push({
       text: "TEAM TAKEDOWN!  P1 " + a + "  ·  P2 " + b + " SHAKES",
@@ -24255,6 +24399,7 @@ function feedersBonus(c, pts) {
     });
     addCoins(5, "TEAM TAKEDOWN");
   }
+  return tot;
 }
 // (v1.5.94) WHO'S GOING? In co-op, a red alarm on a bar with neither bartender on it left both players looking at
 // each other. Now the game calls the one better placed - nearer that bar, and not busy at a tap - in their colour:
@@ -24355,7 +24500,8 @@ function dragonFire(d, s, demo) {
     who.crossCD = 0;
   }
   for (const c of customers)
-    if (c !== d && lanes.includes(c.lane) && c.state === "walk") {
+    // (v2.3.10 review: not a boss or the Glutton - the fire marched a hungry one to the door, unserved)
+    if (c !== d && lanes.includes(c.lane) && c.state === "walk" && !c.type.glutton) {
       if (c.type.evil) {
         P = PL[s.owner || 0];
         refuse(c, demo);
@@ -24658,6 +24804,7 @@ const RD_BURST = 1.0, // (the moment of the change)
   RD_END = 1.9; // (and when they set off)
 function redeem(c, demo) {
   if (c.rd) return true; // (already being saved)
+  if (!demo) coachMark("refuse"); // (v2.3.9: the coach's DON'T POUR FOR IT tip has been learned)
   const from = c.type.kind,
     to =
       from === "devil"
@@ -25820,6 +25967,12 @@ function addScore(n, x , y ) {
 function callout(text, c, sec) {
   if (text) G.callouts.push({ text, c, life: sec, max: sec });
   say(text); // (the reading voice, if it's on)
+}
+// (v2.3.9) A RULE STAYS IN THE QUEUE: the big queue drops its middle when more than three wait, and a once-only rule
+// (the eagle, the protest, the devils' cross) could be dropped unseen while its flag stayed set - so it was never told
+function calloutKeep(text, c, sec) {
+  if (text) G.callouts.push({ text, c, life: sec, max: sec, keep: true });
+  say(text);
 }
 // (v1.5.39) NEWS THAT CAN'T WAIT: the big announcements take turns in the neon sign, so "A CUSTOMER GOT TO YOU!" used to
 // queue behind a fun fact and a trophy - by the time it showed, the next round had begun and you never saw why you'd
@@ -56804,8 +56957,8 @@ function kidBossDone(c) {
   if (!c.type.boss) return;
   G.bossDone = true;
   funBoss();
-  feedersBonus(c, 3000); // (v1.5.98: to whoever fed it, with two players - twists.ts)
-  callout(NICE[c.type.kind] + " IS FULL!  BOSS BEATEN  +3000", "#ff5fd8", 2.6);
+  const got = feedersBonus(c, 3000); // (v1.5.98: to whoever fed it, with two players - twists.ts)
+  callout(NICE[c.type.kind] + " IS FULL!  BOSS BEATEN  +" + got, "#ff5fd8", 2.6); // (v2.3.10: the real points)
   for (let i = 0; i < 40; i++) confetti(rnd(0, PW), -10, 1);
   fireworks(4);
 }
@@ -70644,6 +70797,7 @@ function ckGameStart() {
   G.ckN = [0, 0]; // (each player's own count - v1.8.1 review: in versus, one player's serves earned the other the special)
   G.ckReady = -1; // (whose next pour is the special: 0 or 1, or -1)
   G.ckTold = 0; // (v2.3.0: how many times the full announcement was made this game - see ckCount)
+  G.connTold = false; // (v2.3.9: the first connoisseur's line is kept in the queue - see ckConnTick)
 }
 // (counted on each serve: the special gets ready)
 function ckCount(demo, id = 0) {
@@ -70673,6 +70827,7 @@ function ckCount(demo, id = 0) {
   if (G.ckTold <= 2)
     G.callouts.push({
       text: "YOUR NEXT POUR IS THE HOUSE COCKTAIL - SLIDE IT TO ANYONE",
+      keep: G.ckTold === 1, // (v2.3.9: the first telling waits its turn - the sub queue dropped it half the time)
       c: "#fff3e2",
       life: 3,
       max: 3,
@@ -70739,8 +70894,11 @@ function ckPickConnoisseur() {
   const c = ok[Math.floor(Math.random() * ok.length)];
   c.conn = true;
   G.ckConn = true;
+  const first = !G.connTold;
+  G.connTold = true;
   G.callouts.push({
     text: "A CONNOISSEUR WANTS THE HOUSE COCKTAIL!",
+    keep: first, // (v2.3.9: the first one a game waits its turn - it was dropped more often than shown)
     c: "#ffd24d",
     life: 2.6,
     max: 2.6,
@@ -77653,9 +77811,20 @@ function specUpdate(dt) {
   const S = G.sp;
   if (!S || !S.on.length || !specOn()) return;
   S.t += dt;
-  if (!S.said && S.t > 2.6) {
-    S.said = true;
-    specAnnounce();
+  // (v2.3.9: on stop 1 a brand-new player's first pour comes first - see newbieHold in twists.ts)
+  // (v2.3.9 review: the special itself waits too - its balloon came with no card - and its card comes 6 s after the
+  //  twist's, not on the same frame)
+  if (!S.said) {
+    if (newbieHold() && S.t <= 20) {
+      S.held = true;
+      return;
+    }
+    if (S.held && S.relT === undefined) S.relT = S.t + 6;
+    if (S.t > 2.6 && (S.relT === undefined || S.t > S.relT)) {
+      S.said = true;
+      specAnnounce();
+    }
+    if (S.held && !S.said) return;
   }
   // a balloon floats over one bar until someone on that bar is served
   if (specHas("balloon")) {
@@ -87073,7 +87242,28 @@ function coachHud(g, s, t, fD, sx, sy) {
   //  the others asked for keys the game ignores in that mode)
   const one = oneBtn();
   const waiting = customers.filter((c) => c.state === "walk" && !c.type.evil);
-  if (!one && !d.catch && empties.length) {
+  // (v2.3.9) DON'T POUR FOR A DEVIL: devils come from stop 2, and their keys were named once, in a callout the queue
+  //  could drop - a new player poured for them, lost the combo and the bar filled up behind them. The coach points at
+  //  the nearest one until the first cross, holy water or run-up saves one (coachMark("refuse") in redeem)
+  const evil = one
+    ? null
+    : customers
+        .filter((c) => c.state === "walk" && c.type.evil && !c.rd && c.x > X0 + 40)
+        .reduce((a, b) => (!a || b.x > a.x ? b : a), null);
+  if (!d.refuse && evil) {
+    tip = {
+      lane: evil.lane,
+      x: evil.x,
+      y: LY(evil.lane, evil.x) - 110, // (v2.3.9 review: above the name tag - at -70 the arrow sat on it)
+      text:
+        lastDev === "touch"
+          ? "DON'T POUR FOR IT! PRESS CROSS OR HOLY"
+          : "DON'T POUR FOR IT! CROSS: " +
+            (lastDev === "pad" ? "B" : "Q") +
+            " - HOLY WATER: " +
+            (lastDev === "pad" ? "Y" : "H"),
+    };
+  } else if (!one && !d.catch && empties.length) {
     const m = empties.reduce((a, b) => (b.x > a.x ? b : a));
     tip = {
       lane: m.lane,
@@ -87166,6 +87356,10 @@ function freeSave(why, lane, x) {
   //  "PHEW!", so the first slip was never explained (the reason showed only from the second one on)
   // (v2.2.1: with two players, whose it was - as lose() says it since v2.1.6; LOSER is still set here)
   const wn = twoP() && LOSER ? LOSER.id + 1 : 0;
+  // (v2.3.9: a devil's grab says "A DEVIL GOT TO YOU!", as lose() does - on EASY the first one was the free save, and it
+  //  only said "A CUSTOMER")
+  const gc = why === "grab" ? customers.find((c) => c.lane === lane && c.x > X1 - 40) : null,
+    who = gc && gc.type.evil ? "A " + gc.type.kind.toUpperCase() : "A CUSTOMER";
   if (!DF().kid)
     calloutNow(
       why === "shake"
@@ -87174,8 +87368,8 @@ function freeSave(why, lane, x) {
           : "NOBODY CAUGHT IT!"
         : why === "grab"
           ? wn
-            ? "A CUSTOMER GOT TO PLAYER " + wn + "!"
-            : "A CUSTOMER GOT TO YOU!"
+            ? who + " GOT TO PLAYER " + wn + "!"
+            : who + " GOT TO YOU!"
           : wn
             ? "PLAYER " + wn + " MISSED THE EMPTY!"
             : "YOU MISSED THE EMPTY!",
@@ -91085,7 +91279,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.8",
+const GAME_VERSION = "v2.3.10",
   GAME_DATE = "01.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -99350,6 +99544,25 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.10",
+    title: "BOSS BEATEN, LIFE KEPT",
+    items: [
+      "A SHAKE TOO MANY AT A FULL BOSS OR THE GLUTTON NO LONGER FALLS OFF THE END AND COSTS A LIFE - HE WAVES IT AWAY",
+      "A BOSS WAITS UNTIL HIS EMPTY GLASS IS HALFWAY BACK BEFORE HE WALKS ON, SO YOU CAN CATCH IT",
+      "THE BOSS AND GLUTTON BONUS SHOWS THE POINTS YOU REALLY GOT",
+    ],
+  },
+  {
+    ver: "v2.3.9",
+    title: "ONE THING AT A TIME",
+    items: [
+      "THE COACH SHOWS HOW TO DEAL WITH A DEVIL: DON'T POUR FOR IT - SHOW THE CROSS OR SEND HOLY WATER",
+      "THE FIRST STOPS BRING NEW THINGS ONE AT A TIME: THE EAGLE, FANS, PROTESTS AND GRAVITY FAILURES COME LATER",
+      "A NEW RULE IS NEVER SKIPPED WHEN LOTS OF NEWS ARRIVES AT ONCE",
+      "ON THE VERY FIRST STOP THE NEW TWIST WAITS UNTIL YOU'VE POURED YOUR FIRST SHAKE",
+    ],
+  },
   {
     ver: "v2.3.8",
     title: "BOSSES FIRST",

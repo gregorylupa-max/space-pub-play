@@ -4416,9 +4416,9 @@ const DICT_ROWS                             = [
     "Gdy Słońce rozbłyska, koktajle lecą dwa razy szybciej - a wszyscy stają, by osłonić oczy",
   ],
   [
-    "You glide on the ice: start running early, and stop early",
-    "Jy gly op die ys: begin vroeg hardloop, en stop vroeg",
-    "Ślizgasz się po lodzie: zacznij biec wcześnie i wcześnie hamuj",
+    "You glide on the ice: start running early, stop early - and change bars to snap back to the taps",
+    "Jy gly op die ys: begin vroeg hardloop, stop vroeg - en verander toonbank om terug by die krane te spring",
+    "Ślizgasz się po lodzie: zacznij biec wcześnie, wcześnie hamuj - a zmiana baru przeniesie cię z powrotem do kranów",
   ],
   [
     "HOLD ON! Each bump knocks the customers back a step - and rattles the empties towards you",
@@ -4491,9 +4491,9 @@ const DICT_ROWS                             = [
     "Podmuchy wieją wzdłuż lad: wiatr w plecy przyspiesza koktajle, wiatr w twarz je spowalnia",
   ],
   [
-    "The bar is ice on the night side: start running early, and stop early",
-    "Aan die nagkant is die toonbank ys: begin vroeg hardloop, en stop vroeg",
-    "Po nocnej stronie lada jest z lodu: zacznij biec wcześnie i wcześnie hamuj",
+    "The bar is ice on the night side: start running early, stop early - and change bars to snap back to the taps",
+    "Aan die nagkant is die toonbank ys: begin vroeg hardloop, stop vroeg - en verander toonbank om terug by die krane te spring",
+    "Po nocnej stronie lada jest z lodu: zacznij biec wcześnie, wcześnie hamuj - a zmiana baru przeniesie cię z powrotem do kranów",
   ],
   [
     "The raft rolls on the swell - and a big wave knocks everyone back now and then",
@@ -4511,9 +4511,9 @@ const DICT_ROWS                             = [
     "Co jakiś czas grawitacja się wyłącza: klienci unoszą się i zwalniają - twoje koktajle też",
   ],
   [
-    "Lightning and thunder! Each thunderclap knocks the customers back a step",
-    "Weerlig en donder! Elke donderslag slaan die klante 'n tree terug",
-    "Błyskawice i grzmoty! Każdy grzmot odpycha klientów o krok",
+    "Lightning and thunder! Each thunderclap knocks the customers back a step - and rattles the empties towards you",
+    "Weerlig en donder! Elke donderslag slaan die klante 'n tree terug - en ratel die leë glase na jou toe",
+    "Błyskawice i grzmoty! Każdy grzmot odpycha klientów o krok - i potrząsa pustymi szklankami w twoją stronę",
   ],
   [
     "A geyser bursts up through a bar: customers stop to watch, and shakes ride the steam",
@@ -8498,6 +8498,28 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ LUB WODA",
+  ],
+  // (v2.3.11) FAIR WEATHER
+  ["FAIR WEATHER", "MOOI WEER", "DOBRA POGODA"],
+  [
+    "ON THE ICE YOU STOP SOONER - AND THE RULE CARD TELLS YOU A BAR CHANGE SNAPS YOU BACK TO THE TAPS",
+    "OP DIE YS STOP JY GOUER - EN DIE REËLKAART SÊ 'N TOONBANKWISSEL SIT JOU TERUG BY DIE KRANE",
+    "NA LODZIE ZATRZYMUJESZ SIĘ SZYBCIEJ - A KARTA ZASAD MÓWI, ŻE ZMIANA BARU PRZENOSI CIĘ DO KRANÓW",
+  ],
+  [
+    "A HEAT WAVE NOW LOOKS LIKE ONE, AND THE HOT SHIMMER NO LONGER SHOWS WHENEVER YOUR COMBO IS HIGH",
+    "'N HITTEGOLF LYK NOU SOOS EEN, EN DIE WARM GLINSTERING WYS NIE MEER WANNEER JOU KOMBO HOOG IS NIE",
+    "FALA UPAŁÓW WRESZCIE TAK WYGLĄDA, A GORĄCE MIGOTANIE NIE POJAWIA SIĘ JUŻ PRZY KAŻDYM WYSOKIM COMBO",
+  ],
+  [
+    "THICKER FOG BY THE DOORS, A STRONGER GEYSER, AND GENTLER EMPTIES WHEN TIME RACES",
+    "DIGTER MIS BY DIE DEURE, 'N STERKER GEISER, EN SAGTER LEË GLASE AS DIE TYD JAAG",
+    "GĘSTSZA MGŁA PRZY DRZWIACH, SILNIEJSZY GEJZER I ŁAGODNIEJSZE PUSTE SZKLANKI, GDY CZAS PRZYSPIESZA",
+  ],
+  [
+    "THE ORION NEBULA'S LIGHTS OUT TWIST NO LONGER SHOWS THE LOAD SHEDDING BANNER",
+    "DIE ORION-NEWEL SE LIGTE-UIT-DRAAI WYS NIE MEER DIE BEURTKRAG-BANIER NIE",
+    "ZACIEMNIENIE W MGŁAWICY ORIONA NIE POKAZUJE JUŻ BANERU WYŁĄCZEŃ RACJONOWANYCH",
   ],
   // (v2.3.10) BOSS BEATEN, LIFE KEPT
   ["BOSS BEATEN, LIFE KEPT", "BAAS VERSLAAN, LEWE BEHOU", "BOSS POKONANY, ŻYCIE ZOSTAJE"],
@@ -19796,7 +19818,9 @@ function update(dt) {
           : inp.right || (inp.pour && P.x < TAPX)
             ? (inp.pour ? 420 : 310) * spd
             : 0;
-      P.vx = (P.vx || 0) + (tv - (P.vx || 0)) * Math.min(1, dt * (tv ? 3.2 : 1.6));
+      // (v2.3.11: stops in ~120 px, was ~190 - at JANUS the bartender was still gliding back to the taps on one bar while
+      //  an empty fell off another; the only twist that measurably cost lives)
+      P.vx = (P.vx || 0) + (tv - (P.vx || 0)) * Math.min(1, dt * (tv ? 3.2 : 2.5));
       P.x = clamp(P.x + P.vx * dt, X0 + 40, TAPX);
       if (P.x <= X0 + 40 || P.x >= TAPX) P.vx = 0;
       if (Math.abs(P.vx) > 25) {
@@ -21477,9 +21501,9 @@ function update(dt) {
       G.geyser.lane === s.lane &&
       G.geyser.t > 0.4 &&
       G.geyser.t < 3.4 &&
-      Math.abs(s.x - G.geyser.x) < 50
+      Math.abs(s.x - G.geyser.x) < 90
     )
-      s.x -= 320 * dt; // (riding the geyser's steam)
+      s.x -= 380 * dt; // (riding the geyser's steam) (v2.3.11: a wider, stronger lift - at +-50 px it lasted 0.1 s, unseen)
     s.dripT = (s.dripT || 0) - dt;
     if (s.dripT <= 0) {
       s.dripT = rnd(0.05, 0.16);
@@ -22546,7 +22570,7 @@ function update(dt) {
     G.clearEl = 0; // (v2.3.0: time on the clear screen - a POUR may end it after 2.5 s)
     // (v1.9.7) THE LIGHTS COME BACK FOR THE CELEBRATION: the twists don't run on the clear screen, so a stop ended in
     //  LIGHTS OUT, a flare, a sandstorm or fog kept it frozen over the stars, the fireworks and the map
-    G.flare = G.dark = G.sand = G.warp = G.fog = 0;
+    G.flare = G.dark = G.sand = G.warp = G.fog = G.hwave = 0; // (v2.3.11 review: hwave too)
     G.ls = null;
     levelClearMech(demo);
     G.clearT = demo ? 1.5 : 3.2;
@@ -22685,7 +22709,11 @@ const TWISTS = {
     name: "SOLAR FLARES",
     how: "When the Sun flares, shakes fly twice as fast - and everyone stops to shield their eyes",
   },
-  9: { kind: "ice", name: "ICE FLOOR", how: "You glide on the ice: start running early, and stop early" },
+  9: {
+    kind: "ice",
+    name: "ICE FLOOR",
+    how: "You glide on the ice: start running early, stop early - and change bars to snap back to the taps",
+  },
   10: {
     kind: "bump",
     name: "TURBULENCE",
@@ -22756,7 +22784,7 @@ const TWISTS = {
   24: {
     kind: "ice",
     name: "THE FROZEN NIGHT SIDE",
-    how: "The bar is ice on the night side: start running early, and stop early",
+    how: "The bar is ice on the night side: start running early, stop early - and change bars to snap back to the taps",
   },
   25: {
     kind: "waves",
@@ -22778,7 +22806,7 @@ const TWISTS = {
   28: {
     kind: "bump",
     name: "GIANT STORMS",
-    how: "Lightning and thunder! Each thunderclap knocks the customers back a step",
+    how: "Lightning and thunder! Each thunderclap knocks the customers back a step - and rattles the empties towards you",
     say: "THUNDER!",
   },
   29: {
@@ -22938,7 +22966,7 @@ function startTwist() {
   G.glutton = false;
   G.gluttonDone = false;
   G.bigFull = null; // (v2.3.10: see twistServed)
-  G.heat = G.rain = G.wind = G.roll = G.lowg = G.fog = 0;
+  G.hwave = G.rain = G.wind = G.roll = G.lowg = G.fog = 0; // (v2.3.11: hwave - the heat wave's own, was G.heat)
   G.geyser = null;
   const T = here().tw !== undefined ? TWISTS[here().tw] : null;
   G.tw = T ? { kind: T.kind, def: T, next: rnd(12, 18), seq: [], ev: null, evT: 0 } : null;
@@ -23398,9 +23426,9 @@ function updateTwist(dt, demo) {
       W.d = { t: 0 };
       sfx("powerdown");
       if (!demo) {
-        if (W.def && W.def.name === "LIGHTS OUT")
-          G.lsBanner = { t: 0, stage: 2 + Math.floor(Math.random() * 5) };
-        else callout(say || "LIGHTS OUT!", "#c08aff", 1.4);
+        // (v2.3.11: the twist's own blackout shows no Spacekom LOAD SHEDDING banner - the ORION NEBULA's LIGHTS OUT
+        //  showed it; Spacekom's own power cuts, any planet, are loadShedding's and keep theirs)
+        callout(say || "LIGHTS OUT!", "#c08aff", 1.4);
       }
     } // (at home it's Spacekom; out in space, just the lamps)
     if (W.d) {
@@ -23494,7 +23522,9 @@ function updateTwist(dt, demo) {
           if (!demo) callout("...AND RACES!", "#ff7a5a", 1.2);
         }
         G.warp = Math.min(1, (w.t - 5) * 2, (9 - w.t) * 2);
-        G.twS = G.twC = G.twE = 1 + 0.35 * G.warp; // (v1.8.30: was 1.35 at once)
+        G.twS = G.twC = 1 + 0.35 * G.warp; // (v1.8.30: was 1.35 at once)
+        // (v2.3.11: the empties race a little less - the 4 s fast phase lost lives at 2.4x the stop's rate)
+        G.twE = 1 + 0.2 * G.warp;
       } else {
         W.w = null;
         G.warp = 0;
@@ -23572,11 +23602,13 @@ function updateTwist(dt, demo) {
     if (W.h) {
       const h = W.h;
       h.t += dt;
-      G.heat = Math.min(1, h.t, Math.max(0, 7 - h.t));
-      G.twC = m(1 + 0.3 * G.heat);
+      // (v2.3.11) THE HEAT WAVE HAS ITS OWN HEAT: it shared G.heat with the combo's glow - the wave's orange shimmer showed on
+      //  every stop whenever your combo was hot, and the real wave (customers 1.3x faster) looked like nothing new
+      G.hwave = Math.min(1, h.t, Math.max(0, 7 - h.t));
+      G.twC = m(1 + 0.3 * G.hwave);
       if (h.t > 7) {
         W.h = null;
-        G.heat = 0;
+        G.hwave = 0;
         W.next = rnd(16, 24);
         endCore(W);
       }
@@ -46155,8 +46187,10 @@ function drawTwistFx(t) {
       streak(x + 18 + hash(i * 2) * 20, y + 3, x, y, 1.9, withA(col("#e8c890"), 0.35 * k));
     }
   }
-  if (G.heat > 0) {
-    const k = G.heat;
+  // (v2.3.11: the heat wave's own value - G.heat is the combo's glow, see juice.ts)
+  // (v2.3.11 review: in play only - it stayed frozen over the stop clear, the map and GAME OVER)
+  if (G.hwave > 0 && (G.state === "play" || G.state === "paused")) {
+    const k = G.hwave;
     rect(L, T, w, h, withA(col("#ff7a2a"), 0.1 * k));
     R.setAdd(true);
     for (let i = 0; i < 26; i++) {
@@ -46212,10 +46246,11 @@ function drawTwistFx(t) {
     // (v1.9.7: in the tall view (a phone held upright) the doors are at the top - the thick fog goes there, not down
     //  the first two bars over your own taps)
     if (VERT) {
-      rect(L, T, w, h * 0.45, withA(c, 0.24 * k));
+      // (v2.3.11: 0.36, was 0.24 - the fog's door band barely showed; the near half stays clear)
+      rect(L, T, w, h * 0.45, withA(c, 0.36 * k));
       rect(L, T + h * 0.45, w, h * 0.2, withA(c, 0.12 * k));
     } else {
-      rect(L, T, w * 0.45, h, withA(c, 0.24 * k));
+      rect(L, T, w * 0.45, h, withA(c, 0.36 * k)); // (v2.3.11: see above)
       rect(L + w * 0.45, T, w * 0.2, h, withA(c, 0.12 * k));
     }
     R.setAdd(true);
@@ -91279,7 +91314,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.10",
+const GAME_VERSION = "v2.3.11",
   GAME_DATE = "01.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -99544,6 +99579,16 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.11",
+    title: "FAIR WEATHER",
+    items: [
+      "ON THE ICE YOU STOP SOONER - AND THE RULE CARD TELLS YOU A BAR CHANGE SNAPS YOU BACK TO THE TAPS",
+      "A HEAT WAVE NOW LOOKS LIKE ONE, AND THE HOT SHIMMER NO LONGER SHOWS WHENEVER YOUR COMBO IS HIGH",
+      "THICKER FOG BY THE DOORS, A STRONGER GEYSER, AND GENTLER EMPTIES WHEN TIME RACES",
+      "THE ORION NEBULA'S LIGHTS OUT TWIST NO LONGER SHOWS THE LOAD SHEDDING BANNER",
+    ],
+  },
   {
     ver: "v2.3.10",
     title: "BOSS BEATEN, LIFE KEPT",

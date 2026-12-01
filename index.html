@@ -835,6 +835,7 @@ const PROFILE_KEYS = new Set([
   "rushBest",
   "rushBest10",
   "rushBest14", // (v1.4.76: all fourteen bosses - the sea creatures too)
+  "rushQuick", // (v2.3.8: Boss Rush with ten-customer stops - a new record book)
   "taGhost", // (v1.4.76: your best Time Attack run, to race against)
   "mice",
   "petGrow",
@@ -8491,6 +8492,18 @@ const DICT_ROWS                             = [
     "DAILY CHALLENGE DONE!  +2 STARS",
     "DAAGLIKSE UITDAGING KLAAR!  +2 STERRE",
     "WYZWANIE DNIA UKOŃCZONE!  +2 GWIAZDKI",
+  ],
+  // (v2.3.8) BOSSES FIRST
+  ["BOSSES FIRST", "BAASE EERSTE", "NAJPIERW BOSSOWIE"],
+  [
+    "BOSS RUSH: TEN CUSTOMERS A STOP, THEN THE BOSS - A WHOLE RUN TAKES MINUTES, NOT THREE QUARTERS OF AN HOUR",
+    "BAAS-STORMLOOP: TIEN KLANTE 'N STOP, DAN DIE BAAS - 'N HELE RONDTE DUUR MINUTE, NIE DRIEKWART VAN 'N UUR NIE",
+    "SZTURM NA BOSSÓW: DZIESIĘCIU KLIENTÓW NA PRZYSTANEK, POTEM BOSS - CAŁY BIEG TRWA MINUTY, NIE TRZY KWADRANSE",
+  ],
+  [
+    "ENDLESS AND BOSS RUSH HOLD NINE LIVES AT MOST, SO A RUN CAN REALLY END",
+    "EINDLOSE SPEL EN BAAS-STORMLOOP HOU HOOGSTENS NEGE LEWENS, SODAT 'N RONDTE REGTIG KAN EINDIG",
+    "BEZ KOŃCA I SZTURM NA BOSSÓW MIESZCZĄ NAJWYŻEJ DZIEWIĘĆ ŻYĆ, WIĘC BIEG MOŻE NAPRAWDĘ SIĘ SKOŃCZYĆ",
   ],
   // (v2.3.7) A LEVEL BAR
   ["A LEVEL BAR", "'N GELYK KROEG", "RÓWNY BAR"],
@@ -17301,8 +17314,14 @@ const nextLifeMark = (x) => (difficulty === "easy" ? 25000 + 2 * (x - 25000) + 1
 // how many of these lives there's room for (everything on NORMAL and HARD)
 // (v2.2.5: a co-op team starts EASY with two more lives, so its cap is two higher too - the same room to grow as alone;
 //  versus counts each player's own lives against the 9)
+// (v2.3.8: and ENDLESS and BOSS RUSH hold 9 at most - their score keeps growing, so a life every 40,000 piled up to
+//  40 or more and a run could hardly end: 35 minutes of Endless, 35 lives lost and 44 left)
 const lifeRoom = (have, n = 1) =>
-  difficulty === "easy" ? Math.max(0, Math.min(n, EASY_MAX_LIVES + (coopOn() ? 2 : 0) - have)) : n;
+  difficulty === "easy"
+    ? Math.max(0, Math.min(n, EASY_MAX_LIVES + (coopOn() ? 2 : 0) - have))
+    : G.endless || G.brush
+      ? Math.max(0, Math.min(n, 9 - have))
+      : n;
 // (v2.1.5) WIN THE WHOLE GAME, AND THE NEXT ONE IS HARDER, AS THE OWNER ASKED: a tour won from the first stop (alone or
 //  with two) moves the difficulty up a step for the next game - EASY to NORMAL, NORMAL to HARD. It's saved straight
 //  away, but this game (and its next tour) keeps its own rules; the menu shows the new one when you're back there.
@@ -23751,7 +23770,9 @@ function coopLevelStart() {
   // (v1.5.91) A TEAM GOAL EVERY STOP: something to aim for together, set under the sign a few seconds in - a number of
   // high fives, a fair share of the serving each, or a pair of twins served together - and coins when it's done
   G.tg = null;
-  if (coopOn() && !G.endless && !G.free && !G.ta && (G.total || 0) < 500) {
+  // (v2.3.8: not in Boss Rush - its stops are cut to ten customers after this, modes.ts, and an "each" goal sized for
+  //  a whole stop could never be met)
+  if (coopOn() && !G.endless && !G.free && !G.ta && !G.brush && (G.total || 0) < 500) {
     const tot = G.total || 20,
       kinds = ["hifive", "each", "twins"];
     let kind = kinds[(G.level || 1) % 3];
@@ -88403,6 +88424,9 @@ function modesGameStart() {
 }
 function modesLevelStart() {
   if (G.ta) G.total = 1e9; // (time attack: the customers keep coming until you've served fifty)
+  // (v2.3.8) BOSS RUSH IS ABOUT THE BOSSES: each stop was a whole tour stop (41-62 customers, 2.5-3 minutes) with the
+  //  boss only at the end - a run of 14 bosses took about 40 minutes. Ten customers, so the boss comes after about six
+  if (G.brush) G.total = Math.min(G.total, 10);
 }
 function modesServed() {
   if (!G.ta || G.ta.endT) return;
@@ -88449,9 +88473,11 @@ function rushNext() {
   const R0 = G.brush;
   R0.i++;
   if (R0.i >= RUSH_LEVELS.length) {
-    const best = store.get("rushBest14", 0),
+    // (v2.3.8: a new record book, "rushQuick" - the stops are ten customers now, and the old 40-minute times compare
+    //  with nothing)
+    const best = store.get("rushQuick", 0),
       nb = (!best || +R0.t.toFixed(1) < best) && !twoP() && !DF().kid; // (v1.8.72: in tenths, as shown and saved) // (v1.8.47: as the time attack's)
-    if (nb) store.set("rushBest14", +R0.t.toFixed(1));
+    if (nb) store.set("rushQuick", +R0.t.toFixed(1));
     R0.done = true;
     callout(
       "ALL FOURTEEN BOSSES BEATEN IN " + fmtTime(R0.t) + (nb ? "!  A NEW BEST TIME!" : "!"),
@@ -88614,7 +88640,7 @@ function modesGameOver() {
 }
 function modesMenuText() {
   const ta = store.get("taBest", 0),
-    ru = store.get("rushBest14", 0),
+    ru = store.get("rushQuick", 0), // (v2.3.8: the new record book - see rushNext)
     a = document.getElementById("vTa"),
     b = document.getElementById("vRush");
   if (a) a.textContent = ta ? "BEST " + fmtTime(ta) : "";
@@ -91059,7 +91085,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.7",
+const GAME_VERSION = "v2.3.8",
   GAME_DATE = "01.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -99324,6 +99350,14 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.8",
+    title: "BOSSES FIRST",
+    items: [
+      "BOSS RUSH: TEN CUSTOMERS A STOP, THEN THE BOSS - A WHOLE RUN TAKES MINUTES, NOT THREE QUARTERS OF AN HOUR",
+      "ENDLESS AND BOSS RUSH HOLD NINE LIVES AT MOST, SO A RUN CAN REALLY END",
+    ],
+  },
   {
     ver: "v2.3.7",
     title: "A LEVEL BAR",

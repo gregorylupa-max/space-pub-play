@@ -8511,6 +8511,18 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ LUB WODA",
   ],
+  // (v2.3.21) EACH TO THEIR OWN
+  ["EACH TO THEIR OWN", "ELKEEN SY EIE", "KAŻDY NA SWOIM"],
+  [
+    "CO-OP: AFTER A SLIP EACH OF YOU GOES BACK TO YOUR OWN TWO BARS - A GRAB COULD LEAVE YOU BOTH ON ONE SIDE",
+    "SAAM: NA 'N GLIP GAAN ELKEEN VAN JULLE TERUG NA JOU EIE TWEE TOONBANKE - 'N GRYP KON JULLE ALBEI AAN EEN KANT LAAT",
+    "KOOPERACJA: PO WPADCE KAŻDE Z WAS WRACA DO SWOICH DWÓCH BARÓW - CHWYT MÓGŁ ZOSTAWIĆ WAS OBOJE PO JEDNEJ STRONIE",
+  ],
+  [
+    "GEYSERA IS A LITTLE GENTLER ON NORMAL TOO",
+    "GEYSERA IS OOK 'N BIETJIE SAGTER OP NORMAAL",
+    "GEYSERA JEST NIECO ŁAGODNIEJSZA TAKŻE NA NORMALNYM",
+  ],
   // (v2.3.20) FEVER PITCH
   ["FEVER PITCH", "KOORSHITTE", "GORĄCZKA NA MAKSA"],
   [
@@ -17710,6 +17722,9 @@ const STOP_EVEN = {
   "THE WANDERER": 0.25,
   "THE GIANT STREAM": 0.25,
   "NGC 206": 0.5, // (v1.8.32: the star nursery - 9.5 lives against 5.0 and 6.8 either side, 12 tries a stop; 0.3 still left 8)
+  // (v2.3.21: Geysera's quick steam sprites on a light world - 5.0 against 3.3 and 3.0, and 6.0 against 3.7 and 5.3, in
+  //  two curve runs; HARD already has it, v2.3.13)
+  GEYSERA: 0.2,
 };
 // (v1.5.63) HARD HAS ITS OWN SPIKES: the same measuring on HARD (customers 22% quicker there) found five stops far above
 // their neighbours - the Comet's tail wind (about 7 lives against 2 either side), Janus and Halo again (still 13 and 16
@@ -25636,6 +25651,14 @@ function afterLoss() {
     p.throwT = 0;
     p.stunT = p.slipT = 0;
     p.bufT = 0; // (v1.8.35: a bar change pressed while knocked down doesn't carry over a lost life)
+    // (v2.3.21) BACK TO YOUR OWN HALF IN CO-OP: a grab throws the player called to that bar - often on the partner's
+    //  half - and the no-hop rule then kept them there (home only round the wrap): both bartenders on two bars, the
+    //  other two unminded (a pair lost 23 lives a tour instead of 16, and one stop never cleared). After a slip each
+    //  goes back to their own half (player 1 bars 1-2, player 2 bars 3-4 - where they start)
+    if (coopOn()) {
+      if (p.id === 0 && p.lane > 1) p.lane = 1;
+      if (p.id === 1 && p.lane < 2) p.lane = 2;
+    }
   }
   G.state = "play";
   calloutNow(
@@ -91808,7 +91831,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.20",
+const GAME_VERSION = "v2.3.21",
   GAME_DATE = "01.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -100099,6 +100122,14 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.21",
+    title: "EACH TO THEIR OWN",
+    items: [
+      "CO-OP: AFTER A SLIP EACH OF YOU GOES BACK TO YOUR OWN TWO BARS - A GRAB COULD LEAVE YOU BOTH ON ONE SIDE",
+      "GEYSERA IS A LITTLE GENTLER ON NORMAL TOO",
+    ],
+  },
   {
     ver: "v2.3.20",
     title: "FEVER PITCH",

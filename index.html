@@ -8511,6 +8511,50 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ LUB WODA",
   ],
+  // (v2.3.19) NO END TO IT - UNTIL THERE IS
+  ["NO END TO IT - UNTIL THERE IS", "SONDER EINDE - TOTDAT DAAR EEN IS", "BEZ KOŃCA - DOPÓKI NIE NADEJDZIE"],
+  [
+    "THE STAR DRAGON GOES HOME AFTER FIVE SHAKES - IT COULD HOLD A BAR FOR MINUTES",
+    "DIE STERDRAAK GAAN HUIS TOE NA VYF SKOMMELS - HY KON 'N KROEG MINUTE LANK OPHOU",
+    "GWIEZDNY SMOK WRACA DO DOMU PO PIĘCIU SHAKE'ACH - POTRAFIŁ ZATRZYMAĆ BAR NA KILKA MINUT",
+  ],
+  [
+    "ENDLESS: AT THE TOP SPEED EACH EXTRA LIFE FROM THE SCORE NEEDS TWICE THE POINTS OF THE ONE BEFORE, SO A RUN CAN END",
+    "EINDLOSE SPEL: BY DIE HOOGSTE SPOED VRA ELKE EKSTRA LEWE UIT DIE TELLING TWEE KEER DIE PUNTE VAN DIE VORIGE, SODAT 'N RONDTE KAN EINDIG",
+    "BEZ KOŃCA: PRZY NAJWYŻSZEJ PRĘDKOŚCI KAŻDE DODATKOWE ŻYCIE ZA PUNKTY WYMAGA DWA RAZY WIĘCEJ NIŻ POPRZEDNIE, WIĘC BIEG MOŻE SIĘ SKOŃCZYĆ",
+  ],
+  [
+    "ENDLESS, TIME ATTACK AND BOSS RUSH SAY SO IN THE HIGH-SCORE TABLE",
+    "EINDLOSE SPEL, TYDJAG EN BAAS-STORMLOOP SÊ SO IN DIE TOPTELLINGS-TABEL",
+    "BEZ KOŃCA, NA CZAS I SZTURM NA BOSSÓW SĄ TAK OZNACZONE W TABELI WYNIKÓW",
+  ],
+  [
+    "ENDLESS: THE LINE UNDER THE SIGN SHOWS WHERE YOU ARE, AND THE SPEED BAR STAYS FULL AT THE TOP SPEED",
+    "EINDLOSE SPEL: DIE REËL ONDER DIE BORD WYS WAAR JY IS, EN DIE SPOEDBALK BLY VOL BY DIE HOOGSTE SPOED",
+    "BEZ KOŃCA: LINIJKA POD SZYLDEM POKAZUJE, GDZIE JESTEŚ, A PASEK PRĘDKOŚCI ZOSTAJE PEŁNY PRZY NAJWYŻSZEJ PRĘDKOŚCI",
+  ],
+  // (v2.3.18) LESS WAITING, MORE POURING
+  ["LESS WAITING, MORE POURING", "MINDER WAG, MEER SKINK", "MNIEJ CZEKANIA, WIĘCEJ NALEWANIA"],
+  [
+    "A POSTCARD YOU'VE READ IN AN EARLIER GAME SKIPS WITH ONE PRESS",
+    "'N POSKAART WAT JY IN 'N VORIGE SPEL GELEES HET, SLAAN MET EEN DRUK OOR",
+    "POCZTÓWKĘ PRZECZYTANĄ WE WCZEŚNIEJSZEJ GRZE POMIJA JEDNO NACIŚNIĘCIE",
+  ],
+  [
+    "POUR OPENS THE STOP'S PRESENT AT ONCE, AND MOVES ON FROM THE CUPS' REVEAL",
+    "SKINK MAAK DIE STOP SE GESKENK DADELIK OOP, EN GAAN AAN NA DIE KOPPIES SE ONTHULLING",
+    "NALEWANIE OD RAZU OTWIERA PREZENT PRZYSTANKU I PRZECHODZI DALEJ PO ODKRYCIU KUBKA",
+  ],
+  [
+    "THE CROSSING TO ANDROMEDA TAKES TWO PRESSES TO SKIP, AS THE FINALE DOES",
+    "DIE OORTOG NA ANDROMEDA VAT TWEE DRUKKE OM OOR TE SLAAN, SOOS DIE FINALE",
+    "PRZELOT DO ANDROMEDY POMIJAJĄ DWA NACIŚNIĘCIA, TAK JAK FINAŁ",
+  ],
+  [
+    "A PRESS AS THE CUPS STOP DOESN'T PICK THE MIDDLE ONE, AND GET READY IS SHORTER AFTER A SKIPPED ARRIVAL",
+    "'N DRUK NET AS DIE KOPPIES STOP, KIES NIE DIE MIDDELSTE NIE, EN MAAK GEREED IS KORTER NA 'N OORGESLAANDE AANKOMS",
+    "NACIŚNIĘCIE, GDY KUBKI STAJĄ, NIE WYBIERA ŚRODKOWEGO, A PRZYGOTUJ SIĘ JEST KRÓTSZE PO POMINIĘTYM PRZYLOCIE",
+  ],
   // (v2.3.17) LITTLE HANDS
   ["LITTLE HANDS", "KLEIN HANDJIES", "MAŁE RĄCZKI"],
   [
@@ -14436,6 +14480,7 @@ const DICT_PAT                             = [
   ], // (v1.4.76: Time Attack)
   [/^LEVEL (\d+) OF (\d+)$/, "VLAK $1 VAN $2", "POZIOM $1 Z $2"],
   [/^LEVEL (\d+) (EASY|HARD|KID MODE)$/, "VLAK $1 $2", "POZIOM $1 $2"],
+  [/^ENDLESS  ·  SERVED (\d+)$/, "EINDLOSE SPEL  ·  BEDIEN $1", "BEZ KOŃCA  ·  OBSŁUŻONO $1"], // (v2.3.19: a high score's line)
   [/^LEVEL (\d+)(.*)  ·  QUIT$/, "VLAK $1$2  ·  OPGEHOU", "POZIOM $1$2  ·  PRZERWANO"], // (v1.8.77: a game left half-way) // (v1.6.6: a high score's line, played on another difficulty)
   // (v1.4.77) the second tour and after: "TOUR 2  ·  LEVEL 7 / 40  ·  SERVED 3 / 38", translated piece by piece
   [/^TOUR (\d+)$/, "TOER $1", "TRASA $1"],
@@ -17539,12 +17584,24 @@ const DF = () => DIFFS[G.demo ? "normal" : G.free ? "kid" : difficulty]; // (FRE
 //  the gap of the one before (25,000, then 125,000, 325,000, 725,000, 1.5 million...) and EASY holds at most 9 lives
 //  (more never comes from the score, the milestone or the heart power-up - the shop's and the tour's still do)
 const EASY_MAX_LIVES = 9;
-const nextLifeMark = (x) => (difficulty === "easy" ? 25000 + 2 * (x - 25000) + 100000 : x + 40000);
+// (v2.3.19: ENDLESS too - after speed 40 a life every 40,000 kept the nine-life cap full and a run never ended (two
+//  60-minute runs, 60 lives lost each, 7-9 left); there each score life needs the gap before it doubled, plus 40,000)
+// (v2.3.19 review: from the top speed only - doubling from the start ended runs at 11-14 minutes, most before speed 40)
+const nextLifeMark = (x) =>
+  difficulty === "easy"
+    ? 25000 + 2 * (x - 25000) + 100000
+    : G.endless && (G.endLvl || 0) >= 40
+      ? 2 * x + 40000
+      : x + 40000;
 // how many of these lives there's room for (everything on NORMAL and HARD)
 // (v2.2.5: a co-op team starts EASY with two more lives, so its cap is two higher too - the same room to grow as alone;
 //  versus counts each player's own lives against the 9)
 // (v2.3.8: and ENDLESS and BOSS RUSH hold 9 at most - their score keeps growing, so a life every 40,000 piled up to
 //  40 or more and a run could hardly end: 35 minutes of Endless, 35 lives lost and 44 left)
+// (v2.3.19) A RECORD MODE'S HIGH SCORE SAYS SO: Endless, Time Attack and Boss Rush went into the table as "LEVEL n" -
+//  in Endless just the bar it ended on (round and round 1-40), with scores far past a tour's
+const modeSec = () =>
+  G.endless ? "ENDLESS  ·  SERVED " + (G.endServed || 0) : G.ta ? "TIME ATTACK" : G.brush ? "BOSS RUSH" : "";
 const lifeRoom = (have, n = 1) =>
   difficulty === "easy"
     ? Math.max(0, Math.min(n, EASY_MAX_LIVES + (coopOn() ? 2 : 0) - have))
@@ -18210,12 +18267,13 @@ function quitScore() {
     n: String(store.get("name", "GL")).slice(0, 3) || "GL",
     s: G.score,
     sec:
+      modeSec() ||
       (G.loop ? "TOUR " + (G.loop + 1) + "  ·  " : "") + // (v1.9.6: the tour too, as GAME OVER and the share card say)
-      "LEVEL " +
-      G.level +
-      (difficulty !== "normal" ? " " + DIFFS[difficulty].name : "") +
-      (twoP() ? (G.versus ? "  ·  VERSUS" : "  ·  CO-OP") : "") +
-      "  ·  QUIT",
+        "LEVEL " +
+        G.level +
+        (difficulty !== "normal" ? " " + DIFFS[difficulty].name : "") +
+        (twoP() ? (G.versus ? "  ·  VERSUS" : "  ·  CO-OP") : "") +
+        "  ·  QUIT",
   });
   table.sort((a, b) => b.s - a.s);
   table.length = Math.min(20, table.length);
@@ -19785,7 +19843,13 @@ function update(dt) {
       // (v2.3.0 review: and only once there's nothing left to see - the surprise gift opened and read (it drops at 1.5 s
       //  and opens at 2.8), and at most the one big line showing: MILESTONE +1 LIFE, UNLOCKED and co-op's TEAM REPORT
       //  lines wait behind LEVEL CLEAR, and the cups round / next stop clears the queue)
-      const giftDone = !G.gift || (G.gift.opened && G.time - G.gift.at > 3.8),
+      // (v2.3.18) POUR OPENS THE PRESENT: the skip waited for the gift (it opens at 2.8 s, read until 3.8) at every stop -
+      //  POUR after 2.5 s opens it now, and the next press moves on 0.6 s after it opened
+      if (cp && !G.clearHeld && G.clearEl > 2.5 && G.gift && !G.gift.opened) {
+        G.gift.at = Math.min(G.gift.at, G.time - 2.8);
+        G.clearHeld = true;
+      }
+      const giftDone = !G.gift || (G.gift.opened && G.time - G.gift.at > 3.4),
         bigLeft = G.callouts.filter((c) => !c.world && !c.sub && c.life > 0).length;
       // (v2.3.14: and once the rewards have been seen - STOP SPECIALS, FLAWLESS, the Bistro race won (`clearKey`) each
       //  shown a second at least)
@@ -21880,6 +21944,10 @@ function update(dt) {
       catcher.dry = false; // (v1.8.31: a real shake - an empty comes back)
       catcher.alarmed = catcher.warned = false; // (v1.8.31: the full alarm again if they come back up the bar - see the alarm)
       catcher.left = catcher.type.push * prm.push * (s.perfect ? 1.6 : 1);
+      // (v2.3.19) THE STAR DRAGON IS SATISFIED AFTER FIVE: its push is small, and at the high speeds (Endless, the far
+      //  stops) each shake pushed it back about as far as it walked between them - it never reached the door, the bar
+      //  never cleared, and in Endless every shake counted to the record (9 minutes at one bar). The fifth sends it home
+      if (catcher.type.dragonB && (catcher.dShakes = (catcher.dShakes || 0) + 1) >= 5) catcher.left = 9999;
       // (v1.8.80) ROOM TO CATCH THE EMPTY: a heavy customer caught right at your end, on a heavy stop, slid back only a
       // little and sent the empty from so close to the taps that it arrived in a third of a second - too quick for the
       // warning. Pushed back far enough that it starts about a second out
@@ -26332,6 +26400,7 @@ function updateBonus(dt) {
         b.cur = null;
         if (!b.swaps.length) {
           b.phase = "pick";
+          b.pickAt = b.age; // (v2.3.18: a press in the first 0.3 s doesn't pick - see pickDome)
           b.t = 99;
           b.wait = 0;
           // (v1.4.89) THE SPOTLIGHT STARTS IN THE MIDDLE OF THE TABLE - whichever cup is there now. It used to stay on
@@ -26363,6 +26432,16 @@ function updateBonus(dt) {
   } else if (b.phase === "reveal") {
     b.revT += dt;
     b.lift = Math.min(1, b.lift + dt * 2.4);
+    // (v2.3.18) A PRESS MOVES ON FROM THE REVEAL: once the result is up (1 s), a fresh POUR ends it - 2.6 s at every
+    //  cups round, 27 a tour; the press that picked the cup (still held) doesn't count
+    if (!G.demo) {
+      const ip = playerInput(0),
+        p2 = twoP() ? playerInput(1) : null,
+        pr = !!(ip.pour || (p2 && p2.pour));
+      if (b.revHeld === undefined) b.revHeld = true;
+      if (pr && !b.revHeld && b.revT > 1) b.t = 0;
+      b.revHeld = pr;
+    }
     if (b.t <= 0) {
       if (G.level >= LAST_LEVEL && !G.endless) {
         // (v1.8.46: not in endless - since v1.8.40 it travels, and at stop 40 it played the tour's ending, its prize
@@ -26467,7 +26546,8 @@ function skipJump() {
   // (v1.4.57) THE FINALE IS HARD TO MISS BY ACCIDENT: the dive into the heart of Andromeda can't be skipped in its first
   // 4 seconds, and after that it takes TWO presses (the first one asks "PRESS AGAIN TO SKIP") - a thumb still on POUR
   // from the last level used to skip it without noticing
-  if (G.jump && G.jump.core) {
+  // (v2.3.18: the Andromeda crossing too - a press to hurry the stop-20 cups reveal skipped its 36 s at once)
+  if (G.jump && (G.jump.core || G.jump.inter)) {
     if (G.jump.t < 4) return;
     if (!G.jump.armT || G.jump.t - G.jump.armT > 2.5) {
       G.jump.armT = G.jump.t;
@@ -26528,6 +26608,7 @@ function bonusStepP(id, d) {
 function pickDomeP(id, i) {
   const b = bonus;
   if (!b || b.phase !== "pick" || !b.duo || b.lk[id]) return;
+  if ((b.age || 0) - (b.pickAt ?? -9) < 0.3) return; // (v2.3.18: as pickDome)
   b.lk[id] = { i, t: performance.now() }; // (to the millisecond - two presses in one frame are rarely a tie)
   if (id) b.sel2 = i;
   else b.sel = i;
@@ -26610,6 +26691,8 @@ function bonusDuoHud(g, s, fD, sx, sy, py) {
 function pickDome(i) {
   const b = bonus;
   if (!b || b.phase !== "pick") return;
+  // (v2.3.18: a press already on its way as the shuffle ended picked the middle cup - the spotlight's start)
+  if ((b.age || 0) - (b.pickAt ?? -9) < 0.3) return;
   // (v2.1.6: with two spotlights, a tap on a cup is the choice of whoever hasn't chosen yet - player 1 first)
   if (b.duo) {
     pickDomeP(b.lk[0] ? 1 : 0, i);
@@ -63438,6 +63521,27 @@ function interHud(g, s) {
     neon2(g, "THE ANDROMEDA GALAXY", cx, cssH * 0.1, 26 * s, "#ffc34d");
     g.globalAlpha = 1;
   }
+  // (v2.3.18) how to skip it, as the core's (core.ts): two presses after 4 s - one stray press skipped the crossing
+  if (j > 4) {
+    const J = G.jump,
+      armed = J.armT !== undefined && j - J.armT < 2.5;
+    g.textBaseline = "middle";
+    g.globalAlpha = armed ? 0.95 : 0.5;
+    g.font = Math.round(11 * s) + "px " + FB;
+    g.fillStyle = "#fff3e2";
+    g.fillText(
+      armed
+        ? lastDev === "touch"
+          ? "TAP AGAIN TO SKIP"
+          : "PRESS AGAIN TO SKIP"
+        : lastDev === "touch"
+          ? "TAP TWICE TO SKIP"
+          : "PRESS TWICE TO SKIP",
+      cx,
+      cssH - 18 * s
+    );
+    g.globalAlpha = 1;
+  }
   g.textBaseline = "top";
 }
 // =====================================================================================
@@ -73160,6 +73264,8 @@ function startStory(level, then) {
     level,
     intro,
     per: intro ? INTRO_PER : 3.2,
+    // (v2.3.18: a postcard on the trip seen in an earlier game - one press skips it, see funStoryUpdate)
+    again: !intro && then === "approach" && !!store.get("cardsSeen", {})[level],
   };
   G.state = "story";
   if (then !== "approach") G.callouts = [];
@@ -73196,7 +73302,12 @@ function funStoryUpdate(dt) {
       }
     }
   }
-  if (inp.pour && !S0.held && S0.t > 0.6) {
+  // (v2.3.18) A POSTCARD YOU'VE READ: all 14 played again every game, a press moving one line (128 s a tour, 2-6
+  //  presses a card) - seen before, one press skips the whole card
+  if (inp.pour && !S0.held && S0.t > 0.6 && S0.again) {
+    S0.skip = true;
+    if (VOICE.on) voiceHush(); // (review: the line being read stops, as below)
+  } else if (inp.pour && !S0.held && S0.t > 0.6) {
     S0.t = Math.max(S0.t, (Math.floor(S0.t / per) + 1) * per);
     if (VOICE.on) voiceHush(); // (v1.8.52: a press moves on at once - the line being read stops, so it isn't held)
   }
@@ -76285,10 +76396,23 @@ function funPointer(type, x, y) {
     return true;
   }
   if (G.state === "story" && G.story) {
-    if (type === "down" && G.story.t > 0.6) {
+    // (v2.3.18 review: a tap skips a card you've read, as POUR does)
+    if (type === "down" && G.story.t > 0.6 && G.story.again) {
+      G.story.skip = true;
+      if (VOICE.on) voiceHush();
+    } else if (type === "down" && G.story.t > 0.6) {
       const per = G.story.per || 3.2; // (v1.7.0)
       G.story.t = (Math.floor(G.story.t / per) + 1) * per;
     }
+    return true;
+  }
+  // (v2.3.18 review: a tap on the stop-clear screen or the cups' reveal is a POUR - it opens the present and moves on,
+  //  as on a keyboard; touch had nothing there (the pad is hidden). Latched until playerInput reads it)
+  if (
+    type === "down" &&
+    (G.state === "clear" || (G.state === "bonus" && bonus && bonus.phase === "reveal"))
+  ) {
+    touchHeld.pourTap = true;
     return true;
   }
   // (v1.8.73: the finger lifting is always heard - lifted during a pause or the stop's end, POUR stayed held and the
@@ -76435,7 +76559,10 @@ function funApproachUpdate(dt) {
     // (v2.3.0) the card's own lines (setup.ts startLevel marks them `arr`) are left out when the card was up 2.5 s or more
     //  - the name, region and fact are on it by then; skipped sooner, they still come up at GO
     G.callouts = (G.apprCalls || []).filter((c) => !c.arr || A0.t < 2.5).concat(G.callouts || []);
-    G.readyT = 1.9;
+    // (v2.3.18: 1.2 s after a card skipped with a press - the GO comes at 0.55 either way)
+    // (review: a tap or the pad's START skips with A0.skip; and the READY sound, which plays as 1.6 is passed, plays here)
+    G.readyT = (inp.pour || A0.skip) && A0.t < 2.5 ? 1.2 : 1.9;
+    if (G.readyT < 1.6) sfx("ready");
     G.pourLock = [true, true];
     G.fadeT = 0.45;
     return;
@@ -91656,7 +91783,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.17",
+const GAME_VERSION = "v2.3.19",
   GAME_DATE = "01.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -92487,9 +92614,12 @@ function drawHud(fps) {
       // (and under an announcement when one takes the sign)
       const lt = fitLine(
         // (v1.5.71: nor has ENDLESS - its "of how many" is a billion, and the line read "SERVED 21 / 1000000000")
-        G.ta || G.endless || G.free // (v1.8.72: and RELAX - its "of how many" is a billion too) (v1.4.76: Time Attack has no "of how many" - its customers keep coming, so just the count)
-          ? whereLine() + "   ·   SERVED " + G.served
-          : whereLine() + "   ·   SERVED " + G.served + " / " + G.total
+        // (v2.3.19: ENDLESS shows just where you are - its run's count is top left; this one started again every bar)
+        G.endless
+          ? whereLine()
+          : G.ta || G.free // (v1.8.72: and RELAX - its "of how many" is a billion too) (v1.4.76: Time Attack has no "of how many" - its customers keep coming, so just the count)
+            ? whereLine() + "   ·   SERVED " + G.served
+            : whereLine() + "   ·   SERVED " + G.served + " / " + G.total
       );
       backing(lt, sx(PW / 2), lineY, 1);
       g.globalAlpha = 1;
@@ -92526,7 +92656,9 @@ function drawHud(fps) {
     const sk = G.ta
       ? Math.min(1, G.ta.served / TA_GOAL)
       : G.endless
-        ? ((G.endServed || 0) % 12) / 12
+        ? G.endLvl >= 40
+          ? 1 // (v2.3.19: full at the top speed - it filled every twelve with nothing at the end)
+          : ((G.endServed || 0) % 12) / 12
         : G.free
           ? ((G.freeServed || 0) % 12) / 12 // (v1.8.72: RELAX - round and round every twelve; it never moved)
           : G.served / Math.max(1, G.total); // (Time Attack: towards its fifty)
@@ -98757,11 +98889,12 @@ $("nameForm").addEventListener("submit", (e) => {
     s: G.score,
     // (v1.6.6: and a team's score says so - CO-OP or VERSUS - so it isn't taken for one player's)
     sec:
+      modeSec() ||
       (G.loop ? "TOUR " + (G.loop + 1) + "  ·  " : "") + // (v1.9.6: the tour too, as GAME OVER and the share card say)
-      "LEVEL " +
-      G.level +
-      (difficulty !== "normal" ? " " + DIFFS[difficulty].name : "") +
-      (twoP() ? (G.versus ? "  ·  VERSUS" : "  ·  CO-OP") : ""),
+        "LEVEL " +
+        G.level +
+        (difficulty !== "normal" ? " " + DIFFS[difficulty].name : "") +
+        (twoP() ? (G.versus ? "  ·  VERSUS" : "  ·  CO-OP") : ""),
   });
   table.sort((a, b) => b.s - a.s);
   table.length = Math.min(20, table.length);
@@ -99941,6 +100074,26 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.19",
+    title: "NO END TO IT - UNTIL THERE IS",
+    items: [
+      "THE STAR DRAGON GOES HOME AFTER FIVE SHAKES - IT COULD HOLD A BAR FOR MINUTES",
+      "ENDLESS: AT THE TOP SPEED EACH EXTRA LIFE FROM THE SCORE NEEDS TWICE THE POINTS OF THE ONE BEFORE, SO A RUN CAN END",
+      "ENDLESS, TIME ATTACK AND BOSS RUSH SAY SO IN THE HIGH-SCORE TABLE",
+      "ENDLESS: THE LINE UNDER THE SIGN SHOWS WHERE YOU ARE, AND THE SPEED BAR STAYS FULL AT THE TOP SPEED",
+    ],
+  },
+  {
+    ver: "v2.3.18",
+    title: "LESS WAITING, MORE POURING",
+    items: [
+      "A POSTCARD YOU'VE READ IN AN EARLIER GAME SKIPS WITH ONE PRESS",
+      "POUR OPENS THE STOP'S PRESENT AT ONCE, AND MOVES ON FROM THE CUPS' REVEAL",
+      "THE CROSSING TO ANDROMEDA TAKES TWO PRESSES TO SKIP, AS THE FINALE DOES",
+      "A PRESS AS THE CUPS STOP DOESN'T PICK THE MIDDLE ONE, AND GET READY IS SHORTER AFTER A SKIPPED ARRIVAL",
+    ],
+  },
   {
     ver: "v2.3.17",
     title: "LITTLE HANDS",
@@ -103906,7 +104059,8 @@ function say(text, important = false) {
 // READY? GO! as a level starts (said once each time)
 function voiceUpdate() {
   if (!VOICE.on) return;
-  if (G.state === "play" && G.readyT > 1.2 && !G.saidReady) {
+  if (G.state === "play" && G.readyT > 1.1 && !G.saidReady) {
+    // (v2.3.18 review: 1.1 - after a skipped arrival GET READY starts at 1.2)
     G.saidReady = true;
     say(T("READY?") + " " + T("GO!"), true);
   }

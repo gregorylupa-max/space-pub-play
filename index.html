@@ -8478,6 +8478,62 @@ const DICT_ROWS                             = [
     "DAAGLIKSE UITDAGING KLAAR!  +2 STERRE",
     "WYZWANIE DNIA UKOŃCZONE!  +2 GWIAZDKI",
   ],
+  // (v2.3.4) WITHIN REACH
+  ["WITHIN REACH", "BINNE BEREIK", "W ZASIĘGU RĘKI"],
+  [
+    "POWER-UPS APPEAR NEARER YOUR END OF THE BAR, SO MORE OF THEM CAN BE PICKED UP",
+    "KRAGBONUSSE VERSKYN NADER AAN JOU KANT VAN DIE KROEG, SODAT MEER VAN HULLE OPGETEL KAN WORD",
+    "BONUSY POJAWIAJĄ SIĘ BLIŻEJ TWOJEGO KOŃCA BARU, WIĘC WIĘCEJ Z NICH DA SIĘ ZEBRAĆ",
+  ],
+  [
+    "TIPS WAIT ON THE COUNTER A LITTLE LONGER",
+    "FOOIE WAG 'N BIETJIE LANGER OP DIE TOONBANK",
+    "NAPIWKI CZEKAJĄ NA LADZIE TROCHĘ DŁUŻEJ",
+  ],
+  [
+    "A PERFECT POUR'S BONUS IS PART OF THE SERVE'S OWN POINTS - ONE NUMBER, EASY TO SEE",
+    "'N PERFEKTE SKINK SE BONUS IS DEEL VAN DIE BEDIENING SE EIE PUNTE - EEN GETAL, MAKLIK OM TE SIEN",
+    "PREMIA ZA IDEALNE NALANIE JEST CZĘŚCIĄ PUNKTÓW ZA OBSŁUGĘ - JEDNA LICZBA, ŁATWO JĄ ZOBACZYĆ",
+  ],
+  // (v2.3.3) THE RIGHT CALL
+  ["THE RIGHT CALL", "DIE REGTE ROEP", "WŁAŚCIWE WEZWANIE"],
+  [
+    "CO-OP: WHEN THE PLAYER ON A BAR WALKS OFF IT DURING AN ALARM, THE GAME NOW CALLS SOMEBODY",
+    "SAAMSPEEL: AS DIE SPELER OP 'N KROEG TYDENS 'N ALARM WEGSTAP, ROEP DIE SPEL NOU IEMAND",
+    "KOOPERACJA: GDY GRACZ ZEJDZIE Z BARU PODCZAS ALARMU, GRA TERAZ KOGOŚ WZYWA",
+  ],
+  [
+    "A PLAYER WHO IS KNOCKED DOWN AFTER BEING CALLED HANDS THE CALL - AND THE BLAME - TO THE PARTNER",
+    "'N SPELER WAT NA DIE ROEP OMGESTAMP WORD, GEE DIE ROEP - EN DIE SKULD - AAN DIE MAAT",
+    "GRACZ PRZEWRÓCONY PO WEZWANIU PRZEKAZUJE WEZWANIE - I WINĘ - PARTNEROWI",
+  ],
+  [
+    "WHILE THE PARTNER IS FREE, NOBODY IS CALLED AWAY FROM AN ALARM ON THEIR OWN BAR",
+    "TERWYL DIE MAAT VRY IS, WORD NIEMAND WEGGEROEP VAN 'N ALARM OP HUL EIE KROEG NIE",
+    "GDY PARTNER JEST WOLNY, NIKT NIE JEST WZYWANY OD ALARMU NA SWOIM WŁASNYM BARZE",
+  ],
+  [
+    "THE BARS WRAP ROUND: FROM BAR 1, BAR 4 IS ONE PRESS AWAY, AND THE CALL KNOWS IT",
+    "DIE KROEË GAAN IN 'N KRING: VANAF KROEG 1 IS KROEG 4 EEN DRUK WEG, EN DIE ROEP WEET DIT",
+    "BARY ZAPĘTLAJĄ SIĘ: Z BARU 1 BAR 4 JEST O JEDNO NACIŚNIĘCIE, I WEZWANIE O TYM WIE",
+  ],
+  // (v2.3.2) NO LONG HAULS
+  ["NO LONG HAULS", "GEEN LANG SLEEPWERK", "BEZ DŁUŻYZN"],
+  [
+    "A SLIP STILL CLEARS THE BAR, BUT A QUARTER OF THOSE CUSTOMERS COME OFF WHAT THE STOP STILL NEEDS",
+    "'N GLIP MAAK STEEDS DIE KROEG LEEG, MAAR 'N KWART VAN DAARDIE KLANTE KOM AF VAN WAT DIE STOP NOG NODIG HET",
+    "WPADKA NADAL CZYŚCI BAR, ALE ĆWIERĆ TYCH KLIENTÓW ODPADA Z TEGO, CO PRZYSTANEK JESZCZE POTRZEBUJE",
+  ],
+  [
+    "THE FAR STOPS ARE A LITTLE SHORTER - THEY RAN OVER THREE MINUTES",
+    "DIE VER STOPS IS 'N BIETJIE KORTER - HULLE HET OOR DRIE MINUTE GELOOP",
+    "DALEKIE PRZYSTANKI SĄ TROCHĘ KRÓTSZE - TRWAŁY PONAD TRZY MINUTY",
+  ],
+  [
+    "THE GENTLER STOPS NEED FEWER SERVES TOO, AND THE FAR BOSSES WANT A FEW SHAKES LESS",
+    "DIE SAGTER STOPS HET OOK MINDER BEDIENINGS NODIG, EN DIE VER BAASE WIL 'N PAAR SKEIKE MINDER",
+    "ŁAGODNIEJSZE PRZYSTANKI TEŻ WYMAGAJĄ MNIEJ OBSŁUŻEŃ, A DALECY BOSSOWIE CHCĄ KILKA KOKTAJLI MNIEJ",
+  ],
   // (v2.3.1) A SAVE IS A SAVE
   ["A SAVE IS A SAVE", "GERED IS GERED", "URATOWANE TO URATOWANE"],
   [
@@ -17288,6 +17344,9 @@ const evened = (p) => {
         speed: p.speed * (1 - a * 0.5),
         spawn: p.spawn * (1 + a),
         maxOn: Math.max(2, Math.round(p.maxOn * (1 - a))),
+        // (v2.3.2) ...AND A LITTLE SHORTER: customers come less often and fewer at once, but the stop wanted the same
+        //  number served - NGC 206 ran 210 s against 162-170 either side. Fewer to serve, by half the easing
+        total: Math.round(p.total / (1 + a / 2)),
       }
     : p;
 };
@@ -17389,7 +17448,8 @@ const paramsRaw = () => {
   }
   return tourLoop({
     // (v1.4.57: the crowd grows steadily all the way to the last stop, instead of reaching its biggest by stop 16)
-    total: Math.round(Math.min(56, 12 + L * 1.15) * k2),
+    // (v2.3.2: at most 50, not 56 - with STOP_LONGER the last stops wanted 84 serves and ran over three minutes)
+    total: Math.round(Math.min(50, 12 + L * 1.15) * k2),
     maxOn: Math.round(Math.min(19, 4 + L * 0.4) * k2) + rush * 4,
     spawn: ((1.9 - 1.5 * e) / k2) * D.spawn * (rush ? 0.35 : 1),
     speed: (1 + 1.25 * e) * D.speed,
@@ -19025,7 +19085,13 @@ function demoInput(dt) {
     P.demoIdle = (P.demoIdle || 0) + dt;
     if (P.demoIdle > 0.8) {
       // (v1.4.75) only when there's a real tip to pick up - he no longer jogs up an empty bar and back for nothing
-      const tp = tips.find((u) => u.lane === P.lane && u.x > X0 + 60);
+      // (v2.3.4: and never past a DECAF on the way - as for the power-ups above, v1.9.7)
+      const tp = tips.find(
+        (u) =>
+          u.lane === P.lane &&
+          u.x > X0 + 60 &&
+          !powerups.some((q) => POWERS[q.type].bad && q.lane === P.lane && q.x > u.x && q.x < P.x)
+      );
       if (tp) P.wander = { x: tp.x - 6 };
       P.demoIdle = 0;
     }
@@ -19106,7 +19172,16 @@ function spawnPower() {
       break;
     }
   }
-  powerups.push({ type, lane: Math.floor(Math.random() * LANES), x: rnd(X0 + 140, X1 - 90), t: 0 });
+  // (v2.3.4: nearer your end - x from X1 - 320, not X0 + 140: half of them ran out unpicked far up the bar, where a run
+  //  costs the most; measured, pickups 45% -> 55% and a power-up on 31% -> 46% of the time)
+  //  (v2.3.4 review: not the DECAF - the one to keep away from stays anywhere up the bar, as before; in the near strip
+  //  it would always sit between the taps and a good-service tip)
+  powerups.push({
+    type,
+    lane: Math.floor(Math.random() * LANES),
+    x: POWERS[type].bad ? rnd(X0 + 140, X1 - 90) : rnd(X1 - 320, X1 - 90),
+    t: 0,
+  });
   sfx("beamin", 480);
 }
 function updatePowers(dt, demo) {
@@ -20897,6 +20972,9 @@ function update(dt) {
           sfx("dangertick", c.x);
           lightFx(lx, ly, 120, [1, 0.15, 0.2, 1], 0.35);
         }
+        // (v2.3.3: nobody called, or the one called is down - twists.ts; every frame of the alarm, not on the shared
+        //  tick, which the first alarmed customer always took - recallT holds it to twice a second)
+        coopRecall(c, c.lane, c.x, demo);
       } else if (c.x < X1 - 260) {
         c.warned = false;
         c.alarmed = false;
@@ -21395,14 +21473,12 @@ function update(dt) {
         tips.push({ lane: s.lane, x: Math.min(X1 - 60, catcher.x + 24), t: 0, v: s.perfect ? 500 : 250 });
         sfx("tipdrop", catcher.x);
       }
+      // (v2.3.4) ONE "+N" A SERVE: the perfect bonus had its own score popup on top of the serve's - two numbers on one
+      //  catch, with "COMBO xN" and a word or two, and only the newest three floating words are drawn: four in ten of the
+      //  "+N" never showed at all. The bonus is now added into the serve's own points below (perfB)
+      let perfB = 0;
       if (s.perfect && !demo) {
-        SCORER = PL[s.owner || 0];
-        addScore(
-          50 * Math.min(5, PL[s.owner || 0].perfects || 1),
-          catcher.x + 20,
-          LY(s.lane, catcher.x) - 110
-        );
-        SCORER = null;
+        perfB = 50 * Math.min(5, PL[s.owner || 0].perfects || 1);
         feverAdd(1, demo);
       } // a perfect shake: shoves them further, bonus points (growing with a streak of perfects), extra fever
       if (catcher.type.blesses && !demo) {
@@ -21970,7 +22046,7 @@ function update(dt) {
       thanksServed(catcher, demo); // (v1.5.4: one you saved, back to thank you)
       SCORER = PL[s.owner || 0];
       addScore(
-        50 * Math.min(4, G.combo) * (catcher.type.holy ? 3 : catcher.fan ? 2 : 1),
+        50 * Math.min(4, G.combo) * (catcher.type.holy ? 3 : catcher.fan ? 2 : 1) + perfB, // (v2.3.4: + the perfect bonus)
         catcher.x + 20,
         LY(s.lane, catcher.x) - 80
       );
@@ -22151,6 +22227,7 @@ function update(dt) {
           }
         }
       }
+      if (m.dTick !== undefined) coopRecall(m, m.lane, m.x, demo); // (v2.3.3: as for a customer - twists.ts)
       m.dTick = G.time;
       lightFx(lx, ly, 130, [1, 0.15, 0.2, 1], 0.3);
     }
@@ -22207,7 +22284,7 @@ function update(dt) {
       else if (!demo) worldText("THANKS FOR THE GOOD SERVICE!", { lane: t.lane, x: t.x }, "#ffd24d"); // (a good-service tip: just the coins)
       coins(t.lane, t.x, LY(t.lane, t.x) - 10, t.v ? 6 : 12);
     }
-    if (t.t > 12) t.dead = true;
+    if (t.t > 16) t.dead = true; // (v2.3.4: 16 s, not 12 - four in ten tips ran out on the counter, the 500s most)
   }
   tips = tips.filter((t) => !t.dead);
   if (G.state === "play" || demo) updatePowers(dt, demo);
@@ -24073,6 +24150,18 @@ function feedersBonus(c, pts) {
 // each other. Now the game calls the one better placed - nearer that bar, and not busy at a tap - in their colour:
 // "PLAYER 2: BAR 3!". Once per customer (or empty glass) in danger
 // (who's better placed for a bar: nearer it, and not busy at a tap - or null if somebody's on it already)
+// (v2.3.3) HOW FAR TO ANOTHER BAR: the bars wrap round (up from the top bar is the bottom one), so bar 1 to bar 4 is one
+//  press - the call and the blame counted three and named the partner two presses away
+const laneDist = (a, b) => {
+  const d = Math.abs(a - b);
+  return Math.min(d, LANES - d);
+};
+// (v2.3.3) BUSY ON THEIR OWN BAR: a red alarm (a customer about to grab, an empty about to fall) on the player's own bar
+const coopBusy = (p) =>
+  customers.some((c) => c.lane === p.lane && c.state === "walk" && c.alarmed && c.x > X1 - 230) || // (review: still near - `alarmed` lasts until pushed far back)
+  empties.some((m) => m.lane === p.lane && !m.dead && m.danger !== undefined)
+    ? 1
+    : 0;
 function coopWho(lane) {
   const free = PL.filter((p) => p.alive !== false);
   if (!free.length || free.some((p) => p.lane === lane)) return null;
@@ -24081,10 +24170,26 @@ function coopWho(lane) {
   free.sort(
     (a, b) =>
       down(a) - down(b) ||
-      Math.abs(a.lane - lane) - Math.abs(b.lane - lane) ||
+      coopBusy(a) - coopBusy(b) || // (v2.3.3: not one with their own alarm to deal with - they served theirs, and the call's bar was lost)
+      laneDist(a.lane, lane) - laneDist(b.lane, lane) || // (v2.3.3: laneDist - the bars wrap round)
       (a.pouring ? 1 : 0) - (b.pouring ? 1 : 0)
   );
   return free[0];
+}
+// (v2.3.3) CALLED AGAIN WHEN THE CALL NO LONGER HOLDS: the call was made once, as the alarm went off - if somebody was on
+//  that bar then, nobody was called, and when they stepped off nobody ever was (the grab was put on whoever was nearest,
+//  often the wrong player); and a player called who was then knocked down kept the call and the blame. Checked while
+//  the alarm runs (update.ts, customers and empties), at most twice a second, and only to name somebody on their feet
+function coopRecall(o, lane, x, demo) {
+  if (demo || !coopOn() || G.state !== "play" || G.time - (o.recallT ?? -9) < 0.5) return;
+  if (active().some((p) => p.lane === lane)) return;
+  const cb = o.callBy !== undefined && o.callBy !== null ? PL[o.callBy] : null;
+  if (cb && !((cb.stunT || 0) > 0 || (cb.slipT || 0) > 0) && active().includes(cb)) return;
+  o.recallT = G.time;
+  const by = coopWho(lane);
+  if (!by || (by.stunT || 0) > 0 || (by.slipT || 0) > 0 || (cb && by === cb)) return;
+  const id = coopCall(lane, x, demo);
+  if (id !== undefined) o.callBy = id;
 }
 function coopCall(lane, x, demo) {
   if (demo || !coopOn() || G.state !== "play") return;
@@ -24718,8 +24823,8 @@ function saveEmpties(why, lane) {
 //  trouble is; it always went to player 1)
 const nearestTo = (lane) =>
   active().reduce((a, b) => {
-    const da = Math.abs(a.lane - lane),
-      db = Math.abs(b.lane - lane);
+    const da = laneDist(a.lane, lane), // (v2.3.3: the bars wrap round - see laneDist)
+      db = laneDist(b.lane, lane);
     return db < da || (db === da && Math.abs(b.x - TAPX) < Math.abs(a.x - TAPX)) ? b : a;
   }, active()[0] || P1);
 function lose(why, lane, x) {
@@ -24906,6 +25011,19 @@ function afterLoss() {
   if (G.twin) {
     G.twin = null;
     G.twinT = rnd(8, 14);
+  }
+  // (v2.3.2) A SLIP COSTS GROUND, NOT THE WHOLE STOP: every customer on the bar is cleared away and has to walk in
+  //  again, so at the far stops a stop needing 70-84 serves saw 110-140 customers cleared and ran 190 s or more - each
+  //  slip about 13 s more of the same. A quarter of those cleared now come off what the stop still needs (never the last
+  //  one; not in Time Attack, Boss Rush, Endless or free play, which count differently)
+  // (v2.3.2 review: nor while the Black Hole Bistro races you - its count doesn't shrink with the finish line, so a
+  //  cut brought the line nearer to the Bistro and two slips mostly lost a race meant to be a toss-up)
+  if (!G.ta && !G.brush && !G.endless && !G.free && G.total < 1e8 && !(G.rival && !G.rival.won)) {
+    const gone = customers.filter(
+      (c) => !(c.state === "out" || full(c)) && !c.extra && !c.type.boss && !c.type.glutton
+    ).length;
+    const cut = Math.floor(gone * 0.25);
+    if (cut > 0) G.total = Math.max(G.served + 1, G.total - cut);
   }
   customers = customers.filter((c) => c.state === "out" || full(c));
   // (v1.8.86: a HOUSE SPECIAL still sliding when you slipped is ready again - cleared away with the shakes, it was lost,
@@ -56408,7 +56526,9 @@ function kidUpdate(dt, demo) {
         gl = dk ? Math.max(0, G.level - 5) / 33 : 0,
         T0 = {
           ...B0,
-          need: B0.need + [0, 2, 3, 5][dk] + lp * 2 + Math.round(gl * 4),
+          // (v2.3.2: [0, 1, 2, 4] and gl * 3, not [0, 2, 3, 5] and gl * 4 - the far bosses wanted 13-16 shakes, a 40-45 s
+          //  stretch of the one same move with the bar nearly empty around him)
+          need: B0.need + [0, 1, 2, 4][dk] + lp * 2 + Math.round(gl * 3),
           speed: B0.speed * [1, 3.4, 3.4, 3.6][dk] * (1 + lp * 0.1) * (1 + gl * 0.25), // (v1.4.65: twice as fast again - Kid mode left alone) (v1.4.71: on EASY as fast as on NORMAL, and he no longer slows down near your end)
           push: B0.push * [1, 0.75, 0.72, 0.65][dk] * (1 - gl * 0.2),
         };
@@ -90777,7 +90897,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.1",
+const GAME_VERSION = "v2.3.4",
   GAME_DATE = "01.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -99042,6 +99162,34 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.4",
+    title: "WITHIN REACH",
+    items: [
+      "POWER-UPS APPEAR NEARER YOUR END OF THE BAR, SO MORE OF THEM CAN BE PICKED UP",
+      "TIPS WAIT ON THE COUNTER A LITTLE LONGER",
+      "A PERFECT POUR'S BONUS IS PART OF THE SERVE'S OWN POINTS - ONE NUMBER, EASY TO SEE",
+    ],
+  },
+  {
+    ver: "v2.3.3",
+    title: "THE RIGHT CALL",
+    items: [
+      "CO-OP: WHEN THE PLAYER ON A BAR WALKS OFF IT DURING AN ALARM, THE GAME NOW CALLS SOMEBODY",
+      "A PLAYER WHO IS KNOCKED DOWN AFTER BEING CALLED HANDS THE CALL - AND THE BLAME - TO THE PARTNER",
+      "WHILE THE PARTNER IS FREE, NOBODY IS CALLED AWAY FROM AN ALARM ON THEIR OWN BAR",
+      "THE BARS WRAP ROUND: FROM BAR 1, BAR 4 IS ONE PRESS AWAY, AND THE CALL KNOWS IT",
+    ],
+  },
+  {
+    ver: "v2.3.2",
+    title: "NO LONG HAULS",
+    items: [
+      "A SLIP STILL CLEARS THE BAR, BUT A QUARTER OF THOSE CUSTOMERS COME OFF WHAT THE STOP STILL NEEDS",
+      "THE FAR STOPS ARE A LITTLE SHORTER - THEY RAN OVER THREE MINUTES",
+      "THE GENTLER STOPS NEED FEWER SERVES TOO, AND THE FAR BOSSES WANT A FEW SHAKES LESS",
+    ],
+  },
   {
     ver: "v2.3.1",
     title: "A SAVE IS A SAVE",

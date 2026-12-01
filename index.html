@@ -8499,6 +8499,23 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ LUB WODA",
   ],
+  // (v2.3.12) HANDS OFF THE BAR
+  ["HANDS OFF THE BAR", "HANDE WEG VAN DIE TOONBANK", "RĘCE PRZY SOBIE"],
+  [
+    "ON A PHONE HELD UPRIGHT, A MIRROR STOP'S CHALLENGE LINES MOVE DOWN BY THE BUTTONS - OFF YOUR BARTENDER",
+    "OP 'N FOON WAT REGOP GEHOU WORD, SKUIF 'N SPIEËLSTOP SE UITDAGINGSREËLS AF NA DIE KNOPPIES - WEG VAN JOU KROEGMAN",
+    "NA TELEFONIE TRZYMANYM PIONOWO LINIJKI WYZWAŃ NA LUSTRZANYM PRZYSTANKU SCHODZĄ DO PRZYCISKÓW - Z DALA OD BARMANA",
+  ],
+  [
+    "THE GIFT, STAR AND OTHER ICONS FLOAT ABOVE A CUSTOMER'S HEAD, NOT OVER THEIR FACE",
+    "DIE GESKENK-, STER- EN ANDER IKONE SWEEF BO 'N KLANT SE KOP, NIE OOR HUL GESIG NIE",
+    "IKONY PREZENTU, GWIAZDKI I INNE UNOSZĄ SIĘ NAD GŁOWĄ KLIENTA, A NIE NA JEGO TWARZY",
+  ],
+  [
+    "THE COACH'S TIP STEPS ASIDE WHEN IT WOULD COVER SOMEONE WALKING IN",
+    "DIE AFRIGTER SE WENK STAP OPSY AS DIT IEMAND WAT INSTAP SOU BEDEK",
+    "PODPOWIEDŹ TRENERA USUWA SIĘ, GDY ZASŁANIAŁABY KOGOŚ, KTO WCHODZI",
+  ],
   // (v2.3.11) FAIR WEATHER
   ["FAIR WEATHER", "MOOI WEER", "DOBRA POGODA"],
   [
@@ -78160,6 +78177,10 @@ function specServed(c, s, demo) {
     specProg("mystery", who);
   }
 }
+// (v2.3.12) OVER THE HEAD, NOT ON THE FACE: in the tall view specScr shortens "up" to 0.6, so -112 landed at -67 - on
+//  the face (the head's top is at -95), and with the icon's 20 px minimum on a customer 25 px wide you couldn't see
+//  who it was. -180 there puts it just above the head (about -108)
+const headDy = () => (VERT ? -180 : -112);
 // where a spot on the bar is on the screen (and how big things are drawn there) - as the order bubbles do
 function specScr(lane, x, dy, sx, sy, side ) {
   let px, py, k;
@@ -78291,7 +78312,8 @@ function specHud(g, s, sx, sy) {
       const e = c.spk === "big" ? (c.bigHalf ? "×1" : "×2") : SPECIALS[c.spk] && SPECIALS[c.spk].e;
       if (!e) continue;
       if (e[0] === "×") {
-        const p = specScr(c.lane, c.x, -112, sx, sy),
+        // (v2.3.12: higher in the tall view - see headDy)
+        const p = specScr(c.lane, c.x, headDy(), sx, sy),
           px = Math.max(12, Math.min(30, 22 * p.u));
         hudObs(p.x, p.y, px * 1.6, px); // (v2.0.2: floating words keep off it)
         g.font = "800 " + Math.round(px) + "px " + FB;
@@ -78300,7 +78322,7 @@ function specHud(g, s, sx, sy) {
         g.strokeText(e, p.x, p.y);
         g.fillStyle = SPECIALS.big.c;
         g.fillText(e, p.x, p.y);
-      } else icon(e, c.lane, c.x, -112 + 4 * bob(3), 30); // (v2.0.2: right over the head)
+      } else icon(e, c.lane, c.x, headDy() + 4 * bob(3), 30); // (v2.0.2: right over the head)
     }
   evHud(g, s, sx, sy, icon, bob, headIcon); // (v2.0.4: the SPACE EVENTS) (v2.1.6: and headIcon)
   // the windows: how long tip rain and happy hour still run - small, at the right, under the LIVES (clear of the
@@ -78346,6 +78368,25 @@ function specHud(g, s, sx, sy) {
         );
         if (J.x + J.hw > xr - ww - 8 * s) y = Math.max(y, J.y + J.h / 2 + 12 * s);
       }
+    }
+    // (v2.3.12) ON A MIRROR STOP, DOWN BY THE BUTTONS: on a phone held upright a mirror stop puts the taps and the
+    //  bartender up here, just under the HUD - and on a short phone this column sat on bar 4's bartender and its catch
+    //  spot. It goes to the free band just above the touch buttons instead (the doors' end, below the customers)
+    if (VERT && mirrorPlay()) {
+      const tb = touchTops();
+      // (v2.3.12 review: above the tune's "♪ ... GL" line too, and above the two-player flavour row when it reaches
+      //  this far right - the column sat on both)
+      let bot = (tb && tb.r < cssH ? tb.r : cssH) - 30 * s;
+      const ww = Math.max(
+          ...wins.map(
+            ([n, left]) =>
+              g.measureText(T(n) + "  " + (typeof left === "number" ? Math.ceil(left) : left)).width
+          )
+        ),
+        cb = CORNER.box;
+      if (cb && cb[2] > xr - ww - 8 * s && cb[3] > bot - (wins.length - 1) * 18 * s - 24 * s)
+        bot = Math.min(bot, cb[1] - 6 * s);
+      y = bot - 14 * s - (wins.length - 1) * 18 * s;
     }
     for (const [n, left, colr] of wins) {
       const txt = T(n) + "  " + (typeof left === "number" ? Math.ceil(left) : left);
@@ -87358,8 +87399,23 @@ function coachHud(g, s, t, fD, sx, sy) {
   g.fill(); // the bouncing arrow
   g.font = fD(13);
   const w = g.measureText(tip.text).width + 18 * s,
-    tx = clamp(x, w / 2 + 6, cssW - w / 2 - 6),
-    ty = y - 22 * s - b;
+    tx = clamp(x, w / 2 + 6, cssW - w / 2 - 6);
+  let ty = y - 22 * s - b;
+  // (v2.3.12) OFF THE CUSTOMERS COMING IN: on a phone held upright "above the arrow" is toward the doors, and on the
+  //  first stop the bubble sat over a customer walking in for ten seconds. If it would cover one, it tries a little
+  //  further up, then below the arrow's target
+  if (VERT) {
+    const over = (bx, yy) =>
+      bx[0] < tx + w / 2 && bx[2] > tx - w / 2 && bx[1] < yy + 2 * s && bx[3] > yy - 22 * s;
+    // (v2.3.12 review: and not on the bartender - he runs up the bar to the tip the arrow points at)
+    const hit = (yy) =>
+      customers.some((c) => custSeen(c) && over(custBox(c, sx, sy), yy)) ||
+      active().some((p) => over(barkeepBox(p, sx, sy), yy));
+    if (hit(ty)) {
+      const alt = [ty - 40 * s, y + 52 * s].find((yy) => !hit(yy) && yy - 22 * s > (HUD_TOP.low || 0));
+      if (alt !== undefined) ty = alt;
+    }
+  }
   g.fillStyle = "rgba(20,10,30,.85)";
   rbox(g, tx - w / 2, ty - 22 * s, w, 24 * s, 9 * s); // (v1.4.65: rounded)
   g.fill();
@@ -91314,7 +91370,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.11",
+const GAME_VERSION = "v2.3.12",
   GAME_DATE = "01.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -99579,6 +99635,15 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.12",
+    title: "HANDS OFF THE BAR",
+    items: [
+      "ON A PHONE HELD UPRIGHT, A MIRROR STOP'S CHALLENGE LINES MOVE DOWN BY THE BUTTONS - OFF YOUR BARTENDER",
+      "THE GIFT, STAR AND OTHER ICONS FLOAT ABOVE A CUSTOMER'S HEAD, NOT OVER THEIR FACE",
+      "THE COACH'S TIP STEPS ASIDE WHEN IT WOULD COVER SOMEONE WALKING IN",
+    ],
+  },
   {
     ver: "v2.3.11",
     title: "FAIR WEATHER",

@@ -359,6 +359,12 @@ body.lefty.touch2p #touch { flex-direction: row; }
 /* (v1.6.8) two players on one touch screen: each gets a little pad - HOLY, up, POUR / left, down, right - in their colour */
 #touch .tp { display: none; }
 body.touch2p #touch .grp:not(.tp) { display: none; }
+/* (v2.3.6) a group of touch buttons over a customer walking in fades, so you see who's coming (fun.ts touchFade) */
+#touch .grp.tfade { opacity: 0.35; transition: opacity .15s; }
+/* (v2.3.6) on the narrowest phones held upright (340 wide or less) the row is 5.5 buttons wide, not 5.1: at 320 FLAVOUR came
+   within 1 pixel of the RUN arrows and a thumb for one pressed the other - now there's a gap (wider phones keep their size) */
+@media (orientation: portrait) and (max-width: 340px) { #touch { --c: min(80px, calc((100vw - 64px) / 5.5)); } }
+#touch .grp { transition: opacity .25s; }
 body.touch2p #touch .tp { display: grid; grid-template-columns: repeat(3, 60px); grid-template-rows: repeat(2, 60px); gap: 8px; position: relative; }
 body.touch2p #touch .tp button { width: 60px; height: 60px; border-radius: 16px; font-size: 20px; }
 body.touch2p #touch .tp button.pour { font-size: 13px; font-weight: 700; }
@@ -801,6 +807,7 @@ const PROFILE_KEYS = new Set([
   "char1",
   "cardsSeen", // (v1.8.74: the postcards shown - THE STORY's journal)
   "facesMet", // (v1.8.91: the NEW FACES already announced - newfaces.ts)
+  "miniSeen", // (v2.3.5: the mini-games already introduced - their first card waits longer, fun.ts)
   "char2",
   "unlock",
   "stickers",
@@ -5497,6 +5504,13 @@ const DICT_ROWS                             = [
     "Twee glase: pienk is speler 1, blou is speler 2. Vang NET die kersies - die meeste kersies wen! Vang enigiets anders en jou glas is uit.",
     "Dwie szklanki: różowa to gracz 1, niebieska to gracz 2. Łapcie TYLKO wiśnie - kto złapie więcej, wygrywa! Złapiesz coś innego i twoja szklanka odpada.",
   ],
+  // (v2.3.5: the cherry help with the lucky bounce, and its pop)
+  [
+    "Move the glass left and right. Catch ONLY the cherries! The first wrong thing bounces off - the second ends the round.",
+    "Skuif die glas links en regs. Vang NET die kersies! Die eerste verkeerde ding bons af - die tweede beëindig die rondte.",
+    "Przesuwaj szklankę w lewo i w prawo. Łap TYLKO wiśnie! Pierwsza zła rzecz się odbije - druga kończy rundę.",
+  ],
+  ["LUCKY BOUNCE - CHERRIES ONLY!", "GELUKKIGE BONS - NET KERSIES!", "SZCZĘŚLIWE ODBICIE - TYLKO WIŚNIE!"],
   [
     "Move the glass left and right. Catch ONLY the cherries! Catch anything else and it lands in your glass - and the round is over.",
     "Skuif die glas links en regs. Vang NET die kersies! Vang iets anders en dit land in jou glas - en die rondte is verby.",
@@ -8477,6 +8491,62 @@ const DICT_ROWS                             = [
     "DAILY CHALLENGE DONE!  +2 STARS",
     "DAAGLIKSE UITDAGING KLAAR!  +2 STERRE",
     "WYZWANIE DNIA UKOŃCZONE!  +2 GWIAZDKI",
+  ],
+  // (v2.3.7) A LEVEL BAR
+  ["A LEVEL BAR", "'N GELYK KROEG", "RÓWNY BAR"],
+  [
+    "CUSTOMERS ARE SHARED OUT EVENLY OVER THE FOUR BARS - THE TOP BARS GOT MORE OF THEM",
+    "KLANTE WORD EWEREDIG OOR DIE VIER KROEË VERDEEL - DIE BOONSTE KROEË HET MEER GEKRY",
+    "KLIENCI ROZKŁADAJĄ SIĘ RÓWNO NA CZTERY BARY - GÓRNE BARY DOSTAWAŁY ICH WIĘCEJ",
+  ],
+  [
+    "IN VERSUS THAT GAVE THE PLAYER ON THE TOP BARS AN EDGE; WITH THE SAME PLAY IT'S EVEN NOW",
+    "IN TEENSPEL HET DIT DIE SPELER OP DIE BOONSTE KROEË 'N VOORSPRONG GEGEE; MET DIESELFDE SPEL IS DIT NOU GELYK",
+    "W POJEDYNKU DAWAŁO TO PRZEWAGĘ GRACZOWI NA GÓRNYCH BARACH; PRZY TAKIEJ SAMEJ GRZE JEST TERAZ RÓWNO",
+  ],
+  [
+    "A GUEST YOU SAVE WITH HOLY WATER PAYS THEIR POINTS AT THE DOOR TO YOU, NOT ALWAYS TO PLAYER 1",
+    "'N GAS WAT JY MET HEILIGE WATER RED, BETAAL SY PUNTE BY DIE DEUR AAN JOU, NIE ALTYD AAN SPELER 1 NIE",
+    "GOŚĆ URATOWANY TWOJĄ WODĄ ŚWIĘCONĄ PŁACI PUNKTY PRZY DRZWIACH TOBIE, NIE ZAWSZE GRACZOWI 1",
+  ],
+  // (v2.3.6) AT YOUR FINGERTIPS
+  ["AT YOUR FINGERTIPS", "BINNE HANDBEREIK", "NA WYCIĄGNIĘCIE PALCA"],
+  [
+    "ON A TOUCH SCREEN A QUICK TAP ON ANOTHER BAR JUMPS THERE EVEN IF YOUR FINGER SLIDES A LITTLE",
+    "OP 'N RAAKSKERM SPRING 'N VINNIGE TIK OP 'N ANDER KROEG DAARHEEN, SELFS AS JOU VINGER 'N BIETJIE GLY",
+    "NA EKRANIE DOTYKOWYM SZYBKIE DOTKNIĘCIE INNEGO BARU PRZENOSI TAM, NAWET GDY PALEC TROCHĘ SIĘ ZSUNIE",
+  ],
+  [
+    "THE TOUCH BUTTONS FADE WHILE A CUSTOMER WALKS IN UNDER THEM",
+    "DIE RAAKKNOPPIES VERDOF TERWYL 'N KLANT ONDER HULLE INSTAP",
+    "PRZYCISKI DOTYKOWE BLEDNĄ, GDY POD NIMI WCHODZI KLIENT",
+  ],
+  [
+    "ON THE SMALLEST PHONES FLAVOUR AND THE RUN ARROWS ARE NO LONGER SQUEEZED TOGETHER",
+    "OP DIE KLEINSTE FONE IS GEUR EN DIE HARDLOOP-PYLTJIES NIE MEER SAAMGEDRUK NIE",
+    "NA NAJMNIEJSZYCH TELEFONACH SMAK I STRZAŁKI BIEGU NIE SĄ JUŻ ŚCIŚNIĘTE",
+  ],
+  // (v2.3.5) ONE MORE GO
+  ["ONE MORE GO", "NOG 'N KANS", "JESZCZE JEDNA SZANSA"],
+  [
+    "CHERRY CATCH FOR ONE: THE FIRST WRONG THING IN A ROUND BOUNCES OFF THE GLASS - THE SECOND ENDS IT",
+    "KERSIEVANG VIR EEN: DIE EERSTE VERKEERDE DING IN 'N RONDTE BONS VAN DIE GLAS AF - DIE TWEEDE BEËINDIG DIT",
+    "ŁAPANIE WIŚNI W POJEDYNKĘ: PIERWSZA ZŁA RZECZ W RUNDZIE ODBIJA SIĘ OD SZKLANKI - DRUGA JĄ KOŃCZY",
+  ],
+  [
+    "NO MORE STRAWBERRIES AMONG THE CHERRIES - THEY LOOKED TOO ALIKE",
+    "GEEN AARBEIE MEER TUSSEN DIE KERSIES NIE - HULLE HET TE VEEL NA MEKAAR GELYK",
+    "KONIEC TRUSKAWEK WŚRÓD WIŚNI - BYŁY ZBYT PODOBNE",
+  ],
+  [
+    "THE FIRST TIME YOU MEET EACH MINI-GAME, ITS CARD STAYS UP LONGER TO READ",
+    "DIE EERSTE KEER WAT JY ELKE MINI-SPELETJIE TEËKOM, BLY SY KAART LANGER OOP OM TE LEES",
+    "GDY PIERWSZY RAZ SPOTYKASZ KAŻDĄ MINIGRĘ, JEJ KARTA ZOSTAJE DŁUŻEJ, BY JĄ PRZECZYTAĆ",
+  ],
+  [
+    "MINI-GAMES PAY MORE COINS FURTHER ALONG THE TOUR",
+    "MINI-SPELETJIES BETAAL MEER MUNTE VERDER OP DIE TOER",
+    "MINIGRY PŁACĄ WIĘCEJ MONET DALEJ W TRASIE",
   ],
   // (v2.3.4) WITHIN REACH
   ["WITHIN REACH", "BINNE BEREIK", "W ZASIĘGU RĘKI"],
@@ -18983,6 +19053,7 @@ function bindPointer(canvas) {
       g.sx = e.clientX;
       g.sy = e.clientY;
       g.moved = true;
+      g.swiped = true; // (v2.3.6: a real swipe - see the tap on another bar, below)
       touchHeld.barPour = false;
     }
     // (v1.5.44) A TAP MAY WOBBLE: a drag to run started after 22 game units - on a phone only about 11 pixels, so a quick tap
@@ -19005,7 +19076,12 @@ function bindPointer(canvas) {
     if (!g) return;
     GEST.delete(e.pointerId);
     if (g.run) touchHeld.runTo = null;
-    if (!g.moved && !g.mine && G.state === "play") pressedEdge.jump = g.lane; // a tap on another bar: jump there
+    // a tap on another bar: jump there
+    // (v2.3.6) ...EVEN IF IT SLID: a quick tap (about a third of a second or less) on another bar that slid 20 pixels or more
+    //  became a drag - the bartender ran a step on his own bar and the jump was lost. Unless it really swiped bars, a
+    //  quick touch on another bar is a tap now. (Jumping as the finger lands was tried: it took over the swipes)
+    if (!g.mine && !g.swiped && (!g.moved || performance.now() - g.t < 350) && G.state === "play")
+      pressedEdge.jump = g.lane;
     touchHeld.barPour = [...GEST.values()].some((o) => o.mine && !o.moved);
     if (g.drag) touchHeld.dragL = touchHeld.dragR = false;
   };
@@ -19996,7 +20072,13 @@ function update(dt) {
     const open = [0, 1, 2, 3].filter((l) => l < LANES && !doorBusy(l)),
       pool = open.length ? open : [0, 1, 2, 3].filter((l) => l < LANES);
     let l = pool[Math.floor(Math.random() * pool.length)];
-    if (Math.random() < 0.6) l = pool.reduce((a, b) => (counts[b] < counts[a] ? b : a), pool[0]);
+    // (v2.3.7: the least crowded bar - a tie between bars picked at random; it always went to the lowest bar, so the top
+    //  bars got 55% of the customers, and in versus the player on them took 54% of the points with the same play)
+    if (Math.random() < 0.6) {
+      const lo = Math.min(...pool.map((b) => counts[b])),
+        least = pool.filter((b) => counts[b] === lo);
+      l = least[Math.floor(Math.random() * least.length)];
+    }
     return l;
   };
   if (G.nextLane == null && G.spawnT < DOOR_WARN && remaining > 0) G.nextLane = pickLane();
@@ -21170,7 +21252,14 @@ function update(dt) {
         if (!c.extra) G.served++;
         G.servedAll = (G.servedAll || 0) + 1;
         // (v1.9.7: the door's points go to whoever served them - in versus they always went to player 1)
-        SCORER = c.servedBy !== undefined && !c.refused && PL[c.servedBy] ? PL[c.servedBy] : null;
+        // (v2.3.7: and one saved with holy water, a monk's calm and the rest - whoever saved them, c.rd.by; they went to
+        //  player 1 whoever had done it)
+        SCORER =
+          c.servedBy !== undefined && !c.refused && PL[c.servedBy]
+            ? PL[c.servedBy]
+            : !c.refused && c.rd && c.rd.by && PL.includes(c.rd.by)
+              ? c.rd.by
+              : null;
         addScore(
           c.refused
             ? 0
@@ -71340,7 +71429,7 @@ const DUEL_HELP =
   "Two glasses: pink is player 1, blue is player 2. Catch ONLY the cherries - the most cherries wins! Catch anything else and your glass is out.";
 const MINI_HELP = {
   cherry:
-    "Move the glass left and right. Catch ONLY the cherries! Catch anything else and it lands in your glass - and the round is over.",
+    "Move the glass left and right. Catch ONLY the cherries! The first wrong thing bounces off - the second ends the round.", // (v2.3.5)
   stork:
     "Up and down to fly. Collect the stars! Your feather shield takes one bump - the second asteroid ends the delivery.", // (v2.2.4)
   mixer: "Catch only what the recipe needs. Wrong thing? Start that shake again!",
@@ -71356,14 +71445,27 @@ const ING = {
   mint: "#8ff0c0",
   chili: "#e04a10",
 };
+// (v2.3.5) MINI-GAME PAY GROWS ALONG THE TOUR: x1 at the first stop up to about x3 at the last - by the stop on this tour
+//  (review: not G.level, which counts on into tour 2 and endless)
+const miniPayK = () => 1 + tourStop() / 20;
 function startMiniGame() {
   const kind = MINI_KINDS[Math.floor(G.level / 3 - 1) % 3];
+  // (v2.3.5: the first time this profile meets this kind, the card waits 7 s, not 3.2 - see funMiniUpdate)
+  // (review: one and two players apart - their cards say different things)
+  const seen = store.get("miniSeen", {}),
+    sk = kind + (twoP() ? "2" : ""),
+    firstT = !G.demo && !seen[sk] ? 7 : 3.2;
+  if (!G.demo && !seen[sk]) {
+    seen[sk] = 1;
+    store.set("miniSeen", seen);
+  }
   G.state = "mini";
   G.pourLock = [true, true]; // (v1.9.5: a POUR held on from the stop skipped the instructions card at 0.8 s)
   G.mini = {
     kind,
     t: 0,
     phase: "intro",
+    firstT, // (v2.3.5)
     score: 0,
     items: [],
     x: 480,
@@ -71625,7 +71727,10 @@ function funMiniUpdate(dt) {
     // then: reading the controls uses up a key press, and in play each duel step reads its own player)
     p2 = M.gl && !go ? miniInp(playerInput(1)) : null,
     pour = inp.pour || !!(p2 && p2.pour);
-  if (M.phase === "intro" && (M.t > 3.2 || (pour && M.t > 0.8))) {
+  // (v2.3.5) THE FIRST TIME, TIME TO READ: the card went by itself after 3.2 s - too short to read its help for a new
+  //  (or young) player, who then lost a cherry round before finding the keys. The first showing of each kind for a
+  //  profile waits 7 s (POUR still starts it at once); store key "miniSeen", M.firstT set in startMiniGame
+  if (M.phase === "intro" && (M.t > (M.firstT ?? 3.2) || (pour && M.t > 0.8))) {
     M.phase = "go";
     M.t = 0;
     // (v1.9.5: the round itself takes a held button at once - one-button BOGDAN'S DELIVERY climbs by holding)
@@ -71661,14 +71766,23 @@ function funMiniUpdate(dt) {
       M.duelWin =
         M.team || (M.kind === "stork" && coopOn()) ? -2 : a.score > b.score ? 0 : b.score > a.score ? 1 : -1;
       if (M.duelWin >= 0) fStat("duelWins"); // (v1.6.5: the DUEL CHAMPION trophy - whichever of you won)
-      M.reward = Math.max(3, M.kind === "stork" ? M.score * 2 : M.kind === "mixer" ? M.score * 4 : M.score); // (v1.5.96: a star is worth two, as alone) (v1.5.97: a shake four)
+      M.reward = Math.max(
+        3,
+        Math.round(
+          (M.kind === "stork" ? M.score * 2 : M.kind === "mixer" ? M.score * 4 : M.score) * miniPayK()
+        )
+      ); // (v1.5.96: a star is worth two, as alone) (v1.5.97: a shake four) (v2.3.5: miniPayK, as alone)
       addCoins(M.reward);
       fStat("minis");
       sfx(M.duelWin < 0 ? "tip" : "fanfare");
       fireworks(3);
       return;
     }
-    const reward = M.kind === "cherry" ? M.score : M.kind === "stork" ? M.score * 2 : M.score * 4;
+    // (v2.3.5: and more the further you are - a stop pays 150 coins early on and about 400 later, a mini-game stayed at
+    //  its 3-34 all the way)
+    const reward = Math.round(
+      (M.kind === "cherry" ? M.score : M.kind === "stork" ? M.score * 2 : M.score * 4) * miniPayK()
+    );
     M.reward = Math.max(3, reward);
     addCoins(M.reward);
     // (v1.4.94) the stars for it, and a new best?
@@ -71748,9 +71862,9 @@ function funMiniUpdate(dt) {
         k =
           Math.random() < 0.7
             ? "cherry"
-            : ["strawberry", "sock", "banana", "sock", "chili"][
+            : ["banana", "sock", "banana", "sock", "chili"][
                 Math.floor(Math.random() * 5)
-              ] /* (v1.8.33: no gold star - it is the prize in the stork game, and here it ended the round) */;
+              ] /* (v1.8.33: no gold star - it is the prize in the stork game, and here it ended the round) */ /* (v2.3.5: no strawberry either - red and round, it was taken for a cherry) */;
       } else {
         const r = Math.random(),
           need = M.recipe.filter((x) => !M.have.includes(x));
@@ -71804,12 +71918,19 @@ function funMiniUpdate(dt) {
         // (v1.8.36) KID MODE: the wrong thing bounces off the glass (as in the cocktail mixer) instead of ending the
         //  round - one sock or banana was the end of CHERRY CATCH for the youngest players too
         // (v1.8.96: and in ONE-BUTTON mode - the glass sweeps along by itself there and can't stop to let one go by)
-        if (M.kind === "cherry" && it.kind !== "cherry" && (kidOn() || oneBtn())) {
+        // (v2.3.5) ONE LUCKY BOUNCE FOR EVERYONE: the first wrong thing in a round bounces off, as the stork's feather
+        //  shield takes one bump - a player still finding the controls lost the whole round in about six seconds, and a
+        //  simple chaser lost four rounds in six (M.bounced; the second wrong thing ends it as before)
+        if (M.kind === "cherry" && it.kind !== "cherry" && (kidOn() || oneBtn() || !M.bounced)) {
           it.vx = (dx >= 0 ? 1 : -1) * rnd(160, 260);
           it.vy = -rnd(320, 420);
           it.spin = rnd(-9, 9);
           M.hurt = 0.5;
           sfx("boing");
+          if (!kidOn() && !oneBtn()) {
+            M.bounced = true;
+            miniPop(M, M.x, MINI_GY - 90, "LUCKY BOUNCE - CHERRIES ONLY!");
+          }
           continue;
         }
         if (M.kind === "cherry" && it.kind !== "cherry") {
@@ -72025,9 +72146,9 @@ function miniDuelStep(M, dt, inp0) {
             ]
         : Math.random() < 0.7
           ? "cherry"
-          : ["strawberry", "sock", "banana", "sock", "chili"][
+          : ["banana", "sock", "banana", "sock", "chili"][
               Math.floor(Math.random() * 5)
-            ]; /* (v1.8.33: no gold star - it is the prize in the stork game, and here it ended the round) */
+            ]; /* (v1.8.33: no gold star - it is the prize in the stork game, and here it ended the round) */ /* (v2.3.5: no strawberry - see above) */
     M.items.push({
       kind: k,
       x: MINI_TALL() ? rnd(200, 760) : rnd(80, 880),
@@ -74066,6 +74187,44 @@ function cornerFade(sx, sy) {
   CORNER.nb = null;
   return CORNER.a;
 }
+// (v2.3.6) THE TOUCH BUTTONS LET YOU SEE WHO'S COMING: on a phone held sideways the left group of touch buttons sits
+//  over the door end of the bottom bar - a customer walking in there was more than a quarter hidden in six frames of
+//  ten. A group with a customer (head and shoulders, custBox) under it fades to a third (CSS .tfade, head.html); it can
+//  still be pressed. The groups' places are read twice a second
+const TFADE = { at: 0, els: []                 , rc: []               };
+function touchFade(sx, sy) {
+  const el = $("touch");
+  if (!el || el.hidden || G.state !== "play" || document.body.classList.contains("touch2p")) {
+    for (const e of TFADE.els) e.classList.remove("tfade");
+    return;
+  }
+  const now = performance.now();
+  if (now - TFADE.at > 500) {
+    TFADE.at = now;
+    TFADE.els = Array.from(el.querySelectorAll(".grp"))                 ;
+    TFADE.rc = TFADE.els.map((e) => {
+      const r = e.getBoundingClientRect();
+      return [r.left, r.top, r.right, r.bottom];
+    });
+  }
+  TFADE.els.forEach((e, i) => {
+    const b = TFADE.rc[i];
+    let hid = false;
+    if (b && b[3] > b[1])
+      for (const c of customers) {
+        if (!custSeen(c)) continue;
+        const r = custBox(c, sx, sy),
+          ow = Math.max(0, Math.min(r[2], b[2]) - Math.max(r[0], b[0])),
+          oh = Math.max(0, Math.min(r[3], b[3]) - Math.max(r[1], b[1])),
+          ar = Math.max(1, (r[2] - r[0]) * (r[3] - r[1]));
+        if ((ow * oh) / ar > 0.25) {
+          hid = true;
+          break;
+        }
+      }
+    if (e.classList.contains("tfade") !== hid) e.classList.toggle("tfade", hid);
+  });
+}
 // (v2.1.6) WHOSE SHAKE IS THIS? With two players every shake looked the same - nobody could tell whether the one
 //  sliding down bar 3 was theirs to follow up or their partner's. Now each one slides on a little coaster of its
 //  pourer's colour, pink for player 1 and blue for player 2, with a soft glow round it (a plain glow was lost under the
@@ -74282,8 +74441,10 @@ function funHud(g, s, t, fD, sx, sy) {
         }
       }); // (wrapped to fit the screen)
       // (v1.4.95) the countdown, big and bouncing: 3... 2... 1...
-      const cd = Math.ceil(3.2 - M.t),
-        fr = 1 - (3.2 - M.t - (cd - 1)); // (0 as each number appears, up to 1)
+      // (v2.3.5: on a first showing's longer card the 3 waits until the last 3.2 s - M.firstT)
+      const rem = Math.min(2.999, (M.firstT ?? 3.2) - M.t),
+        cd = Math.ceil(rem),
+        fr = 1 - (rem - (cd - 1)); // (0 as each number appears, up to 1)
       // (v1.8.3) this stop's gravity, when things will fall slowly or fast
       if (M.grav) {
         g.font = "700 " + Math.round(14 * s) + "px " + FB;
@@ -74901,6 +75062,7 @@ function funHud(g, s, t, fD, sx, sy) {
   }
   if (G.state === "play" && !G.demo) {
     g.globalAlpha = cornerFade(sx, sy); // (v2.1.5: faded while a bartender is behind the corner's words)
+    touchFade(sx, sy); // (v2.3.6: and the touch buttons over a customer)
     // your flavour, the endless counter
     if (COMFORT.flav) {
       const f = P1.flav ?? 0;
@@ -90897,7 +91059,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.4",
+const GAME_VERSION = "v2.3.7",
   GAME_DATE = "01.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -99162,6 +99324,34 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.7",
+    title: "A LEVEL BAR",
+    items: [
+      "CUSTOMERS ARE SHARED OUT EVENLY OVER THE FOUR BARS - THE TOP BARS GOT MORE OF THEM",
+      "IN VERSUS THAT GAVE THE PLAYER ON THE TOP BARS AN EDGE; WITH THE SAME PLAY IT'S EVEN NOW",
+      "A GUEST YOU SAVE WITH HOLY WATER PAYS THEIR POINTS AT THE DOOR TO YOU, NOT ALWAYS TO PLAYER 1",
+    ],
+  },
+  {
+    ver: "v2.3.6",
+    title: "AT YOUR FINGERTIPS",
+    items: [
+      "ON A TOUCH SCREEN A QUICK TAP ON ANOTHER BAR JUMPS THERE EVEN IF YOUR FINGER SLIDES A LITTLE",
+      "THE TOUCH BUTTONS FADE WHILE A CUSTOMER WALKS IN UNDER THEM",
+      "ON THE SMALLEST PHONES FLAVOUR AND THE RUN ARROWS ARE NO LONGER SQUEEZED TOGETHER",
+    ],
+  },
+  {
+    ver: "v2.3.5",
+    title: "ONE MORE GO",
+    items: [
+      "CHERRY CATCH FOR ONE: THE FIRST WRONG THING IN A ROUND BOUNCES OFF THE GLASS - THE SECOND ENDS IT",
+      "NO MORE STRAWBERRIES AMONG THE CHERRIES - THEY LOOKED TOO ALIKE",
+      "THE FIRST TIME YOU MEET EACH MINI-GAME, ITS CARD STAYS UP LONGER TO READ",
+      "MINI-GAMES PAY MORE COINS FURTHER ALONG THE TOUR",
+    ],
+  },
   {
     ver: "v2.3.4",
     title: "WITHIN REACH",

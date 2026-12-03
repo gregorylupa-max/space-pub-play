@@ -8637,6 +8637,56 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
+  // (v2.3.56) SOUND CHECK
+  ["SOUND CHECK", "KLANKTOETS", "PRÓBA DŹWIĘKU"],
+  [
+    "WITH THE READING VOICE ON, THE ARRIVAL CARD WAITS FOR THE DID YOU KNOW? FACT TO BE READ TO ITS END",
+    "MET DIE LEESSTEM AAN WAG DIE AANKOMSKAART TOT DIE WIS JY? FEIT KLAAR GELEES IS",
+    "Z WŁĄCZONYM GŁOSEM LEKTORA KARTA PRZYLOTU CZEKA, AŻ CIEKAWOSTKA ZOSTANIE PRZECZYTANA DO KOŃCA",
+  ],
+  [
+    "THE STORY FROM PLAY MORE IS READ ALOUD AND HAS ITS SOUNDS",
+    "DIE STORIE UIT SPEEL MEER WORD HARDOP GELEES EN HET SY KLANKE",
+    "HISTORIA Z MENU WIĘCEJ GIER JEST CZYTANA NA GŁOS I MA SWOJE DŹWIĘKI",
+  ],
+  [
+    "THE SHOP, PROFILES AND THE CUP MAKE THEIR SOUNDS ON THE MENU",
+    "DIE WINKEL, PROFIELE EN DIE BEKER MAAK HULLE KLANKE OP DIE KIESLYS",
+    "SKLEP, PROFILE I PUCHAR WYDAJĄ SWOJE DŹWIĘKI W MENU",
+  ],
+  [
+    "A MUSIC-BOX SONG KEEPS PLAYING BEHIND THE DEMO; CALM MODE MAKES THE ALARM SOFTER",
+    "'N SPEELDOOS-LIEDJIE SPEEL AAN AGTER DIE DEMO; KALM MODUS MAAK DIE ALARM SAGTER",
+    "PIOSENKA Z SZAFY GRAJĄCEJ GRA DALEJ ZA DEMEM; TRYB SPOKOJNY ŚCISZA ALARM",
+  ],
+  // (v2.3.55) the sky log's telepathy line
+  [
+    "NOT IN KID OR ONE-BUTTON MODE",
+    "NIE IN KINDER- OF EENKNOPMODUS NIE",
+    "NIE W TRYBIE DZIECIĘCYM ANI JEDNOPRZYCISKOWYM",
+  ],
+  // (v2.3.55) IN YOUR POCKET
+  ["IN YOUR POCKET", "IN JOU SAK", "W TWOJEJ KIESZENI"],
+  [
+    "THE SHOP'S EXTRA LIFE IS TAKEN AT GO - QUIT ON THE ARRIVAL CARD AND YOU KEEP IT",
+    "DIE WINKEL SE EKSTRA LEWE WORD BY BEGIN GENEEM - HOU OP OP DIE AANKOMSKAART EN JY HOU DIT",
+    "DODATKOWE ŻYCIE ZE SKLEPU JEST BRANE PRZY STARCIE - WYJDŹ NA KARCIE PRZYLOTU, A ZOSTANIE CI",
+  ],
+  [
+    "THE SHOP'S EXTRA PEEK ISN'T SPENT IN VERSUS, CUP MATCHES OR ENDLESS",
+    "DIE WINKEL SE EKSTRA LOER WORD NIE IN TEENSTANDER, BEKERWEDSTRYDE OF EINDELOOS GEBRUIK NIE",
+    "DODATKOWE ZERKNIĘCIE ZE SKLEPU NIE JEST ZUŻYWANE W POJEDYNKU, MECZACH PUCHARU ANI W TRYBIE BEZ KOŃCA",
+  ],
+  [
+    "WHO'S PLAYING? COUNTS THE SAME STARS AS THE TROPHY ROOM",
+    "WIE SPEEL? TEL DIESELFDE STERRE AS DIE TROFEEKAMER",
+    "KTO GRA? LICZY TE SAME GWIAZDKI CO POKÓJ TROFEÓW",
+  ],
+  [
+    "THE SKY LOG SAYS WHEN TELEPATHY CAN'T COME FOR YOU",
+    "DIE LUGLOGBOEK SÊ WANNEER TELEPATIE NIE VIR JOU KAN KOM NIE",
+    "DZIENNIK NIEBA MÓWI, KIEDY TELEPATIA NIE MOŻE DO CIEBIE PRZYJŚĆ",
+  ],
   // (v2.3.54) FIRST STEPS
   ["FIRST STEPS", "EERSTE TREE", "PIERWSZE KROKI"],
   [
@@ -18973,6 +19023,7 @@ function gravLevelStart() {
 const here = () => VENUES[tourStop()];
 
 function resetGame(demo) {
+  G.menuStory = false; // (v2.3.56: THE STORY from PLAY MORE is over - fun.ts)
   // (v1.8.47) BACK TO THE MENU, BACK TO NORMAL: a finished TIME ATTACK, BOSS RUSH, ENDLESS, RELAX or DAILY game stayed
   //  switched on for the menu's demo - its stops never cleared (a billion customers), it played with no gravity, or
   //  stuck at the last endless speed. (A new game sets its own mode as it starts.) And the last game's loser is
@@ -58648,6 +58699,9 @@ function kidAttract() {
 // (v2.2.5 review) the peeks the line under the cups promises: only those of players still choosing - a chosen
 //  player's unused peek can't be used any more
 const duoPeeks = (b) => b.pk.reduce((n, v, i) => n + (b.lk && b.lk[i] ? 0 : v), 0);
+// (v2.3.55) THE SHOP'S PEEK WHERE SHOP ITEMS COUNT: not in versus or a cup match (player 2 spent the profile's bought
+//  peek) nor in the modes with their own records (Endless's cups points go on its record) - as the other items
+const peekShopOk = () => !G.versus && !CUP.match && !G.endless && !G.ta && !G.brush;
 function bonusPeek(id = -1) {
   const b = bonus;
   // (v2.2.4) A PEEK EACH WITH TWO SPOTLIGHTS: the one peek looked under player 1's cup whoever pressed, so player 2
@@ -58662,7 +58716,7 @@ function bonusPeek(id = -1) {
       if (b.peekI !== cup) sfx("tick");
       return;
     }
-    if (b.pk[id] <= 0 && invUse("peek")) {
+    if (b.pk[id] <= 0 && peekShopOk() && invUse("peek")) {
       b.pk[id] = 1;
       callout("EXTRA PEEK FROM THE SHOP!", "#ffd24d", 1.4);
     }
@@ -58680,7 +58734,7 @@ function bonusPeek(id = -1) {
   // (v1.8.69: a second press while this cup is still showing isn't another peek - a quick double tap spent the shop's
   //  peek on the same cup)
   if (b && b.peekT > 0 && b.peekI === b.sel) return;
-  if (b && b.phase === "pick" && (b.peeks ?? 1) <= 0 && invUse("peek")) {
+  if (b && b.phase === "pick" && (b.peeks ?? 1) <= 0 && peekShopOk() && invUse("peek")) {
     b.peeks = 1;
     callout("EXTRA PEEK FROM THE SHOP!", "#ffd24d", 1.4);
   }
@@ -59509,7 +59563,7 @@ function buildWard() {
         "</small>";
       el.onclick = () => {
         if (!ok) {
-          sfx("tick");
+          uiSfx("tick"); // (v2.3.56: heard on the menu)
           return;
         }
         store.set(key + (WD.who + 1), h.id);
@@ -72179,10 +72233,9 @@ function funGameStart() {
     //  the secret code's life and the house specials are; the items wait in your pocket for a normal game)
     const recRun = !!(G.taNext || G.brushNext || G.endless);
     const canLose = !G.free && !DF().kid && !recRun;
-    if (canLose && !G.versus && invUse("life")) {
-      G.lives++;
-      G.startMsg = "EXTRA LIFE FROM THE SHOP!";
-    }
+    // (v2.3.55) THE EXTRA LIFE LEAVES YOUR POCKET AT GO: taken here, a game quit on the arrival card or in READY lost
+    //  the dearest thing in the shop for nothing (as the shoes, v2.3.47) - see funUpdate
+    G.lifeDue = canLose && !G.versus && (inv().life || 0) > 0;
     G.twSay = null; // (v2.3.50: nothing left to read from a game quit on the arrival card)
     G.mwCall = false; // (v2.3.49: a game quit during the warp leaves no galaxy line for the next)
     // (v1.8.55: in VERSUS neither - the ROCKET SHOES only ever sped up player 1, and the LUCKY CHARM saved whoever
@@ -72935,6 +72988,13 @@ function funUpdate(dt, demo) {
   if (G.twSay && !(G.readyT > 0)) {
     for (const l of G.twSay) say(l);
     G.twSay = null;
+  }
+  if (G.lifeDue && !(G.readyT > 0)) {
+    G.lifeDue = false; // (v2.3.55: the shop's EXTRA LIFE, taken now - see funGameStart)
+    if (invUse("life")) {
+      G.lives++;
+      G.callouts.push({ text: "EXTRA LIFE FROM THE SHOP!", c: "#ff3b4f", life: 2, max: 2, sub: true });
+    }
   }
   // (v2.3.13) ROCKET SHOES WHEN THERE'S SOMEONE TO RUN FOR: bought in the shop, they used to start at the stop's start
   if (G.shoesDue && !(G.readyT > 0) && customers.some((c) => c.state === "walk" && c.x > X0)) {
@@ -76922,7 +76982,7 @@ function funHud(g, s, t, fD, sx, sy) {
   }
   if (G.state === "approach" && G.appr) {
     const A0 = G.appr,
-      a = Math.min(1, A0.t / 0.5, ((A0.len || APPROACH_LEN) - A0.t) / 0.5), // (v2.3.31: A0.len)
+      a = Math.min(1, A0.t / 0.5, ((A0.end || A0.len || APPROACH_LEN) - A0.t) / 0.5), // (v2.3.31: A0.len) (v2.3.56: A0.end - held for the voice)
       v = here();
     // "WARP TO ..." flashes in the middle, then GLIDES UP to the top and fades into the stop's name (v1.3.4 - it used
     // to jump there in one go)
@@ -77596,14 +77656,14 @@ function buildShop0() {
       "</small>";
     el.onclick = () => {
       if (fCoins() < it.price) {
-        sfx("tick");
+        uiSfx("tick"); // (v2.3.56: heard on the menu)
         return;
       }
       store.set("coins", fCoins() - it.price);
       const I2 = inv();
       I2[it.id] = (I2[it.id] || 0) + 1;
       store.set("inv", I2);
-      sfx("tip");
+      uiSfx("tip");
       buildShop();
     };
     list.appendChild(el);
@@ -77737,9 +77797,11 @@ function buildTroph() {
     sm.textContent =
       k === "telepathy" && !COMFORT.flav
         ? "NEEDS FLAVOUR ORDERS ON"
-        : at >= 0
-          ? "LOOK UP AT " + VENUES[at].name
-          : "ANY STOP FROM 3 ON";
+        : k === "telepathy" && (oneBtn() || difficulty === "kid") // (v2.3.55: nor where the flavour is picked for you)
+          ? "NOT IN KID OR ONE-BUTTON MODE"
+          : at >= 0
+            ? "LOOK UP AT " + VENUES[at].name
+            : "ANY STOP FROM 3 ON";
     el.appendChild(sm);
     list.appendChild(el);
   }
@@ -77766,6 +77828,9 @@ function funPanelsInit() {
     sfx("click");
     closeFP("more");
     stopAttract();
+    // (v2.3.56: stopAttract leaves the demo flag on - the story played with no voice and no sounds; G.menuStory lets the
+    //  voice and the sounds through, every other !G.demo gate staying as it was - review)
+    G.menuStory = true;
     // (v1.7.8: and then the postcards of every stop reached so far - see "journal" in funStoryUpdate)
     // (v1.8.74: the postcards really read - those of the stops you've cleared, and any shown on the way; "reached so
     //  far" was the furthest stop unlocked, and one stop played from the map opened every postcard before it)
@@ -78118,7 +78183,13 @@ function funApproachUpdate(dt) {
   const inp = playerInput(0),
     i2 = twoP() ? playerInput(1) : null;
   if (i2 && i2.pour) inp.pour = true;
-  if ((inp.pour && !A0.held && A0.t > 0.5) || A0.skip || A0.t >= (A0.len || APPROACH_LEN)) {
+  // (v2.3.56) THE FACT READ TO ITS END: with VOICE on the card ended at 4 s and READY? GO! cut the DID YOU KNOW? off
+  //  about two seconds in, at every stop - now the card stays while the voice reads, 8 s more at most (a press skips)
+  //  (review: with a moving end, A0.end, so the card stays drawn while it waits and fades 0.5 s after the voice stops)
+  const end0 = A0.len || APPROACH_LEN,
+    vHold = VOICE.on && A0.said && "speechSynthesis" in window && speechSynthesis.speaking && A0.t < end0 + 8;
+  if (vHold) A0.end = Math.max(A0.end || end0, A0.t + 0.5);
+  if ((inp.pour && !A0.held && A0.t > 0.5) || A0.skip || A0.t >= Math.max(end0, A0.end || 0)) {
     G.appr = null;
     G.state = "play";
     // (v2.3.31) THE ENVOY'S CLOCK STARTS AT GO: it was set at the stop's start, and a first game's story and arrival card
@@ -90456,7 +90527,7 @@ function buildCup() {
           return;
         }
         cupDraw(names);
-        sfx("chime", undefined, 2);
+        uiSfx("chime", undefined, 2); // (v2.3.56: heard on the menu)
         buildCup();
       },
       "primary wide"
@@ -90485,7 +90556,7 @@ function buildCup() {
         if (b.classList.contains("sure")) return cupReset();
         b.classList.add("sure");
         b.textContent = T("PRESS AGAIN: NEW CUP");
-        sfx("tick");
+        uiSfx("tick");
         setTimeout(() => {
           b.classList.remove("sure");
           b.textContent = T("NEW CUP");
@@ -92100,7 +92171,10 @@ function attractQuietTick() {
   const q = ATTRACT.on && ATTRACT.quiet;
   for (const which of ["music", "fx"]         ) {
     const n = which === "music" ? musVol : fxVol,
-      want = q ? 0 : VOL[which];
+      // (v2.3.56: a music-box song or YOUR MUSIC left playing behind the menu isn't faded out by the idle demo - it went
+      //  silent after a minute)
+      keep = which === "music" && (JB.radio || MY.mode === "mine"),
+      want = q && !keep ? 0 : VOL[which];
     if (Math.abs(QWANT[which] - want) > 0.001) {
       QWANT[which] = want;
       n.gain.setTargetAtTime(want, AC.currentTime, q ? 0.4 : 0.15);
@@ -93444,7 +93518,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.54",
+const GAME_VERSION = "v2.3.56",
   GAME_DATE = "03.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -96043,6 +96117,7 @@ let musLP = null,
   fxBus = null,
   bgBus = null,
   SFX_BG = false,
+  SFX_UI = false, // (v2.3.56: a menu panel's own sound - see uiSfx)
   musicBus = null,
   leadBus = null,
   myBus = null,
@@ -96161,6 +96236,16 @@ function bgSfx(name, x , kind ) {
     sfx(name, x, kind);
   } finally {
     SFX_BG = false;
+  }
+}
+// (v2.3.56) A MENU PANEL'S OWN SOUNDS: the shop's ka-ching, a locked item's tick, a new profile's chime, the cup draw -
+//  the menu (and the demo behind it) silenced every sound but click and nav, so none of them were ever heard
+function uiSfx(name, x = undefined, kind = undefined) {
+  SFX_UI = true;
+  try {
+    sfx(name, x, kind);
+  } finally {
+    SFX_UI = false;
   }
 }
 const volText = (v) =>
@@ -96429,7 +96514,8 @@ function glass(out, when, vol = 0.06, base = 2600) {
 // (v1.4.93) THE DEMO IS MUSIC ONLY: the short sounds you kept hearing in the demo - a boom from the fireworks, the bell,
 // the power-ups, the glasses and the till of the demo bartender, the space show's little noises - are gone. While the
 // demo runs (and on Castaway Island, the screensaver) only the music plays; a click on a button still sounds.
-const demoHush = () => (typeof ATTRACT !== "undefined" && ATTRACT.on) || !!G.demo || G.state === "castaway";
+const demoHush = () =>
+  (typeof ATTRACT !== "undefined" && ATTRACT.on) || (!!G.demo && !G.menuStory) || G.state === "castaway"; // (v2.3.56: G.menuStory)
 // (v1.8.44) ONE AT A TIME: the same sound started again within 40 ms is left out - a magnet collecting three tips at once
 // played three bursts of pings on top of each other, and several customers crossing the line in one frame stacked
 // their klaxons into a harsh blast (a catch and a voice are left alone: two players' catches should both sound)
@@ -96459,9 +96545,9 @@ const SFX_ONCE2 = new Set(["chime", "whoosh", "served", "pour"]),
   SFX_RECENT           = [];
 // (v2.3.38) EACH SOUND'S OWN LOUDNESS: the klaxon was no louder than a catch, under the music - now well above it; and
 //  in CALM MODE the crashes and bangs (8-12 dB above the rest) are halved
-const SFX_LOUD = new Set(["smash", "slam", "fired", "throw", "boom", "thunder", "bump"]);
+const SFX_LOUD = new Set(["smash", "slam", "fired", "throw", "boom", "thunder", "bump", "slip"]); // (v2.3.56: and the slip)
 function SFX_K(name) {
-  if (name === "danger") return 2.2;
+  if (name === "danger") return COMFORT.calm ? 1.2 : 2.2; // (v2.3.56: in CALM MODE the klaxon was the loudest sound of all)
   return COMFORT.calm && SFX_LOUD.has(name) ? 0.5 : 1;
 }
 // (v2.3.38: how deep and how long the music dips under each big moment)
@@ -96498,8 +96584,8 @@ function sfx(name, x , kind ) {
   if (
     !AC ||
     AC.state !== "running" ||
-    (G.state === "menu" && name !== "click" && name !== "nav" && !SHOW_SFX.on) ||
-    (name !== "click" && name !== "nav" && demoHush())
+    (G.state === "menu" && name !== "click" && name !== "nav" && !SHOW_SFX.on && !SFX_UI) ||
+    (name !== "click" && name !== "nav" && !SFX_UI && demoHush())
   )
     return;
   if (AC) SFX_RECENT.push(AC.currentTime); // (v2.3.38: counted for the busy-moment cap)
@@ -100858,7 +100944,7 @@ function exitGame() {
   if (!b.classList.contains("sure")) {
     b.classList.add("sure");
     b.textContent = "PRESS AGAIN TO EXIT";
-    sfx("tick");
+    uiSfx("tick"); // (v2.3.56: heard on the menu)
     setTimeout(() => {
       b.classList.remove("sure");
       b.textContent = "EXIT GAME";
@@ -101751,7 +101837,7 @@ function profGet(id, k, d) {
 function profStars(id) {
   const S = profGet(id, "stars", {});
   let n = 0;
-  for (const k in S) n += S[k] | 0;
+  for (const k in S) if (+k >= 1 && +k <= LAST_LEVEL) n += S[k] | 0; // (v2.3.55: stops 1-40, as totalStars counts)
   return n + (profGet(id, "dailyStars", 0) | 0);
 }
 function profSwitch(id) {
@@ -101823,7 +101909,7 @@ function profAdd() {
   const id = "u" + Date.now().toString(36);
   L.push({ id, name: nm });
   store.set("profiles", L);
-  sfx("chime", undefined, 1);
+  uiSfx("chime", undefined, 1); // (v2.3.56: heard on the menu)
   profSwitch(id);
 }
 function profRename() {
@@ -101902,7 +101988,7 @@ async function profExport() {
     "Paste this code on the other device: WHO'S PLAYING? → IMPORT. (" +
     code.length +
     " letters)";
-  sfx("chime", undefined, 0);
+  uiSfx("chime", undefined, 0);
 }
 async function profImport() {
   const code = (($k("profCode")                                  ).value || "").replace(/\s+/g, "");
@@ -101921,12 +102007,12 @@ async function profImport() {
           STORE_MEM.raw.delete(storeKey(k));
         } catch (e) {} // (the code holds the whole of a player's progress: anything not in it starts fresh)
     $k("profMsg").textContent = "DONE! " + (o.name || "The") + "'s progress is in this profile now.";
-    sfx("chime", undefined, 2);
+    uiSfx("chime", undefined, 2);
     reloadGame(1200);
   } catch (e) {
     $k("profMsg").textContent =
       "That code doesn't work - copy the whole code (it starts with SPUB) and try again.";
-    sfx("tick");
+    uiSfx("tick");
   }
 }
 function profWire() {
@@ -101945,6 +102031,26 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.56",
+    title: "SOUND CHECK",
+    items: [
+      "WITH THE READING VOICE ON, THE ARRIVAL CARD WAITS FOR THE DID YOU KNOW? FACT TO BE READ TO ITS END",
+      "THE STORY FROM PLAY MORE IS READ ALOUD AND HAS ITS SOUNDS",
+      "THE SHOP, PROFILES AND THE CUP MAKE THEIR SOUNDS ON THE MENU",
+      "A MUSIC-BOX SONG KEEPS PLAYING BEHIND THE DEMO; CALM MODE MAKES THE ALARM SOFTER",
+    ],
+  },
+  {
+    ver: "v2.3.55",
+    title: "IN YOUR POCKET",
+    items: [
+      "THE SHOP'S EXTRA LIFE IS TAKEN AT GO - QUIT ON THE ARRIVAL CARD AND YOU KEEP IT",
+      "THE SHOP'S EXTRA PEEK ISN'T SPENT IN VERSUS, CUP MATCHES OR ENDLESS",
+      "WHO'S PLAYING? COUNTS THE SAME STARS AS THE TROPHY ROOM",
+      "THE SKY LOG SAYS WHEN TELEPATHY CAN'T COME FOR YOU",
+    ],
+  },
   {
     ver: "v2.3.54",
     title: "FIRST STEPS",
@@ -106247,7 +106353,13 @@ function voiceFor(lang) {
 }
 // read one text out (translated; quietly skipped if the same was just said, or if something more important is talking)
 function say(text, important = false) {
-  if (!VOICE.on || !text || (typeof G !== "undefined" && G.demo) || !("speechSynthesis" in window)) return;
+  if (
+    !VOICE.on ||
+    !text ||
+    (typeof G !== "undefined" && G.demo && !G.menuStory) ||
+    !("speechSynthesis" in window)
+  )
+    return;
   if (typeof muted !== "undefined" && muted) return; // (v1.8.50: SOUND off means the voice too)
   if (VOL.fx <= 0) return; // (v1.8.66: and the effects volume at 0 - the voice's 30% floor still spoke)
   // (v2.3.24) THE RULES BEFORE THE SCORE: points and coins lines ("+500", "+10 COINS") took the voice's turns and the

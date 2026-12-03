@@ -323,6 +323,8 @@ button b { color: var(--amber); font-weight: 700; }
 .add { font: 600 15px/1.2 var(--body); letter-spacing: .06em; color: var(--amber); cursor: pointer; border: 1px dashed rgba(255, 195, 77, .6);
   border-radius: 16px; padding: 12px; min-height: 48px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: rgba(40, 30, 10, .35); }
 .add:hover { box-shadow: 0 0 14px rgba(255, 195, 77, .35); }
+/* (v2.3.33) a controller player has no Enter or Esc - the key badges hide while a pad is in use */
+body.devpad kbd { display: none; }
 kbd { font: 600 11px var(--body); color: var(--dim); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
 @media (pointer: coarse) and (not (any-pointer: fine)) { kbd { display: none; } } /* (v1.8.99: no keyboard badges on a phone or tablet, held either way) */
 .info { margin: 0; font-size: 13px; color: var(--dim); line-height: 1.45; min-height: 2.9em; }
@@ -674,6 +676,9 @@ body.touch2p.tpMini #touch .tp button.holy, body.touch2p.tpCups #touch .tp butto
     <p data-tr>&bull; a customer reaches your end of the bar &bull; a shake slides off the far end with nobody to catch it &bull; an empty glass slides back past you and smashes. So: serve them early, never slide a shake down an empty bar, and run to catch the empties!</p>
     <h3>RUNNING, TIPS AND TURBO</h3>
     <p data-tr>Run along the bar (left/right - on a phone held upright, the ▲ ▼ RUN buttons). Customers served quickly often leave a <b>TIP</b> on the counter - run up and grab it for bonus points. Tap a direction twice - or double-click / double-tap ahead of you on your bar - for a <b>TURBO</b> run. Change bar with up/down (upright: the ◀ ▶ BAR buttons), 1-4, or a tap/click on it.</p>
+    <!-- (v2.3.33) the controller's buttons, written down - they were only on the 5-second card at the start of play -->
+    <h3>WITH A CONTROLLER</h3>
+    <p data-tr>With a controller: A, X or a trigger pours, the D-pad or stick runs and changes bar (the bumpers hop a bar too), SELECT changes flavour, B shows the cross, Y sends holy water and START pauses.</p>
     <h3>FLAVOURS</h3>
     <p data-tr>Some customers show the flavour they'd like in a bubble over their head - strawberry, chocolate or mint. Switch your flavour (<b>E</b>, a <b>right-click</b>, SELECT on a controller, or the FLAVOUR words / button) and serve the one they asked for: <b>+250</b>. The wrong flavour is still fine - just no bonus. Don't want to bother? Turn <b>FLAVOUR ORDERS</b> off in SETTINGS: then nobody asks, and there's just one flavour to pour.</p>
     <h3>SPECIAL GUESTS</h3>
@@ -817,6 +822,7 @@ const PROFILE_KEYS = new Set([
   "trophies",
   "spChal", // (v2.0.3: the stop challenges done - specials.ts)
   "specSeen", // (v2.0.3: the stop specials already introduced)
+  "twSeen", // (v2.3.35: the twists already explained twice - twistIntro)
   "evSeen", // (v2.0.9: the kinds of space event seen - STARGAZER)
   "stats",
   "inv",
@@ -4127,6 +4133,13 @@ const DICT_ROWS                             = [
   ["POURING AND SLIDING", "SKINK EN GLY", "NALEWANIE I ŚLIZGANIE"],
   ["YOU LOSE A LIFE WHEN", "JY VERLOOR 'N LEWE AS", "TRACISZ ŻYCIE, GDY"],
   ["RUNNING, TIPS AND TURBO", "HARDLOOP, FOOIE EN TURBO", "BIEGANIE, NAPIWKI I TURBO"],
+  // (v2.3.33) HOW TO PLAY: the controller's buttons
+  ["WITH A CONTROLLER", "MET 'N BEHEERDER", "NA KONTROLERZE"],
+  [
+    "With a controller: A, X or a trigger pours, the D-pad or stick runs and changes bar (the bumpers hop a bar too), SELECT changes flavour, B shows the cross, Y sends holy water and START pauses.",
+    "Met 'n beheerder: A, X of 'n sneller skink, die D-knoppie of stok hardloop en verander kroeg (die buffers spring ook 'n kroeg), SELECT verander die geur, B wys die kruis, Y stuur wywater en START pouseer die spel.",
+    "Na kontrolerze: A, X lub spust nalewa, krzyżak lub gałka biega i zmienia bar (przyciski LB/RB też przeskakują bar), SELECT zmienia smak, B pokazuje krzyż, Y wysyła wodę święconą, a START pauzuje.",
+  ],
   ["FLAVOURS", "GEURE", "SMAKI"],
   ["SPECIAL GUESTS", "SPESIALE GASTE", "SPECJALNI GOŚCIE"],
   ["POWER-UPS, STARS AND COINS", "KRAGTE, STERRE EN MUNTE", "BONUSY, GWIAZDKI I MONETY"],
@@ -8545,6 +8558,67 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  // (v2.3.35) NOT AGAIN!
+  ["NOT AGAIN!", "NIE WEER NIE!", "TYLKO NIE TO!"],
+  [
+    "A TWIST YOU KNOW IS JUST NAMED - ITS RULE CARD COMES ONLY THE FIRST TWO TIMES",
+    "'N DRAAI WAT JY KEN WORD NET GENOEM - SY REËLKAART KOM NET DIE EERSTE TWEE KEER",
+    "ZNANY ZWROT AKCJI JEST TYLKO NAZWANY - KARTA Z ZASADĄ POJAWIA SIĘ TYLKO DWA PIERWSZE RAZY",
+  ],
+  [
+    "THE LOCALS SAY THEIR PIECE FOUR TIMES A STOP AT MOST, AND NEVER THE SAME LINE TWICE RUNNING",
+    "DIE PLAASLIKE MENSE SÊ HUL SÊ HOOGSTENS VIER KEER 'N STOP, EN NOOIT TWEE KEER AGTER MEKAAR DIESELFDE NIE",
+    "MIEJSCOWI MÓWIĄ SWOJE NAJWYŻEJ CZTERY RAZY NA PRZYSTANEK I NIGDY DWA RAZY Z RZĘDU TO SAMO",
+  ],
+  [
+    "THE ENVOYS AND CHEF GRUMBLO NO LONGER START THEIR LINES AGAIN EVERY GAME",
+    "DIE AFGESANTE EN SJEF GRUMBLO BEGIN NIE MEER ELKE SPEL WEER BY HUL EERSTE REËL NIE",
+    "WYSŁANNICY I SZEF GRUMBLO NIE ZACZYNAJĄ JUŻ SWOICH KWESTII OD NOWA W KAŻDEJ GRZE",
+  ],
+  [
+    "A SECOND TOUR SKIPS BOGDAN'S OLD POSTCARDS, AND TONIGHT'S SPECIALS AREN'T ANNOUNCED TWICE",
+    "'N TWEEDE TOER SLAAN BOGDAN SE OU POSKAARTE OOR, EN VANAAND SE SPESIALES WORD NIE TWEE KEER AANGEKONDIG NIE",
+    "DRUGA TRASA POMIJA STARE POCZTÓWKI BOGDANA, A DZISIEJSZE ATRAKCJE NIE SĄ OGŁASZANE DWA RAZY",
+  ],
+  // (v2.3.34) EASY ON THE EYES
+  ["EASY ON THE EYES", "MAKLIK OP DIE OË", "PRZYJAZNE DLA OCZU"],
+  [
+    "CALM MODE ALSO SOFTENS THE RED ALARM LIGHTS AND STOPS THE FRONT LAMP'S FLICKER",
+    "KALM MODUS VERSAG OOK DIE ROOI ALARMLIGTE EN STOP DIE VOORSTE LAMP SE FLIKKER",
+    "TRYB SPOKOJNY ŁAGODZI TEŻ CZERWONE ŚWIATŁA ALARMU I WYŁĄCZA MIGOTANIE PRZEDNIEJ LAMPY",
+  ],
+  [
+    'THE WATCH OUT ARROW HAS A WHITE EDGE AND A BIGGER "!", AND NO LONGER FADES RIGHT DOWN',
+    "DIE OPPAS-PYL HET 'N WIT RAND EN 'N GROTER \"!\", EN VERVAAG NIE MEER HEELTEMAL NIE",
+    'STRZAŁKA UWAGA MA BIAŁĄ OBWÓDKĘ I WIĘKSZY "!", I NIE BLAKNIE JUŻ PRAWIE DO ZERA',
+  ],
+  [
+    "TEXT SIZE ALSO GROWS THE NAME TAGS AND THE P1 / P2 TAGS",
+    "TEKSGROOTTE MAAK OOK DIE NAAMPLAATJIES EN DIE P1 / P2-PLAATJIES GROTER",
+    "ROZMIAR TEKSTU POWIĘKSZA TEŻ PLAKIETKI Z IMIONAMI I ZNACZNIKI P1 / P2",
+  ],
+  // (v2.3.33) PAD IN HAND
+  ["PAD IN HAND", "BEHEERDER IN DIE HAND", "PAD W DŁONI"],
+  [
+    "A SECOND CONTROLLER PLUGGED IN DURING A TWO-PLAYER GAME NO LONGER SWAPS WHO THE FIRST ONE PLAYS",
+    "'N TWEEDE BEHEERDER WAT TYDENS 'N TWEESPELER-SPEL INGEPROP WORD, RUIL NIE MEER WIE DIE EERSTE EEN SPEEL NIE",
+    "DRUGI KONTROLER PODŁĄCZONY W GRZE DLA DWÓCH NIE ZMIENIA JUŻ, KIM GRA PIERWSZY",
+  ],
+  [
+    "A DIRECTION HELD AS YOU PAUSE NO LONGER RACES THE CURSOR THROUGH THE PAUSE MENU",
+    "'N RIGTING WAT JY HOU TERWYL JY POUSEER, JAAG NIE MEER DIE WYSER DEUR DIE POUSEKIESLYS NIE",
+    "KIERUNEK PRZYTRZYMANY PRZY PAUZIE NIE GONI JUŻ KURSORA PO MENU PAUZY",
+  ],
+  [
+    "WITH A CONTROLLER THE MENUS HIDE THE KEYBOARD'S KEY NAMES, AND HOW TO PLAY LISTS THE CONTROLLER'S BUTTONS",
+    "MET 'N BEHEERDER WYS DIE KIESLYSTE NIE MEER DIE SLEUTELBORD SE SLEUTELNAME NIE, EN HOE OM TE SPEEL GEE DIE BEHEERDER SE KNOPPIES",
+    "Z KONTROLEREM MENU UKRYWA NAZWY KLAWISZY, A JAK GRAĆ PODAJE PRZYCISKI KONTROLERA",
+  ],
+  [
+    "A WORN STICK RESTING SLIGHTLY OFF CENTRE NO LONGER KEEPS MOVING BY ITSELF",
+    "'N VERSLETE STOK WAT EFFENS UIT DIE MIDDEL RUS, BEWEEG NIE MEER VANSELF NIE",
+    "ZUŻYTA GAŁKA SPOCZYWAJĄCA LEKKO POZA ŚRODKIEM NIE PORUSZA JUŻ NICZEGO SAMA",
   ],
   // (v2.3.32) POCKET SIZE
   ["POCKET SIZE", "SAKFORMAAT", "ROZMIAR KIESZONKOWY"],
@@ -18690,6 +18764,8 @@ let lastDev = coarse ? "touch" : "keys";
 function setDev(d) {
   if (d === lastDev) return;
   lastDev = d;
+  // (v2.3.33: a body class for the device in use - the menus' key badges (Enter, Esc, M...) hide for a controller player)
+  document.body.classList.toggle("devpad", d === "pad");
   if (typeof showPanels === "function") showPanels();
   resize();
 }
@@ -18956,7 +19032,10 @@ window.addEventListener("gamepaddisconnected", (ev) => {
     const left = Array.from(navigator.getGamepads ? navigator.getGamepads() : []).filter(
       (p) => p && p.connected
     );
-    if (G.players === 2 && left.length === 1 && ev && ev.gamepad) G.padP1 = left[0].index < ev.gamepad.index;
+    // (v2.3.33 review: by the pad remembered as player 2's when there is one - after a second pad was plugged in,
+    //  player 2's could be the lower index)
+    if (G.players === 2 && left.length === 1 && ev && ev.gamepad)
+      G.padP1 = PADSTATE.p2 !== null ? ev.gamepad.index === PADSTATE.p2 : left[0].index < ev.gamepad.index;
   } catch (e) {}
 });
 // (v1.9.4) A MENU START ONLY STARTS A GAME FROM THE MENU ITSELF: on the bartender choice it began the stop with the
@@ -18971,7 +19050,15 @@ const padMenuFree = () =>
   $("bye").hidden &&
   $("crash").hidden;
 // (v1.8.53: when the game last changed screen - B / SELECT only skip a mini-game or bonus round after half a second)
-const PADSTATE = { s: "", t: 0 };
+// (v2.3.33 review: i1 / i2 - the index of each player's pad this frame, for the flavour button in fun.ts)
+const PADSTATE = {
+  s: "",
+  t: 0,
+  nav: false,
+  p2: null                 ,
+  i1: null                 ,
+  i2: null                 ,
+};
 const anyKey = (...ks) => ks.some((k) => keys.has(k));
 const DROPIN = { w: false, hold: false }; // (v1.6.0: was the second controller's START held last frame) (v1.6.4: hold - still held since it joined)
 function readPads() {
@@ -18979,6 +19066,7 @@ function readPads() {
   if (G.state !== PADSTATE.s) {
     PADSTATE.s = G.state;
     PADSTATE.t = performance.now();
+    PADSTATE.nav = true; // (v2.3.33: see the menus' D-pad below)
   }
   // (v1.8.53: B shows the cross in play and skips a mini-game - a B pressed as the stop ended skipped the mini-game
   //  before it began)
@@ -19003,6 +19091,13 @@ function readPads() {
   // (below), so the other can't move their cursor. With one controller it still does both turns, as before
   const csTwo =
     G.state === "menu" && typeof CS !== "undefined" && CS.open && CS.start && !!playMode && list.length >= 2;
+  // (v2.3.33) A SECOND CONTROLLER PLUGGED IN KEEPS PLAYER 2 ON THEIRS: with one pad in a two-player game it is player 2's;
+  //  when another was connected the first pad became player 1's and fought the keyboard player - player 2's pad is
+  //  remembered by its index, and the new one goes to player 1
+  if (!two || G.padP1) PADSTATE.p2 = null;
+  else if (list.length === 1) PADSTATE.p2 = list[0].index;
+  const keep2 =
+    two && list.length >= 2 && PADSTATE.p2 !== null ? list.find((p) => p.index === PADSTATE.p2) : null;
   const [pa, pb] = csTwo
     ? [list[0], list[1]]
     : two
@@ -19010,8 +19105,12 @@ function readPads() {
         ? G.padP1
           ? [list[0], null] // (v1.6.4: player 1 joined a friend in from the pause menu while playing on it - it stays theirs)
           : [null, list[0]]
-        : [list[0], list[1]]
+        : keep2
+          ? [list.find((p) => p !== keep2), keep2]
+          : [list[0], list[1]]
       : [list[0], null];
+  PADSTATE.i1 = pa ? pa.index : null;
+  PADSTATE.i2 = pb ? pb.index : null;
   const read = (pd, gp, edge) => {
     pd.upW = pd.up;
     pd.downW = pd.down;
@@ -19028,10 +19127,11 @@ function readPads() {
       ay = gp.axes[1] || 0;
     // the stick: push past 0.55 to step a bar - and it has to come back inside 0.3 before it counts again (so a wobbly stick
     // never steps twice); left / right the same, a little lighter
-    pd.up = b(12) || ay < (pd.up ? -0.3 : -0.55);
-    pd.down = b(13) || ay > (pd.down ? 0.3 : 0.55);
-    pd.left = b(14) || ax < (pd.left ? -0.25 : -0.4);
-    pd.right = b(15) || ax > (pd.right ? 0.25 : 0.4);
+    // (v2.3.33: let go at 0.2 both ways - a worn stick resting at 0.32 stayed "held" and kept stepping on its own)
+    pd.up = b(12) || ay < (pd.up ? -0.2 : -0.55);
+    pd.down = b(13) || ay > (pd.down ? 0.2 : 0.55);
+    pd.left = b(14) || ax < (pd.left ? -0.2 : -0.4);
+    pd.right = b(15) || ax > (pd.right ? 0.2 : 0.4);
     // A / X / either trigger pour; the bumpers LB / RB hop a bar up / down
     pd.pour = b(0) || b(2) || b(7) || b(6);
     pd.start = b(9);
@@ -19123,6 +19223,14 @@ function readPads() {
         // (v1.5.50) ON THE GALAXY MAP, LEFT / RIGHT STEP ALONG THE ROUTE (like the arrow keys; A plays, B closes as DONE
         // does) - without this a controller could only ever play the stop the map opened on
         padStep = (dx, dy) => (FP.map && dx && typeof gmStep === "function" ? gmStep(dx) : navDir(dx, dy));
+      // (v2.3.33) A DIRECTION HELD INTO A NEW SCREEN WAITS: the D-pad held down while START paused raced the cursor off
+      //  RESUME through the whole pause menu, and the A meant for RESUME pressed whatever it stopped on - now a direction
+      //  already held when the screen changed counts only once it is let go
+      if (PADSTATE.nav) {
+        PADSTATE.nav = false;
+        NAVT.padDir = dir;
+        NAVT.padHeld = Infinity;
+      }
       if (dir !== NAVT.padDir) {
         NAVT.padDir = dir;
         NAVT.padHeld = nowMs;
@@ -21747,7 +21855,7 @@ function update(dt) {
         c.warned = true;
         sfx("grumble", c.x, c.type.kind);
         if (!demo && isAf(c)) {
-          const [w, en] = AF_GRUMBLE[Math.floor(Math.random() * AF_GRUMBLE.length)];
+          const [w, en] = pickFresh(AF_GRUMBLE, "AF_GRUMBLE"); // (v2.3.35: pickFresh - not the last line again)
           // (v1.5.68) THE MEANING IN YOUR OWN LANGUAGE: the small words under the Afrikaans were always English - in Polish
           // they now say it in Polish, and in Afrikaans they're left off (it would only be English under your own words)
           worldText(w, c, "#ff9a7a", LANG === "af" ? undefined : en);
@@ -21765,7 +21873,9 @@ function update(dt) {
           sfx(DF().kid ? "dangertick" : "danger", c.x); // (v1.8.48: KID MODE - a soft tick, not the klaxon)
           c.callBy = coopCall(c.lane, c.x, demo); // (v1.5.94: in co-op, who should go) (v2.1.8: remembered - see the grab)
           // (v2.3.17: KID MODE - a soft amber glow, not the red flash)
-          lightFx(lx, ly, 170, DF().kid ? [1, 0.75, 0.3, 1] : [1, 0.15, 0.2, 1], DF().kid ? 0.35 : 0.6);
+          // (v2.3.34 review: 0.7 of it kept in CALM MODE - it fires once, and on a bar with a bartender it is the only
+          //  thing you see; the repeats are softened as usual)
+          lightFx(lx, ly, 170, DF().kid ? [1, 0.75, 0.3, 1] : [1, 0.15, 0.2, 1], DF().kid ? 0.35 : 0.6, 0.7);
           G.dangerTickT = G.time;
         } else if (G.time - (G.dangerTickT || 0) > 0.5) {
           G.dangerTickT = G.time;
@@ -22011,7 +22121,7 @@ function update(dt) {
           if (G.servRun === 4) ringBell(1, false);
         }
         if (!demo && !c.refused && isAf(c)) {
-          const [w, en] = AF_BYE[Math.floor(Math.random() * AF_BYE.length)];
+          const [w, en] = pickFresh(AF_BYE, "AF_BYE"); // (v2.3.35: pickFresh - not the last line again)
           worldText(w, { lane: c.lane, x: X0 + 40 }, "#ffd24d", LANG === "af" ? undefined : en); // (v1.5.68: see the grumbles)
         } // a wave and a goodbye in Afrikaans at the door
         sfx("served", X0, demo ? 0 : G.servRun);
@@ -22532,7 +22642,7 @@ function update(dt) {
       }
       if (catcher.type.velo && !demo) {
         catcher.happy = 2;
-        worldText(VELO_LINES[Math.floor(Math.random() * VELO_LINES.length)], catcher, "#ffb030");
+        worldText(pickFresh(VELO_LINES, "VELO_LINES"), catcher, "#ffb030"); // (v2.3.35: pickFresh - not the last line again)
         sfx("chirp", catcher.x);
       }
       if (catcher.type.smok && !demo) {
@@ -23573,6 +23683,7 @@ function startTwist() {
   G.bigFull = null; // (v2.3.10: see twistServed)
   G.hwave = G.rain = G.wind = G.roll = G.lowg = G.fog = 0; // (v2.3.11: hwave - the heat wave's own, was G.heat)
   G.geyser = null;
+  G.locSaid = 0; // (v2.3.35: the locals' lines this stop - newfaces.ts)
   const T = here().tw !== undefined ? TWISTS[here().tw] : null;
   G.tw = T ? { kind: T.kind, def: T, next: rnd(12, 18), seq: [], ev: null, evT: 0 } : null;
   G.twIntroDue = false;
@@ -23583,6 +23694,16 @@ function startTwist() {
   }
 }
 function twistIntro(T) {
+  // (v2.3.35) A TWIST YOU KNOW IS JUST NAMED: every stop's twist came as "NEW:" with its rule card on every visit - 80
+  //  rule cards in two tours; like the specials (specSeen), the rule is shown until you've met it twice
+  //  (v2.3.35 review: by its name - one kind has up to four twists, IRON RAIN to RING RAIN, each with its own words)
+  const seen = store.get("twSeen", {});
+  if ((seen[T.name] || 0) >= 2) {
+    callout(T.name, "#ffd24d", 2.6);
+    return;
+  }
+  seen[T.name] = (seen[T.name] || 0) + 1;
+  store.set("twSeen", seen);
   callout("NEW: " + T.name, "#ffd24d", 3.6);
   // (v2.3.0: kept - the queue trimming threw the rule away unseen at most first stops; it's how the twist works)
   G.callouts.push({ text: T.how, c: "#fff3e2", life: 4.2, max: 4.2, sub: true, keep: true });
@@ -23657,7 +23778,7 @@ function loadShedding(dt, demo) {
     d.gen = true;
     if (!demo)
       worldText(
-        LS_BACK[Math.floor(Math.random() * LS_BACK.length)],
+        pickFresh(LS_BACK, "ls"), // (v2.3.35: not the last one again)
         { lane: Math.floor(LANES / 2), x: (X0 + X1) / 2 },
         "#7dff9a"
       );
@@ -23719,7 +23840,7 @@ function gravityFail(dt, demo) {
     G.shake = Math.max(G.shake || 0, 10 * MOTION());
     for (let l = 0; l < LANES; l++)
       for (let i = 0; i < 3; i++) dust(l, X0 + 80 + Math.random() * (X1 - X0 - 120), 0, 3);
-    if (!demo) callout(GF_BACK[Math.floor(Math.random() * GF_BACK.length)], "#7dff9a", 1.8);
+    if (!demo) callout(pickFresh(GF_BACK, "gf"), "#7dff9a", 1.8); // (v2.3.35: not the last one again)
   }
   // how weightless it is: nothing during the alarm, a gentle lift, floating - then down in a quarter of a second
   const f =
@@ -24691,7 +24812,7 @@ function coopServe(c, s, demo) {
       const [rx, ry] = at(p.lane, p.x, LY(p.lane, p.x) - 50);
       if (!COMFORT.calm)
         rings.push({ x: rx, y: ry, r: 90 + 25 * G.h5Chain, life: 0.5, max: 0.5, c: [1, 0.85, 0.35, 1] });
-      lightFx(rx, ry, 120, [1, 0.85, 0.4, 1], 0.16); // (soft: their spotlights are on them already)
+      lightFx(rx, ry, 120, [1, 0.85, 0.4, 1], 0.16, 1); // (soft: their spotlights are on them already) (v2.3.34: kept whole in calm - it's calm mode's whole high five)
     }
     if (G.hiFives % 5 === 0) {
       callout("TEAM SPIRIT!  " + G.hiFives + " HIGH FIVES", "#ffd24d", 2);
@@ -26921,6 +27042,9 @@ function finishJump() {
       STORY[G.level] &&
       !G.endless &&
       !(G.loop && (G.level === 1 || G.level === 4)) &&
+      // (v2.3.35: a later tour has only the festival's card - the rest told tour 1's story again, the tents going up and
+      //  "WE'RE NEARLY THERE" after the festival)
+      !(G.loop && G.level !== LAST_LEVEL) &&
       !(G.level === 4 && !rivalStop())
     ) {
       startStory(G.level, "approach");
@@ -27203,10 +27327,21 @@ const at = (lane, x, y) => (lane === undefined ? projAuto(x, y) : projL(lane, x,
 function emit(o) {
   parts.push(o);
 }
-function lightFx(x, y, r, c, life, a = 0.5) {
+// (v2.3.34 review: ck - how much of it CALM MODE keeps, 0.4 unless a light is the only cue for something)
+// (v2.3.35) A LINE NOT SAID JUST NOW: a random pick from a pool that never takes the same line twice in a row (each
+//  pool remembered by its key for the game) - three power-cut lines came out "BACK, BRU!" three stops running
+function pickFresh(arr, key) {
+  G.fresh = G.fresh || {};
+  let i = Math.floor(Math.random() * arr.length);
+  if (arr.length > 1 && i === G.fresh[key])
+    i = (i + 1 + Math.floor(Math.random() * (arr.length - 1))) % arr.length;
+  G.fresh[key] = i;
+  return arr[i];
+}
+function lightFx(x, y, r, c, life, a = 0.5, ck = 0.4) {
   // (v1.5.36: and how strong it starts - a quick flash right on the bartender is kept softer, see sky.ts)
   G.lfx = G.lfx || [];
-  G.lfx.push({ x, y, r, c, life, max: life, a });
+  G.lfx.push({ x, y, r, c, life, max: life, a, ck });
 }
 function updateParts(dt) {
   const GFALL = gravFall(); // (v1.8.0: this world's gravity, for everything that falls)
@@ -29962,6 +30097,7 @@ function drawDrips(lane) {
 
 // ---- the air in the room: light shafts from the lamps (one flickers), dust drifting through them, haze ----
 const LAMP_FLICK = (t) => {
+  if (COMFORT.calm) return 1; // (v2.3.34: CALM MODE - no 14-a-second flicker of the front lamp every 11 s)
   const k = Math.floor(t * 14);
   return t % 11 < 0.5 ? (hash(k) > 0.5 ? 0.15 : 1) : hash(k) > 0.97 ? 0.3 : 1;
 };
@@ -40237,7 +40373,9 @@ function drawLights(V, t) {
   for (const p of parts)
     if (p.light && !(p.wait > 0))
       g(p.x, p.y, p.light * (0.6 + (0.6 * p.life) / p.max), p.c, (0.3 * p.life) / p.max);
-  for (const l of G.lfx || []) g(l.x, l.y, l.r, l.c, ((l.a ?? 0.5) * l.life) / l.max);
+  // (v2.3.34: CALM MODE softens these too - the customer alarm's red pulses, twice a second, stayed full strength)
+  for (const l of G.lfx || [])
+    g(l.x, l.y, l.r, l.c, (((l.a ?? 0.5) * l.life) / l.max) * (COMFORT.calm ? (l.ck ?? 0.4) : 1));
   if (G.flash > 0.01) g(PW / 2, PH / 2, 900, G.flashC, 0.3 * G.flash * FLASH());
   R.endLights();
 }
@@ -60632,7 +60770,11 @@ function nameTagsHud(g, s, sx, sy) {
       txt = T(tagName(c)),
       x0 = sx(px);
     let y = sy(py);
-    g.font = "800 " + Math.round(12 * Math.max(s, 0.8)) + "px " + FB;
+    // (v2.3.34: and TEXT SIZE, at most 1.5 times - the name tags stayed small at HUGE)
+    const tk = Math.min(1.5, TXT());
+    // (v2.3.34 review: the tag's half height, which the placement below keeps clear with - it grows with TEXT SIZE)
+    const hh = 9 * s * tk;
+    g.font = "800 " + Math.round(12 * Math.max(s, 0.8) * tk) + "px " + FB;
     const w = g.measureText(txt).width + 14 * s;
     const x = clamp(x0, w / 2 + 4, cssW - w / 2 - 4); // (v1.4.78: kept on the screen - near the edge of a narrow phone it poked off)
     // (v1.5.40) up over a face or an order bubble it would cover (see above) - twice, in case that lifts it onto another
@@ -60642,15 +60784,15 @@ function nameTagsHud(g, s, sx, sy) {
           h.c !== c &&
           h.c.lane === c.lane &&
           Math.abs(h.x - x) < w / 2 + h.hw &&
-          y + 9 * s > h.y &&
-          y - 9 * s < h.y + 46 * s
+          y + hh > h.y &&
+          y - hh < h.y + 46 * s
         )
-          y = Math.min(y, h.y - 12 * s);
+          y = Math.min(y, h.y - (hh + 3 * s));
       for (const b of bubbles)
-        if (Math.abs(b.x - x) < w / 2 + b.hw && Math.abs(b.y - y) < b.h / 2 + 9 * s)
-          y = Math.min(y, b.y - b.h / 2 - 11 * s);
+        if (Math.abs(b.x - x) < w / 2 + b.hw && Math.abs(b.y - y) < b.h / 2 + hh)
+          y = Math.min(y, b.y - b.h / 2 - (hh + 2 * s));
     }
-    y = Math.max(y, (HUD_TOP.low || 0) + 10 * s); // (but never up into the score and the sign)
+    y = Math.max(y, (HUD_TOP.low || 0) + (hh + s)); // (but never up into the score and the sign)
     // (v1.5.78) ...nor onto the stage's "LIVE:" caption: on a phone held upright it sits just under the top of the HUD, and a
     // tag held down there landed right on it ("YSTERGEBORENE" across "OP DIE VERHOOG: VOLKSPELE...") - it goes just below
     {
@@ -60659,9 +60801,9 @@ function nameTagsHud(g, s, sx, sy) {
         C &&
         performance.now() - C.t < 500 &&
         Math.abs(C.x - x) < C.hw + w / 2 &&
-        Math.abs(C.y - y) < C.h / 2 + 9 * s
+        Math.abs(C.y - y) < C.h / 2 + hh
       )
-        y = C.y + C.h / 2 + 11 * s;
+        y = C.y + C.h / 2 + (hh + 2 * s);
     }
     // (v1.5.80) ...or onto the COMBO counter while it's up ("KOMBO X3" over "ANIOŁ"): just below it
     {
@@ -60670,19 +60812,18 @@ function nameTagsHud(g, s, sx, sy) {
         K &&
         G.time - G.lastCatch < 1.2 &&
         Math.abs(K.x - x) < K.hw + w / 2 &&
-        Math.abs(K.y - y) < K.h / 2 + 9 * s
+        Math.abs(K.y - y) < K.h / 2 + hh
       )
-        y = K.y + K.h / 2 + 11 * s;
+        y = K.y + K.h / 2 + (hh + 2 * s);
     }
     // (v1.9.2) THE ORDER FIRST: held down under the HUD, or onto a caption, a tag could still land on an order bubble -
     //  and hid the flavour wanted for seconds; nor over the stage comedian's joke. Then that tag waits (a name is only
     //  a name; the order is the game)
-    if (bubbles.some((b) => Math.abs(b.x - x) < w / 2 + b.hw && Math.abs(b.y - y) < b.h / 2 + 9 * s))
-      continue;
+    if (bubbles.some((b) => Math.abs(b.x - x) < w / 2 + b.hw && Math.abs(b.y - y) < b.h / 2 + hh)) continue;
     // (nor over a sign or a placard drawn this frame - an ENVOY sign held under the HUD shared a line with a tag)
     if (
       HUD_OBS.cur.some(
-        (b) => b.c !== c && Math.abs(b.x - x) < w / 2 + b.hw && Math.abs(b.y - y) < b.h / 2 + 7 * s
+        (b) => b.c !== c && Math.abs(b.x - x) < w / 2 + b.hw && Math.abs(b.y - y) < b.h / 2 + (hh - 2 * s)
       )
     )
       continue; // (another customer's sign - its own is just above it, as always)
@@ -60692,11 +60833,12 @@ function nameTagsHud(g, s, sx, sy) {
         J &&
         performance.now() - J.t < 500 &&
         Math.abs(J.x - x) < J.hw + w / 2 &&
-        Math.abs(J.y - y) < J.h / 2 + 9 * s
+        Math.abs(J.y - y) < J.h / 2 + hh
       )
         continue;
     }
-    if (used.some((r) => Math.abs(r[0] - x) < (r[2] + w) / 2 && Math.abs(r[1] - y) < 20 * s)) continue; // (never one on top of another)
+    if (used.some((r) => Math.abs(r[0] - x) < (r[2] + w) / 2 && Math.abs(r[1] - y) < 2 * hh + 2 * s))
+      continue; // (never one on top of another)
     used.push([x, y, w]);
     const near = busy.some(([bx, by]) => Math.abs(bx - x) < w / 2 + 24 * s && Math.abs(by - y) < 26 * s),
       a = a0 * (near ? 0.22 : 1); // (a shake or glass going by underneath: the tag steps aside, almost see-through)
@@ -60704,14 +60846,14 @@ function nameTagsHud(g, s, sx, sy) {
     g.fillStyle = "rgba(10,6,20,.9)";
     g.beginPath();
     g.roundRect
-      ? g.roundRect(x - w / 2, y - 9 * s, w, 18 * s, 8 * s)
-      : g.rect(x - w / 2, y - 9 * s, w, 18 * s);
+      ? g.roundRect(x - w / 2, y - 9 * s * tk, w, 18 * s * tk, 8 * s) // (v2.3.34: * tk, the box grows with the text)
+      : g.rect(x - w / 2, y - 9 * s * tk, w, 18 * s * tk);
     g.fill();
     g.globalAlpha = a;
     g.fillStyle = "#fff3e2";
     g.fillText(txt, x, y);
     g.globalAlpha = 1;
-    if (!near) hudObs(x, y, w, 18 * s); // (v1.4.78: the floating words keep clear of it)
+    if (!near) hudObs(x, y, w, 18 * s * tk); // (v1.4.78: the floating words keep clear of it)
   }
 }
 function hurrySpawn(c, demo) {
@@ -72081,7 +72223,12 @@ function funUpdate(dt, demo) {
       owners = twoP() ? (gps.length === 1 ? [G.padP1 ? P1 : P2] : [P1, P2]) : [P1]; // (v1.6.4: G.padP1 - see readPads)
     G.flavPads = G.flavPads || [];
     owners.forEach((who, i) => {
-      const gp = gps[i];
+      // (v2.3.33 review: with two pads, each player's own as readPads paired them - a second pad plugged in mid-game
+      //  goes to player 1, so the order of the list no longer says whose is whose)
+      const gp =
+        twoP() && gps.length >= 2
+          ? gps.find((p) => p.index === (who === P1 ? PADSTATE.i1 : PADSTATE.i2))
+          : gps[i];
       if (!gp) return;
       const on = [8, 10, 11].some((k) => gp.buttons[k] && gp.buttons[k].pressed);
       if (on && !G.flavPads[i]) funCycleFlav(who);
@@ -73898,7 +74045,8 @@ function envoyServed(c, demo) {
   if (!COMFORT.calm) rings.push({ x: px, y: py, r: 120, life: 0.6, max: 0.6, c: [0.6, 0.9, 1, 1] });
   callout("FESTIVAL STAMP!  " + G.stamps + " COLLECTED", "#9fe8ff", 2.2);
   G.callouts.push({
-    text: ENVOY_LINES[(G.stamps - 1) % ENVOY_LINES.length],
+    // (v2.3.35: by the stamps of all your games - each game started the ten lines again in the same order)
+    text: ENVOY_LINES[envoyLine()],
     c: "#cfefff",
     life: 4.2,
     max: 4.2,
@@ -73906,6 +74054,14 @@ function envoyServed(c, demo) {
   });
 }
 
+// (v2.3.35 review) WHICH ENVOY LINE: by your lifetime stamps, but lines 8 and 9 talk about the races with the Black
+//  Hole Bistro - before the first race of a game's first tour they're passed over
+function envoyLine() {
+  const n = ENVOY_LINES.length;
+  let i = ((+fStats().stamps || G.stamps) - 1) % n;
+  if ((i === 7 || i === 8) && !(G.rivalWins > 0) && !G.loop) i = 9 % n;
+  return i;
+}
 // (v1.7.3) THE BLACK HOLE BISTRO - a rival on the road to the festival: Chef Grumblo's grumpy purple café wants the
 // festival's counter for itself. On five stops of the tour (RIVAL_STOPS - never a boss's stop) it races you for the
 // crowd: its count creeps up at about your own pace, and every slip (a life lost) gives it a jump ahead. Serve the
@@ -73975,7 +74131,7 @@ function rivalUpdate(dt) {
     callout("THE BLACK HOLE BISTRO SERVED THEM FIRST!", "#c69bff", 2.6);
     sfx("laugh"); // (v1.8.14: Chef Grumblo laughs - it was a plain click)
     G.callouts.push({
-      text: RIVAL_LOSE_LINES[Math.floor(Math.random() * RIVAL_LOSE_LINES.length)],
+      text: pickFresh(RIVAL_LOSE_LINES, "RIVAL_LOSE_LINES"), // (v2.3.35: pickFresh - not the last line again)
       c: "#e2ccff",
       life: 3.6,
       max: 3.6,
@@ -74099,7 +74255,8 @@ function rivalClear() {
       say(tx);
     }
     calloutReward({
-      text: RIVAL_WIN_LINES[(G.rivalWins - 1) % RIVAL_WIN_LINES.length],
+      // (v2.3.35: by the races of all your games - stop 4's win always got the same line)
+      text: RIVAL_WIN_LINES[((+fStats().races || G.rivalWins) - 1) % RIVAL_WIN_LINES.length],
       c: "#e2ccff",
       life: 3.8,
       max: 3.8,
@@ -75262,11 +75419,14 @@ function playerTagsHud(g, s, sx, sy) {
         (down ? " 💫" : "") +
         (fl ? " " + FLAV_ICON[f] : "") +
         (wrong ? " ➜ " + FLAV_ICON[o] : "");
-    g.font = Math.round(12 * s) + "px " + FD;
+    // (v2.3.34: TEXT SIZE reaches the P1 / P2 tags too - at most 1.5 times, as they sit over the bartenders)
+    const tk = Math.min(1.5, TXT());
+    g.font = Math.round(12 * s * tk) + "px " + FD;
     const w = g.measureText(T(txt)).width + 14 * s,
-      h = 20 * s,
+      h = 20 * s * tk,
       x = Math.max(w / 2 + 4 * s, Math.min(cssW - w / 2 - 4 * s, (r[0] + r[2]) / 2)),
-      y = Math.max((HUD_TOP.low || 0) + h, r[1] - 2 * s);
+      // (v2.3.34 review: the taller tag's bottom edge stays where it was - it grew down over the head)
+      y = Math.max((HUD_TOP.low || 0) + h, r[1] - 2 * s - (h - 20 * s) / 2);
     g.globalAlpha = p.alive ? 1 : 0.45;
     g.fillStyle = "rgba(10,6,18,.8)";
     g.beginPath();
@@ -77003,6 +77163,7 @@ function funApproachUpdate(dt) {
     // (v2.3.31) THE ENVOY'S CLOCK STARTS AT GO: it was set at the stop's start, and a first game's story and arrival card
     //  ran it out - the envoy was the very first customer, with the coach's tip. On a new player's stop 1, 20 s later still
     if (G.envoyAt > 0) G.envoyAt = G.time + rnd(8, 20) + (newbieHold() ? 20 : 0);
+    if (G.sp) G.sp.cardT = A0.t; // (v2.3.35: how long the card was read - specials.ts specAnnounce)
     // (v1.8.64: and what was said during the arrival screen is kept too - the CONTINUE line, the festival stamps paid on a
     //  continue at stop 40, RELAX / ENDLESS / TIME ATTACK / BOSS RUSH's opening lines were all thrown away here)
     // (v2.3.0) the card's own lines (setup.ts startLevel marks them `arr`) are left out when the card was up 2.5 s or more
@@ -78656,7 +78817,10 @@ function specAnnounce() {
     }
   }
   if (fresh) store.set("specSeen", seen);
-  else specCall("TONIGHT: " + S.on.map((k) => SPECIALS[k].n).join(" & "), SPECIALS[S.on[0]].c, 2.2);
+  // (v2.3.35: not when the arrival card was up 1.5 s or more - it says TONIGHT: ... itself, and the same line came again
+  //  three seconds later; cardT is set as the card closes, fun.ts)
+  else if (!(S.cardT >= 1.5))
+    specCall("TONIGHT: " + S.on.map((k) => SPECIALS[k].n).join(" & "), SPECIALS[S.on[0]].c, 2.2);
   if (S.on.includes("flavour"))
     G.callouts.push({
       text: "TONIGHT'S FLAVOUR: " + FLAV_NAMES[S.flav] + "  ·  " + FLAV_ICON[S.flav],
@@ -83693,9 +83857,15 @@ function newFaceServed(c) {
   if (!ls || c.type.flyer) return; // (a flyer says his take-off line instead)
   // (v1.4.90) the locals are most of the customers now - they say their piece one time in four, not every time
   if (LOCAL_KINDS.has(c.type.kind) && Math.random() >= 0.25) return;
+  // (v2.3.35) AND FOUR TIMES A STOP AT MOST, never the same line twice running: each people has two lines, and a stop
+  //  of 30-75 customers said them 6-15 times
+  if (LOCAL_KINDS.has(c.type.kind)) {
+    if ((G.locSaid || 0) >= 4) return;
+    G.locSaid = (G.locSaid || 0) + 1;
+  }
   c.happy = 2;
   worldText(
-    ls[Math.floor(Math.random() * ls.length)],
+    pickFresh(ls, c.type.kind),
     c,
     c.type.kind === "hussar" ? "#ff8a8a" : c.type.kind === "shaka" ? "#ffd24d" : "#9fe8c8"
   );
@@ -92244,7 +92414,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.32",
+const GAME_VERSION = "v2.3.35",
   GAME_DATE = "03.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -93995,7 +94165,8 @@ function drawHelp(g, s, t, fD, fB, sx, sy) {
       X = sx(x),
       Y = sy(y) + Math.sin(t * 10) * 3 * s,
       r = 11 * s,
-      a = 0.6 + 0.4 * Math.sin(t * 14);
+      // (v2.3.34: never fainter than 0.6 - it pulsed down to 0.2, and for red-weak eyes the red was already low contrast)
+      a = 0.8 + 0.2 * Math.sin(t * 14);
     g.globalAlpha = a;
     g.fillStyle = DF().kid ? "#ffb347" : "#ff3b4f"; // (v2.3.17 review: KID MODE - amber)
     g.beginPath();
@@ -94004,7 +94175,11 @@ function drawHelp(g, s, t, fD, fB, sx, sy) {
     g.lineTo(X, Y + r);
     g.closePath();
     g.fill();
-    g.font = fD(9);
+    // (v2.3.34) A WHITE EDGE AND A BIGGER "!": the arrow was told from the bar by its red alone
+    g.strokeStyle = "rgba(255,255,255,.85)";
+    g.lineWidth = 2 * s;
+    g.stroke();
+    g.font = fD(11);
     g.fillStyle = "#ffffff";
     g.fillText("!", X, Y - r * 0.15);
     // (v2.1.8: with the P1 / P2 under it, the box reaches down over that too)
@@ -94080,7 +94255,7 @@ function drawHelp(g, s, t, fD, fB, sx, sy) {
     { pad: "CONTROLLER", touch: "TOUCH", keys: "KEYBOARD" }[twoP() ? "keys" : lastDev] +
       "  ·  POUR: " +
       (pourMode === "tap" ? "TAP" : "HOLD") +
-      (lastDev === "touch" ? "" : "  (T to change)"),
+      (lastDev === "keys" ? "  (T to change)" : ""), // (v2.3.33: keys only - a controller has no T)
     cssW / 2,
     y + 10 * s
   );
@@ -100568,6 +100743,35 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.35",
+    title: "NOT AGAIN!",
+    items: [
+      "A TWIST YOU KNOW IS JUST NAMED - ITS RULE CARD COMES ONLY THE FIRST TWO TIMES",
+      "THE LOCALS SAY THEIR PIECE FOUR TIMES A STOP AT MOST, AND NEVER THE SAME LINE TWICE RUNNING",
+      "THE ENVOYS AND CHEF GRUMBLO NO LONGER START THEIR LINES AGAIN EVERY GAME",
+      "A SECOND TOUR SKIPS BOGDAN'S OLD POSTCARDS, AND TONIGHT'S SPECIALS AREN'T ANNOUNCED TWICE",
+    ],
+  },
+  {
+    ver: "v2.3.34",
+    title: "EASY ON THE EYES",
+    items: [
+      "CALM MODE ALSO SOFTENS THE RED ALARM LIGHTS AND STOPS THE FRONT LAMP'S FLICKER",
+      'THE WATCH OUT ARROW HAS A WHITE EDGE AND A BIGGER "!", AND NO LONGER FADES RIGHT DOWN',
+      "TEXT SIZE ALSO GROWS THE NAME TAGS AND THE P1 / P2 TAGS",
+    ],
+  },
+  {
+    ver: "v2.3.33",
+    title: "PAD IN HAND",
+    items: [
+      "A SECOND CONTROLLER PLUGGED IN DURING A TWO-PLAYER GAME NO LONGER SWAPS WHO THE FIRST ONE PLAYS",
+      "A DIRECTION HELD AS YOU PAUSE NO LONGER RACES THE CURSOR THROUGH THE PAUSE MENU",
+      "WITH A CONTROLLER THE MENUS HIDE THE KEYBOARD'S KEY NAMES, AND HOW TO PLAY LISTS THE CONTROLLER'S BUTTONS",
+      "A WORN STICK RESTING SLIGHTLY OFF CENTRE NO LONGER KEEPS MOVING BY ITSELF",
+    ],
+  },
   {
     ver: "v2.3.32",
     title: "POCKET SIZE",

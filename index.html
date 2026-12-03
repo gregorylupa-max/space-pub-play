@@ -862,6 +862,8 @@ const PROFILE_KEYS = new Set([
   "rushBest10",
   "rushBest14", // (v1.4.76: all fourteen bosses - the sea creatures too)
   "rushQuick", // (v2.3.8: Boss Rush with ten-customer stops - a new record book)
+  "rushGulp", // (v2.3.37: Boss Rush since a boss swallows one shake at a time - the old times aren't comparable)
+  "gulpHow", // (v2.3.37: how many times the ONE SHAKE PER GULP line has shown)
   "taGhost", // (v1.4.76: your best Time Attack run, to race against)
   "taQuick", // (v2.3.29: Time Attack's best and ghost since the arrivals follow your speed - the old ones aren't comparable)
   "taQuickGhost",
@@ -5561,6 +5563,18 @@ const DICT_ROWS                             = [
     "Dwie szklanki: różowa to gracz 1, niebieska to gracz 2. Łapcie TYLKO wiśnie - kto złapie więcej, wygrywa! Złapiesz coś innego i twoja szklanka odpada.",
   ],
   // (v2.3.5: the cherry help with the lucky bounce, and its pop)
+  // (v2.3.36) KID MODE's mini-game cards and its sleepy zombie
+  ["Catch the cherries!", "Vang die kersies!", "Łap wisienki!"],
+  [
+    "Fly up and down. Get the stars!",
+    "Vlieg op en af. Kry die sterre!",
+    "Leć w górę i w dół. Zbieraj gwiazdki!",
+  ],
+  [
+    "A SLEEPY ZOMBIE! A SHAKE WAKES IT UP",
+    "'N VAAK ZOMBIE! 'N SKOMMEL MAAK HOM WAKKER",
+    "ŚPIĄCY ZOMBIE! KOKTAJL GO OBUDZI",
+  ],
   [
     "Move the glass left and right. Catch ONLY the cherries! The first wrong thing bounces off - the second ends the round.",
     "Skuif die glas links en regs. Vang NET die kersies! Die eerste verkeerde ding bons af - die tweede beëindig die rondte.",
@@ -8559,6 +8573,72 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
+  // (v2.3.38) A BETTER MIX
+  ["A BETTER MIX", "'N BETER KLANKMENGSEL", "LEPSZE BRZMIENIE"],
+  [
+    "THE DANGER KLAXON IS LOUDER, AND THE MUSIC DIPS FOR A MOMENT SO YOU HEAR IT",
+    "DIE GEVAARSIRENE IS HARDER, EN DIE MUSIEK DOEN 'N OOMBLIK SAGTER SODAT JY DIT HOOR",
+    "KLAKSON NIEBEZPIECZEŃSTWA JEST GŁOŚNIEJSZY, A MUZYKA NA CHWILĘ CICHNIE, ŻEBYŚ GO USŁYSZAŁ",
+  ],
+  [
+    "THE MUSIC ALSO STEPS BACK FOR THE STOP-CLEAR FANFARE AND GAME OVER",
+    "DIE MUSIEK TREE OOK TERUG VIR DIE FANFARE AAN DIE EINDE VAN 'N HALTE EN SPEL VERBY",
+    "MUZYKA USTĘPUJE TEŻ FANFARZE PO PRZYSTANKU I KOŃCOWI GRY",
+  ],
+  [
+    "FEWER SOUNDS PILE UP IN A BUSY MOMENT - NO MORE WALL OF CHIMES AND WHOOSHES",
+    "MINDER KLANKE STAPEL OP IN 'N BESIGE OOMBLIK - GEEN MUUR VAN KLOKKIES EN SUISGELUIDE MEER NIE",
+    "MNIEJ DŹWIĘKÓW NAKŁADA SIĘ W GORĄCEJ CHWILI - KONIEC ZE ŚCIANĄ DZWONKÓW I ŚWISTÓW",
+  ],
+  [
+    "CALM MODE SOFTENS THE CRASHES, BANGS AND FIREWORKS",
+    "KALMMODUS MAAK DIE BOTSINGS, KNALLE EN VUURWERK SAGTER",
+    "TRYB SPOKOJNY ŁAGODZI TRZASKI, HUKI I FAJERWERKI",
+  ],
+  // (v2.3.37) ONE GULP AT A TIME
+  ["ONE GULP AT A TIME", "EEN SLUK OP 'N SLAG", "JEDEN ŁYK NA RAZ"],
+  [
+    "A BOSS SWALLOWS ONE SHAKE AT A TIME - A SHAKE THAT ARRIVES MID-GULP SPLASHES ON THE BAR",
+    "'N BAAS SLUK EEN MELKSKOMMEL OP 'N SLAG - EEN WAT MIDDEL-IN DIE SLUK AANKOM, SPAT OP DIE KROEG",
+    "BOSS PRZEŁYKA JEDEN KOKTAJL NA RAZ - TEN, KTÓRY DOTRZE W TRAKCIE ŁYKU, ROZLEWA SIĘ NA BARZE",
+  ],
+  [
+    'A SPLASHED SHAKE COSTS NO LIFE - IT JUST DOESN\'T COUNT: "STILL GULPING!"',
+    '\'N GESPATTE MELKSKOMMEL KOS GEEN LEWE NIE - DIT TEL NET NIE: "NOG BESIG OM TE SLUK!"',
+    'ROZLANY KOKTAJL NIE ZABIERA ŻYCIA - PO PROSTU SIĘ NIE LICZY: "JESZCZE PRZEŁYKA!"',
+  ],
+  [
+    "THE GULP IS SHORTER ON EASY AND KID MODE, LONGER ON HARD",
+    "DIE SLUK IS KORTER OP MAKLIK EN KINDERMODUS, LANGER OP MOEILIK",
+    "ŁYK JEST KRÓTSZY NA ŁATWYM I W TRYBIE DZIECIĘCYM, DŁUŻSZY NA TRUDNYM",
+  ],
+  [
+    "BOSS RUSH STARTS A NEW RECORD BOOK - THE OLD TIMES WERE SET BY STREAMING SHAKES",
+    "BAASJAG BEGIN 'N NUWE REKORDBOEK - DIE OU TYE IS MET 'N STROOM MELKSKOMMELS OPGESTEL",
+    "BOSS RUSH ZACZYNA NOWĄ KSIĘGĘ REKORDÓW - STARE CZASY USTANAWIANO STRUMIENIEM KOKTAJLI",
+  ],
+  // (v2.3.36) LITTLE HANDS
+  ["LITTLE HANDS", "KLEIN HANDJIES", "MAŁE RĄCZKI"],
+  [
+    "KID MODE: NO BARE POINTS NUMBERS OVER THE BAR, AND NO GROWN-UP FACTS WHEN A NEW FACE ARRIVES",
+    "KINDERMODUS: GEEN KAAL PUNTEGETALLE OOR DIE KROEG NIE, EN GEEN GROOTMENSFEITE WANNEER 'N NUWE GESIG AANKOM NIE",
+    "TRYB DZIECIĘCY: BEZ SAMYCH LICZB PUNKTÓW NAD BAREM I BEZ DOROSŁYCH CIEKAWOSTEK, GDY PRZYCHODZI NOWA TWARZ",
+  ],
+  [
+    "KID MODE: SPOOKY GUESTS GO BOING INSTEAD OF RATTLING AND GROANING, AND THE ZOMBIE IS JUST SLEEPY",
+    "KINDERMODUS: SPOKERIGE GASTE SÊ BOING IN PLAAS VAN RAMMEL EN KREUN, EN DIE ZOMBIE IS NET VAAK",
+    "TRYB DZIECIĘCY: STRASZNI GOŚCIE ROBIĄ BOING ZAMIAST GRZECHOTAĆ I JĘCZEĆ, A ZOMBIE JEST PO PROSTU ŚPIĄCY",
+  ],
+  [
+    "KID MODE: AN ASTEROID ONLY BUMPS THE STORK, AND THE MINI-GAMES HAVE SHORT, EASY CARDS",
+    "KINDERMODUS: 'N ASTEROÏED STAMP NET DIE OOIEVAAR, EN DIE MINISPELETJIES HET KORT, MAKLIKE KAARTE",
+    "TRYB DZIECIĘCY: ASTEROIDA TYLKO POTRĄCA BOCIANA, A MINIGRY MAJĄ KRÓTKIE, ŁATWE KARTY",
+  ],
+  [
+    "KID MODE: NO CROSS, HOLY WATER OR FLAVOUR BUTTONS - THEY HAD NOTHING TO DO THERE",
+    "KINDERMODUS: GEEN KRUIS-, WYWATER- OF GEURKNOPPIES NIE - HULLE HET DAAR NIKS GEDOEN NIE",
+    "TRYB DZIECIĘCY: BEZ PRZYCISKÓW KRZYŻA, WODY ŚWIĘCONEJ I SMAKU - NIC TAM NIE ROBIŁY",
+  ],
   // (v2.3.35) NOT AGAIN!
   ["NOT AGAIN!", "NIE WEER NIE!", "TYLKO NIE TO!"],
   [
@@ -9081,6 +9161,13 @@ const DICT_ROWS                             = [
   ],
   // a full boss waves away an extra shake
   ["NO MORE!", "GENOEG!", "JUŻ DOŚĆ!"],
+  // (v2.3.37) a boss still swallowing the last shake
+  ["STILL GULPING!", "NOG BESIG OM TE SLUK!", "JESZCZE PRZEŁYKA!"],
+  [
+    "ONE SHAKE PER GULP - WAIT TILL HE SWALLOWS!",
+    "EEN MELKSKOMMEL PER SLUK - WAG TOT HY GESLUK HET!",
+    "JEDEN KOKTAJL NA ŁYK - POCZEKAJ, AŻ PRZEŁKNIE!",
+  ],
   // (v2.3.9) ONE THING AT A TIME
   ["ONE THING AT A TIME", "EEN DING OP 'N SLAG", "JEDNA RZECZ NA RAZ"],
   [
@@ -17961,6 +18048,11 @@ const DIFFS = {
 // (v1.4.55) EASY is the default difficulty now (a new setting, "diff2", so everyone starts on EASY once)
 let difficulty = DIFFS[store.get("diff2", "easy")] ? store.get("diff2", "easy") : "easy";
 const DF = () => DIFFS[G.demo ? "normal" : G.free ? "kid" : difficulty]; // (FREE PLAY is always gentle)
+// (v2.3.36 review) KID MODE ITSELF - DF().kid is also true in RELAX (FREE PLAY); the things for a young child (sounds,
+//  words, the stork) are for the real kid mode only
+// (v2.3.37) HOW LONG A BOSS SWALLOWS a shake - one sent in that time splashes ("STILL GULPING!", update.ts)
+const bossGulp = () => (DF().kid ? 0.4 : difficulty === "easy" ? 0.6 : difficulty === "hard" ? 1.0 : 0.8);
+const kidReal = () => !G.demo && !G.free && difficulty === "kid";
 // (v2.1.4) FEWER LIVES ON EASY, AS THE OWNER ASKED: by the end of the Milky Way an EASY game had 17 lives - the scores
 //  of the far stops (100,000 a stop) passed a 160,000 mark nearly every stop. Now each EASY score life needs twice
 //  the gap of the one before (25,000, then 125,000, 325,000, 725,000, 1.5 million...) and EASY holds at most 9 lives
@@ -20947,14 +21039,17 @@ function update(dt) {
           2.6
         );
     }
-    if (type.bones && Math.random() < 0.5) sfx("rattle", X0);
-    if (type.spook && Math.random() < 0.5) sfx("boo", X0); // (a soft, low "oooooh")
+    // (v2.3.36) KID MODE: a boing for the spooky ones instead of the rattle, the "oooooh" and the zombie's groan
+    const kidS = kidReal(); // (v2.3.36 review: kid mode itself, not RELAX)
+    if (type.bones && Math.random() < 0.5) sfx(kidS ? "boing" : "rattle", X0);
+    if (type.spook && Math.random() < 0.5) sfx(kidS ? "boing" : "boo", X0); // (a soft, low "oooooh")
     if (type.zombie) {
-      sfx("groan", X0);
+      sfx(kidS ? "boing" : "groan", X0);
       if (!demo && !G.zombieIntro) {
         G.zombieIntro = true;
         G.callouts.push({
-          text: "A ZOMBIE! IT NEVER STOPS - A SHAKE CURES IT",
+          // (v2.3.36: KID MODE - a sleepy one)
+          text: kidS ? "A SLEEPY ZOMBIE! A SHAKE WAKES IT UP" : "A ZOMBIE! IT NEVER STOPS - A SHAKE CURES IT",
           keep: true, // (v2.3.9: a once-only rule - kept in the queue)
           c: "#9fd07a",
           life: 2.4,
@@ -22260,6 +22355,11 @@ function update(dt) {
       (c.fed || 0) >= (c.type.need || GLUTTON_FED) &&
       (c.state === "pushed" || c.state === "drink") &&
       !customers.some((o) => o !== c && o.lane === c.lane && o.state === "walk");
+    // (v2.3.37) ONE GULP AT A TIME: streaming shakes non-stop beat any boss in 2-8 seconds (the boss audit) - his jumps
+    //  and fury never came into it. A shake that reaches a boss while he's still swallowing the last one (BOSS_GULP
+    //  seconds after it, by difficulty) splashes on the bar instead of counting
+    const bossGulping = (c) =>
+      c.type.boss && !bigFull(c) && c.fedAt !== undefined && G.time - c.fedAt < bossGulp() && !s.holy;
     // (v1.5.39) THE DOORWAY CATCHES TOO: a customer who'd only just come in stands in the doorway, a few steps short of
     // the bar's end - and a shake sent to them fell off the end right in front of their nose ("NOBODY CAUGHT IT!", with
     // someone standing right there). Anyone waiting in the doorway (still walking in, held up by a show, a freeze or
@@ -22351,6 +22451,13 @@ function update(dt) {
       s.dead = true;
       sparkle(X0, LY(s.lane, X0) - 14, [0.5, 0.85, 1, 1], 8, s.lane);
       continue; // nobody to banish: it just fizzles out
+    } else if (catcher && bossGulping(catcher)) {
+      // (v2.3.37: still swallowing the last one - the shake splashes on the bar; no fed, no points, no life lost)
+      s.dead = true;
+      G.caught = G.caught || new Set();
+      G.caught.add(s.batch);
+      splash(s.lane, catcher.x + 20, LY(s.lane, catcher.x) - 18, s.flavor);
+      if (!demo) worldText("STILL GULPING!", catcher, "#ffd24d");
     } else if (catcher && bigFull(catcher)) {
       // (v2.3.10: full - he waves the extra shake away; it just splashes on the bar - see bigFull)
       s.dead = true;
@@ -26744,7 +26851,9 @@ function addScore(n, x , y ) {
   }
   if (n === 0) return 0; // (nothing to show for a refused customer leaving)
   if (x !== undefined) [x, y] = projAuto(x, y);
-  if (x !== undefined)
+  // (v2.3.36) KID MODE: no bare "+60"s over the bar - 50-110 a minute, numbers a young child can't use, among the words
+  //  (the points still count, and the bonus words that use the return value still show)
+  if (x !== undefined && !(n > 0 && kidReal()))
     G.callouts.push({
       text: (n < 0 ? "" : "+") + n,
       x,
@@ -57680,6 +57789,12 @@ function kidUpdate(dt, demo) {
       });
       sfx(DF().kid ? "boing" : "dragon", X0); // (v1.8.65: no dragon's roar for the little ones)
       callout("BOSS!  " + NICE[bk] + " WANTS " + (T0.need - (G.bossFed || 0)) + " SHAKES!", "#ff5fd8", 3);
+      // (v2.3.37) HOW TO FEED HIM, now that he swallows one at a time - the first three boss fights on a profile
+      // (v2.3.37 review: not again when he's back after a lost life - three fights, not three entrances)
+      if (!G.demo && G.boss !== "again" && store.get("gulpHow", 0) < 3) {
+        store.set("gulpHow", store.get("gulpHow", 0) + 1);
+        calloutKeep("ONE SHAKE PER GULP - WAIT TILL HE SWALLOWS!", "#ffd24d", 2.6);
+      }
       G.flash = 0.3;
       G.flashC = [1, 0.4, 0.9, 1];
     }
@@ -58754,7 +58869,9 @@ function kidPanelsInit() {
 function bossFat(c, t, a, need) {
   // (used by the bosses and the glutton) -> applies the scale
   const k = Math.min(1, (c.fed || 0) / need),
-    gp = c.fedAt !== undefined && G.time - c.fedAt < 0.6 ? Math.sin(((G.time - c.fedAt) / 0.6) * Math.PI) : 0,
+    // (v2.3.37: a boss gulps as long as he refuses the next shake - bossGulp - so he looks busy while he is)
+    gd = c.type && c.type.boss ? bossGulp() : 0.6,
+    gp = c.fedAt !== undefined && G.time - c.fedAt < gd ? Math.sin(((G.time - c.fedAt) / gd) * Math.PI) : 0,
     br = Math.sin(t * 2.2 + (c.ph || 0)) * 0.03;
   disc(0, 0, 34 * (1 + k * 0.9), withA(col("#000000"), 0.22 * a), 6); // a shadow that spreads as he fills out
   scaleXY(1.25 * (1 + k * 0.75 + gp * 0.16 + br), 1.25 * (1 + k * 0.08 - gp * 0.06 - br * 0.5));
@@ -58785,7 +58902,8 @@ function bossMood(c, t)           {
     walking,
     hungry: near > 0.3 || drink,
     step: walking ? Math.sin((c.walk || 0) * 0.08) : 0,
-    gulp: since < 0.6 ? Math.sin((since / 0.6) * Math.PI) : 0,
+    // (v2.3.37: as long as bossGulp, see bossFat)
+    gulp: since < bossGulp() ? Math.sin((since / bossGulp()) * Math.PI) : 0,
     burp: since > 0.7 && since < 1.5 && (c.fed || 0) >= 2 ? Math.sin(((since - 0.7) / 0.8) * Math.PI) : 0,
     full: k >= 0.8,
     blink: (t + seed * 7) % 3.3 < 0.12,
@@ -72555,6 +72673,11 @@ const MINI_HELP = {
     "Up and down to fly. Collect the stars! Your feather shield takes one bump - the second asteroid ends the delivery.", // (v2.2.4)
   mixer: "Catch only what the recipe needs. Wrong thing? Start that shake again!",
 };
+// (v2.3.36) KID MODE's mini-game cards: a few short words - nothing ends the round there
+const KID_MINI_HELP = {
+  cherry: "Catch the cherries!",
+  stork: "Fly up and down. Get the stars!",
+};
 const ING = {
   cherry: "#e0203a",
   strawberry: "#ff4a6a",
@@ -72950,9 +73073,15 @@ function funMiniUpdate(dt) {
           M.fx.push({ kind: "star", x: it.x, y: it.y, t: 0 });
           miniPop(M, it.x, it.y, "+1");
         } // a burst of little stars
-        // (an asteroid ends the delivery on every difficulty, kid mode too - v2026.10.04ar)
+        // (an asteroid ends the delivery on every difficulty, kid mode too - v2026.10.04ar) (v2.3.36: not in KID MODE now)
         else if (storkBump(M, M, it, storkX())) {
           // (v2.2.4: the feather shield took it)
+        } else if (kidReal()) {
+          // (v2.3.36) KID MODE: a rock only bumps - it ended the delivery with a boom and the hardest shake in kid mode
+          it.dead = true;
+          sfx("bonk");
+          G.shake = 3;
+          M.hurt = 1.5;
         } else {
           M.crashed = true;
           it.dead = true;
@@ -75563,7 +75692,8 @@ function funHud(g, s, t, fD, sx, sy) {
                 : coopOn()
                   ? DUEL_COOP_HELP // (v2.2.7)
                   : DUEL_HELP
-            : MINI_HELP[M.kind]
+            : // (v2.3.36: KID MODE's own short cards - the plain ones said "the second ends the round", which it doesn't there)
+              (kidReal() && KID_MINI_HELP[M.kind]) || MINI_HELP[M.kind]
         ),
         hw * 2
       ).forEach((ln, i, a) => {
@@ -83839,7 +83969,8 @@ function newFaceFor(type, demo) {
     if (!demo && met0[now[1]]) G.callouts.push({ text: now[2], c: "#ffd24d", life: 2, max: 2, sub: true });
     else if (!demo) {
       callout("NEW FACE: " + now[2], "#ffd24d", 2.8);
-      G.callouts.push({ text: now[3], c: "#ffe6a0", life: 3.6, max: 3.6, sub: true });
+      // (v2.3.36: not in KID MODE - a grown-up's fact, "THE BOWLER HAT WAS FIRST MADE IN LONDON IN 1849", for a young reader)
+      if (!kidReal()) G.callouts.push({ text: now[3], c: "#ffe6a0", life: 3.6, max: 3.6, sub: true });
       sfx("chime", X0, 2);
       met0[now[1]] = 1;
       store.set("facesMet", met0);
@@ -89798,9 +89929,10 @@ function rushNext() {
   if (R0.i >= RUSH_LEVELS.length) {
     // (v2.3.8: a new record book, "rushQuick" - the stops are ten customers now, and the old 40-minute times compare
     //  with nothing)
-    const best = store.get("rushQuick", 0),
+    // (v2.3.37: and "rushGulp" since a boss swallows one shake at a time - the gulp makes the old times too quick)
+    const best = store.get("rushGulp", 0),
       nb = (!best || +R0.t.toFixed(1) < best) && !twoP() && !DF().kid; // (v1.8.72: in tenths, as shown and saved) // (v1.8.47: as the time attack's)
-    if (nb) store.set("rushQuick", +R0.t.toFixed(1));
+    if (nb) store.set("rushGulp", +R0.t.toFixed(1));
     R0.done = true;
     callout(
       "ALL FOURTEEN BOSSES BEATEN IN " + fmtTime(R0.t) + (nb ? "!  A NEW BEST TIME!" : "!"),
@@ -89969,7 +90101,7 @@ function modesGameOver() {
 }
 function modesMenuText() {
   const ta = store.get("taQuick", 0),
-    ru = store.get("rushQuick", 0), // (v2.3.8: the new record book - see rushNext)
+    ru = store.get("rushGulp", 0), // (v2.3.8: the new record book - see rushNext)
     a = document.getElementById("vTa"),
     b = document.getElementById("vRush");
   if (a) a.textContent = ta ? "BEST " + fmtTime(ta) : "";
@@ -92414,7 +92546,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.35",
+const GAME_VERSION = "v2.3.38",
   GAME_DATE = "03.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -94971,6 +95103,9 @@ let musLP = null,
   myBus = null,
   noiseBuf = null,
   muted = store.get("muted", false);
+// (v2.3.38) THE MUSIC STEPS BACK FOR BIG MOMENTS: a gain after the music volume that dips for a moment under the
+//  klaxon, the stop-clear fanfare and GAME OVER (they were 10-13 dB under the band - see musDuck)
+let musDuckG = null;
 // SOUND UNLOCK: browsers only allow sound after you touch, click or press a key - and on iPhones the side silent switch
 // mutes web sound unless it's told this is "playback" (like a music app). So on the very first gesture of any kind we start the
 // sound, play a tiny silent blip (iOS needs a sound started inside the gesture), and keep a silent audio track playing.
@@ -95114,7 +95249,9 @@ function audio() {
   fxVol.connect(master);
   musVol = AC.createGain();
   musVol.gain.value = VOL.music;
-  musVol.connect(master);
+  musDuckG = AC.createGain(); // (v2.3.38: the dip - see musDuck)
+  musVol.connect(musDuckG);
+  musDuckG.connect(master);
   fxBus = AC.createGain();
   fxBus.gain.value = 0.5;
   // (v1.4.65) NO SHRILL TICKS: every sound effect passes a gentle low-pass at 4.2 kHz - the tiny high pings (coins,
@@ -95216,7 +95353,8 @@ function audio() {
     if (revSend) {
       const ms = AC.createGain();
       ms.gain.value = 0.18;
-      musVol.connect(ms);
+      // (v2.3.38 review: from after the dip, so the music's echo dips with it)
+      (musDuckG || musVol).connect(ms);
       ms.connect(revSend);
     }
   } catch (e) {}
@@ -95282,13 +95420,20 @@ function makeReverb(sec, decay) {
   }
   return b;
 }
-function fxOut(x) {
+function fxOut(x, k = 1) {
   // a panner for one sound, feeding the effects bus and the echo
   const out = AC.createStereoPanner ? AC.createStereoPanner() : AC.createGain();
   if (out.pan) out.pan.value = x === undefined ? 0 : clamp(((x - PW / 2) / (PW / 2)) * 0.75, -0.8, 0.8);
   const bg = SFX_BG && bgBus;
-  let echoG = null;
-  out.connect(bg ? bgBus : fxBus);
+  let echoG = null,
+    kG = null;
+  // (v2.3.38: `k` - this one sound louder or softer (the klaxon up, the crashes down in calm mode - see SFX_K))
+  if (k !== 1) {
+    kG = AC.createGain();
+    kG.gain.value = k;
+    out.connect(kG);
+    kG.connect(bg ? bgBus : fxBus);
+  } else out.connect(bg ? bgBus : fxBus);
   if (revSend) {
     if (bg) {
       const g = AC.createGain(); // (the echo of a background sound turns down with it, too)
@@ -95302,6 +95447,7 @@ function fxOut(x) {
     try {
       out.disconnect();
       if (echoG) echoG.disconnect(); // (v1.8.44: the background echo's own gain too - one was left connected each time)
+      if (kG) kG.disconnect(); // (v2.3.38: and its loudness gain)
     } catch (e) {}
   }, 7000); // (long enough that no sound's tail is ever cut off mid-note)
   return out;
@@ -95344,12 +95490,65 @@ const demoHush = () => (typeof ATTRACT !== "undefined" && ATTRACT.on) || !!G.dem
 // their klaxons into a harsh blast (a catch and a voice are left alone: two players' catches should both sound)
 const SFX_LAST                         = {},
   SFX_ONCE = new Set(["tip", "danger", "dangertick", "clink", "grab", "boing", "tick", "spill"]);
+// (v2.3.38) LESS OF A WALL OF NOISE: in a busy co-op stop 16-19 sounds started within a tenth of a second (300-390
+//  sound voices a second; the sound audit). The chime (a PERFECT on nearly every pour), the bar-hop whoosh, the pour,
+//  the serve and the full glass now also play once per 40 ms; footsteps once per 120 ms (they're barely heard, and
+//  were the most frequent sound of all); and past 10 sounds in a tenth of a second only the ones that matter play
+// (v2.3.38 review: not the FULL ding - it's each player's own "let go now" cue; nor a throw or a customer's voice)
+const SFX_ONCE2 = new Set(["chime", "whoosh", "served", "pour"]),
+  SFX_MUST = new Set([
+    "full",
+    "slide",
+    "voice",
+    "danger",
+    "dangertick",
+    "catch",
+    "smash",
+    "click",
+    "nav",
+    "over",
+    "clear",
+    "ready",
+    "slam",
+  ]),
+  SFX_RECENT           = [];
+// (v2.3.38) EACH SOUND'S OWN LOUDNESS: the klaxon was no louder than a catch, under the music - now well above it; and
+//  in CALM MODE the crashes and bangs (8-12 dB above the rest) are halved
+const SFX_LOUD = new Set(["smash", "slam", "fired", "throw", "boom", "thunder", "bump"]);
+function SFX_K(name) {
+  if (name === "danger") return 2.2;
+  return COMFORT.calm && SFX_LOUD.has(name) ? 0.5 : 1;
+}
+// (v2.3.38: how deep and how long the music dips under each big moment)
+const SFX_DUCK                                   = {
+  danger: [0.55, 0.45],
+  clear: [0.5, 1.6],
+  over: [0.45, 2],
+  fanfare: [0.55, 1.4],
+};
+function musDuck(depth, sec) {
+  if (!AC || !musDuckG) return;
+  const g = musDuckG.gain,
+    t = AC.currentTime;
+  try {
+    if (g.cancelAndHoldAtTime) g.cancelAndHoldAtTime(t);
+    else g.cancelScheduledValues(t);
+    g.setTargetAtTime(depth, t, 0.04);
+    g.setTargetAtTime(1, t + sec, 0.35);
+  } catch (e) {}
+}
 function sfx(name, x , kind ) {
   // (v1.8.44: with SOUND off or the effects volume at 0, nothing is built at all - it was all made and then silenced)
   if (muted || (SFX_BG ? VOL.bg * VOL.fx : VOL.fx) === 0) return;
-  if (SFX_ONCE.has(name) && AC) {
-    if (AC.currentTime - (SFX_LAST[name] ?? -9) < 0.04) return;
+  if ((SFX_ONCE.has(name) || SFX_ONCE2.has(name) || name === "step") && AC) {
+    if (AC.currentTime - (SFX_LAST[name] ?? -9) < (name === "step" ? 0.12 : 0.04)) return;
     SFX_LAST[name] = AC.currentTime;
+  }
+  if (AC && !SFX_MUST.has(name)) {
+    // (v2.3.38: the busy-moment cap - see SFX_ONCE2)
+    const now0 = AC.currentTime;
+    while (SFX_RECENT.length && now0 - SFX_RECENT[0] > 0.1) SFX_RECENT.shift();
+    if (SFX_RECENT.length >= 10) return;
   }
   if (
     !AC ||
@@ -95358,8 +95557,10 @@ function sfx(name, x , kind ) {
     (name !== "click" && name !== "nav" && demoHush())
   )
     return;
+  if (AC) SFX_RECENT.push(AC.currentTime); // (v2.3.38: counted for the busy-moment cap)
+  if (SFX_DUCK[name] && !SFX_BG) musDuck(SFX_DUCK[name][0], SFX_DUCK[name][1]); // (v2.3.38)
   const now = AC.currentTime + SOON,
-    out = fxOut(x),
+    out = fxOut(x, SFX_K(name)),
     R2 = Math.random;
   switch (name) {
     case "pour": // the stream, and the shake glugging up the glass
@@ -99356,9 +99557,10 @@ function showPanels() {
   $("touch").hidden = !touchWanted(); // (v1.6.8: see touchWanted)
   document.body.classList.toggle("touch2p", twoP() && !G.demo); // (v1.6.8: a pad for each player - head.html)
   padIdle(); // (v2.2.11: the dimmed pad buttons - also every frame, main.ts frameWork)
-  $("tHoly").hidden = G.level < 2;
-  $("tFlav").hidden = !COMFORT.flav;
-  $("tCross").hidden = G.level < 2;
+  // (v2.3.36: and none in KID MODE - no devils come to send away, and the flavour is picked for you there)
+  $("tHoly").hidden = G.level < 2 || DF().kid;
+  $("tFlav").hidden = !COMFORT.flav || DF().kid;
+  $("tCross").hidden = G.level < 2 || DF().kid;
   pourText();
   layoutText();
   $("tLeftL").textContent = $("tRightL").textContent = VERT ? "BAR" : "RUN";
@@ -100743,6 +100945,36 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.38",
+    title: "A BETTER MIX",
+    items: [
+      "THE DANGER KLAXON IS LOUDER, AND THE MUSIC DIPS FOR A MOMENT SO YOU HEAR IT",
+      "THE MUSIC ALSO STEPS BACK FOR THE STOP-CLEAR FANFARE AND GAME OVER",
+      "FEWER SOUNDS PILE UP IN A BUSY MOMENT - NO MORE WALL OF CHIMES AND WHOOSHES",
+      "CALM MODE SOFTENS THE CRASHES, BANGS AND FIREWORKS",
+    ],
+  },
+  {
+    ver: "v2.3.37",
+    title: "ONE GULP AT A TIME",
+    items: [
+      "A BOSS SWALLOWS ONE SHAKE AT A TIME - A SHAKE THAT ARRIVES MID-GULP SPLASHES ON THE BAR",
+      'A SPLASHED SHAKE COSTS NO LIFE - IT JUST DOESN\'T COUNT: "STILL GULPING!"',
+      "THE GULP IS SHORTER ON EASY AND KID MODE, LONGER ON HARD",
+      "BOSS RUSH STARTS A NEW RECORD BOOK - THE OLD TIMES WERE SET BY STREAMING SHAKES",
+    ],
+  },
+  {
+    ver: "v2.3.36",
+    title: "LITTLE HANDS",
+    items: [
+      "KID MODE: NO BARE POINTS NUMBERS OVER THE BAR, AND NO GROWN-UP FACTS WHEN A NEW FACE ARRIVES",
+      "KID MODE: SPOOKY GUESTS GO BOING INSTEAD OF RATTLING AND GROANING, AND THE ZOMBIE IS JUST SLEEPY",
+      "KID MODE: AN ASTEROID ONLY BUMPS THE STORK, AND THE MINI-GAMES HAVE SHORT, EASY CARDS",
+      "KID MODE: NO CROSS, HOLY WATER OR FLAVOUR BUTTONS - THEY HAD NOTHING TO DO THERE",
+    ],
+  },
   {
     ver: "v2.3.35",
     title: "NOT AGAIN!",
@@ -107084,7 +107316,11 @@ function recElTick(i) {
   const lvl = musicBus ? musicBus.gain.value / 0.3 : 1;
   // (v1.8.66: the music volume as it really is now - the quiet demo fades it to nothing; the slider alone played a record
   //  at full volume through the silent screensaver, in the downloaded copy opened from disk)
-  el.volume = muted ? 0 : clamp(lvl * (musVol ? musVol.gain.value : VOL.music) * 0.5 * (r.trim || 1), 0, 1); // (v1.5.10: the per-record trim turns the lively ones down)
+  // (v2.3.38 review: and it dips with the music under the klaxon and the fanfares - musDuck)
+  const duck = musDuckG ? musDuckG.gain.value : 1;
+  el.volume = muted
+    ? 0
+    : clamp(lvl * (musVol ? musVol.gain.value : VOL.music) * duck * 0.5 * (r.trim || 1), 0, 1); // (v1.5.10: the per-record trim turns the lively ones down)
 }
 // the music changed tune (music.ts schedule): the old record, now faded right down, stops; a new one starts
 function recSwitch(want) {

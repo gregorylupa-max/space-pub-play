@@ -386,6 +386,18 @@ body.retro .table { font-size: 10px; gap: 5px; }
 #touch .col button { width: 72px; height: 64px; border-radius: 18px; font-size: 22px; }
 #touch button.act { width: 112px; height: 112px; font-size: 18px; border-color: rgba(255, 95, 168, .8); background: rgba(60, 14, 40, .5); }
 #touch button.on { background: rgba(95, 245, 200, .4); transform: scale(.95); }
+/* (v2.3.50) TEXT SIZE REACHES THE PLAY CONTROLS: the corner buttons and the touch pads' words (FLAVOUR, POUR) stayed at
+   10-12 px at every size - only the panels grew */
+body.txt1 #touch button small { font-size: 11px; opacity: .9; } body.txt2 #touch button small { font-size: 12px; opacity: 1; }
+body.txt1 #topbtns button { font-size: 13px; } body.txt2 #topbtns button { font-size: 14px; }
+@media (max-width: 480px) { body.txt1 #topbtns button, body.txt2 #topbtns button { font-size: 12px; } }
+/* (a narrow phone held upright: they stay small - bigger, "Full screen" ran over the score) */
+@media (max-width: 400px) { body.txt1 #topbtns button, body.txt2 #topbtns button { font-size: 11px; } }
+/* (v2.3.50 review: every sideways phone - at 844 wide with Skip showing, the row reached past the middle, over the
+   centred titles) */
+@media (max-height: 460px) and (max-width: 960px) { body.txt1 #topbtns button, body.txt2 #topbtns button { font-size: 12px; } }
+@media (max-width: 480px) { body.txt1 #topbtns.withSkip button, body.txt2 #topbtns.withSkip button { font-size: 11px; } }
+@media (min-width: 1700px) and (min-height: 950px) { body.txt1 #topbtns button { font-size: 17px; } body.txt2 #topbtns button { font-size: 18px; } }
 #touch button.act.on { background: rgba(255, 95, 168, .45); }
 #touch button.holy { width: 112px; height: 46px; border-radius: 14px; font-size: 13px; flex-direction: row; gap: 5px; border-color: rgba(127, 216, 255, .8); background: rgba(20, 60, 110, .55); }
 #touch button.holy small { font-size: 9px; } #touch .row2 button.holy small { font-size: 8px; } /* (v1.8.97: Polish ŚWIĘCONA stuck out of the narrow button) */
@@ -432,6 +444,8 @@ body.touch2p.tpMini #touch .tp button.holy, body.touch2p.tpCups #touch .tp butto
   #touch .row2 { gap: 4px; }
   #touch .row2 button.holy { width: max(40px, calc(var(--c) * .615)); height: max(44px, calc(var(--c) * .52)); font-size: calc(var(--c) * .15); } /* (v1.8.97: at least 44px tall - 39x42 on a 390-wide phone; 40 wide, so a 320-wide phone keeps its side margin) */
   #touch button small { font-size: 9px; letter-spacing: .04em; }
+  /* (v2.3.50 review: with BIG / HUGE text a little bigger, but not 11-12 px - "TOONBANK" ran out of its round button) */
+  body.txt1 #touch button small, body.txt2 #touch button small { font-size: 10px; letter-spacing: .03em; }
 }
 #crash { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(4, 2, 12, .82); }
 #crash[hidden] { display: none; }
@@ -8623,6 +8637,67 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
+  // (v2.3.52) FAIR PLAY
+  ["FAIR PLAY", "REGVERDIGE SPEL", "CZYSTA GRA"],
+  [
+    "VERSUS: POINTS FOR CUSTOMERS BLOWN OUT BY A DRAGON'S FIRE, RAZEM OR A CALM GO TO WHOEVER DID IT",
+    "TEENSTANDER: PUNTE VIR KLANTE WAT DEUR 'N DRAAK SE VUUR, RAZEM OF 'N KALMTE UITGEBLAAS WORD, GAAN NA WIE DIT GEDOEN HET",
+    "POJEDYNEK: PUNKTY ZA KLIENTÓW WYDMUCHANYCH OGNIEM SMOKA, RAZEM LUB SPOKOJEM IDĄ DO TEGO, KTO TO ZROBIŁ",
+  ],
+  [
+    "VERSUS: EACH PLAYER HAS THEIR OWN CATCH CHAIN, SAVES IN A ROW AND SPACE CREWS",
+    "TEENSTANDER: ELKE SPELER HET SY EIE VANGKETTING, REDDINGS IN 'N RY EN RUIMTEBEMANNINGS",
+    "POJEDYNEK: KAŻDY GRACZ MA WŁASNY ŁAŃCUCH ZŁAPAŃ, URATOWANIA Z RZĘDU I ZAŁOGI KOSMICZNE",
+  ],
+  [
+    'NO "BACK IN 8" AFTER BOTH PLAYERS ARE OUT, AND IT KEEPS CLEAR OF THE CORNER BUTTONS',
+    'GEEN "TERUG OOR 8" NADAT ALBEI SPELERS UIT IS NIE, EN DIT BLY WEG VAN DIE HOEKKNOPPIES',
+    'BEZ "WRACA ZA 8" PO ODPADNIĘCIU OBU GRACZY, A NAPIS NIE WCHODZI POD PRZYCISKI W ROGU',
+  ],
+  [
+    "THE SECRET CODE'S EXTRA LIFE NOW WORKS WITH TWO PLAYERS TOO",
+    "DIE GEHEIME KODE SE EKSTRA LEWE WERK NOU OOK MET TWEE SPELERS",
+    "DODATKOWE ŻYCIE Z SEKRETNEGO KODU DZIAŁA TERAZ TEŻ DLA DWÓCH GRACZY",
+  ],
+  // (v2.3.51) AGAINST THE CLOCK
+  ["AGAINST THE CLOCK", "TEEN DIE KLOK", "Z ZEGAREM W WYŚCIGU"],
+  [
+    "BOSS RUSH: THE FINISH LINE STAYS UP FOR 3 SECONDS, AND THE RESULTS SAY A NEW BEST TIME - OR YOUR BEST",
+    "BAAS-STORMLOOP: DIE EINDREËL BLY 3 SEKONDES, EN DIE UITSLAE SÊ 'N NUWE BESTE TYD - OF JOU BESTE",
+    "SZTURM NA BOSSÓW: NAPIS NA METZE ZOSTAJE 3 SEKUNDY, A WYNIKI MÓWIĄ O NOWYM REKORDZIE - LUB TWOIM NAJLEPSZYM",
+  ],
+  [
+    'TIME ATTACK: THE RESULTS SAY A NEW BEST TIME; NO MORE "1:60.0"',
+    'TYDJAG: DIE UITSLAE SÊ \'N NUWE BESTE TYD; NIE MEER "1:60.0" NIE',
+    'NA CZAS: WYNIKI MÓWIĄ O NOWYM REKORDZIE; KONIEC Z "1:60.0"',
+  ],
+  [
+    "SHARE AFTER TIME ATTACK OR BOSS RUSH SHOWS YOUR TIME",
+    "DEEL NA TYDJAG OF BAAS-STORMLOOP WYS JOU TYD",
+    "UDOSTĘPNIJ PO GRZE NA CZAS LUB SZTURMIE NA BOSSÓW POKAZUJE TWÓJ CZAS",
+  ],
+  [
+    "RELAX MODE'S RULE SHOWS ON THE ARRIVAL CARD",
+    "ONTSPAN-MODUS SE REËL WYS OP DIE AANKOMSKAART",
+    "ZASADA TRYBU RELAKSU POKAZUJE SIĘ NA KARCIE PRZYLOTU",
+  ],
+  // (v2.3.50) FOR EVERYONE
+  ["FOR EVERYONE", "VIR ALMAL", "DLA KAŻDEGO"],
+  [
+    "TEXT SIZE NOW REACHES THE CORNER BUTTONS, THE TOUCH PADS' WORDS, THE WARP, THE ARRIVAL'S START LINE AND MORE",
+    "TEKSGROOTTE BEREIK NOU DIE HOEKKNOPPIES, DIE RAAKBLOKKIES SE WOORDE, DIE SPRONG, DIE AANKOMS SE BEGINREËL EN MEER",
+    "ROZMIAR TEKSTU OBEJMUJE TERAZ PRZYCISKI W ROGU, NAPISY NA PADACH DOTYKOWYCH, SKOK, NAPIS STARTU PRZY PRZYLOCIE I WIĘCEJ",
+  ],
+  [
+    "THE READING VOICE READS EACH TWIST'S RULE, NOT ONLY ITS NAME",
+    "DIE LEESSTEM LEES ELKE DRAAI SE REËL, NIE NET SY NAAM NIE",
+    "GŁOS LEKTORA CZYTA ZASADĘ KAŻDEGO ZWROTU AKCJI, NIE TYLKO NAZWĘ",
+  ],
+  [
+    "CALM MODE: THE SHAKE FEVER LABEL CHANGES COLOUR SLOWLY",
+    "KALM MODUS: DIE SKOMMELKOORS-ETIKET VERANDER STADIG VAN KLEUR",
+    "TRYB SPOKOJNY: NAPIS GORĄCZKI KOKTAJLI ZMIENIA KOLOR POWOLI",
+  ],
   // (v2.3.49) BETWEEN THE STOPS
   ["BETWEEN THE STOPS", "TUSSEN DIE HALTES", "MIĘDZY PRZYSTANKAMI"],
   [
@@ -15216,6 +15291,23 @@ const DICT_PAT                             = [
   ],
   [/^BOSS (\d+) \/ (\d+)$/, "BAAS $1 / $2", "BOSS $1 / $2"],
   [/^TIME ATTACK: 50 SERVED IN ([\d:.]+)$/, "TYDJAG: 50 BEDIEN IN $1", "NA CZAS: 50 OBSŁUŻONYCH W $1"],
+  // (v2.3.51) a new best on the results, the boss rush's best, and the finish with no best yet
+  [
+    /^TIME ATTACK: 50 SERVED IN ([\d:.]+)  ·  A NEW BEST TIME!$/,
+    "TYDJAG: 50 BEDIEN IN $1  ·  'N NUWE BESTE TYD!",
+    "NA CZAS: 50 OBSŁUŻONYCH W $1  ·  NOWY REKORD CZASU!",
+  ],
+  [
+    /^BOSS RUSH: ALL FOURTEEN BOSSES IN ([\d:.]+)  ·  A NEW BEST TIME!$/,
+    "BAAS-STORMLOOP: AL VEERTIEN BASE IN $1  ·  'N NUWE BESTE TYD!",
+    "SZTURM NA BOSSÓW: WSZYSTKICH CZTERNASTU W $1  ·  NOWY REKORD CZASU!",
+  ],
+  [
+    /^BOSS RUSH: ALL FOURTEEN BOSSES IN ([\d:.]+)  \(BEST ([\d:.]+)\)$/,
+    "BAAS-STORMLOOP: AL VEERTIEN BASE IN $1  (BESTE $2)",
+    "SZTURM NA BOSSÓW: WSZYSTKICH CZTERNASTU W $1  (REKORD $2)",
+  ],
+  [/^FIFTY SERVED IN ([\d:.]+)!$/, "VYFTIG BEDIEN IN $1!", "PIĘĆDZIESIĘCIU OBSŁUŻONYCH W $1!"],
   [
     /^TIME ATTACK: 50 SERVED IN ([\d:.]+)  \(BEST ([\d:.]+)\)$/,
     "TYDJAG: 50 BEDIEN IN $1  (BESTE $2)",
@@ -18897,8 +18989,10 @@ function resetGame(demo) {
     p.throwT = 0;
     p.splat = [];
   }
-  if (G.players === 2 && !G.versus) G.lives = DF().lives + 2; // co-op: a shared pool of lives
+  if (G.players === 2 && !G.versus) G.lives = DF().lives + 2 + (eggLife ? 1 : 0); // co-op: a shared pool of lives
   if (G.versus) for (const p of PL) p.lives = DF().lives;
+  // (v2.3.52: the secret code's life - it was used up for nothing with two players; in versus one each, to keep it fair)
+  if (G.versus && eggLife) for (const p of PL) p.lives++;
   startLevel();
 }
 function startLevel() {
@@ -18908,6 +19002,7 @@ function startLevel() {
   G.fire = null;
   G.protest = null;
   G.catchChain = 0; // (v1.4.29: a new bar, a new catch chain)
+  for (const p of PL) p.catchChain = p.rdChain = 0; // (v2.3.52: the versus players' own chains)
   G.protestT = rnd(18, 32);
   G.bananas = [];
   G.peels = [];
@@ -18927,6 +19022,7 @@ function startLevel() {
   G.raceT = rnd(50, 70);
   G.packT = rnd(40, 60);
   G.crew = {};
+  for (const p of PL) p.crew = {}; // (v2.3.52)
   G.rush = 0;
   G.rushWarn = 0;
   G.breather = 0;
@@ -22626,12 +22722,16 @@ function update(dt) {
         // (v1.9.7: the door's points go to whoever served them - in versus they always went to player 1)
         // (v2.3.7: and one saved with holy water, a monk's calm and the rest - whoever saved them, c.rd.by; they went to
         //  player 1 whoever had done it)
+        // (v2.3.52) WHOSE DOOR POINTS: blown out by a dragon's fire, RAZEM or a calm - whoever did it, first (v2.3.52
+        //  review: a customer served once before kept servedBy, and the points went to that server)
         SCORER =
-          c.servedBy !== undefined && !c.refused && PL[c.servedBy]
-            ? PL[c.servedBy]
-            : !c.refused && c.rd && c.rd.by && PL.includes(c.rd.by)
-              ? c.rd.by
-              : null;
+          !c.refused && c.pushBy !== undefined && PL[c.pushBy]
+            ? PL[c.pushBy]
+            : c.servedBy !== undefined && !c.refused && PL[c.servedBy]
+              ? PL[c.servedBy]
+              : !c.refused && c.rd && c.rd.by && PL.includes(c.rd.by)
+                ? c.rd.by
+                : null;
         addScore(
           c.refused
             ? 0
@@ -23296,13 +23396,15 @@ function update(dt) {
       }
       if ((catcher.type.cosmo || catcher.type.taiko || catcher.type.kind === "astro") && !demo) {
         // THE SPACE RACE: serve the crews of different nations close together
-        const crew = (G.crew = G.crew || {}),
+        // (v2.3.52: in versus each player's own crews - one player's cosmonaut made the other's astronaut a HANDSHAKE)
+        const CW = G.versus ? PL[s.owner || 0] : G,
+          crew = (CW.crew = CW.crew || {}),
           me = catcher.type.cosmo ? "ru" : catcher.type.taiko ? "cn" : "us";
         crew[me] = G.time;
         const live = Object.keys(crew).filter((k) => G.time - crew[k] < 15);
         SCORER = PL[s.owner || 0];
         if (live.length === 3) {
-          G.crew = {};
+          CW.crew = {};
           const got = addScore(1500) || 1500; // (v1.8.78: what was really added)
           callout("INTERNATIONAL SPACE STATION!  ALL THREE CREWS  +" + got, "#7ab0ff", 2.4);
           sfx("harmony");
@@ -23384,6 +23486,7 @@ function update(dt) {
               o.protest.calm = true;
               o.state = "pushed";
               o.left = 9999;
+              o.pushBy = s.owner ? 1 : 0; // (v2.3.52: the door's points are the calmer's)
             }
             o.banT = 99;
           }
@@ -23413,6 +23516,7 @@ function update(dt) {
             o.state = "pushed";
             o.left = 9999;
             o.happy = 3;
+            o.pushBy = s.owner ? 1 : 0; // (v2.3.52: the door's points are the marcher's)
             n++;
           }
         SCORER = PL[s.owner || 0];
@@ -23431,6 +23535,7 @@ function update(dt) {
             o.state = "pushed";
             o.left = 9999;
             o.happy = 3;
+            o.pushBy = s.owner ? 1 : 0; // (v2.3.52: the door's points are the peacemaker's)
             n++;
             SCORER = PL[s.owner || 0];
             addScore(100, o.x + 20, LY(o.lane, o.x) - 100);
@@ -23667,7 +23772,8 @@ function update(dt) {
       m.dead = true;
       by.grabT = 0;
       feverAdd(0.5, demo); // (v2.3.13: and the fever and the catch chain, as your own catch - the magnet stalled both)
-      const chain = (G.catchChain = (G.catchChain || 0) + 1);
+      const CC = G.versus ? by : G, // (v2.3.52: in versus each player's own catch chain)
+        chain = (CC.catchChain = (CC.catchChain || 0) + 1);
       SCORER = by;
       addScore(100 + Math.min(250, (chain - 1) * 25), m.x, LY(m.lane, m.x) - 50);
       SCORER = null;
@@ -23688,7 +23794,8 @@ function update(dt) {
       // (v1.4.29) RUNNING CATCH: run up the bar to meet an empty glass well before it reaches the taps - double points;
       // and a CATCH CHAIN: every empty caught in a row (without one smashing) adds a little more, up to +250
       const run = by.x < TAPX - 180,
-        chain = (G.catchChain = (G.catchChain || 0) + 1),
+        CC = G.versus ? by : G, // (v2.3.52: in versus each player's own catch chain - the other's catches counted)
+        chain = (CC.catchChain = (CC.catchChain || 0) + 1),
         bonusC = Math.min(250, (chain - 1) * 25);
       addScore((run ? 200 : 100) + bonusC, m.x, LY(m.lane, m.x) - 50);
       // (v1.5.40: the JUST IN TIME bonus is counted on its own, so its word shows the points it really gave - "+150"
@@ -23749,6 +23856,7 @@ function update(dt) {
     if (m.x > TAPX + 26) {
       m.dead = true;
       G.catchChain = 0; // (the chain is broken)
+      for (const p of PL) p.catchChain = 0; // (v2.3.52: and each versus player's)
       if (demo) continue;
       // (v1.8.32) WHO DROPPED IT: whoever stands on that bar; if nobody does, whoever served that customer (in versus
       //  the player on the nearest bar was blamed for the other player's glass); only then the nearest
@@ -24253,15 +24361,19 @@ function twistIntro(T) {
   //  rule cards in two tours; like the specials (specSeen), the rule is shown until you've met it twice
   //  (v2.3.35 review: by its name - one kind has up to four twists, IRON RAIN to RING RAIN, each with its own words)
   const seen = store.get("twSeen", {});
+  // (v2.3.50) READ OUT ONCE PLAY STARTS: said here, the arrival card's own reading (the stop's name) cut the twist's
+  //  name off a moment later, and its rule was never read at all - G.twSay waits for GO (fun.ts funUpdate)
   if ((seen[T.name] || 0) >= 2) {
-    callout(T.name, "#ffd24d", 2.6);
+    G.callouts.push({ text: T.name, c: "#ffd24d", life: 2.6, max: 2.6 });
+    G.twSay = [T.name];
     return;
   }
   seen[T.name] = (seen[T.name] || 0) + 1;
   store.set("twSeen", seen);
-  callout("NEW: " + T.name, "#ffd24d", 3.6);
+  G.callouts.push({ text: "NEW: " + T.name, c: "#ffd24d", life: 3.6, max: 3.6 });
   // (v2.3.0: kept - the queue trimming threw the rule away unseen at most first stops; it's how the twist works)
   G.callouts.push({ text: T.how, c: "#fff3e2", life: 4.2, max: 4.2, sub: true, keep: true });
+  G.twSay = ["NEW: " + T.name, T.how]; // (v2.3.50: and its rule read out too, not only the name)
 }
 // (v2.3.9) THE FIRST POUR FIRST: on stop 1 a brand-new player got two NEW rule cards (the twist and the special) and the
 //  stop's news in the first three seconds, on top of the coach's HOLD SPACE TO POUR - now the twist (its card and its
@@ -24301,6 +24413,7 @@ function loadShedding(dt, demo) {
         max: 3.4,
         sub: true,
       });
+      say("THE LIGHTS ARE OUT!  (THE SOLAR PANELS KEEP THE SHAKE TAPS GOING)"); // (v2.3.50: read out too)
     }
   }
   const d = G.ls;
@@ -25834,6 +25947,7 @@ function dragonFire(d, s, demo) {
         c.state = "pushed";
         c.left = 9999;
         c.happy = 2;
+        c.pushBy = s.owner ? 1 : 0; // (v2.3.52: the door's points go to the fire's owner - they went to player 1)
       }
       n++;
     }
@@ -26238,13 +26352,16 @@ function redeemStep(c, dt, demo) {
     }
     // (v1.5.18) SAVED IN A ROW: save another within 8 seconds for a growing bonus
     if (!demo) {
-      G.rdChain = G.time - (G.rdLast ?? -99) < 8 ? (G.rdChain || 1) + 1 : 1;
-      G.rdLast = G.time;
-      if (G.rdChain > 1) {
+      // (v2.3.52) EACH THEIR OWN ROW: in versus every player has their own saves in a row - one player's save made the
+      //  other's next one "2 SAVED IN A ROW"
+      const RC = G.versus ? D.by || P : G;
+      RC.rdChain = G.time - (RC.rdLast ?? -99) < 8 ? (RC.rdChain || 1) + 1 : 1;
+      RC.rdLast = G.time;
+      if (RC.rdChain > 1) {
         SCORER = D.by || P; // (v1.9.7: the saver, not whoever P is by now)
-        addScore(250 * G.rdChain, c.x + 20, y - 160);
+        const got = addScore(250 * RC.rdChain, c.x + 20, y - 160) || 250 * RC.rdChain; // (v2.3.52: what was really added)
         SCORER = null;
-        callout(G.rdChain + " SAVED IN A ROW!  +" + 250 * G.rdChain, "#ffe070", 2);
+        callout(RC.rdChain + " SAVED IN A ROW!  +" + got, "#ffe070", 2);
       }
     }
     const [px, py] = at(c.lane, c.x + 20, y - 60);
@@ -26544,9 +26661,13 @@ function afterLoss() {
       w.alive = false;
       // (v1.9.7: their power-ups go with them - pwOwner handed SPEED, TRIPLE, MAGNET or SHIELD to the opponent)
       for (const k of ["speed", "triple", "magnet", "shield"]) if (G.pwBy && G.pwBy[k] === w.id) G.pw[k] = 0;
-      callout("PLAYER " + (w.id + 1) + " IS OUT!  BACK AFTER 8 SERVES", w.id ? "#5fb0ff" : "#ff5fa8", 2.4);
-      G.rejoinLeft = 8; // (v1.4.31: they come back - see update.ts)
-      G.rjSv = G.served;
+      // (v2.3.52: only while the other player is still in - "BACK AFTER 8 SERVES" was said, and "BACK IN 8" shown on
+      //  both lines, through YOU'RE FIRED and the game-over screen)
+      if (PL.some((p) => p.alive)) {
+        callout("PLAYER " + (w.id + 1) + " IS OUT!  BACK AFTER 8 SERVES", w.id ? "#5fb0ff" : "#ff5fa8", 2.4);
+        G.rejoinLeft = 8; // (v1.4.31: they come back - see update.ts)
+        G.rjSv = G.served;
+      } else G.rejoinLeft = 0;
     }
     if (!PL.some((p) => p.alive)) {
       // (v1.9.1: in kid mode no manager storming in with "YOU'RE FIRED!" - straight to the results)
@@ -27136,7 +27257,9 @@ function gameOver() {
     // THE RESULTS (v1.2.0: a little table instead of one long line) - and YOUR RECORDS (an idea from Paddle Wars'
     // record rally): best perfect-pour streak, best combo, most served in one game
     const R0 = store.get("records", {}),
-      served = (G.servedAll || 0) - (G.runServed0 ?? 0),
+      served0 = (G.servedAll || 0) - (G.runServed0 ?? 0),
+      // (v2.3.51: a time attack's count stops at its fifty - the 3 s finish kept counting, "SERVED 51" under "50 SERVED")
+      served = G.ta && G.ta.served >= TA_GOAL ? Math.min(served0, TA_GOAL) : served0,
       now = { perf: G.runPerf || 0, combo: G.runCombo || 0, served },
       R1 = { ...R0 },
       rows                                      = [
@@ -61117,7 +61240,8 @@ function freeStart() {
   G.introShown = true;
   startGame();
   G.introShown = ki;
-  callout("RELAX MODE  ·  NO LOSING, NO HURRY - JUST ENJOY IT", "#5ff5c8", 3.2);
+  // (v2.3.51: kept until GO, as the other modes' lines (v2.3.29) - it ran out unseen behind the arrival card)
+  calloutGo("RELAX MODE  ·  NO LOSING, NO HURRY - JUST ENJOY IT", "#5ff5c8", 3.2);
 }
 function kids2GameStart() {
   G.free = !!G.freeNext;
@@ -61199,7 +61323,7 @@ function freeHud(g, s, fD) {
   g.textAlign = "left";
   g.textBaseline = "top";
   g.fillStyle = "#5ff5c8";
-  g.fillText("RELAX MODE  ·  SERVED " + G.freeServed, 14 * s, 14 * s + (twoP() ? 96 : 66) * s); // (under the score, like the other modes)
+  g.fillText("RELAX MODE  ·  SERVED " + G.freeServed, 14 * s, 14 * s + (twoP() ? 96 : 66) * s, cssW * 0.5); // (under the score, like the other modes; v2.3.51: at most half the width)
 }
 // ---- hooks ----
 function kids2Served(c, s, demo) {
@@ -71968,6 +72092,7 @@ function funGameStart() {
       G.lives++;
       G.startMsg = "EXTRA LIFE FROM THE SHOP!";
     }
+    G.twSay = null; // (v2.3.50: nothing left to read from a game quit on the arrival card)
     G.mwCall = false; // (v2.3.49: a game quit during the warp leaves no galaxy line for the next)
     // (v1.8.55: in VERSUS neither - the ROCKET SHOES only ever sped up player 1, and the LUCKY CHARM saved whoever
     //  slipped first, the opponent too)
@@ -72715,6 +72840,11 @@ function funSave(why, lane, x) {
 // every frame of play: pet powers that act by themselves, eggs, perks, flavour keys on the controller, one-button mode
 function funUpdate(dt, demo) {
   if (demo || G.state !== "play") return;
+  // (v2.3.50: the stop's twist, read out after READY? GO! - see twistIntro, twists.ts)
+  if (G.twSay && !(G.readyT > 0)) {
+    for (const l of G.twSay) say(l);
+    G.twSay = null;
+  }
   // (v2.3.13) ROCKET SHOES WHEN THERE'S SOMEONE TO RUN FOR: bought in the shop, they used to start at the stop's start
   if (G.shoesDue && !(G.readyT > 0) && customers.some((c) => c.state === "walk" && c.x > X0)) {
     G.shoesDue = false;
@@ -73058,10 +73188,11 @@ function giftHud(g, s, t, fD) {
       (G0.big ? 22 : 18) * s,
       G0.big ? "#ffd24d" : "#5ff5c8"
     );
+    // (v2.3.50) TEXT SIZE REACHES THE PRESENT'S SMALL LINES: about 6-8 px on a phone at every size before
     if (G0.small) {
-      g.font = "600 " + Math.round(11 * s) + "px " + FB;
+      g.font = "600 " + Math.round(11 * s * Math.min(1.25, TXT())) + "px " + FB;
       g.fillStyle = "#fff3e2";
-      g.fillText(G0.small, cx, ty + 18 * s);
+      g.fillText(G0.small, cx, ty + 18 * s, cssW - 24 * s); // (v2.3.50 review: never off the screen)
     }
     // and what you're saving up for
     if (goal && u > 1.8) {
@@ -73069,7 +73200,7 @@ function giftHud(g, s, t, fD) {
         w = Math.min(260 * s, cssW * 0.6),
         by = ty + (G0.small ? 36 : 22) * s;
       g.globalAlpha = a2;
-      g.font = "700 " + Math.round(11 * s) + "px " + FB;
+      g.font = "700 " + Math.round(11 * s * Math.min(1.25, TXT())) + "px " + FB; // (v2.3.50: TEXT SIZE)
       g.fillStyle = "#ffd24d";
       g.fillText(
         "SAVING UP FOR: " +
@@ -73078,7 +73209,8 @@ function giftHud(g, s, t, fD) {
           goal.left +
           (goal.left === 1 ? " COIN TO GO" : " COINS TO GO"), // (v1.5.36: "1 COIN", not "1 COINS")
         cx,
-        by
+        by,
+        w - 12 * s // (v2.3.50 review: inside its card - in Polish it ran out of it)
       );
       g.fillStyle = "rgba(10,6,20,.75)";
       g.fillRect(cx - w / 2, by + 9 * s, w, 7 * s);
@@ -76286,7 +76418,8 @@ function funHud(g, s, t, fD, sx, sy) {
         fr = 1 - (rem - (cd - 1)); // (0 as each number appears, up to 1)
       // (v1.8.3) this stop's gravity, when things will fall slowly or fast
       if (M.grav) {
-        g.font = "700 " + Math.round(14 * s) + "px " + FB;
+        // (v2.3.50: these two cards follow TEXT SIZE too - up to 1.3x, inside their 28-point cards)
+        g.font = "700 " + Math.round(14 * s * Math.min(1.3, TXT())) + "px " + FB;
         const gw = Math.min(cssW - 16, g.measureText(M.grav).width + 28 * s);
         g.fillStyle = "rgba(8,6,24,.82)"; // (on a dark card, clear of the glass behind it)
         g.beginPath();
@@ -76295,7 +76428,16 @@ function funHud(g, s, t, fD, sx, sy) {
           : g.rect(cssW / 2 - gw / 2, cssH * 0.74 - 14 * s, gw, 28 * s);
         g.fill();
         g.fillStyle = /LOW/.test(M.grav) ? "#9fe8ff" : "#ffb08a";
-        fitText(g, M.grav, cssW / 2, cssH * 0.74, cssW - 40, "700 ", 14 * s, g.fillStyle);
+        fitText(
+          g,
+          M.grav,
+          cssW / 2,
+          cssH * 0.74,
+          cssW - 40,
+          "700 ",
+          14 * s * Math.min(1.3, TXT()),
+          g.fillStyle
+        );
         g.fillStyle = "#fff3e2";
         g.font = "600 " + Math.round(15 * s * TXT()) + "px " + FB; // (v1.8.65)
       }
@@ -76303,7 +76445,7 @@ function funHud(g, s, t, fD, sx, sy) {
       if (M.ck !== undefined && HOUSE_CK[M.ck]) {
         const ck = HOUSE_CK[M.ck],
           y = cssH * (M.grav ? 0.81 : 0.74);
-        g.font = "700 " + Math.round(14 * s) + "px " + FB;
+        g.font = "700 " + Math.round(14 * s * Math.min(1.3, TXT())) + "px " + FB;
         const tw = Math.min(
           cssW - 16,
           g.measureText(T("MIX THE HOUSE COCKTAIL") + ": " + T(ck.n)).width + 28 * s
@@ -76321,7 +76463,7 @@ function funHud(g, s, t, fD, sx, sy) {
           y,
           cssW - 24,
           "700 ",
-          14 * s,
+          14 * s * Math.min(1.3, TXT()),
           ckText(ck)
         );
         g.fillStyle = "#fff3e2";
@@ -76896,7 +77038,7 @@ function funHud(g, s, t, fD, sx, sy) {
           ? "PRESS A TO START"
           : "PRESS SPACE TO START"; // (v1.8.77: the key itself)
     g.globalAlpha = Math.max(0, a) * (0.8 + 0.2 * Math.sin(performance.now() / 260));
-    g.font = "700 " + Math.round(13 * s) + "px " + FB;
+    g.font = "700 " + Math.round(13 * s * Math.min(cssH < 420 ? 1.15 : 1.3, TXT())) + "px " + FB; // (v2.3.50: TEXT SIZE - review: less on a short screen, it touched the DID YOU KNOW box)
     g.lineJoin = "round";
     g.lineWidth = 3.5 * s;
     g.strokeStyle = "rgba(6,4,14,.9)";
@@ -90466,6 +90608,9 @@ const TA_GOAL = 50,
     .map(Number)
     .sort((a, b) => a - b);
 const fmtTime = (t) => {
+  // (v2.3.51: rounded to the tenth first - rounded after the minutes were split off, 119.97 s showed as "1:60.0" and
+  //  9.96 s as "0:010.0")
+  t = Math.round(t * 10) / 10;
   const m = Math.floor(t / 60),
     s = t - m * 60;
   return m + ":" + (s < 10 ? "0" : "") + s.toFixed(1);
@@ -90513,6 +90658,7 @@ function modesServed() {
     //  as a new best, and the ghost then never changed)
     const best = store.get("taQuick", 0),
       nb = (!best || +G.ta.t.toFixed(1) < best) && !twoP() && !DF().kid; // (v1.8.61: the time as shown and saved - a tenth that rounds the same isn't a new best)
+    G.ta.nb = nb; // (v2.3.51: for the results - see modesGameOver)
     if (nb) {
       store.set("taQuick", +G.ta.t.toFixed(1));
       ghostSave(); // (this run becomes the ghost to beat)
@@ -90535,7 +90681,14 @@ function modesUpdate(dt) {
     G.ta.t += dt;
     ghostRecord(dt);
   }
-  if (G.brush && playing) G.brush.t += dt;
+  if (G.brush && playing && !G.brush.done) G.brush.t += dt; // (v2.3.51: not after the finish - see rushNext)
+  if (G.brush && G.brush.endT > 0 && G.state !== "paused") {
+    G.brush.endT -= dt;
+    if (G.brush.endT <= 0 && G.state !== "over") {
+      G.brush.endT = -1;
+      gameOver();
+    }
+  }
   // (v1.9.4: not while paused - the finish's 3 seconds ran on under the pause menu, and GAME OVER replaced it)
   if (G.ta && G.ta.endT > 0 && G.state !== "paused") {
     G.ta.endT -= dt;
@@ -90548,6 +90701,7 @@ function modesUpdate(dt) {
 // boss rush: a boss level cleared - on to the next boss, or the finish
 function rushNext() {
   const R0 = G.brush;
+  if (R0.done) return; // (v2.3.51: finished - the clear screen calls this every frame while the finish line shows)
   R0.i++;
   if (R0.i >= RUSH_LEVELS.length) {
     // (v2.3.8: a new record book, "rushQuick" - the stops are ten customers now, and the old 40-minute times compare
@@ -90557,12 +90711,15 @@ function rushNext() {
       nb = (!best || +R0.t.toFixed(1) < best) && !twoP() && !DF().kid; // (v1.8.72: in tenths, as shown and saved) // (v1.8.47: as the time attack's)
     if (nb) store.set("rushGulp", +R0.t.toFixed(1));
     R0.done = true;
+    R0.nb = nb; // (v2.3.51: for the results - see modesGameOver)
     callout(
       "ALL FOURTEEN BOSSES BEATEN IN " + fmtTime(R0.t) + (nb ? "!  A NEW BEST TIME!" : "!"),
       "#ffd24d",
       3
     );
-    gameOver();
+    // (v2.3.51) A MOMENT TO READ IT: GAME OVER came up in the same frame and covered the line - a new best time was
+    //  never seen (as the time attack's finish, see modesUpdate)
+    R0.endT = 3;
     return;
   }
   G.level = RUSH_LEVELS[R0.i] - 1; // (the jump takes you to the next boss's level)
@@ -90593,7 +90750,8 @@ function modesHud(g, s, fD) {
   g.fillStyle = "#ff5fa8";
   g.shadowColor = "#ff5fa8";
   g.shadowBlur = 8 * s;
-  g.fillText(txt, 14 * s, 14 * s + (twoP() ? 96 : 66) * s);
+  // (v2.3.51: at most half the screen wide - with HUGE text on a phone it ran into the stage's caption and the meters)
+  g.fillText(txt, 14 * s, 14 * s + (twoP() ? 96 : 66) * s, cssW * 0.5);
   const gd = ghostDiff();
   if (gd !== null) {
     // (v1.4.76) the race against your ghost: ahead in green, level in white, behind in orange
@@ -90605,7 +90763,7 @@ function modesHud(g, s, fD) {
           : "LEVEL WITH YOUR GHOST";
     g.font = fD(10);
     g.fillStyle = g.shadowColor = gd > 0 ? "#5ff5a0" : gd < 0 ? "#ffa05f" : "#cfe8ff";
-    g.fillText(gt, 14 * s, 14 * s + (twoP() ? 96 : 66) * s + 18 * s);
+    g.fillText(gt, 14 * s, 14 * s + (twoP() ? 96 : 66) * s + 18 * s, cssW * 0.5);
   }
   g.restore();
 }
@@ -90710,15 +90868,25 @@ function modesGameOver() {
             fmtTime(G.ta.t) +
             // (v2.3.29: and the best to compare with)
             // (v2.3.29: not on a two-player or kid run - those don't set a best)
-            (store.get("taQuick", 0) && !twoP() && !DF().kid
-              ? "  (BEST " + fmtTime(store.get("taQuick", 0)) + ")"
-              : "")
+            // (v2.3.51: or that this was it - it showed "(BEST 1:35.9)", the run's own time, after a new best)
+            (G.ta.nb
+              ? "  ·  A NEW BEST TIME!"
+              : store.get("taQuick", 0) && !twoP() && !DF().kid
+                ? "  (BEST " + fmtTime(store.get("taQuick", 0)) + ")"
+                : "")
         : "TIME ATTACK: " + G.ta.served + " / " + TA_GOAL + " SERVED"
     );
   if (G.brush)
     add(
       G.brush.done
-        ? "BOSS RUSH: ALL FOURTEEN BOSSES IN " + fmtTime(G.brush.t)
+        ? "BOSS RUSH: ALL FOURTEEN BOSSES IN " +
+            fmtTime(G.brush.t) +
+            // (v2.3.51: the best to compare with, or that this was it - as the time attack's line)
+            (G.brush.nb
+              ? "  ·  A NEW BEST TIME!"
+              : store.get("rushGulp", 0) && !twoP() && !DF().kid
+                ? "  (BEST " + fmtTime(store.get("rushGulp", 0)) + ")"
+                : "")
         : "BOSS RUSH: " + G.brush.i + " OF " + RUSH_LEVELS.length + " BOSSES BEATEN"
     );
 }
@@ -92865,9 +93033,12 @@ window.addEventListener(
           ["play", "lost", "clear", "bonus", "mini", "approach", "story", "jump"].includes(G.state) &&
           !G.demo &&
           !(G.ta || G.brush || G.endless || G.daily || G.free || CUP.match) // (v1.9.4: not in a record run, the daily, RELAX or a cup match - as the next-game life; it waits for the next game)
-        )
-          G.lives++;
-        else EGG.lifeNext = true;
+        ) {
+          if (G.versus) {
+            // (v2.3.52: versus counts each player's lives - G.lives++ did nothing there; one each, to keep it fair)
+            for (const p of PL) if (p.alive !== false) p.lives++;
+          } else G.lives++;
+        } else EGG.lifeNext = true;
       }
       sfx("fanfare");
       eggMsg(
@@ -93169,7 +93340,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.49",
+const GAME_VERSION = "v2.3.52",
   GAME_DATE = "03.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -93488,9 +93659,9 @@ function drawHud(fps) {
     if (a1 > 0) {
       g.globalAlpha = a1;
       neon2(g, "ON OUR WAY...", cx, cssH * 0.1, 24 * s, "#9fd0ff");
-      g.font = "600 " + Math.round(12 * s) + "px " + FB;
+      g.font = "600 " + Math.round(12 * s * Math.min(1.3, TXT())) + "px " + FB; // (v2.3.50: TEXT SIZE)
       g.fillStyle = "#fff3e2";
-      g.fillText(whereLine(), cx, cssH * 0.1 + 30 * s); // (v1.4.94: where we're going - "MARS  ·  MILKY WAY 4 OF 20")
+      g.fillText(whereLine(), cx, cssH * 0.1 + 30 * s, cssW - 16); // (v1.4.94: where we're going - "MARS  ·  MILKY WAY 4 OF 20")
       g.globalAlpha = 1;
     }
     if (j > 4.4 && j < 7) {
@@ -93506,7 +93677,8 @@ function drawHud(fps) {
     tourMap(g, s, Math.max(a1, a3, 0.5));
     if (JUMP_PAL.a > 0.05) {
       g.globalAlpha = JUMP_PAL.a;
-      g.font = "800 " + Math.round(13 * s) + "px " + FB;
+      const jk = Math.min(1.3, TXT()); // (v2.3.50: the pilot's jokes follow TEXT SIZE)
+      g.font = "800 " + Math.round(13 * s * jk) + "px " + FB;
       g.fillStyle = "#ffe060";
       const SAY = JUMP_SAYS[(G.jump.say ?? 0) % JUMP_SAYS.length], // (something different every trip)
         msg = T(j < 4.4 ? SAY[0] : j < 7 ? SAY[1] : SAY[2]), // (translated whole, before it is split into two lines)
@@ -93523,7 +93695,7 @@ function drawHud(fps) {
       g.strokeStyle = "rgba(8,4,16,.9)";
       lines.forEach((ln, i) => {
         const lx = Math.max(8 * s, JUMP_PAL.x * u - 30 * s),
-          ly = JUMP_PAL.y * u - (lines.length - 1 - i) * 16 * s;
+          ly = JUMP_PAL.y * u - (lines.length - 1 - i) * 16 * s * jk;
         g.strokeText(ln, lx, ly);
         g.fillText(ln, lx, ly);
       });
@@ -94078,7 +94250,9 @@ function drawHud(fps) {
     }
     if (fv) {
       g.font = fD(10);
-      g.fillStyle = "hsl(" + ((t * 360) % 360) + " 95% 70%)";
+      // (v2.3.50: in calm mode the colour turns slowly, as the border does since v1.9.0 - a full turn a second passed
+      //  through pale yellow and cyan, hard to read over the bright stage)
+      g.fillStyle = "hsl(" + ((t * (COMFORT.calm ? 30 : 360)) % 360) + " 95% 70%)";
       g.fillText("SHAKE FEVER  x2", sx(PW / 2), fy + 6 * s);
     }
   }
@@ -94149,10 +94323,20 @@ function drawHud(fps) {
         }
         // (v1.8.89: at most six bars, then "x14" - a long match drew them on into the sign)
         // (v1.8.95: a player who's out sees when they're back - "BACK IN 5" serves - where the lives were)
-        if (G.versus && p.alive === false && G.rejoinLeft > 0) {
+        if (
+          G.versus &&
+          p.alive === false &&
+          G.rejoinLeft > 0 &&
+          (G.state === "play" || G.state === "clear")
+        ) {
           g.font = fB(11);
           g.globalAlpha = 1; // (bright, though the rest of an out player's line is faded)
-          g.fillText("BACK IN " + G.rejoinLeft, pad + 170 * s, y + 3 * s);
+          // (v2.3.52: pulled in clear of the corner buttons as the lives are - it sat under "Full screen" on a phone)
+          const bt = "BACK IN " + G.rejoinLeft,
+            bx = vEdge(y)
+              ? Math.min(pad + 170 * s, vEdge(y) - g.measureText(bt).width - 10 * s)
+              : pad + 170 * s;
+          g.fillText(bt, Math.max(pad + 120 * s, bx), y + 3 * s);
           g.font = fD(18);
         } else if (G.versus && vEdge(y) && pad + 170 * s + 6 * 9 * s + 22 * s > vEdge(y)) {
           // (v1.9.6) LIVES THAT FIT: on a narrow phone held upright the bars ran under the "Full screen" button - there,
@@ -101629,6 +101813,35 @@ profWire();
 // =====================================================================================
 const NEWS = [
   {
+    ver: "v2.3.52",
+    title: "FAIR PLAY",
+    items: [
+      "VERSUS: POINTS FOR CUSTOMERS BLOWN OUT BY A DRAGON'S FIRE, RAZEM OR A CALM GO TO WHOEVER DID IT",
+      "VERSUS: EACH PLAYER HAS THEIR OWN CATCH CHAIN, SAVES IN A ROW AND SPACE CREWS",
+      'NO "BACK IN 8" AFTER BOTH PLAYERS ARE OUT, AND IT KEEPS CLEAR OF THE CORNER BUTTONS',
+      "THE SECRET CODE'S EXTRA LIFE NOW WORKS WITH TWO PLAYERS TOO",
+    ],
+  },
+  {
+    ver: "v2.3.51",
+    title: "AGAINST THE CLOCK",
+    items: [
+      "BOSS RUSH: THE FINISH LINE STAYS UP FOR 3 SECONDS, AND THE RESULTS SAY A NEW BEST TIME - OR YOUR BEST",
+      'TIME ATTACK: THE RESULTS SAY A NEW BEST TIME; NO MORE "1:60.0"',
+      "SHARE AFTER TIME ATTACK OR BOSS RUSH SHOWS YOUR TIME",
+      "RELAX MODE'S RULE SHOWS ON THE ARRIVAL CARD",
+    ],
+  },
+  {
+    ver: "v2.3.50",
+    title: "FOR EVERYONE",
+    items: [
+      "TEXT SIZE NOW REACHES THE CORNER BUTTONS, THE TOUCH PADS' WORDS, THE WARP, THE ARRIVAL'S START LINE AND MORE",
+      "THE READING VOICE READS EACH TWIST'S RULE, NOT ONLY ITS NAME",
+      "CALM MODE: THE SHAKE FEVER LABEL CHANGES COLOUR SLOWLY",
+    ],
+  },
+  {
     ver: "v2.3.49",
     title: "BETWEEN THE STOPS",
     items: [
@@ -105752,13 +105965,22 @@ function shareCard(kind                ) {
   } else {
     neon(String(G.score).padStart(6, "0"), 680, 120, "#ffd24d", 30);
     plain(
-      G.won
-        ? "CONQUERED THE GALAXY!"
-        : (G.loop ? "TOUR " + (G.loop + 1) + "  ·  " : "") +
-            "REACHED LEVEL " +
-            G.level +
-            "  ·  " +
-            here().name, // (v1.9.1: the tour too)
+      // (v2.3.51: a time attack or boss rush card says how it went - it said "REACHED LEVEL 1", the time left out)
+      G.ta
+        ? G.ta.served >= TA_GOAL
+          ? "TIME ATTACK: 50 SERVED IN " + fmtTime(G.ta.t)
+          : "TIME ATTACK: " + G.ta.served + " / " + TA_GOAL + " SERVED"
+        : G.brush
+          ? G.brush.done
+            ? "BOSS RUSH: ALL FOURTEEN BOSSES IN " + fmtTime(G.brush.t)
+            : "BOSS RUSH: " + G.brush.i + " OF " + RUSH_LEVELS.length + " BOSSES BEATEN"
+          : G.won
+            ? "CONQUERED THE GALAXY!"
+            : (G.loop ? "TOUR " + (G.loop + 1) + "  ·  " : "") +
+              "REACHED LEVEL " +
+              G.level +
+              "  ·  " +
+              here().name, // (v1.9.1: the tour too)
       780,
       34,
       "#fff3e2"

@@ -8637,6 +8637,45 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
+  // (v2.3.58) FRESH START
+  ["FRESH START", "VARS BEGIN", "ŚWIEŻY START"],
+  [
+    "EVERY GAME STARTS FRESH: NO PERFECT STREAK OR FRESH MILK CARRIED OVER FROM THE LAST GAME",
+    "ELKE SPEL BEGIN VARS: GEEN PERFEKTE REEKS OF VARS MELK OORGEDRA VAN DIE VORIGE SPEL NIE",
+    "KAŻDA GRA ZACZYNA SIĘ OD NOWA: BEZ SERII PERFEKCYJNYCH ANI ŚWIEŻEGO MLEKA Z POPRZEDNIEJ GRY",
+  ],
+  [
+    "THE DEVIL, VAMPIRE, EAGLE AND OTHER RULES ARE TOLD IN EVERY GAME, NOT ONCE A VISIT",
+    "DIE DUIWEL, VAMPIER, AREND EN ANDER REËLS WORD IN ELKE SPEL VERTEL, NIE EENKEER PER BESOEK NIE",
+    "ZASADY DIABŁA, WAMPIRA, ORŁA I INNE SĄ PODAWANE W KAŻDEJ GRZE, NIE RAZ NA WIZYTĘ",
+  ],
+  [
+    "GAME OVER WITH THE INITIALS BOX GOES BACK TO THE MENU AFTER A MINUTE WITH NOBODY THERE",
+    "SPEL VERBY MET DIE VOORLETTERS-BOKS GAAN NA 'N MINUUT SONDER IEMAND TERUG NA DIE KIESLYS",
+    "KONIEC GRY Z POLEM NA INICJAŁY WRACA DO MENU PO MINUCIE BEZ NIKOGO",
+  ],
+  // (v2.3.57) HANDS ON
+  ["HANDS ON", "HANDE AAN", "W TWOICH RĘKACH"],
+  [
+    "A MOVED KEY LET GO ON GAME OVER OR IN PAUSE NO LONGER STAYS HELD IN THE NEXT GAME",
+    "'N VERSKUIFDE SLEUTEL WAT OP SPEL VERBY OF IN POUSE LOSGELAAT WORD, BLY NIE MEER VASGEHOU IN DIE VOLGENDE SPEL NIE",
+    "PRZENIESIONY KLAWISZ PUSZCZONY NA KOŃCU GRY LUB W PAUZIE NIE JEST JUŻ TRZYMANY W NASTĘPNEJ GRZE",
+  ],
+  [
+    "CLICK AWAY ON THE LIFE-LOST OR STOP-CLEAR SCREEN, OR THE ARRIVAL CARD, AND THE GAME WAITS FOR YOU",
+    "KLIK WEG OP DIE LEWE-VERLOOR- OF HALTE-KLAAR-SKERM, OF DIE AANKOMSKAART, EN DIE SPEL WAG VIR JOU",
+    "KLIKNIJ GDZIE INDZIEJ NA EKRANIE UTRATY ŻYCIA, KOŃCA PRZYSTANKU LUB NA KARCIE PRZYLOTU, A GRA NA CIEBIE ZACZEKA",
+  ],
+  [
+    "A KEY STILL HELD DOESN'T SKIP THE ARRIVAL CARD",
+    "'N SLEUTEL WAT NOG VASGEHOU WORD, SLAAN NIE DIE AANKOMSKAART OOR NIE",
+    "WCIĄŻ TRZYMANY KLAWISZ NIE POMIJA KARTY PRZYLOTU",
+  ],
+  [
+    "TWO-PLAYER TOUCH PADS: ROLL YOUR THUMB FROM ◀ TO ▶",
+    "TWEESPELER-RAAKBLOKKIES: ROL JOU DUIM VAN ◀ NA ▶",
+    "PADY DOTYKOWE DLA DWÓCH GRACZY: PRZESUŃ KCIUK Z ◀ NA ▶",
+  ],
   // (v2.3.56) SOUND CHECK
   ["SOUND CHECK", "KLANKTOETS", "PRÓBA DŹWIĘKU"],
   [
@@ -16345,16 +16384,8 @@ function kmDoor(e) {
     return;
   }
   if (!e.isTrusted) return; // (the ones passed on below)
-  const tg = e.target               ;
-  if (tg && (tg.tagName === "INPUT" || tg.tagName === "TEXTAREA")) return;
-  // (v1.8.41) YOUR KEYS ARE FOR PLAYING: the menus keep the usual keys (arrows, Enter, Escape) - with player 1's UP set
-  //  to the up arrow, the arrow reached the menus as W and no longer moved the menu cursor
-  // (v1.8.46: key-downs only - a key let go after pausing or game over must still be let go as the key it stood for,
-  //  or that key stayed held: on resume the barman kept pouring or running until it was pressed again)
-  // (v1.8.99) ...AND LET GO AS IT WAS PRESSED: a key pressed on the menu, the pause or GAME OVER went in as itself, but
-  //  its key-up went out as the key it stands for - so the pressed key never let go (POUR set to Enter, then Enter on
-  //  the menu: the game thought Enter was held for good and never poured again). Each key-down notes how it went
-  //  (KM.sent), and its key-up follows it
+  // (v2.3.57: a key let go is let go as it was pressed even in a text box - see below; let go in GAME OVER's initials
+  //  box, a moved RUN LEFT stayed held and the next game's bartender ran off by himself)
   if (e.type === "keyup" && e.code in KM.sent) {
     const was = KM.sent[e.code];
     delete KM.sent[e.code];
@@ -16366,7 +16397,24 @@ function kmDoor(e) {
     );
     return;
   }
+  const tg = e.target               ;
+  if (tg && (tg.tagName === "INPUT" || tg.tagName === "TEXTAREA")) return;
+  // (v1.8.41) YOUR KEYS ARE FOR PLAYING: the menus keep the usual keys (arrows, Enter, Escape) - with player 1's UP set
+  //  to the up arrow, the arrow reached the menus as W and no longer moved the menu cursor
+  // (v1.8.46: key-downs only - a key let go after pausing or game over must still be let go as the key it stood for,
+  //  or that key stayed held: on resume the barman kept pouring or running until it was pressed again)
+  // (v1.8.99) ...AND LET GO AS IT WAS PRESSED: a key pressed on the menu, the pause or GAME OVER went in as itself, but
+  //  its key-up went out as the key it stands for - so the pressed key never let go (POUR set to Enter, then Enter on
+  //  the menu: the game thought Enter was held for good and never poured again). Each key-down notes how it went
+  //  (KM.sent), and its key-up follows it
   if (e.type === "keydown" && (["menu", "paused", "over"].includes(G.state) || panelNav())) {
+    // (v2.3.57: a key held from play repeats here as the key it stands for - it went in as itself, was never let go,
+    //  and a POUR on Enter held through a pause left no pour key working after RESUME)
+    if (e.repeat && KM.sent[e.code]) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
     if (!e.repeat) KM.sent[e.code] = null;
     return;
   }
@@ -19092,6 +19140,7 @@ function resetGame(demo) {
     p.nextLife = 25000;
     p.throwT = 0;
     p.splat = [];
+    p.perfects = 0; // (v2.3.58: the PERFECT streak ran on into the next game - "PERFECT x17!" on its first pour)
   }
   if (G.players === 2 && !G.versus) G.lives = DF().lives + 2 + (eggLife ? 1 : 0); // co-op: a shared pool of lives
   if (G.versus) for (const p of PL) p.lives = DF().lives;
@@ -19171,6 +19220,7 @@ function startLevel() {
     p.crossCD = 0;
     p.crossT = 0;
     p.tired = 0; // (v1.9.7: no DECAF carried into a new stop)
+    p.fastPour = 0; // (v2.3.58: nor FRESH MILK's instant pours)
   }
   if (!G.demo) {
     G.readyT = 1.9;
@@ -19242,6 +19292,7 @@ function startLevel() {
     }
 }
 function startGame() {
+  G.awayPause = false; // (v2.3.57 review: not left over from THE STORY watched from the menu)
   keepScore(); // (v1.5.41: a new high score left unsaved on the GAME OVER screen goes in the table first)
   diffApply(); // (v2.1.5: a difficulty earned by winning the last game)
   CORNER.a = 1; // (v2.1.5: the corner's words start clear - not faded from the last game)
@@ -19256,6 +19307,10 @@ function startGame() {
   G.spillHints = 0;
   G.evilIntro = G.holyIntro = false;
   G.rugbyIntro = G.protestIntro = false; // (v2.3.9 review: their first telling each game is kept in the queue)
+  // (v2.3.58) EVERY GAME ITS OWN RULES: these were told once a page load - whoever played second never heard them
+  G.devilIntro = G.vampIntro = G.eagleIntro = G.zombieIntro = G.snakeIntro = false;
+  G.pirateIntro = G.ladyIntro = G.veloIntro = G.kickIntro = false;
+  G.lsLevel = G.gfLevel = G.ufoLevel = undefined; // (v2.3.58: the last game's (or the demo's) load shedding, gravity failure, UFO)
   G.evilHints = 0;
   G.recRun = null; // (v1.5.9: a new game starts the records from the top - records.ts)
   JB.radio = null; // (v1.5.9: the music box's song stops - the game's music takes over)
@@ -19656,6 +19711,7 @@ window.addEventListener("keydown", (e) => {
     return;
   }
   if ((G.state === "menu" || G.state === "over") && (k === "Enter" || k === "NumpadEnter")) {
+    if (!$("bye").hidden) return; // (v2.3.57: not behind the goodbye screen - it opened the bartender choice there)
     // (v1.8.61: on GAME OVER, a focused button - BACK TO THE CUP, MENU - takes the Enter itself, so it isn't pressed twice)
     if (G.state === "over" && document.activeElement && document.activeElement.tagName === "BUTTON") return;
     beginGame();
@@ -19717,8 +19773,12 @@ window.addEventListener("blur", () => {
   keys.clear();
   // (v1.8.62: the mini-games and the bonus round too - clicking another window let the round play on, with the
   //  keys let go, and it was lost)
-  if (["play", "bonus", "mini"].includes(G.state)) pause(true);
+  if (["play", "bonus", "mini", "lost", "clear"].includes(G.state)) pause(true);
+  // (v2.3.57) AWAY BEFORE PLAY: away during the life-lost or stop-clear screen (now paused, above), the arrival card,
+  //  the warp or a postcard, the stop went on into play with nobody there until STILL THERE? - noted, and paused at GO
+  else if (["approach", "story", "jump"].includes(G.state)) G.awayPause = true;
 });
+window.addEventListener("focus", () => (G.awayPause = false));
 // (v1.8.53) A CONTROLLER UNPLUGGED (or its battery flat) PAUSES THE GAME: it played on - and with two players the other
 // controller, now the only one, was read as player 2's, so player 1 steered the wrong bartender and lost lives
 window.addEventListener("gamepaddisconnected", (ev) => {
@@ -20301,7 +20361,24 @@ for (const n of [1, 2]) {
         held[k] = false;
         el.classList.remove("on");
       };
-    el.addEventListener("pointerdown", on);
+    // (v2.3.57 review: a touch sends pointerenter before pointerdown - the run buttons are pressed once, by whichever
+    //  comes first; a tap moved the cups spotlight two cups)
+    el.addEventListener("pointerdown", (e) => {
+      if ((k === "left" || k === "right") && el.classList.contains("on")) return;
+      on(e);
+    });
+    // (v2.3.57: ROLL YOUR THUMB FROM ◀ TO ▶ on the two-player pads too - as bindHold, v2.3.44)
+    if (k === "left" || k === "right") {
+      el.addEventListener("pointerdown", (e) => {
+        try {
+          if (e.pointerType === "touch" && el.hasPointerCapture(e.pointerId))
+            el.releasePointerCapture(e.pointerId);
+        } catch (er) {}
+      });
+      el.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "touch" && e.buttons && !el.classList.contains("on")) on(e);
+      });
+    }
     el.addEventListener("pointerup", off);
     el.addEventListener("pointercancel", off);
     el.addEventListener("pointerleave", off);
@@ -77974,6 +78051,7 @@ function funPanelsInit() {
       G.state === "approach" &&
       G.appr &&
       G.appr.t > 0.5 &&
+      !e.repeat && // (v2.3.57: not a key still held from before - it skipped the card unseen)
       !e.ctrlKey &&
       !e.metaKey &&
       !["F11", "KeyM", "KeyN", "KeyG", "KeyL", "KeyC", "KeyF", "KeyV", "KeyT"].includes(e.code)
@@ -78204,7 +78282,13 @@ function funApproachUpdate(dt) {
     // (v2.3.18: 1.2 s after a card skipped with a press - the GO comes at 0.55 either way)
     // (review: a tap or the pad's START skips with A0.skip; and the READY sound, which plays as 1.6 is passed, plays here)
     G.readyT = (inp.pour || A0.skip) && A0.t < 2.5 ? 1.2 : 1.9;
-    if (G.readyT < 1.6) sfx("ready");
+    if (G.awayPause) {
+      // (v2.3.57: you went away during the card - the stop waits for you, see input.ts; RESUME gives its own READY?
+      //  GO!, so not this one too - review: it played twice)
+      G.awayPause = false;
+      G.readyT = 0;
+      pause(true);
+    } else if (G.readyT < 1.6) sfx("ready");
     G.pourLock = [true, true];
     G.fadeT = 0.45;
     return;
@@ -92407,10 +92491,17 @@ function setAttractPhase(ph) {
     });
   }
 }
+// (v2.3.58 review: idle time counts only while the page is seen - back from another tab after a minute, GAME OVER left
+//  at once with a half-typed name in the initials box)
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) lastInput = performance.now();
+});
 function attractTick(dt) {
   attractQuietTick();
   const idle = (performance.now() - lastInput) / 1000;
-  if (G.state === "over" && $("nameForm").hidden && idle > 25) {
+  // (v2.3.58: and with the initials box showing, after a minute - nobody there, GAME OVER stayed up for good and the demo
+  //  never came back; toMenu keeps the score under the last initials)
+  if (G.state === "over" && idle > ($("nameForm").hidden ? 25 : 60)) {
     toMenu();
     lastInput = performance.now() - 6000;
   }
@@ -93518,8 +93609,8 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.56",
-  GAME_DATE = "03.12.2026",
+const GAME_VERSION = "v2.3.58",
+  GAME_DATE = "04.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
 let FD = '"Bungee", "Impact", sans-serif';
@@ -101049,7 +101140,10 @@ window.addEventListener(
 $("tFull").onclick = toggleFull;
 $("pFull").onclick = toggleFull;
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && ["play", "bonus", "mini"].includes(G.state)) pause(true); // (v1.8.62: mini-games, bonus round too)
+  if (document.hidden && ["play", "bonus", "mini", "lost", "clear"].includes(G.state))
+    pause(true); // (v1.8.62: mini-games, bonus round too) (v2.3.57: lost, clear)
+  else if (document.hidden && ["approach", "story", "jump"].includes(G.state)) G.awayPause = true; // (v2.3.57: see input.ts)
+  if (!document.hidden && document.hasFocus()) G.awayPause = false;
 });
 
 // =====================================================================================
@@ -102031,6 +102125,25 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.58",
+    title: "FRESH START",
+    items: [
+      "EVERY GAME STARTS FRESH: NO PERFECT STREAK OR FRESH MILK CARRIED OVER FROM THE LAST GAME",
+      "THE DEVIL, VAMPIRE, EAGLE AND OTHER RULES ARE TOLD IN EVERY GAME, NOT ONCE A VISIT",
+      "GAME OVER WITH THE INITIALS BOX GOES BACK TO THE MENU AFTER A MINUTE WITH NOBODY THERE",
+    ],
+  },
+  {
+    ver: "v2.3.57",
+    title: "HANDS ON",
+    items: [
+      "A MOVED KEY LET GO ON GAME OVER OR IN PAUSE NO LONGER STAYS HELD IN THE NEXT GAME",
+      "CLICK AWAY ON THE LIFE-LOST OR STOP-CLEAR SCREEN, OR THE ARRIVAL CARD, AND THE GAME WAITS FOR YOU",
+      "A KEY STILL HELD DOESN'T SKIP THE ARRIVAL CARD",
+      "TWO-PLAYER TOUCH PADS: ROLL YOUR THUMB FROM ◀ TO ▶",
+    ],
+  },
   {
     ver: "v2.3.56",
     title: "SOUND CHECK",

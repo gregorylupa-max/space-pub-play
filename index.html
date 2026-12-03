@@ -1939,7 +1939,8 @@ function make2D(cv, cpuLevels) {
       g.fillRect(0, 0, 64, 64);
       // (v1.8.56: at most 256 kept - every new colour made a new little canvas, and with colours fading smoothly
       //  several hundred piled up over an hour of play on the CPU path)
-      if (sprites.size > 256) sprites.clear();
+      // (v2.3.23: the oldest one goes, not all of them - emptying the lot made 49 new canvases in 300 frames on the CPU path)
+      if (sprites.size > 256) sprites.delete(sprites.keys().next().value);
       sprites.set(key, s);
     }
     return s;
@@ -2677,7 +2678,9 @@ function comfortBody() {
 }
 // the comfort settings, read once (they're switched in the menu)
 const COMFORT = {
-  calm: !!store.get("calm", false),
+  // (v2.3.24: CALM MODE starts on when the device asks for reduced motion and nothing was chosen here - the setting
+  //  only softened the screen shake; flashes and fireworks stayed at full strength)
+  calm: !!store.get("calm", !!(RM_Q && RM_Q.matches)),
   shapes: !!store.get("shapes", false),
   buzz: store.get("buzz", true) !== false,
   txt: clamp(store.get("txt", 0) | 0, 0, 2),
@@ -8520,6 +8523,45 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ LUB WODA",
+  ],
+  // (v2.3.24) LOUD AND CLEAR
+  ["LOUD AND CLEAR", "HARD EN DUIDELIK", "GŁOŚNO I WYRAŹNIE"],
+  [
+    "THE DANGER SOUNDS ARE LOUDER, AND AN EMPTY GLASS ABOUT TO FALL KEEPS TICKING UNTIL YOU GET THERE",
+    "DIE GEVAARKLANKE IS HARDER, EN 'N LEË GLAS WAT GAAN VAL, HOU AAN TIK TOTDAT JY DAAR KOM",
+    "DŹWIĘKI ZAGROŻENIA SĄ GŁOŚNIEJSZE, A PUSTA SZKLANKA, KTÓRA ZARAZ SPADNIE, TYKA, DOPÓKI NIE DOBIEGNIESZ",
+  ],
+  [
+    "CALM MODE STARTS ON WHEN YOUR DEVICE ASKS FOR REDUCED MOTION",
+    "KALM MODUS BEGIN AAN AS JOU TOESTEL VRA VIR MINDER BEWEGING",
+    "TRYB SPOKOJNY WŁĄCZA SIĘ, GDY TWOJE URZĄDZENIE PROSI O OGRANICZENIE RUCHU",
+  ],
+  [
+    "THE READING VOICE READS THE RULES, NOT THE POINTS, AND GOES QUIET IN A HIDDEN TAB",
+    "DIE LEESSTEM LEES DIE REËLS, NIE DIE PUNTE NIE, EN BLY STIL IN 'N VERSTEEKTE OORTJIE",
+    "GŁOS LEKTORA CZYTA ZASADY, NIE PUNKTY, I MILKNIE W UKRYTEJ KARCIE",
+  ],
+  [
+    "TEXT SIZE NOW REACHES THE GALAXY MAP, THE BOSS COUNTER, THE VIP AND OUTLAW SIGNS AND THE MINI-GAME CARD",
+    "TEKSGROOTTE BEREIK NOU DIE STERRESTELSELKAART, DIE BAASTELLER, DIE BBP- EN BANDIETBORDE EN DIE MINI-SPELKAART",
+    "ROZMIAR TEKSTU OBEJMUJE TERAZ MAPĘ GALAKTYKI, LICZNIK BOSSA, NAPISY VIP I BANDYTA ORAZ KARTĘ MINIGRY",
+  ],
+  // (v2.3.23) LIGHTER ON ITS FEET
+  ["LIGHTER ON ITS FEET", "LIGTER OP SY VOETE", "LŻEJSZY KROK"],
+  [
+    "A PHONE IN BATTERY SAVER (30 FRAMES A SECOND) NO LONGER MAKES THE GAME DROP ITS PICTURE QUALITY FOR GOOD",
+    "'N FOON IN BATTERYBESPARING (30 BEELDE PER SEKONDE) LAAT DIE SPEL NIE MEER SY BEELDGEHALTE VIR GOED VERLAAG NIE",
+    "TELEFON W TRYBIE OSZCZĘDZANIA BATERII (30 KLATEK NA SEKUNDĘ) NIE OBNIŻA JUŻ NA STAŁE JAKOŚCI OBRAZU GRY",
+  ],
+  [
+    "THE BIG PLANETS IN THE WINDOW ARE LIGHTER TO DRAW WHEN THE DEVICE IS STRUGGLING",
+    "DIE GROOT PLANETE IN DIE VENSTER IS LIGTER OM TE TEKEN AS DIE TOESTEL SUKKEL",
+    "DUŻE PLANETY W OKNIE SĄ LŻEJSZE DO RYSOWANIA, GDY URZĄDZENIE SIĘ MĘCZY",
+  ],
+  [
+    "THE GAME BEHIND THE MENUS IS DRAWN HALF AS OFTEN, SPARING THE BATTERY",
+    "DIE SPEL AGTER DIE KIESLYSTE WORD HALF SO DIKWELS GETEKEN, WAT DIE BATTERY SPAAR",
+    "GRA ZA MENU JEST RYSOWANA O POŁOWĘ RZADZIEJ, CO OSZCZĘDZA BATERIĘ",
   ],
   // (v2.3.22) FRONT OF HOUSE
   ["FRONT OF HOUSE", "VOOR IN DIE KROEG", "NA SALI"],
@@ -18281,7 +18323,13 @@ function startGame() {
   G.recRun = null; // (v1.5.9: a new game starts the records from the top - records.ts)
   JB.radio = null; // (v1.5.9: the music box's song stops - the game's music takes over)
   audio();
-  resetGame(false);
+  // (v2.3.24: the reset starts stop 1 on the way - its "LEVEL 1 OF 40, MERCURY..." was read whatever stop you chose)
+  VOICE.hold = true;
+  try {
+    resetGame(false);
+  } finally {
+    VOICE.hold = false;
+  }
   kidGameStart();
   funGameStart();
   G.level = fromLevel;
@@ -22798,6 +22846,10 @@ function update(dt) {
           }
         }
       }
+      // (v2.3.24: the tick sounds again every 0.7 s while it's in danger - it sounded once, while the light kept flashing)
+      // (review: one clock for all the glasses - three in danger at once ticked four times a second)
+      else if (G.time - (G.dTickSnd ?? -9) > 0.7) sfx("dangertick", m.x);
+      if (m.dTick === undefined || G.time - (G.dTickSnd ?? -9) > 0.7) G.dTickSnd = G.time;
       if (m.dTick !== undefined) coopRecall(m, m.lane, m.x, demo); // (v2.3.3: as for a customer - twists.ts)
       m.dTick = G.time;
       lightFx(lx, ly, 130, DF().kid ? [1, 0.75, 0.3, 1] : [1, 0.15, 0.2, 1], DF().kid ? 0.2 : 0.3); // (v2.3.17 review: kid amber)
@@ -28991,10 +29043,11 @@ function drawSaturn(x, y, r, tilt, c1, c2, rot = 0) {
   push();
   translate(x, y);
   rotate(rot);
-  const n = r > 40 ? 48 : 22,
+  // (v2.3.23: 24 segments on a struggling machine - the big Saturn in the side window was a fifth of a frame there)
+  const n = r > 40 ? (LOW() ? 24 : 48) : 22,
     rc = (b, back) => withA(shade(b[2] > 0.95 ? c1 : c2, b[2] * (back ? 0.75 : 1)), b[3]);
   for (const b of RING_BANDS) ringBand(0, 0, r * b[0], r * b[1], tilt, Math.PI, Math.PI * 2, rc(b, true), n); // the far half
-  if (r > 40) satRinglets(r, tilt, Math.PI, Math.PI * 2, n, 0.7);
+  if (r > 40 && !LOW()) satRinglets(r, tilt, Math.PI, Math.PI * 2, n, 0.7); // (v2.3.23: not when LOW)
   // the planet: limb-darkened, banded, lit from the upper left
   disc(0, 0, r, shade(c2, 0.7));
   disc(0, 0, r * 0.97, shade(c1, 0.82));
@@ -29023,7 +29076,7 @@ function drawSaturn(x, y, r, tilt, c1, c2, rot = 0) {
     if (pts.length > 3) ribbon(pts, r * 0.08, withA(col("#02030c"), 0.3), 0.3); // (v1.4.65: one even, soft band that fades out at its ends)
   } // the rings' shadow
   for (const b of RING_BANDS) ringBand(0, 0, r * b[0], r * b[1], tilt, 0, Math.PI, rc(b, false), n); // the near half, in front
-  if (r > 40) satRinglets(r, tilt, 0, Math.PI, n, 1);
+  if (r > 40 && !LOW()) satRinglets(r, tilt, 0, Math.PI, n, 1); // (v2.3.23: not when LOW)
   {
     const sh = [];
     for (let i = 0; i <= 10; i++) {
@@ -62014,7 +62067,8 @@ function wEarth(r, t, moon = true) {
   // first a turquoise rim of shallow sea, then the land in the colour of what grows there; a few lumps of mountains
   // (v1.5.33: the fine map only when this Earth is big on the screen - over 150 pixels across its radius; a smaller
   // one gets the two-degree map, which looks the same at that size and is four times less work)
-  const fine = r * TS() > 150,
+  // (v2.3.23: and not on a struggling machine (LOW) - the big Earth in the side window was a fifth of a frame there)
+  const fine = r * TS() > 150 && !LOW(),
     runs = fine ? EARTH_RUNS : EARTH_RUNS_LO,
     sq = ((fine ? EARTH_STEP : EARTH_MASK_STEP) * Math.PI) / 180,
     cols = EARTH_COLS.map((h) => col(h)),
@@ -74991,7 +75045,7 @@ function funHud(g, s, t, fD, sx, sy) {
       g.restore();
     }
     if (M.phase === "intro") {
-      neon2(g, "MINI-GAME!", cssW / 2, cssH * 0.22, 30 * s, "#ff5fa8");
+      neon2(g, "MINI-GAME!", cssW / 2, cssH * 0.22, 30 * s * Math.min(TXT(), cssW / (420 * s)), "#ff5fa8"); // (v2.3.24: TEXT SIZE, within the width)
       neon2(
         g,
         M.gl
@@ -75503,7 +75557,7 @@ function funHud(g, s, t, fD, sx, sy) {
         (G.level > 1 ? "WARP TO " : "HELLO, ") + (v.place || v.name),
         cssW / 2,
         cssH * 0.5 + (ty0 + 32 * s - cssH * 0.5) * ek,
-        Math.min(34, cssW / 22 / s) * s * (1 - 0.15 * ek),
+        Math.min(34 * TXT(), cssW / 22 / s) * s * (1 - 0.15 * ek), // (v2.3.24: TEXT SIZE, still within the width)
         "#ffd24d"
       );
       g.globalAlpha = 1;
@@ -91870,7 +91924,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.22",
+const GAME_VERSION = "v2.3.24",
   GAME_DATE = "03.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -91994,8 +92048,13 @@ function tourMap(g, s, a) {
     const hw2 = g.measureText(txt).width / 2 + 10 * s;
     return clamp(x, hw2, Math.max(hw2, cssW - hw2));
   };
-  const lbl = (txt, x, yy, c, px) => {
-    g.font = Math.round(px * s) + "px " + FD;
+  const lbl = (txt, x, yy, c, px, maxW = 0) => {
+    g.font = Math.round(px * s * TXT()) + "px " + FD; // (v2.3.24: TEXT SIZE reaches the map's labels)
+    // (v2.3.24 review: within its region's width - at HUGE on an upright phone the region names ran into each other)
+    if (maxW > 0) {
+      const w0 = g.measureText(txt).width + 12 * s;
+      if (w0 > maxW) g.font = Math.max(6, Math.round((px * s * TXT() * maxW) / w0)) + "px " + FD;
+    }
     x = inside(txt, x);
     const lw = g.measureText(txt).width + 12 * s;
     g.fillStyle = "rgba(10,8,30,.75)";
@@ -92031,7 +92090,8 @@ function tourMap(g, s, a) {
         (xa + xb) / 2,
         y - 26 * s,
         i0 < half ? "#9fd0ff" : "#ffb0e0",
-        9
+        9,
+        xb - xa
       );
       i0 = i;
     }
@@ -92043,7 +92103,7 @@ function tourMap(g, s, a) {
     g.fillStyle = on ? "#ffc34d" : i < cur ? "#5ff5c8" : "rgba(255,255,255,.35)";
     g.fill();
     if (on) {
-      g.font = Math.round(10 * s) + "px " + FD;
+      g.font = Math.round(10 * s * TXT()) + "px " + FD; // (v2.3.24: TEXT SIZE)
       g.fillStyle = "#ffc34d";
       g.fillText("YOU ARE HERE", inside("YOU ARE HERE", x), y + 26 * s);
     }
@@ -93756,7 +93816,7 @@ function drawSigns(g, s, t, sx, sy) {
       // (v1.4.70: on a dark rounded pill with a pink edge, a little bigger - it was hard to read over the stage show)
       const lbl =
         (c.type.boss ? "BOSS  ·  " : "") + (c.fed || 0) + " / " + (c.type.need || GLUTTON_FED) + " SHAKES";
-      g.font = Math.round(12 * s) + "px " + FD;
+      g.font = Math.round(12 * s * TXT()) + "px " + FD; // (v2.3.24: TEXT SIZE)
       const lw = g.measureText(lbl).width + 16 * s,
         lh = 20 * s;
       g.fillStyle = "rgba(14,6,24,.82)";
@@ -93831,18 +93891,18 @@ function drawSigns(g, s, t, sx, sy) {
         Y = sgY(y, x);
       if (c.outlaw) {
         const drawn = G.tw && G.tw.o && G.tw.o.draw;
-        g.font = Math.round((drawn ? 16 : 11) * s) + "px " + FD;
+        g.font = Math.round((drawn ? 16 : 11) * s * TXT()) + "px " + FD; // (v2.3.24: TEXT SIZE)
         g.fillStyle = drawn ? (Math.sin(t * 20) > 0 ? "#ff5f3a" : "#ffd24d") : "#e0a050";
         g.fillText(drawn ? "DRAW!" : "OUTLAW", X, Y);
       } else {
         const k = Math.max(0, c.vip / c.vipMax);
-        g.font = Math.round(10 * s) + "px " + FD;
+        g.font = Math.round(10 * s * TXT()) + "px " + FD; // (v2.3.24: TEXT SIZE)
         g.fillStyle = "#ffd24d";
         g.fillText("VIP", X, Y);
         g.lineWidth = 3 * s;
         g.strokeStyle = k < 0.3 && Math.sin(t * 14) > 0 ? "#ff3b4f" : "#ffd24d";
         g.beginPath();
-        g.arc(X, Y, 13 * s, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2);
+        g.arc(X, Y, 13 * s * TXT(), -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); // (v2.3.24 review: round the bigger word)
         g.stroke();
       }
     }
@@ -94921,14 +94981,17 @@ function sfx(name, x , kind ) {
       tone("triangle", 800, 500, 0.14, 0.02, out, now + 0.26);
       break;
     case "danger": // URGENT: a customer is about to reach you - a sharp two-tone klaxon
+      // (v2.3.24: about 8 dB louder - it was under the music and quieter than a routine catch; the danger has to be heard)
       for (let i = 0; i < 2; i++) {
-        tone("square", 1180, 1180, 0.09, 0.05, out, now + i * 0.2);
-        tone("square", 880, 880, 0.09, 0.05, out, now + i * 0.2 + 0.1);
+        tone("square", 1180, 1180, 0.09, 0.12, out, now + i * 0.2);
+        tone("square", 880, 880, 0.09, 0.12, out, now + i * 0.2 + 0.1);
       }
-      tone("sawtooth", 220, 110, 0.35, 0.06, out, now);
+      tone("sawtooth", 220, 110, 0.35, 0.1, out, now);
       break;
     case "dangertick":
       tone("sine", 660, 640, 0.09, 0.03, out, now, 0.008); // (v1.4.65: a soft round tone - it was a sharp square-wave tick)
+      // (v2.3.24: and a clear second tone a phone speaker can play - the rest was a 90 Hz thump, 10 dB under the music)
+      tone("triangle", 880, 860, 0.08, 0.09, out, now + 0.01, 0.006);
       tone("sine", 90, 60, 0.12, 0.12, out, now);
       break; // (the heartbeat while it's still close)
     case "door": {
@@ -95301,9 +95364,10 @@ function sfx(name, x , kind ) {
       tone("sine", 80, 400, 1.4, 0.06, out, now);
       break; // the Sun roars
     case "alarm":
+      // (v2.3.24: 0.07, was 0.03 - rush hour's alarm was one of the quietest sounds in the game)
       for (let i = 0; i < 3; i++) {
-        tone("square", 880, 880, 0.12, 0.03, out, now + i * 0.3);
-        tone("square", 660, 660, 0.12, 0.03, out, now + i * 0.3 + 0.14);
+        tone("square", 880, 880, 0.12, 0.07, out, now + i * 0.3);
+        tone("square", 660, 660, 0.12, 0.07, out, now + i * 0.3 + 0.14);
       }
       break;
     case "bump":
@@ -100166,6 +100230,25 @@ profWire();
 // =====================================================================================
 const NEWS = [
   {
+    ver: "v2.3.24",
+    title: "LOUD AND CLEAR",
+    items: [
+      "THE DANGER SOUNDS ARE LOUDER, AND AN EMPTY GLASS ABOUT TO FALL KEEPS TICKING UNTIL YOU GET THERE",
+      "CALM MODE STARTS ON WHEN YOUR DEVICE ASKS FOR REDUCED MOTION",
+      "THE READING VOICE READS THE RULES, NOT THE POINTS, AND GOES QUIET IN A HIDDEN TAB",
+      "TEXT SIZE NOW REACHES THE GALAXY MAP, THE BOSS COUNTER, THE VIP AND OUTLAW SIGNS AND THE MINI-GAME CARD",
+    ],
+  },
+  {
+    ver: "v2.3.23",
+    title: "LIGHTER ON ITS FEET",
+    items: [
+      "A PHONE IN BATTERY SAVER (30 FRAMES A SECOND) NO LONGER MAKES THE GAME DROP ITS PICTURE QUALITY FOR GOOD",
+      "THE BIG PLANETS IN THE WINDOW ARE LIGHTER TO DRAW WHEN THE DEVICE IS STRUGGLING",
+      "THE GAME BEHIND THE MENUS IS DRAWN HALF AS OFTEN, SPARING THE BATTERY",
+    ],
+  },
+  {
     ver: "v2.3.22",
     title: "FRONT OF HOUSE",
     items: [
@@ -104122,7 +104205,18 @@ setTimeout(() => {
 //  (English and Polish voices are on nearly every device; an Afrikaans voice only on some - without one it reads in
 //  the device's own voice.) Switched on in the settings: VOICE.
 // =====================================================================================
-const VOICE = { on: !!store.get("voice", false), last: "", lastT: 0, q: []             };
+const VOICE = { on: !!store.get("voice", false), last: "", lastT: 0, q: []            , hold: false };
+// (v2.3.24: quiet in a hidden tab - the sound stops there, the voice read on)
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && "speechSynthesis" in window) {
+    VOICE.q.length = 0;
+    try {
+      speechSynthesis.cancel();
+    } catch (e) {
+      /* (nothing to stop) */
+    }
+  }
+});
 const VOICE_LANG = { en: "en-GB", af: "af-ZA", pl: "pl-PL" };
 function voiceFor(lang) {
   try {
@@ -104142,8 +104236,17 @@ function say(text, important = false) {
   if (!VOICE.on || !text || (typeof G !== "undefined" && G.demo) || !("speechSynthesis" in window)) return;
   if (typeof muted !== "undefined" && muted) return; // (v1.8.50: SOUND off means the voice too)
   if (VOL.fx <= 0) return; // (v1.8.66: and the effects volume at 0 - the voice's 30% floor still spoke)
+  // (v2.3.24) THE RULES BEFORE THE SCORE: points and coins lines ("+500", "+10 COINS") took the voice's turns and the
+  //  rules were dropped (half the lines at a busy stop) - they aren't read now; nor while a game is being set up
+  if (VOICE.hold || document.hidden) return; // (review: nor in a hidden tab - timed lines still came there)
+  // (review: the points are taken out and the rest read - "BLESSED! +1 HOLY WATER" and the milestone are news too)
+  //  (stripped after the translation, so the whole line still finds its Afrikaans / Polish row)
+  const pts = !important && /\+\d|COINS/.test(String(text));
   try {
-    let s = String(T(text))
+    let s = String(T(text));
+    if (pts) s = s.replace(/\s*\+\d[\d,]*/g, "").replace(/\s*·\s*$/, "");
+    if (pts && !/\p{L}{3}/u.test(s.replace(/\b(COINS|MUNTE|MONET\w*)\b/gi, ""))) return;
+    s = s
       .replace(/[★☆▶◀✔✓♪·]/g, " ")
       .replace(/\s+-\s+/g, ", ")
       .replace(/\s+/g, " ")
@@ -104255,11 +104358,14 @@ let slowN = 0,
   qualUpWait = 30,
   qualUpAt = -1e9;
 const PAUSE_DRAW = { n: 0 }; // (v1.8.43: see frameWork)
+let qualTop = 0; // (v2.3.23: the best frame rate seen - see autoQuality)
 function autoQuality(f) {
   if (document.hidden) return;
   // (v1.9.9: not while paused - the picture is drawn every third frame there, so it looked fast, stepped the quality
   //  up, and play stuttered until it stepped back down)
-  if (G.state === "paused") {
+  // (v2.3.23 review: and the menu without the attract show - it's drawn every other frame there (see frameWork), so it
+  //  looked fast too)
+  if (G.state === "paused" || (G.state === "menu" && !ATTRACT.on)) {
     fastN = slowN = 0;
     return;
   }
@@ -104270,10 +104376,17 @@ function autoQuality(f) {
     qualCool--;
     return;
   }
-  if (f < 50) {
+  // (v2.3.23) THE SCREEN'S OWN RATE: a screen held to 30 Hz (a phone's battery saver, iOS Low Power Mode, a throttled
+  //  frame) always looked slow against 50 - the quality stepped down twice in 8 s with the game needing 3 ms a frame,
+  //  and never came back. It's judged against the best rate seen (at most 60): slow below 83%, fast from 97%
+  qualTop = Math.max(qualTop, f);
+  // (v2.3.23 review: snapped to a screen's rate, 30 or 60 - a device slow everywhere (18 fps) set its own best at 18 and
+  //  never stepped down; 40 fps everywhere is still slow against 60)
+  const top = qualTop >= 45 ? 60 : 30;
+  if (f < top * 0.83) {
     slowN++;
     fastN = 0;
-  } else if (f >= 58) {
+  } else if (f >= top * 0.97) {
     fastN++;
     slowN = 0;
   } else {
@@ -104543,6 +104656,9 @@ function frameWork(ts) {
   // (v1.8.43) PAUSED, THE PICTURE STANDS STILL: it was drawn in full sixty times a second under the pause screen - now
   //  every third frame (the screen keeps showing the last one), which spares a phone's battery while you're away
   if (G.state === "paused" && PAUSE_DRAW.n++ % 3) return;
+  // (v2.3.23) UNDER A MENU, EVERY OTHER FRAME: the game behind the menu (blurred under the panel) was drawn in full sixty
+  //  times a second - 10 ms of a cheap phone's frame. Not the attract show, which is meant to be watched
+  if (G.state === "menu" && !ATTRACT.on && PAUSE_DRAW.n++ % 2) return;
   draw();
   drawHud(fps);
   drawJukebox();

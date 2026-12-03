@@ -229,8 +229,14 @@ body.txt1 .panel :is(button, h2, button span, button small, button b), body.txt2
    menu shows at once (the rest scrolls) */
 @media (max-height: 520px) {
   #menu .logo { font-size: 30px; }
+  /* (v2.3.22: the name on one line and no YOUR GAME heading - on a sideways phone PLAY MORE and SETTINGS were below the
+     edge, with no sign that the menu scrolls) */
+  #menu .logo span { display: inline; margin-left: .22em; }
+  #menu h3.sec { display: none; }
+  /* (v2.3.22 review: still not all of it on a short phone - the bottom fades, so it's clear there's more to scroll to) */
+  #menu { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), transparent); }
   #menu .logo small { font-size: .5em; margin-top: .1em; }
-  #menu { gap: 8px; padding-top: 14px; padding-bottom: 12px; }
+  #menu { gap: 8px; padding-top: 14px; padding-bottom: 34px; } /* (v2.3.22 review: 34, was 12 - room above the fade) */
   #menu .buttons { gap: 7px; }
   #menu button.primary { min-height: 42px; padding: 8px; font-size: 19px; }
   .panel button.opt, #menu button.daily { min-height: 46px; padding-top: 6px; padding-bottom: 6px; }
@@ -333,6 +339,9 @@ h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 40px; 
 .table li { display: grid; grid-template-columns: 2.8em 4em 1fr auto; gap: 8px; white-space: nowrap; }
 body.retro .table { font-size: 10px; gap: 5px; }
 .table li.me { color: var(--amber); }
+/* (v2.3.22) ON A NARROW SCREEN THE DETAIL GOES ON ITS OWN LINE: a row was 418-510 px wide in a 350-380 px panel on an
+   upright phone, and the "LEVEL 12 EASY" part was cut off */
+@media (max-width: 600px) { .table li span:last-child:empty { display: none; } .table li span:last-child { grid-column: 2 / -1; white-space: normal; font-size: .85em; opacity: .85; margin-top: -2px; } .table li { grid-template-columns: 2.8em 4em 1fr; } }
 .table li b { color: var(--ink); font-weight: 400; }
 .hint { margin: 0; font-size: 13px; color: var(--amber); }
 .name { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--dim); }
@@ -569,12 +578,13 @@ body.touch2p.tpMini #touch .tp button.holy, body.touch2p.tpCups #touch .tp butto
     </dl>
     <h3>TOUCH</h3><dl class="keys">
       <dt>Tap a counter · swipe ↑ ↓</dt><dd>change counter</dd>
-      <dt>POUR or your own counter</dt><dd>pour (TAP mode is the default on touch screens)</dd>
+      <dt>POUR or your own counter</dt><dd>pour (one tap fills and slides it - HOLD mode in SETTINGS)</dd>
       <dt>◀ ▶ · drag sideways</dt><dd>run</dd>
       <dt>✝ CROSS · HOLY</dt><dd>show the cross · send holy water (from level 2)</dd>
     </dl></div>
   </div>
   <p class="hint" id="turnHint" hidden>Tip: turn your phone sideways for a bigger view.</p>
+  <h3 class="sec" id="hiHead">HIGH SCORES</h3> <!-- (v2.3.22: it showed without a heading) -->
   <ol class="table" id="hiTable"></ol>
   <div class="profRow"><button id="setBack" class="primary">DONE <kbd>Esc</kbd></button></div>
 </section>
@@ -653,7 +663,7 @@ body.touch2p.tpMini #touch .tp button.holy, body.touch2p.tpCups #touch .tp butto
     <h3>THE AIM</h3>
     <p data-tr>Customers walk down the four bars towards you. Pour a shake and slide it to them: when one catches it, they slide back up the bar, drink it - and slide the empty glass back down to you. Serve everyone in the queue and the level is done; then it's off to the next stop of the tour.</p>
     <h3>POURING AND SLIDING</h3>
-    <p data-tr>Stand at the taps and <b>hold POUR</b> to fill the glass; <b>let go</b> to slide it down the bar. Let go just as it fills for a <b>PERFECT</b> pour (extra points). In TAP mode (SETTINGS, or T) one press does it all.</p>
+    <p data-tr>Stand at the taps and <b>tap POUR</b>: the glass fills and slides down the bar by itself. In HOLD mode (SETTINGS, or T) you <b>hold POUR</b> to fill it and <b>let go</b> to slide it - let go just as it fills for a <b>PERFECT</b> pour (extra points).</p>
     <h3>YOU LOSE A LIFE WHEN</h3>
     <p data-tr>&bull; a customer reaches your end of the bar &bull; a shake slides off the far end with nobody to catch it &bull; an empty glass slides back past you and smashes. So: serve them early, never slide a shake down an empty bar, and run to catch the empties!</p>
     <h3>RUNNING, TIPS AND TURBO</h3>
@@ -753,7 +763,7 @@ body.touch2p.tpMini #touch .tp button.holy, body.touch2p.tpCups #touch .tp butto
     <button id="pReset">↻ START OVER</button>
   </div>
   <p class="info" id="gfxInfo2"></p>
-  <p class="info">Keyboard: ↑ ↓ or 1-4 counters · ← → run · Space pour · T pour mode · P resume. Controller: D-pad or LB/RB · A pour · Start resume. Touch: tap or swipe the counters, POUR button.</p>
+  <p class="info">Keyboard: ↑ ↓ or 1-4 bars · ← → run · Space pour · T pour mode · P resume. Controller: D-pad or LB/RB · A pour · Start resume. Touch: tap or swipe the bars, POUR button.</p>
 </section>
 
 <section id="over" class="panel" hidden aria-label="Game over">
@@ -3692,10 +3702,10 @@ const DICT_ROWS                             = [
   ["Tap a counter · swipe ↑ ↓", "Tik 'n toonbank · vee ↑ ↓", "Stuknij bar · przesuń ↑ ↓"],
   ["POUR or your own counter", "SKINK of jou eie toonbank", "NALEJ lub własny bar"],
   [
-    "pour (TAP mode is the default on touch screens)",
-    "skink (TIK is die gewone keuse op raakskerms)",
-    "nalewaj (na ekranach dotykowych domyślnie STUKNIJ)",
-  ],
+    "pour (one tap fills and slides it - HOLD mode in SETTINGS)",
+    "skink (een tik maak vol en laat gly - HOU-modus in INSTELLINGS)",
+    "nalewaj (jedno stuknięcie napełnia i pcha - tryb PRZYTRZYMAJ w USTAWIENIACH)",
+  ], // (v2.3.22: TAP is the default everywhere since v1.4.55)
   ["◀ ▶ · drag sideways", "◀ ▶ · sleep sywaarts", "◀ ▶ · przeciągnij w bok"],
   ["run", "hardloop", "biegnij"],
   [
@@ -7283,9 +7293,9 @@ const DICT_ROWS                             = [
     "Klienci idą wzdłuż czterech lad w twoją stronę. Nalej koktajl i pchnij go do nich: kiedy ktoś go złapie, cofa się wzdłuż lady, wypija go - i odsyła ci pustą szklankę. Obsłuż wszystkich w kolejce, a poziom jest zaliczony; potem ruszasz do następnego przystanku trasy.",
   ],
   [
-    "Stand at the taps and <b>hold POUR</b> to fill the glass; <b>let go</b> to slide it down the bar. Let go just as it fills for a <b>PERFECT</b> pour (extra points). In TAP mode (SETTINGS, or T) one press does it all.",
-    "Staan by die krane en <b>hou SKINK</b> om die glas vol te maak; <b>los</b> om dit met die toonbank af te gly. Los net soos dit vol word vir 'n <b>PERFEKTE</b> skinkbeurt (ekstra punte). In TIK-modus (Instellings, of T) doen een druk alles.",
-    "Stań przy kranach i <b>przytrzymaj NALEJ</b>, by napełnić szklankę; <b>puść</b>, by pchnąć ją wzdłuż lady. Puść dokładnie wtedy, gdy się napełni, a nalewanie będzie <b>PERFEKCYJNE</b> (dodatkowe punkty). W trybie STUKNIJ (Ustawienia albo T) wystarczy jedno naciśnięcie.",
+    "Stand at the taps and <b>tap POUR</b>: the glass fills and slides down the bar by itself. In HOLD mode (SETTINGS, or T) you <b>hold POUR</b> to fill it and <b>let go</b> to slide it - let go just as it fills for a <b>PERFECT</b> pour (extra points).",
+    "Staan by die krane en <b>tik SKINK</b>: die glas word vol en gly vanself met die toonbank af. In HOU-modus (Instellings, of T) <b>hou</b> jy <b>SKINK</b> om dit vol te maak en <b>los</b> om dit te laat gly - los net soos dit vol word vir 'n <b>PERFEKTE</b> skinkbeurt (ekstra punte).",
+    "Stań przy kranach i <b>stuknij NALEJ</b>: szklanka sama się napełni i pojedzie wzdłuż lady. W trybie PRZYTRZYMAJ (Ustawienia albo T) <b>przytrzymaj NALEJ</b>, by ją napełnić, i <b>puść</b>, by ją pchnąć - puść dokładnie wtedy, gdy się napełni, a nalewanie będzie <b>PERFEKCYJNE</b> (dodatkowe punkty).",
   ],
   [
     "• a customer reaches your end of the bar • a shake slides off the far end with nobody to catch it • an empty glass slides back past you and smashes. So: serve them early, never slide a shake down an empty bar, and run to catch the empties!",
@@ -7352,7 +7362,7 @@ const DICT_ROWS                             = [
     "P1: W A S D + Spacja, H woda święcona, Q krzyż · P2: strzałki + Enter, . woda święcona, , krzyż (albo każdy z kontrolerem)",
   ],
   [
-    "Keyboard: ↑ ↓ or 1-4 counters · ← → run · Space pour · T pour mode · P resume. Controller: D-pad or LB/RB · A pour · Start resume. Touch: tap or swipe the counters, POUR button.",
+    "Keyboard: ↑ ↓ or 1-4 bars · ← → run · Space pour · T pour mode · P resume. Controller: D-pad or LB/RB · A pour · Start resume. Touch: tap or swipe the bars, POUR button.",
     "Sleutelbord: ↑ ↓ of 1-4 toonbanke · ← → hardloop · Spasie skink · T skinkmodus · P gaan voort. Beheerder: D-pad of LB/RB · A skink · Start gaan voort. Raak: tik of vee oor die toonbanke, SKINK-knoppie.",
     "Klawiatura: ↑ ↓ lub 1-4 lady · ← → bieg · Spacja nalewa · T tryb nalewania · P wznawia. Kontroler: krzyżak lub LB/RB · A nalewa · Start wznawia. Dotyk: stuknij lub przesuń po ladach, przycisk NALEJ.",
   ],
@@ -8511,6 +8521,29 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ LUB WODA",
   ],
+  // (v2.3.22) FRONT OF HOUSE
+  ["FRONT OF HOUSE", "VOOR IN DIE KROEG", "NA SALI"],
+  [
+    "THE HIGH-SCORE TABLE FITS A PHONE HELD UPRIGHT, AND SETTINGS GIVES IT A HEADING",
+    "DIE TOPTELLINGS-TABEL PAS OP 'N FOON WAT REGOP GEHOU WORD, EN INSTELLINGS GEE DIT 'N OPSKRIF",
+    "TABELA WYNIKÓW MIEŚCI SIĘ NA TELEFONIE TRZYMANYM PIONOWO, A USTAWIENIA DAJĄ JEJ NAGŁÓWEK",
+  ],
+  [
+    "ON A PHONE HELD SIDEWAYS THE MENU'S NAME TAKES ONE LINE, SO MORE OF THE MENU SHOWS",
+    "OP 'N FOON WAT SYWAARTS GEHOU WORD, NEEM DIE KIESLYS SE NAAM EEN REËL, SODAT MEER VAN DIE KIESLYS WYS",
+    "NA TELEFONIE TRZYMANYM POZIOMO NAZWA W MENU ZAJMUJE JEDNĄ LINIĘ, WIĘC WIDAĆ WIĘCEJ MENU",
+  ],
+  [
+    "HOW TO PLAY DESCRIBES TAP POURING, THE DEFAULT - AND CONTINUE SAYS LEVEL, NOT STAGE",
+    "HOE OM TE SPEEL BESKRYF TIK-SKINK, DIE GEWONE KEUSE - EN GAAN VOORT SÊ VLAK, NIE FASE NIE",
+    "JAK GRAĆ OPISUJE NALEWANIE STUKNIĘCIEM, DOMYŚLNE - A KONTYNUUJ MÓWI POZIOM, NIE ETAP",
+  ],
+  [
+    "SETTINGS HIDES WHAT YOUR DEVICE CAN'T USE",
+    "INSTELLINGS VERSTEEK WAT JOU TOESTEL NIE KAN GEBRUIK NIE",
+    "USTAWIENIA UKRYWAJĄ TO, CZEGO TWOJE URZĄDZENIE NIE UŻYJE",
+  ],
+  ["HIGH SCORES", "TOPTELLINGS", "NAJLEPSZE WYNIKI"], // (v2.3.22: the heading over SETTINGS' table)
   // (v2.3.21) EACH TO THEIR OWN
   ["EACH TO THEIR OWN", "ELKEEN SY EIE", "KAŻDY NA SWOIM"],
   [
@@ -26211,7 +26244,7 @@ function gameOver() {
     //  tour's CONTINUE (with the focus on it), as if this game could be continued)
     const sv = contOn() && !G.won && !(G.ta || G.brush || G.endless || G.daily || G.free) && contSave();
     $("oCont").hidden = !sv;
-    if (sv) $("vOCont").textContent = "STAGE " + sv.level;
+    if (sv) $("vOCont").textContent = "LEVEL " + sv.level; // (v2.3.22: LEVEL, as the GAME OVER line beside it - was STAGE)
     if (G.contN)
       $("overInfo").textContent +=
         ($("overInfo").textContent ? "   ·   " : "") + "CONTINUES USED: " + G.contN;
@@ -75926,7 +75959,7 @@ function continueGame() {
     G.envoyAt = G.time + rnd(8, 20);
     G.envoyPlan = true;
   }
-  callout("CONTINUE " + G.contN + "  ·  STAGE " + c.level + "  ·  SCORE " + c.g, "#5ff5c8", 2.6);
+  callout("CONTINUE " + G.contN + "  ·  LEVEL " + c.level + "  ·  SCORE " + c.g, "#5ff5c8", 2.6); // (v2.3.22: LEVEL)
 }
 function funMenuText() {
   const s = fStats(),
@@ -75947,6 +75980,10 @@ function funMenuText() {
     $k("vBuzz").textContent = COMFORT.buzz ? "ON" : "OFF";
     $k("bBuzz").hidden = !canBuzz();
   }
+  // (v2.3.22: CHOOSE YOUR KEYS is for a keyboard - on a phone it waited for a key press it couldn't get; LEFT-HANDED
+  //  only mirrors the touch buttons - with no touch screen it changed nothing)
+  if ($k("bKeys")) $k("bKeys").hidden = coarse && lastDev === "touch";
+  if ($k("bLefty")) $k("bLefty").hidden = !coarse && lastDev !== "touch"; // (review: a touch-screen laptop too)
   if ($k("vHoliday")) {
     const pk = store.get("eventPick", "auto"),
       ev = funEvent();
@@ -75961,7 +75998,7 @@ function funMenuText() {
       $k("bCont").hidden = !(on && sv);
       if (sv)
         $k("vCont").textContent =
-          "STAGE " + sv.level + " · " + VENUES[sv.level - 1].name + " · SCORE " + sv.g;
+          "LEVEL " + sv.level + " · " + VENUES[sv.level - 1].name + " · SCORE " + sv.g; // (v2.3.22: LEVEL, was STAGE)
     }
   }
   if ($k("vBreak")) {
@@ -76062,8 +76099,10 @@ function closeFP(id) {
     FP_PARENT = null;
   } else if (id === "settings" || id === "more") FP_PARENT = null;
   showPanels();
+  // (v2.3.22: HOW TO PLAY opened from SETTINGS goes back to its own button there - bHow is on the hidden main menu)
+  const back = id === "howto" && FP.settings ? "bHow2" : FP_BTN[id];
   setTimeout(() => {
-    const b = $k(FP_BTN[id]);
+    const b = $k(back);
     if (b) b.focus();
   }, 30);
 }
@@ -91831,8 +91870,8 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.21",
-  GAME_DATE = "01.12.2026",
+const GAME_VERSION = "v2.3.22",
+  GAME_DATE = "03.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
 let FD = '"Bungee", "Impact", sans-serif';
@@ -98860,6 +98899,7 @@ diffText();
 // ---- the high-score table (kept in this browser) ----
 function fillTable(ol, table, mine) {
   ol.innerHTML = "";
+  if (ol.id === "hiTable" && $k("hiHead")) $k("hiHead").hidden = !table.length; // (v2.3.22 review: no heading over nothing)
   table.slice(0, ol.id === "hiTable" ? 5 : 10).forEach((e, i) => {
     const li = document.createElement("li");
     if (i === mine) li.className = "me";
@@ -99752,6 +99792,9 @@ window.addEventListener(
     // profile's name) every key went to the box - Esc didn't close the panel and the arrows couldn't get out of it. Now
     // Esc closes the panel and up / down leave the box for the buttons; left / right and the letters still type
     // (v1.8.67: a TEXTAREA - the progress code - too: its arrows moved the cursor out of the box)
+    // (v2.3.22 review: a real key press is a keyboard - this handler stops most keys before input.ts sees them, so on a
+    //  phone or tablet with a keyboard CONTROLS: CHOOSE YOUR KEYS stayed hidden)
+    if (lastDev !== "keys" && e.isTrusted && !e.repeat) setDev("keys");
     // (v1.8.77) PAUSED BY ITSELF ("STILL THERE?"): a player who comes back and presses a game key - an arrow, Space -
     // carries on playing, as the note says, rather than moving about the pause menu (and pressing what's there)
     if (
@@ -100122,6 +100165,16 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.22",
+    title: "FRONT OF HOUSE",
+    items: [
+      "THE HIGH-SCORE TABLE FITS A PHONE HELD UPRIGHT, AND SETTINGS GIVES IT A HEADING",
+      "ON A PHONE HELD SIDEWAYS THE MENU'S NAME TAKES ONE LINE, SO MORE OF THE MENU SHOWS",
+      "HOW TO PLAY DESCRIBES TAP POURING, THE DEFAULT - AND CONTINUE SAYS LEVEL, NOT STAGE",
+      "SETTINGS HIDES WHAT YOUR DEVICE CAN'T USE",
+    ],
+  },
   {
     ver: "v2.3.21",
     title: "EACH TO THEIR OWN",
@@ -103963,7 +104016,13 @@ function shareCard(kind                ) {
     g.stroke();
   }
   const who = profNow().name,
-    date = new Date().toLocaleDateString();
+    // (v2.3.22: DD.MM.YYYY, as the game writes dates - it followed the browser's locale, 12/3/2026)
+    date = ((d) =>
+      String(d.getDate()).padStart(2, "0") +
+      "." +
+      String(d.getMonth() + 1).padStart(2, "0") +
+      "." +
+      d.getFullYear())(new Date());
   if (kind === "cup" && CUP.s && CUP.s.champ) {
     neon("🏆 " + CUP.s.champ, 680, 92, "#ffd24d", 30);
     plain("WINS THE ASTRO CAFÉ CUP!", 770, 44, "#fff3e2");

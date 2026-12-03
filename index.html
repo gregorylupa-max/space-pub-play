@@ -8546,6 +8546,40 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
+  // (v2.3.32) POCKET SIZE
+  ["POCKET SIZE", "SAKFORMAAT", "ROZMIAR KIESZONKOWY"],
+  [
+    "ON A PHONE THE SCORE, LIVES AND INFO LINES ARE A SIZE BIGGER",
+    "OP 'N FOON IS DIE TELLING, LEWENS EN INLIGTINGSREËLS 'N GROOTTE GROTER",
+    "NA TELEFONIE WYNIK, ŻYCIA I LINIJKI INFORMACJI SĄ O ROZMIAR WIĘKSZE",
+  ],
+  [
+    "ON A SMALL PHONE HELD SIDEWAYS THE BAR BUTTONS NO LONGER SIT ON THE TAPS",
+    "OP 'N KLEIN FOON WAT DWARS GEHOU WORD, SIT DIE KROEGKNOPPIES NIE MEER OP DIE KRANE NIE",
+    "NA MAŁYM TELEFONIE TRZYMANYM POZIOMO PRZYCISKI BARU NIE LEŻĄ JUŻ NA NALEWAKACH",
+  ],
+  // (v2.3.31) A GENTLE FIRST NIGHT
+  ["A GENTLE FIRST NIGHT", "'N SAGTE EERSTE AAND", "ŁAGODNY PIERWSZY WIECZÓR"],
+  [
+    "A NEW PLAYER'S FIRST CUSTOMER WALKS IN ON THEIR OWN BAR, WITH NO FLAVOUR ORDER",
+    "'N NUWE SPELER SE EERSTE KLANT STAP BY HUL EIE KROEG IN, SONDER 'N GEURBESTELLING",
+    "PIERWSZY KLIENT NOWEGO GRACZA PRZYCHODZI DO JEGO BARU I NIE ZAMAWIA SMAKU",
+  ],
+  [
+    "THE ENVOY, THE TWIST AND THE STOP'S SPECIAL WAIT FOR YOUR FIRST SERVE, AND THE FIRST ARRIVAL CARD STAYS LONGER",
+    "DIE AFGESANT, DIE DRAAI EN DIE STOP SE SPESIALE WAG VIR JOU EERSTE BEDIENING, EN DIE EERSTE AANKOMSKAART BLY LANGER",
+    "WYSŁANNIK, ZWROT AKCJI I ATRAKCJA PRZYSTANKU CZEKAJĄ NA TWOJE PIERWSZE PODANIE, A PIERWSZA KARTA PRZYLOTU ZOSTAJE DŁUŻEJ",
+  ],
+  [
+    "THE BARTENDER YOU PLAY IS REMEMBERED - THE PICKER NO LONGER COMES BACK BEFORE EVERY GAME",
+    "DIE KROEGMAN WAT JY SPEEL WORD ONTHOU - DIE KIESER KOM NIE MEER VOOR ELKE SPEL TERUG NIE",
+    "GRA PAMIĘTA TWOJEGO BARMANA - WYBÓR NIE WRACA JUŻ PRZED KAŻDĄ GRĄ",
+  ],
+  [
+    "PERFECT! ONLY FOR A SHAKE SOMEONE IS THERE FOR",
+    "PERFEK! NET VIR 'N SKOMMEL WAARVOOR IEMAND DAAR IS",
+    "IDEALNIE! TYLKO ZA KOKTAJL, NA KTÓRY KTOŚ CZEKA",
+  ],
   // (v2.3.30) WORTH SAVING FOR
   ["WORTH SAVING FOR", "DIT WERD GESPAAR", "WARTO OSZCZĘDZAĆ"],
   [
@@ -15004,6 +15038,24 @@ const DICT_PAT                             = [
   [/^STRETCH FOR (\d+)\.\.\.$/, "REK NOG $1...", "ROZCIĄGAJ SIĘ JESZCZE $1..."],
   [/^STAGE (\d+)$/, "VLAK $1", "ETAP $1"],
   [/^STAGE (\d+)!$/, "FASE $1!", "STOPIEŃ $1!"], // (v1.8.89: load shedding's stage - not a level)
+  // (v2.3.31) "NACIŚNIJ SPACJĘ" - the key's name went in as SPACJA (the word on its own), wrong after NACIŚNIJ
+  [
+    /^PRESS SPACE TO POUR - LET GO TO SLIDE IT$/,
+    "DRUK SPASIE OM TE SKINK - LOS OM TE GLY",
+    "NACIŚNIJ SPACJĘ, BY NALAĆ - PUŚĆ, BY PCHNĄĆ",
+  ],
+  [
+    /^HOLD SPACE TO POUR - LET GO TO SLIDE IT$/,
+    "HOU SPASIE OM TE SKINK - LOS OM TE GLY",
+    "PRZYTRZYMAJ SPACJĘ, BY NALAĆ - PUŚĆ, BY PCHNĄĆ",
+  ],
+  [/^PRESS SPACE TO POUR$/, "DRUK SPASIE OM TE SKINK", "NACIŚNIJ SPACJĘ, BY NALAĆ"],
+  [/^HOLD SPACE TO POUR$/, "HOU SPASIE OM TE SKINK", "PRZYTRZYMAJ SPACJĘ, BY NALAĆ"],
+  [
+    /^PRESS SPACE TO POUR - IT SLIDES BY ITSELF$/,
+    "DRUK SPASIE OM TE SKINK - DIT GLY VANSELF",
+    "NACIŚNIJ SPACJĘ, BY NALAĆ - KOKTAJL SAM POJEDZIE",
+  ],
   [
     /^PRESS (\w+) TO POUR - LET GO TO SLIDE IT$/,
     "DRUK $1 OM TE SKINK - LOS OM TE GLY",
@@ -15726,6 +15778,8 @@ function layoutText() {
     if (el) el.textContent = t;
   }
 }
+// (v2.3.32 review) the mirror stop, for the layout - set by kids2LevelStart (G itself isn't made yet when resize first runs)
+let LAYOUT_MIRROR = false;
 function resize() {
   cssW = Math.max(1, window.innerWidth);
   cssH = Math.max(1, window.innerHeight);
@@ -15748,7 +15802,11 @@ function resize() {
       typeof lastDev !== "undefined"
         ? lastDev === "touch" || (coarse && lastDev !== "pad")
         : matchMedia("(pointer: coarse)").matches;
-    if (touchUI && !VERT) ox = clamp((cssW - 215) / k - 905, -60, ox);
+    // (v2.3.32: further on a small phone - 568-667 wide, the bar buttons sat on the taps of bars 3 and 4; -60 was
+    //  about half the slide needed there; -110 keeps the doors on screen - measured with astro-cafe-full.html, as the
+    //  bare astro-cafe.html has no viewport tag and lays out 980 wide on a phone)
+    //  (v2.3.32 review: not at the mirror stop - its taps are on the left, and the slide pushed them off the edge)
+    if (touchUI && !VERT && !LAYOUT_MIRROR) ox = clamp((cssW - 215) / k - 905, cssW < 700 ? -110 : -60, ox);
   }
   // the tall view: under the title and score at the top, above the touch buttons at the bottom
   {
@@ -20594,7 +20652,9 @@ function update(dt) {
             beat: onBeat(),
             // (v1.9.7: on the shake that arrives first, as the cocktail - with TRIPLE SHOT the front customer got a plain
             //  one, and the perfect pour's push, bonus and fever were lost)
-            perfect: perfect && k === (hasPw("triple") && (!G.versus || pwOwner("triple") === P) ? 2 : 0),
+            // (v2.3.31 review: and only when someone is there for it - an unowed perfect still paid the push and the tip)
+            perfect:
+              perfect && owed && k === (hasPw("triple") && (!G.versus || pwOwner("triple") === P) ? 2 : 0),
             // (v1.8.1: the house cocktail, when it's ready) (v1.8.86: on the shake that arrives first - with TRIPLE SHOT the extras
             //  slide ahead, and the cocktail went to the third customer, not the front one)
             special:
@@ -20603,7 +20663,9 @@ function update(dt) {
                 : undefined,
             owed: k === 0 && owed, // (v1.8.31 - see above)
           });
-        if (perfect && !demo) {
+        // (v2.3.31: and only for a shake someone is there for - PERFECT! over a shake poured to nobody, then NOBODY
+        //  CAUGHT IT!, taught a new player the wrong thing)
+        if (perfect && !demo && owed) {
           kidPerfect(demo);
           funPerfect();
           P.perfects = (P.perfects || 0) + 1;
@@ -20681,6 +20743,10 @@ function update(dt) {
   // and if the door that already lit up for them is still busy, they wait a moment on the step rather than switch bars
   const doorBusy = (l) => customers.some((c) => c.lane === l && c.state === "walk" && c.x < X0 + 14);
   const pickLane = () => {
+    // (v2.3.31) A NEW PLAYER'S FIRST CUSTOMER COMES TO THEIR BAR: three times in four they came in on another bar, and a
+    //  player who did as the card said (PRESS SPACE) poured to nobody and lost lives before learning to change bars
+    if (newbieHold() && !customers.some((c) => c.state !== "out") && P1.lane < LANES && !doorBusy(P1.lane))
+      return P1.lane;
     const counts = [0, 0, 0, 0];
     for (const c of customers) counts[c.lane]++;
     const open = [0, 1, 2, 3].filter((l) => l < LANES && !doorBusy(l)),
@@ -22806,6 +22872,7 @@ function update(dt) {
       chainServe(catcher, s, demo); // (v1.4.76: longer fevers, and "10 IN A ROW!")
       twistServed(catcher, s, demo);
       specServed(catcher, s, demo); // (v2.0.0: the STOP SPECIALS that answer a serve - specials.ts)
+      if (!demo) coachMark("serve"); // (v2.3.31: the first serve ends a new player's quiet start - see newbieHold)
       kidServe(catcher, s, demo);
       catcher.ck = undefined; // (v1.8.1: a plain shake this time - unless funServe finds it's a cocktail)
       funServe(catcher, s, demo);
@@ -23525,7 +23592,14 @@ function twistIntro(T) {
 //  spells) and the special's card wait until the first shake has been poured, or 20 seconds at most
 // (v2.3.9 review) the later starts are for a first tour only - G.level starts again at 1 on tour 2 and in Endless
 const laterTour = () => (G.loop || 0) > 0 || !!G.endless;
-const newbieHold = () => G.level === 1 && !G.demo && !twoP() && !coachDone().pour;
+// (v2.3.31: until the first customer is SERVED - a first shake poured at an empty bar let the envoy, the twist, the
+//  special and the locals all start in the same four seconds; coachMark("serve") is in update.ts)
+// (v2.3.31 review: a caught empty or a tip means a customer was served before the "serve" mark existed - players from
+//  older versions aren't treated as new)
+const newbieHold = () => {
+  const d = coachDone();
+  return G.level === 1 && !G.demo && !twoP() && !(d.serve || d.catch || d.tip);
+};
 // ---- SPACEKOM LOAD SHEDDING (any planet, from level 2, now and then): the lights die, the spotlights sweep - then the
 //      pub's old backup generator coughs, splutters and kicks in ----
 const LS_BACK = [
@@ -60316,7 +60390,12 @@ function mirrorLevel() {
   return !G.ta && !G.brush && !G.versus && G.level >= 4 && G.level % 5 === 4; // (the demo shows them too)
 }
 function kids2LevelStart() {
+  const was = !!G.mirror;
   G.mirror = mirrorLevel();
+  // (v2.3.32 review: the diner's slide on a small sideways phone (setup.ts resize) depends on the mirror - its taps are
+  //  on the left there - so lay out again when it changes)
+  LAYOUT_MIRROR = !!G.mirror;
+  if (was !== !!G.mirror) resize();
   if (G.mirror && !G.demo)
     G.callouts.push({
       text: VERT
@@ -71751,7 +71830,9 @@ function orderStreak(right, s) {
 }
 function funSpawn(c, demo) {
   if (!c || c.type.evil || c.type.glutton) return;
-  if (COMFORT.flav && Math.random() < (demo ? 0.3 : 0.38)) c.want = Math.floor(Math.random() * 3); // (unless flavour orders are off)
+  // (v2.3.31: not before a new player's first serve - "OOPS - WRONG FLAVOUR!" was the first serve's word 3 times in 7)
+  if (COMFORT.flav && !newbieHold() && Math.random() < (demo ? 0.3 : 0.38))
+    c.want = Math.floor(Math.random() * 3); // (unless flavour orders are off)
 }
 // (v1.6.8: autoFlav - two players on one touch screen have no flavour buttons, so theirs is picked for them too)
 const autoFlav = () => oneBtn() || DF().kid || (twoP() && lastDev === "touch");
@@ -75754,7 +75835,7 @@ function funHud(g, s, t, fD, sx, sy) {
   }
   if (G.state === "approach" && G.appr) {
     const A0 = G.appr,
-      a = Math.min(1, A0.t / 0.5, (APPROACH_LEN - A0.t) / 0.5),
+      a = Math.min(1, A0.t / 0.5, ((A0.len || APPROACH_LEN) - A0.t) / 0.5), // (v2.3.31: A0.len)
       v = here();
     // "WARP TO ..." flashes in the middle, then GLIDES UP to the top and fades into the stop's name (v1.3.4 - it used
     // to jump there in one go)
@@ -76892,6 +76973,9 @@ function startApproach() {
   G.apprCalls = G.callouts; // (v2.3.0: the `arr` lines among them are dropped at the exit below - if the card was read)
   G.callouts = [];
   G.appr = { t: 0, orbit: !!G.fromJump }; // (orbit: straight after the trip - no warp, no "WARP TO...")
+  // (v2.3.31) A NEW PLAYER'S FIRST CARD STAYS LONGER: ten lines in 4 s - 8 s on stop 1 until the first serve (a press
+  //  still skips it at once)
+  if (newbieHold() && !laterTour()) G.appr.len = 8;
   G.fromJump = false;
   G.state = "approach";
 }
@@ -76913,9 +76997,12 @@ function funApproachUpdate(dt) {
   const inp = playerInput(0),
     i2 = twoP() ? playerInput(1) : null;
   if (i2 && i2.pour) inp.pour = true;
-  if ((inp.pour && !A0.held && A0.t > 0.5) || A0.skip || A0.t >= APPROACH_LEN) {
+  if ((inp.pour && !A0.held && A0.t > 0.5) || A0.skip || A0.t >= (A0.len || APPROACH_LEN)) {
     G.appr = null;
     G.state = "play";
+    // (v2.3.31) THE ENVOY'S CLOCK STARTS AT GO: it was set at the stop's start, and a first game's story and arrival card
+    //  ran it out - the envoy was the very first customer, with the coach's tip. On a new player's stop 1, 20 s later still
+    if (G.envoyAt > 0) G.envoyAt = G.time + rnd(8, 20) + (newbieHold() ? 20 : 0);
     // (v1.8.64: and what was said during the arrival screen is kept too - the CONTINUE line, the festival stamps paid on a
     //  continue at stop 40, RELAX / ENDLESS / TIME ATTACK / BOSS RUSH's opening lines were all thrown away here)
     // (v2.3.0) the card's own lines (setup.ts startLevel marks them `arr`) are left out when the card was up 2.5 s or more
@@ -77311,7 +77398,7 @@ function drawApproach(t) {
     // in the middle of a tall, empty view - now they're sized to the width of the screen, half as big again
     k = h > w * 1.1 ? Math.min(w / 620, h / 760) : Math.min(w / 960, h / 540),
     Wd = WORLDS[tourStop()] || {},
-    u0 = A0.t / APPROACH_LEN;
+    u0 = A0.t / (A0.len || APPROACH_LEN); // (v2.3.31: A0.len)
   deepSky(L, Rr, T, B, t, 40 + A0.t, G.level * 5, h * 1.05);
   // the WARP: stars streaming out from the middle of the screen while the place grows from a speck into view
   // (straight after a hyperspace trip the bar just eases into orbit - the place is already there, settling into view;
@@ -88174,7 +88261,9 @@ function coachHud(g, s, t, fD, sx, sy) {
   g.closePath();
   g.fill(); // the bouncing arrow
   g.font = fD(13);
-  const w = g.measureText(tip.text).width + 18 * s,
+  // (v2.3.32 review: never wider than the screen - a long Polish tip with HUGE text ran off the right edge; the text is
+  //  squeezed to fit, below)
+  const w = Math.min(g.measureText(tip.text).width + 18 * s, cssW - 12),
     tx = clamp(x, w / 2 + 6, cssW - w / 2 - 6);
   let ty = y - 22 * s - b;
   // (v2.3.12) OFF THE CUSTOMERS COMING IN: on a phone held upright "above the arrow" is toward the doors, and on the
@@ -88199,7 +88288,7 @@ function coachHud(g, s, t, fD, sx, sy) {
   g.lineWidth = 2 * s;
   g.stroke();
   g.fillStyle = "#fff3e2";
-  g.fillText(tip.text, tx, ty - 4 * s);
+  g.fillText(tip.text, tx, ty - 4 * s, w - 18 * s);
   hudObs(tx, ty - 10 * s, w, 24 * s); // (v1.4.78: the floating words keep clear of the tip)
   g.restore();
 }
@@ -92155,7 +92244,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.30",
+const GAME_VERSION = "v2.3.32",
   GAME_DATE = "03.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -92382,7 +92471,9 @@ function drawHud(fps) {
   g.setTransform(hdpr, 0, 0, hdpr, 0, 0);
   g.clearRect(0, 0, cssW, cssH);
   FD = retroLook ? '"Press Start 2P", "Courier New", monospace' : '"Bungee", "Impact", sans-serif';
-  const s = Math.max(0.7, u),
+  // (v2.3.32: 0.85 at least on a phone - every phone sat on the 0.7 floor, and the HUD's info rows came out 7-8 px)
+  //  (by the width: on a 320-wide phone the bigger score ran under the corner buttons - it stays 0.7 there)
+  const s = Math.max(coarse && Math.min(cssW, cssH) < 500 ? clamp(cssW / 460, 0.7, 0.85) : 0.7, u),
     t = G.time,
     ending = G.state === "ending" && G.end,
     inGame = G.state !== "menu" && !ending;
@@ -92568,7 +92659,9 @@ function drawHud(fps) {
     // (v1.5.70) in VERSUS the room includes each player's lives - the little bars after the score reach out to about 230
     // units, and an announcement on the sign used to cover player 1's
     // (and in CO-OP the two scores start further in, after "1UP" / "2UP" - about 116 units to the end of the digits)
-    const scoreW = (G.versus ? 230 : twoP() ? 116 : 92) * s * TXT(); // (how much room the score block on the left takes)
+    // (v2.3.32 review: 112, not 92, for one player - the six digits start at 14*s and end near 110*s, and with the bigger
+    //  phone HUD the stop's name started on the last zero)
+    const scoreW = (G.versus ? 230 : twoP() ? 116 : 112) * s * TXT(); // (how much room the score block on the left takes)
     // (no room at all between the scores and the buttons - two players' scores on a phone: the sign drops to its own
     //  line just under the buttons)
     // (v1.4.77: the bonus round's long "BONUS · FIND THE ALIEN" too - with Skip showing there is hardly any room up there)
@@ -92588,8 +92681,14 @@ function drawHud(fps) {
     //  the two scores - on a phone held upright "BONUS · FIND THE ALIEN" started on top of its HI score
     //  (v2.2.12 review: only when the name still comes out at 9 px or more there - on a small phone, with Polish or
     //  HUGE text, the gap after the TEAM line is tiny and the name shrank to nothing; then it keeps the old place)
+    // (v2.3.32 review: and past the HI line, which is level with the dropped row and wider than the score - "REKORD
+    //  000000" in Polish with HUGE text ran into the name)
+    g.font = fB(13, 700);
+    const hiW = twoP() ? 0 : 14 * s + g.measureText(T("HI 000000")).width + 8 * s;
+    g.font = fD(px);
     const dropL0 = Math.max(
         scoreW,
+        hiW,
         G.level >= 2 && G.state !== "bonus" && HUDB.holyR ? HUDB.holyR + 8 * s : 0
       ), // (not in the bonus round - no holy row there)
       teamL = twoP() && !G.versus ? 14 * s + coopW() + 8 * s : 0,
@@ -99799,6 +99898,10 @@ function confirmChar() {
   }
   CS.open = false;
   CS.start = false;
+  // (v2.3.31: the choice is kept - only a click on another bartender saved it, so a player who kept the first one got
+  //  the picker again before every game)
+  store.set("char1", P1.char);
+  if (playMode) store.set("char2", P2.char);
   startGame();
 }
 function pickChar(i) {
@@ -100465,6 +100568,24 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.32",
+    title: "POCKET SIZE",
+    items: [
+      "ON A PHONE THE SCORE, LIVES AND INFO LINES ARE A SIZE BIGGER",
+      "ON A SMALL PHONE HELD SIDEWAYS THE BAR BUTTONS NO LONGER SIT ON THE TAPS",
+    ],
+  },
+  {
+    ver: "v2.3.31",
+    title: "A GENTLE FIRST NIGHT",
+    items: [
+      "A NEW PLAYER'S FIRST CUSTOMER WALKS IN ON THEIR OWN BAR, WITH NO FLAVOUR ORDER",
+      "THE ENVOY, THE TWIST AND THE STOP'S SPECIAL WAIT FOR YOUR FIRST SERVE, AND THE FIRST ARRIVAL CARD STAYS LONGER",
+      "THE BARTENDER YOU PLAY IS REMEMBERED - THE PICKER NO LONGER COMES BACK BEFORE EVERY GAME",
+      "PERFECT! ONLY FOR A SHAKE SOMEONE IS THERE FOR",
+    ],
+  },
   {
     ver: "v2.3.30",
     title: "WORTH SAVING FOR",

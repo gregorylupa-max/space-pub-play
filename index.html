@@ -146,6 +146,10 @@ body.txt1 .panel :is(button, h2, button span, button small, button b), body.txt2
 #jukebox .buttons:last-child { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 /* the coin shop: each price as a little badge in the corner (v1.2.0) */
 #shItems button, #shDecor button { position: relative; padding-right: 44px; } /* (v1.9.9: 44, was 50 - PLANETARIUM was cut in Polish) */
+/* (v2.3.30) only the name has to keep clear of the price badge (four-figure prices now, and BRASS ORRERY, MODEL RAKIETY
+   and STERRE-PLAFON ran under it on a phone) - the line below it may use the full width */
+#shItems button, #shDecor button { padding-right: 10px; }
+#shItems .nm, #shDecor .nm { padding-right: 58px; }
 #shItems .price, #shDecor .price { position: absolute; right: 8px; top: 7px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; color: var(--amber, #ffc34d); background: rgba(255,195,77,.14); white-space: nowrap; }
 #shDecor .price.own { color: #5ff5c8; background: rgba(95,245,200,.14); }
 /* the game-over results, as a small table (v1.2.0) */
@@ -621,6 +625,8 @@ body.touch2p.tpMini #touch .tp button.holy, body.touch2p.tpCups #touch .tp butto
   <h2 id="shTitle">COIN SHOP</h2>
   <p class="tag">Earn coins from tips, golden VIPs, bosses, cleared levels, daily challenges and mini-games.</p>
   <h3 class="wdH">FOR YOUR NEXT GAME</h3>
+  <!-- (v2.3.30) the limits, which the shop never said: one life, charm and pair of shoes a game (fun.ts funGameStart) -->
+  <p class="tag">ONE LIFE, ONE CHARM AND ONE PAIR OF SHOES ARE USED A GAME - NOT IN VERSUS, TIME ATTACK, BOSS RUSH OR ENDLESS.</p>
   <div class="buttons" id="shItems"></div>
   <h3 class="wdH">DECORATE YOUR DINER</h3>
   <div class="buttons" id="shDecor"></div>
@@ -851,6 +857,8 @@ const PROFILE_KEYS = new Set([
   "rushBest14", // (v1.4.76: all fourteen bosses - the sea creatures too)
   "rushQuick", // (v2.3.8: Boss Rush with ten-customer stops - a new record book)
   "taGhost", // (v1.4.76: your best Time Attack run, to race against)
+  "taQuick", // (v2.3.29: Time Attack's best and ghost since the arrivals follow your speed - the old ones aren't comparable)
+  "taQuickGhost",
   "mice",
   "petGrow",
   "petGrowInit",
@@ -3741,6 +3749,12 @@ const DICT_ROWS                             = [
   ],
   ["HATS", "HOEDE", "CZAPKI"],
   ["PETS", "TROETELDIERE", "ZWIERZAKI"],
+  // (v2.3.30) the shop's limits line
+  [
+    "ONE LIFE, ONE CHARM AND ONE PAIR OF SHOES ARE USED A GAME - NOT IN VERSUS, TIME ATTACK, BOSS RUSH OR ENDLESS.",
+    "EEN LEWE, EEN TALISMAN EN EEN PAAR SKOENE WORD PER SPEL GEBRUIK - NIE IN TEEN MEKAAR, TYDJAG, BAAS-STORMLOOP OF DIE EINDLOSE SPEL NIE.",
+    "JEDNO ŻYCIE, JEDEN TALIZMAN I JEDNA PARA BUTÓW NA GRĘ - NIE W POJEDYNKU, TRYBIE NA CZAS, SZTURMIE NA BOSSÓW ANI W TRYBIE BEZ KOŃCA.",
+  ],
   [
     "Earn coins from tips, golden VIPs, bosses, cleared levels, daily challenges and mini-games.",
     "Verdien munte met fooitjies, goue VIP's, base, voltooide vlakke, daaglikse uitdagings en minispeletjies.",
@@ -4007,6 +4021,12 @@ const DICT_ROWS                             = [
   ],
   ["POUR 6 PERFECT SHAKES", "SKINK 6 PERFEKTE MELKSKOMMELS", "NALEJ 6 IDEALNYCH KOKTAJLI"],
   ["GET A COMBO OF 5", "KRY 'N KOMBO VAN 5", "ZRÓB KOMBO 5"],
+  ["GET A COMBO OF 4", "KRY 'N KOMBO VAN 4", "ZRÓB KOMBO 4"], // (v2.3.29: the daily on stops 1-3)
+  [
+    "ALREADY DONE TODAY - PLAYING FOR FUN",
+    "VANDAG AL KLAAR - SPEEL NET VIR DIE PRET",
+    "DZIŚ JUŻ ZALICZONE - GRASZ DLA ZABAWY",
+  ], // (v2.3.29)
   ["GRAB 2 TIPS", "VAT 2 FOOITJIES", "ZŁAP 2 NAPIWKI"],
   [
     "MAKE 8 CUSTOMERS SUPER HAPPY (SERVE THEM EARLY)",
@@ -8526,6 +8546,73 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
+  // (v2.3.30) WORTH SAVING FOR
+  ["WORTH SAVING FOR", "DIT WERD GESPAAR", "WARTO OSZCZĘDZAĆ"],
+  [
+    "THE COIN SHOP COSTS MORE - A STOP PAYS FAR MORE THAN IT USED TO, AND EVERYTHING WAS BOUGHT IN MINUTES",
+    "DIE MUNTWINKEL KOS MEER - 'N STOP BETAAL BAIE MEER AS VROEËR, EN ALLES IS IN 'N PAAR MINUTE GEKOOP",
+    "SKLEP ZA MONETY JEST DROŻSZY - PRZYSTANEK PŁACI DUŻO WIĘCEJ NIŻ KIEDYŚ, A WSZYSTKO BYŁO KUPIONE W KILKA MINUT",
+  ],
+  [
+    "THE SHOP SAYS ONE LIFE, CHARM AND PAIR OF SHOES ARE USED A GAME, AND NOT IN THE RECORD MODES",
+    "DIE WINKEL SÊ EEN LEWE, TALISMAN EN PAAR SKOENE WORD PER SPEL GEBRUIK, EN NIE IN DIE REKORDMODUSSE NIE",
+    "SKLEP MÓWI, ŻE NA GRĘ IDZIE JEDNO ŻYCIE, TALIZMAN I PARA BUTÓW, A W TRYBACH REKORDOWYCH WCALE",
+  ],
+  [
+    "BOSS RUSH NO LONGER PAYS A STOP'S COINS AND PRESENT EVERY TEN CUSTOMERS",
+    "BAAS-STORMLOOP BETAAL NIE MEER ELKE TIEN KLANTE 'N STOP SE MUNTE EN GESKENK NIE",
+    "SZTURM NA BOSSÓW NIE PŁACI JUŻ CO DZIESIĘĆ KLIENTÓW MONET I PREZENTU ZA PRZYSTANEK",
+  ],
+  [
+    "SHOP NAMES NO LONGER RUN UNDER THE PRICE ON A PHONE",
+    "WINKELNAME LOOP NIE MEER ONDER DIE PRYS OP 'N FOON NIE",
+    "NAZWY W SKLEPIE NIE WCHODZĄ JUŻ POD CENĘ NA TELEFONIE",
+  ],
+  // (v2.3.29) AGAINST THE CLOCK
+  ["AGAINST THE CLOCK", "TEEN DIE KLOK", "Z ZEGAREM W RĘKU"],
+  [
+    "TIME ATTACK: THE NEXT CUSTOMER COMES AS SOON AS THE BAR IS CLEAR, SO YOUR SPEED SETS THE TIME - BEST TIMES START AFRESH",
+    "TYDJAG: DIE VOLGENDE KLANT KOM SODRA DIE KROEG LEEG IS, SODAT JOU SPOED DIE TYD BEPAAL - BESTE TYE BEGIN VAN VOOR AF",
+    "NA CZAS: KOLEJNY KLIENT PRZYCHODZI, GDY TYLKO BAR JEST PUSTY, WIĘC CZAS ZALEŻY OD TWOJEGO TEMPA - REKORDY ZACZYNAJĄ SIĘ OD NOWA",
+  ],
+  [
+    "THE DAILY CHALLENGE AND TIME ATTACK SAY WHAT TO DO WHEN PLAY BEGINS, NOT BEHIND THE ARRIVAL CARD",
+    "DIE DAAGLIKSE UITDAGING EN TYDJAG SÊ WAT OM TE DOEN WANNEER DIE SPEL BEGIN, NIE AGTER DIE AANKOMSKAART NIE",
+    "WYZWANIE DNIA I NA CZAS MÓWIĄ, CO ROBIĆ, GDY ZACZYNA SIĘ GRA, A NIE ZA KARTĄ PRZYLOTU",
+  ],
+  [
+    "DAILY: A COMBO OF 4 ON THE FIRST STOPS, AND MORE GOLDEN VIPS WHEN SERVING ONE IS TODAY'S GOAL",
+    "DAAGLIKS: 'N KOMBO VAN 4 OP DIE EERSTE STOPPE, EN MEER GOUE VIPS AS DIT VANDAG SE DOEL IS OM EEN TE BEDIEN",
+    "WYZWANIE DNIA: KOMBO 4 NA PIERWSZYCH PRZYSTANKACH I WIĘCEJ ZŁOTYCH VIP-ÓW, GDY OBSŁUŻENIE JEDNEGO JEST DZISIEJSZYM CELEM",
+  ],
+  [
+    "A FINISHED TIME ATTACK OR BOSS RUSH ENDS ON A FANFARE, WITH YOUR BEST TIME",
+    "'N VOLTOOIDE TYDJAG OF BAAS-STORMLOOP EINDIG MET 'N FANFARE, MET JOU BESTE TYD",
+    "UKOŃCZONY BIEG NA CZAS LUB SZTURM NA BOSSÓW KOŃCZY SIĘ FANFARĄ I TWOIM REKORDEM",
+  ],
+  // (v2.3.28) A PROPER FINALE
+  ["A PROPER FINALE", "'N BEHOORLIKE FINALE", "PORZĄDNY FINAŁ"],
+  [
+    "A KEY MASHED THROUGH THE FINALE NO LONGER THROWS THE ENDING AWAY OR PICKS PLAY ON FOR YOU",
+    "'N SLEUTEL WAT DEUR DIE FINALE GEDRUK WORD, GOOI NIE MEER DIE EINDE WEG OF KIES SPEEL VERDER VIR JOU NIE",
+    "WCISKANIE KLAWISZA W CZASIE FINAŁU NIE PRZEKREŚLA JUŻ ZAKOŃCZENIA ANI NIE WYBIERA ZA CIEBIE GRAJ DALEJ",
+  ],
+  [
+    "TOUR 2'S \"EVERYTHING IS FASTER NOW\" IS SHOWN, AND PLAY ON KEEPS EASY'S LIFE LIMIT",
+    'TOER 2 SE "ALLES IS NOU VINNIGER" WORD GEWYS, EN SPEEL VERDER HOU BY MAKLIK SE LEWENSGRENS',
+    'NAPIS "TERAZ WSZYSTKO JEST SZYBSZE" NA TRASIE 2 SIĘ POKAZUJE, A GRAJ DALEJ TRZYMA SIĘ LIMITU ŻYĆ NA ŁATWYM',
+  ],
+  [
+    'A WON TOUR SAYS WON IN THE HIGH SCORES, AND THE STOP\'S GIFT SAYS "FREE: ROCKET SHOES!"',
+    '\'N GEWENDE TOER SÊ GEWEN IN DIE TOPTELLINGS, EN DIE STOP SE GESKENK SÊ "GRATIS: VUURPYL-SKOENE!"',
+    'WYGRANA TRASA MA DOPISEK WYGRANA W WYNIKACH, A PREZENT PRZYSTANKU MÓWI "ZA DARMO: RAKIETOWE BUTY!"',
+  ],
+  ["WON", "GEWEN", "WYGRANA"], // (v2.3.28: a high score's line - a won tour)
+  [
+    "...AND THEN? A NEW TOUR, FASTER - IF YOU LIKE!",
+    "...EN DAN? 'N NUWE TOER, VINNIGER - AS JY WIL!",
+    "...A POTEM? NOWA TRASA, SZYBSZA - JEŚLI CHCESZ!",
+  ], // (v2.3.28: the ending's line before the choice)
   // (v2.3.27) IN OTHER WORDS
   ["IN OTHER WORDS", "MET ANDER WOORDE", "INNYMI SŁOWY"],
   [
@@ -14594,6 +14681,11 @@ const DICT_PAT                             = [
   ],
   [/^BOSS (\d+) \/ (\d+)$/, "BAAS $1 / $2", "BOSS $1 / $2"],
   [/^TIME ATTACK: 50 SERVED IN ([\d:.]+)$/, "TYDJAG: 50 BEDIEN IN $1", "NA CZAS: 50 OBSŁUŻONYCH W $1"],
+  [
+    /^TIME ATTACK: 50 SERVED IN ([\d:.]+)  \(BEST ([\d:.]+)\)$/,
+    "TYDJAG: 50 BEDIEN IN $1  (BESTE $2)",
+    "NA CZAS: 50 OBSŁUŻONYCH W $1  (REKORD $2)",
+  ], // (v2.3.29: with the best)
   [/^TIME ATTACK: (\d+) \/ (\d+) SERVED$/, "TYDJAG: $1 / $2 BEDIEN", "NA CZAS: OBSŁUŻONO $1 / $2"],
   [
     /^BOSS RUSH: ALL FOURTEEN BOSSES IN ([\d:.]+)$/,
@@ -15087,6 +15179,7 @@ const DICT_PAT                             = [
   [/^SURPRISE!  \+(\d+) COINS$/, "VERRASSING!  +$1 MUNTE", "NIESPODZIANKA!  +$1 MONET"],
   [/^JACKPOT!  \+(\d+) COINS$/, "BOERPOT!  +$1 MUNTE", "JACKPOT!  +$1 MONET"],
   [/^A FREE (.+)!$/, "'N GRATIS $1!", "$1 ZA DARMO!"],
+  [/^FREE: (.+)!$/, "GRATIS: $1!", "ZA DARMO: $1!"], // (v2.3.28: the stop's gift - "A FREE ROCKET SHOES!")
   [/^SAVING UP FOR: (.+)$/, "SPAAR VIR: $1", "ODKŁADASZ NA: $1"],
   [/^(\d+) COINS TO GO$/, "NOG $1 MUNTE", "BRAKUJE $1 MONET"],
   [/^1 COIN TO GO$/, "NOG 1 MUNT", "BRAKUJE 1 MONETY"], // (v1.5.36)
@@ -20573,6 +20666,10 @@ function update(dt) {
   }
   // ---- customers come in ----
   if (!(G.breather > 0)) G.spawnT -= dt;
+  // (v2.3.29) TIME ATTACK IS YOUR SPEED, NOT THE DOOR'S: every customer takes one shake there, so the clock was the sum
+  //  of fifty spawn intervals - serving at once (93-99 s) beat deliberately slow play (110-113 s) by only 15%, and the
+  //  spread was luck. With nobody walking in, the next one comes at once
+  if (G.ta && !G.ta.endT && !customers.some((c) => c.state === "walk")) G.spawnT = Math.min(G.spawnT, 0.3);
   // (v2.0.4: a customer beamed up by a UFO is still to come - specials.ts G.ev.away)
   const remaining =
     G.total - G.served - customers.filter((c) => c.state !== "out").length - (G.ev ? G.ev.away.length : 0);
@@ -26099,6 +26196,14 @@ function updateEnding(dt) {
   if (!E) return;
   const t = (E.t += dt),
     once = (k) => (E.did[k] ? false : (E.did[k] = true));
+  // (v2.3.28) A MASHED KEY DOESN'T THROW THE ENDING AWAY: Esc skips the core dive, so the same Esc pressed again 0.3 s
+  //  into the ending went to the menu; and the press after the choice appeared was PLAY ON. Presses in the first 1.5 s
+  //  of the ending (real time - E.t jumps on a skip) and the first second of the choice are ignored
+  E.age = (E.age || 0) + dt;
+  const settling = E.age < 1.5 || (E.choose && E.age - (E.chooseAt ?? E.age) < 1);
+  // (review: a press while the choice settles starts its second again - a held or mashed key picked PLAY ON 1.3 s on)
+  if (settling && E.choose && (E.skip || E.toMenu)) E.chooseAt = E.age;
+  if (settling) E.toMenu = E.skip = false;
   // (v1.4.41) BACK TO THE MENU: Esc, the gamepad's B, or the MAIN MENU button - at any point in the ending
   if (E.toMenu) {
     endToMenu();
@@ -26160,7 +26265,10 @@ function updateEnding(dt) {
   // still going, and asks - PLAY ON (a new tour, faster) or back to the MAIN MENU (by mouse, touch, keys or gamepad)
   if (t > E.len) {
     if (E.kind === "mw") endEnding();
-    else E.choose = true;
+    else {
+      if (!E.choose) E.chooseAt = E.age; // (v2.3.28: see settling)
+      E.choose = true;
+    }
   }
 }
 function endToMenu() {
@@ -26196,8 +26304,9 @@ function newTour() {
   G.stamps = 0; // (v1.7.2: a new tour, a new stamp card - the last one was paid out at the festival)
   G.rivalWins = 0; // (v1.7.7: the races won count again from nothing on a new tour)
   G.stampsPaid = false; // (v1.8.19)
-  if (!G.versus) G.lives++;
-  else for (const p of PL) p.lives++;
+  // (v2.3.28: within EASY's cap - PLAY ON took a co-op EASY team to 12)
+  if (!G.versus) G.lives += lifeRoom(G.lives);
+  else for (const p of PL) p.lives += lifeRoom(p.lives);
   G.state = "bonus";
   startJump();
   G.tourCall = true;
@@ -26355,7 +26464,8 @@ function gameOver() {
   showPanels();
   // (v1.4.65) after the grand celebration (you WON) no sad game-over sound while you type your initials - a happy
   // fanfare instead; the sad one is only for a game that really ended
-  sfx(G.won ? "fanfare" : "over");
+  // (v2.3.29: a finished Time Attack or Boss Rush ends on the fanfare, not the sad trombone)
+  sfx(G.won || (G.ta && G.ta.served >= TA_GOAL) || (G.brush && G.brush.done) ? "fanfare" : "over");
   {
     // (v1.8.47: only after a tour game - after a time attack, boss rush, endless, relax or daily game it offered an old
     //  tour's CONTINUE (with the focus on it), as if this game could be continued)
@@ -26471,6 +26581,14 @@ function calloutReward(line) {
     if (hi > i) i = hi;
   }
   G.callouts.splice(i, 0, line);
+}
+// (v2.3.29) SAID AT GO: a line pushed while the arrival card is up aged behind it unseen (the DAILY CHALLENGE and TIME
+//  ATTACK openings) - it goes with the card's own lines and comes up when play begins
+function calloutGo(text, c, sec) {
+  if (G.state === "approach" && Array.isArray(G.apprCalls)) {
+    G.apprCalls.push({ text, c, life: sec, max: sec, keep: true });
+    say(text);
+  } else calloutKeep(text, c, sec);
 }
 function calloutKeep(text, c, sec) {
   if (text) G.callouts.push({ text, c, life: sec, max: sec, keep: true });
@@ -26715,6 +26833,11 @@ function finishJump() {
     startLevel();
     G.pourLock = [true, true];
     G.fromJump = true; // (we've done the hyperspace part: on arrival the bar just glides into orbit)
+    // (v2.3.28: said before the arrival card - after it, the line ran out on the live queue behind the card, unseen)
+    if (G.tourCall) {
+      G.tourCall = false;
+      calloutKeep("TOUR " + (G.loop + 1) + "!  EVERYTHING IS FASTER NOW", "#ff5fa8", 3.2); // (review: kept)
+    }
     startApproach();
     // (v1.7.4: stop 4's card is Bogdan's warning about the Black Hole Bistro - only where it really races you)
     // (v1.8.72: not in ENDLESS - since it travels it was handed the tour's postcards: Bogdan's hello again at stop 1, the
@@ -26728,10 +26851,6 @@ function finishJump() {
     ) {
       startStory(G.level, "approach");
       cardSeen(G.level); // (v1.8.74: remembered for THE STORY's journal)
-    }
-    if (G.tourCall) {
-      G.tourCall = false;
-      callout("TOUR " + (G.loop + 1) + "!  EVERYTHING IS FASTER NOW", "#ff5fa8", 3.2);
     }
   } // first the trip, then Bogdan (sometimes), then the new place. (the press that skipped the jump doesn't pour)
 }
@@ -57080,7 +57199,11 @@ function dailyToday() {
     // (v1.9.8: the seed stirred first - it grows by one a day, so the stop stayed the same eight days running and the
     //  goals came round in a fixed order)
     h = Math.imul(seed ^ (seed >>> 15), 0x2c1b3c6d) >>> 0;
-  return { date: d, goal: DAILY_GOALS[h % DAILY_GOALS.length], level: 1 + ((h >>> 8) % 8) };
+  const g0 = DAILY_GOALS[h % DAILY_GOALS.length],
+    lv = 1 + ((h >>> 8) % 8);
+  // (v2.3.29: a combo of 4 on stops 1-3 - so few come in at once there that serving well peaked at 2-4)
+  const goal = g0.id === "combo" && lv <= 3 ? { ...g0, n: 4, text: "GET A COMBO OF 4" } : g0;
+  return { date: d, goal, level: lv };
 }
 function dailyInfo() {
   const D = store.get("daily", { last: "", streak: 0 }),
@@ -57103,10 +57226,11 @@ function startDaily() {
   const T = dailyToday(),
     keep = fromLevel;
   fromLevel = T.level;
-  G.dailyNext = { goal: T.goal, prog: 0, done: dailyInfo().done, date: T.date };
+  const dn = dailyInfo().done;
+  G.dailyNext = { goal: T.goal, prog: 0, done: dn, done0: dn, date: T.date }; // (v2.3.29: done0 - done before this run)
   startGame();
   fromLevel = keep; // (your own START AT LEVEL choice is kept)
-  callout("DAILY CHALLENGE: " + T.goal.text, "#ff9fe0", 3.4);
+  calloutGo("DAILY CHALLENGE: " + T.goal.text, "#ff9fe0", 3.4); // (v2.3.29: at GO - see calloutGo)
 }
 function dailyAdd(id, v, set ) {
   const D = G.daily;
@@ -57229,7 +57353,9 @@ function kidLose() {
 function kidSpawn(c, demo) {
   hurrySpawn(c, demo);
   if (!c || c.type.evil || c.type.glutton || c.fan || c.hurry) return;
-  if (Math.random() < (demo ? 0.04 : 0.06)) {
+  // (v2.3.29: 20% while today's daily is SERVE A GOLDEN VIP - at 6% a whole stop went without one 8-17% of the time)
+  const vipGoal = !demo && G.daily && !G.daily.done && G.daily.goal.id === "vip";
+  if (Math.random() < (demo ? 0.04 : vipGoal ? 0.2 : 0.06)) {
     c.gold = true;
     if (!demo) {
       G.callouts.push({
@@ -58078,7 +58204,9 @@ function kidHud(g, s, t, fD, sx, sy) {
     // it couldn't be read - now, with the buttons showing, it sits above the taller group of them (and the tune's name),
     // shrinks to fit a narrow screen, and has a dark edge like the other words over the bar
     const dt0 = D.done
-        ? "DAILY CHALLENGE DONE!  KEEP GOING"
+        ? D.done0
+          ? "ALREADY DONE TODAY - PLAYING FOR FUN" // (v2.3.29: a replay the same day - not this run's doing)
+          : "DAILY CHALLENGE DONE!  KEEP GOING"
         : "DAILY: " + D.goal.text + "   " + Math.min(D.prog, D.goal.n) + " / " + D.goal.n,
       tbd = touchTops(),
       dy = tbd ? Math.min(cssH - 40 * s, Math.min(tbd.l, tbd.r) - 30 * s) : cssH - 40 * s,
@@ -70798,24 +70926,27 @@ const hasPerk = (id) => {
   return p && bLevel() >= p.lv;
 };
 // ---- the SHOP ----
+// (v2.3.30) DEARER SHOP: a stop pays 100-500 coins now (tips, VIPs, gifts, streaks), so an extra life for 40 cost
+//  less than a minute's play and every game began with a life and a charm - prices about 2.5x for the items and
+//  4x for the decorations (bought ones stay bought)
 const SHOP_ITEMS = [
-  { id: "save", name: "LUCKY CHARM", line: "saves you once when something goes wrong", price: 30 },
-  { id: "life", name: "EXTRA LIFE", line: "start your next game with one more life", price: 40 },
-  { id: "shoes", name: "ROCKET SHOES", line: "super speed at the start of your next game", price: 20 },
-  { id: "peek", name: "EXTRA PEEK", line: "one more magnifying-glass peek in the cups", price: 15 },
+  { id: "save", name: "LUCKY CHARM", line: "saves you once when something goes wrong", price: 80 },
+  { id: "life", name: "EXTRA LIFE", line: "start your next game with one more life", price: 120 },
+  { id: "shoes", name: "ROCKET SHOES", line: "super speed at the start of your next game", price: 50 },
+  { id: "peek", name: "EXTRA PEEK", line: "one more magnifying-glass peek in the cups", price: 40 },
 ];
 const DECOR = [
-  { id: "bunting", name: "FLAG BUNTING", line: "South African and Polish flags", price: 40 },
-  { id: "neon", name: "NEON GL SIGN", line: "glows over the windows", price: 50 },
-  { id: "disco", name: "DISCO BALL", line: "sparkles over the bars", price: 80 },
-  { id: "plants", name: "POTTED PLANTS", line: "a little green", price: 30 },
-  { id: "fish", name: "FISH TANK", line: "space goldfish", price: 70 },
-  { id: "juke", name: "JUKEBOX", line: "with dancing lights", price: 90 },
+  { id: "bunting", name: "FLAG BUNTING", line: "South African and Polish flags", price: 150 },
+  { id: "neon", name: "NEON GL SIGN", line: "glows over the windows", price: 200 },
+  { id: "disco", name: "DISCO BALL", line: "sparkles over the bars", price: 300 },
+  { id: "plants", name: "POTTED PLANTS", line: "a little green", price: 120 },
+  { id: "fish", name: "FISH TANK", line: "space goldfish", price: 250 },
+  { id: "juke", name: "JUKEBOX", line: "with dancing lights", price: 350 },
   // (v1.8.54) SOMETHING TO SAVE UP FOR: the six decorations were all bought within about five stops, and coins meant
   //  little after that - three dearer ones
-  { id: "orrery", name: "BRASS ORRERY", line: "a little solar system that turns", price: 150 },
-  { id: "rocket", name: "ROCKET MODEL", line: "it puffs now and then", price: 250 },
-  { id: "stars", name: "STARLIT CEILING", line: "twinkling stars over the bars", price: 400 },
+  { id: "orrery", name: "BRASS ORRERY", line: "a little solar system that turns", price: 600 },
+  { id: "rocket", name: "ROCKET MODEL", line: "it puffs now and then", price: 1000 },
+  { id: "stars", name: "STARLIT CEILING", line: "twinkling stars over the bars", price: 1600 },
 ];
 const inv = () => store.get("inv", {}),
   decor = () => store.get("decor", {});
@@ -71902,10 +72033,12 @@ function funLevelClear() {
     /* (no gravity trophies there) */
   } else if (gravNow() < 0.45) fStat("lightClears");
   else if (gravNow() >= 1.25) fStat("heavyClears");
-  addCoins(5 + (G.starsNow >= 3 ? 5 : 0), "LEVEL CLEAR");
+  // (v2.3.30: and no LEVEL CLEAR coins or present in Boss Rush - every ten customers paid a stop's, the fastest coins
+  //  in the game, and shop items the record mode itself won't use; the bosses' own coins stay)
+  if (!G.brush) addCoins(5 + (G.starsNow >= 3 ? 5 : 0), "LEVEL CLEAR");
   rivalClear(); // (v1.7.3: beaten the Black Hole Bistro here?)
   if (hasPerk("fireworks")) fireworks(4);
-  giftPick();
+  if (!G.brush) giftPick();
 }
 // =====================================================================================
 //  A SURPRISE GIFT AFTER EVERY LEVEL (v1.5.0): a wrapped present drops in under the stars, wobbles... and pops open -
@@ -71925,7 +72058,7 @@ function giftPick() {
       I = inv();
     I[it.id] = (I[it.id] || 0) + 1;
     store.set("inv", I);
-    gift = { kind: "item", n: 0, text: "A FREE " + it.name + "!", small: it.line.toUpperCase() };
+    gift = { kind: "item", n: 0, text: "FREE: " + it.name + "!", small: it.line.toUpperCase() }; // (v2.3.28: "A FREE ROCKET SHOES!")
   } else {
     const n = hv(6 + Math.floor(Math.random() * 7) + stars * 3);
     gift = { kind: "coins", n, text: "+" + n + " COINS" };
@@ -76258,8 +76391,11 @@ function buildShop() {
     const el = document.createElement("button"),
       can = fCoins() >= it.price;
     el.className = can ? "" : "lock";
+    // (v2.3.30: the name in its own span, which keeps clear of the price badge - see head.html)
     el.innerHTML =
+      '<span class="nm">' +
       it.name +
+      "</span>" +
       '<span class="price">● ' +
       it.price +
       "</span><small>" +
@@ -76288,7 +76424,9 @@ function buildShop() {
       can = own || fCoins() >= it.price;
     el.className = (can ? "" : "lock") + (own ? " on" : "");
     el.innerHTML =
+      '<span class="nm">' +
       it.name +
+      "</span>" +
       (own ? '<span class="price own">✓</span>' : '<span class="price">● ' + it.price + "</span>") +
       "<small>" +
       (own ? "in your diner! (tap to hide / show)" : it.line) +
@@ -89331,7 +89469,8 @@ function modeStart(which               ) {
   startGame();
   G.introShown = ki;
   fromLevel = keep;
-  callout(
+  // (v2.3.29: at GO, not behind the arrival card - see calloutGo)
+  calloutGo(
     which === "ta"
       ? "TIME ATTACK!  SERVE " + TA_GOAL + " AS FAST AS YOU CAN"
       : "BOSS RUSH!  ALL FOURTEEN BOSSES, ONE AFTER ANOTHER",
@@ -89359,10 +89498,10 @@ function modesServed() {
   if (G.ta.served >= TA_GOAL) {
     // (v1.8.47: two players or KID MODE don't set the best time - a two-player best stopped every solo run counting
     //  as a new best, and the ghost then never changed)
-    const best = store.get("taBest", 0),
+    const best = store.get("taQuick", 0),
       nb = (!best || +G.ta.t.toFixed(1) < best) && !twoP() && !DF().kid; // (v1.8.61: the time as shown and saved - a tenth that rounds the same isn't a new best)
     if (nb) {
-      store.set("taBest", +G.ta.t.toFixed(1));
+      store.set("taQuick", +G.ta.t.toFixed(1));
       ghostSave(); // (this run becomes the ghost to beat)
     }
     callout(
@@ -89463,7 +89602,7 @@ function modesHud(g, s, fD) {
 const GHOST_DT = 0.1,
   GHOST_MAX = 6000; // (ten minutes - a run slower than that isn't kept)
 function ghostLoad() {
-  const g0 = store.get("taGhost", null);
+  const g0 = store.get("taQuickGhost", null);
   // (v1.8.71: and all its lists there and the same length - a damaged ghost broke Time Attack as it played back)
   return g0 &&
     Array.isArray(g0.l) &&
@@ -89491,7 +89630,7 @@ function ghostSave() {
   const ta = G.ta;
   if (!ta || twoP() || ta.rec.l.length < 10 || ta.rec.l.length >= GHOST_MAX) return;
   ta.rec.s.push(ta.served);
-  store.set("taGhost", { l: ta.rec.l, x: ta.rec.x, s: ta.rec.s });
+  store.set("taQuickGhost", { l: ta.rec.l, x: ta.rec.x, s: ta.rec.s });
 }
 // where the ghost is now (between two samples), or null when there's no ghost or its run is over
 function ghostNow() {
@@ -89553,7 +89692,13 @@ function modesGameOver() {
   if (G.ta)
     add(
       G.ta.served >= TA_GOAL
-        ? "TIME ATTACK: 50 SERVED IN " + fmtTime(G.ta.t)
+        ? "TIME ATTACK: 50 SERVED IN " +
+            fmtTime(G.ta.t) +
+            // (v2.3.29: and the best to compare with)
+            // (v2.3.29: not on a two-player or kid run - those don't set a best)
+            (store.get("taQuick", 0) && !twoP() && !DF().kid
+              ? "  (BEST " + fmtTime(store.get("taQuick", 0)) + ")"
+              : "")
         : "TIME ATTACK: " + G.ta.served + " / " + TA_GOAL + " SERVED"
     );
   if (G.brush)
@@ -89564,7 +89709,7 @@ function modesGameOver() {
     );
 }
 function modesMenuText() {
-  const ta = store.get("taBest", 0),
+  const ta = store.get("taQuick", 0),
     ru = store.get("rushQuick", 0), // (v2.3.8: the new record book - see rushNext)
     a = document.getElementById("vTa"),
     b = document.getElementById("vRush");
@@ -92010,7 +92155,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.27",
+const GAME_VERSION = "v2.3.30",
   GAME_DATE = "03.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -94202,7 +94347,7 @@ function drawEndingHud(g, s, fD, fB) {
       );
     if (fin && et > 33 && !E.choose)
       small(
-        "...AND NOW THE TOUR STARTS AGAIN - FASTER!",
+        "...AND THEN? A NEW TOUR, FASTER - IF YOU LIKE!", // (v2.3.28: it said the tour restarts, then asked)
         cssH * 0.9,
         "#5ff5c8",
         16,
@@ -94276,8 +94421,12 @@ function drawEndingHud(g, s, fD, fB) {
       gap = 16 * s,
       y = cssH * 0.82,
       pulse = 0.75 + 0.25 * Math.sin(et * 4);
+    // (v2.3.28 review: dim for the second the choice ignores presses - a quick click looked lost)
+    const EE = G.end,
+      wait = !!EE && (EE.age || 0) - (EE.chooseAt ?? -9) < 1,
+      dimK = wait ? 0.4 : 1;
     const button = (x, label, hint, col1, hit) => {
-      g.globalAlpha = 0.92;
+      g.globalAlpha = 0.92 * dimK;
       g.fillStyle = "rgba(14,10,30,.85)";
       rbox(g, x, y, bw, bh, 14 * s); // (v1.4.65: rounded buttons)
       g.fill();
@@ -94287,7 +94436,7 @@ function drawEndingHud(g, s, fD, fB) {
       g.shadowBlur = 14 * s * pulse * GLOW();
       g.stroke();
       g.shadowBlur = 0;
-      g.globalAlpha = 1;
+      g.globalAlpha = dimK;
       g.font = fD(15);
       g.fillStyle = col1;
       g.fillText(label, x + bw / 2, y + bh * 0.4);
@@ -99132,7 +99281,8 @@ $("nameForm").addEventListener("submit", (e) => {
         "LEVEL " +
         G.level +
         (difficulty !== "normal" ? " " + DIFFS[difficulty].name : "") +
-        (twoP() ? (G.versus ? "  ·  VERSUS" : "  ·  CO-OP") : ""),
+        (twoP() ? (G.versus ? "  ·  VERSUS" : "  ·  CO-OP") : "") +
+        (G.won ? "  ·  WON" : ""), // (v2.3.28: a won tour read as a loss at stop 40)
   });
   table.sort((a, b) => b.s - a.s);
   table.length = Math.min(20, table.length);
@@ -100315,6 +100465,35 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.30",
+    title: "WORTH SAVING FOR",
+    items: [
+      "THE COIN SHOP COSTS MORE - A STOP PAYS FAR MORE THAN IT USED TO, AND EVERYTHING WAS BOUGHT IN MINUTES",
+      "THE SHOP SAYS ONE LIFE, CHARM AND PAIR OF SHOES ARE USED A GAME, AND NOT IN THE RECORD MODES",
+      "BOSS RUSH NO LONGER PAYS A STOP'S COINS AND PRESENT EVERY TEN CUSTOMERS",
+      "SHOP NAMES NO LONGER RUN UNDER THE PRICE ON A PHONE",
+    ],
+  },
+  {
+    ver: "v2.3.29",
+    title: "AGAINST THE CLOCK",
+    items: [
+      "TIME ATTACK: THE NEXT CUSTOMER COMES AS SOON AS THE BAR IS CLEAR, SO YOUR SPEED SETS THE TIME - BEST TIMES START AFRESH",
+      "THE DAILY CHALLENGE AND TIME ATTACK SAY WHAT TO DO WHEN PLAY BEGINS, NOT BEHIND THE ARRIVAL CARD",
+      "DAILY: A COMBO OF 4 ON THE FIRST STOPS, AND MORE GOLDEN VIPS WHEN SERVING ONE IS TODAY'S GOAL",
+      "A FINISHED TIME ATTACK OR BOSS RUSH ENDS ON A FANFARE, WITH YOUR BEST TIME",
+    ],
+  },
+  {
+    ver: "v2.3.28",
+    title: "A PROPER FINALE",
+    items: [
+      "A KEY MASHED THROUGH THE FINALE NO LONGER THROWS THE ENDING AWAY OR PICKS PLAY ON FOR YOU",
+      "TOUR 2'S \"EVERYTHING IS FASTER NOW\" IS SHOWN, AND PLAY ON KEEPS EASY'S LIFE LIMIT",
+      'A WON TOUR SAYS WON IN THE HIGH SCORES, AND THE STOP\'S GIFT SAYS "FREE: ROCKET SHOES!"',
+    ],
+  },
   {
     ver: "v2.3.27",
     title: "IN OTHER WORDS",

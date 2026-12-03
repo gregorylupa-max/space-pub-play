@@ -806,6 +806,8 @@ const $ = (id        )         => document.getElementById(id)          ; // (a p
 // high-score table are shared. The first profile ("main") keeps the save from before profiles, so nothing is lost.
 const PROFILE_KEYS = new Set([
   "coins",
+  "coopHow", // (v2.3.26: the two-player key card's showings - "five times per profile", it was per device)
+  "coopTips", // (v2.3.26: and the team tips')
   "trophies",
   "spChal", // (v2.0.3: the stop challenges done - specials.ts)
   "specSeen", // (v2.0.3: the stop specials already introduced)
@@ -3706,7 +3708,7 @@ const DICT_ROWS                             = [
   ["POUR or your own counter", "SKINK of jou eie toonbank", "NALEJ lub własny bar"],
   [
     "pour (one tap fills and slides it - HOLD mode in SETTINGS)",
-    "skink (een tik maak vol en laat gly - HOU-modus in INSTELLINGS)",
+    "skink (een tik maak vol en laat gly - HOU VAS-modus in INSTELLINGS)",
     "nalewaj (jedno stuknięcie napełnia i pcha - tryb PRZYTRZYMAJ w USTAWIENIACH)",
   ], // (v2.3.22: TAP is the default everywhere since v1.4.55)
   ["◀ ▶ · drag sideways", "◀ ▶ · sleep sywaarts", "◀ ▶ · przeciągnij w bok"],
@@ -6096,7 +6098,7 @@ const DICT_ROWS                             = [
   ],
   ["...AND RACES!", "...EN JAAG!", "...I PĘDZI!"],
   ["THE VIP IS DELIGHTED!  +1500", "DIE VIP IS IN SY KNOPPIES!  +1500", "VIP JEST ZACHWYCONY!  +1500"],
-  ["THE VIP LEFT IN A HUFF", "DIE VIP HET IN 'N HUFF WEGGESTAP", "VIP WYSZEDŁ OBRAŻONY"],
+  ["THE VIP LEFT IN A HUFF", "DIE VIP HET VERONTWAARDIG WEGGESTAP", "VIP WYSZEDŁ OBRAŻONY"],
   ["MY BELT!", "MY GORDEL!", "MÓJ PASEK!"],
   ["BURP! PARDON ME", "BURP! EKSKUUS", "BEEK! PRZEPRASZAM"],
   ["ON THE BEAT!", "OP DIE MAAT!", "W RYTM!"],
@@ -6729,17 +6731,17 @@ const DICT_ROWS                             = [
   [
     "NO HOLY WATER LEFT THIS LEVEL",
     "GEEN WYWATER OOR IN HIERDIE VLAK NIE",
-    "W TYM POZIOMIE NIE MA JUŻ WODY ŚWIĘCONEJ",
+    "NA TYM POZIOMIE NIE MA JUŻ WODY ŚWIĘCONEJ",
   ],
   [
     "NO HOLY WATER LEFT THIS LEVEL - RUN UP TO IT!",
     "GEEN WYWATER OOR IN HIERDIE VLAK NIE - HARDLOOP NA HOM TOE!",
-    "W TYM POZIOMIE NIE MA JUŻ WODY ŚWIĘCONEJ - PODBIEGNIJ DO NIEGO!",
+    "NA TYM POZIOMIE NIE MA JUŻ WODY ŚWIĘCONEJ - PODBIEGNIJ DO NIEGO!",
   ], // (v2.3.16: the two touch pads)
   [
     "NO HOLY WATER LEFT THIS LEVEL - SHOW THE CROSS!",
     "GEEN WYWATER OOR IN HIERDIE VLAK NIE - WYS DIE KRUIS!",
-    "W TYM POZIOMIE NIE MA JUŻ WODY ŚWIĘCONEJ - POKAŻ KRZYŻ!",
+    "NA TYM POZIOMIE NIE MA JUŻ WODY ŚWIĘCONEJ - POKAŻ KRZYŻ!",
   ],
   ["✝ READY", "✝ GEREED", "✝ GOTOWY"],
   ["WHOOPS!", "OEPS!", "UPS!"],
@@ -7297,7 +7299,7 @@ const DICT_ROWS                             = [
   ],
   [
     "Stand at the taps and <b>tap POUR</b>: the glass fills and slides down the bar by itself. In HOLD mode (SETTINGS, or T) you <b>hold POUR</b> to fill it and <b>let go</b> to slide it - let go just as it fills for a <b>PERFECT</b> pour (extra points).",
-    "Staan by die krane en <b>tik SKINK</b>: die glas word vol en gly vanself met die toonbank af. In HOU-modus (Instellings, of T) <b>hou</b> jy <b>SKINK</b> om dit vol te maak en <b>los</b> om dit te laat gly - los net soos dit vol word vir 'n <b>PERFEKTE</b> skinkbeurt (ekstra punte).",
+    "Staan by die krane en <b>tik SKINK</b>: die glas word vol en gly vanself met die toonbank af. In HOU VAS-modus (Instellings, of T) <b>hou</b> jy <b>SKINK</b> om dit vol te maak en <b>los</b> om dit te laat gly - los net soos dit vol word vir 'n <b>PERFEKTE</b> skinkbeurt (ekstra punte).",
     "Stań przy kranach i <b>stuknij NALEJ</b>: szklanka sama się napełni i pojedzie wzdłuż lady. W trybie PRZYTRZYMAJ (Ustawienia albo T) <b>przytrzymaj NALEJ</b>, by ją napełnić, i <b>puść</b>, by ją pchnąć - puść dokładnie wtedy, gdy się napełni, a nalewanie będzie <b>PERFEKCYJNE</b> (dodatkowe punkty).",
   ],
   [
@@ -8410,7 +8412,7 @@ const DICT_ROWS                             = [
   [
     "EVERYTHING FLOATS - THE CUSTOMERS AND YOUR SHAKES DRIFT ALONG SLOWER",
     "ALLES SWEEF - DIE KLANTE EN JOU SKUDDE DRYF STADIGER AAN",
-    "WSZYSTKO UNOSI SIĘ W POWIETRZU - KLIENCI I TWOJE SHAKE'I SUNĄ WOLNIEJ",
+    "WSZYSTKO UNOSI SIĘ W POWIETRZU - KLIENCI I TWOJE KOKTAJLE SUNĄ WOLNIEJ",
   ],
   ['THE ENGINEER: "HOLD ON..."', 'DIE INGENIEUR: "WAG BIETJIE..."', 'INŻYNIER: "CHWILECZKĘ..."'],
   ["GRAVITY IS BACK!", "DIE SWAARTEKRAG IS TERUG!", "GRAWITACJA WRÓCIŁA!"],
@@ -8467,7 +8469,7 @@ const DICT_ROWS                             = [
   ["FAIR SHARES", "BILLIKE DELE", "SPRAWIEDLIWY PODZIAŁ"],
   [
     "WITH TWO PLAYERS, THE BONUSES FOR THE VIP AND THE FASTEST POUR IN THE WEST NOW GO TO WHOEVER SERVED THEM",
-    "MET TWEE SPELERS GAAN DIE BONUSSE VIR DIE BBP EN DIE VINNIGSTE SKINK IN DIE WESTE NOU NA WIE HULLE BEDIEN HET",
+    "MET TWEE SPELERS GAAN DIE BONUSSE VIR DIE VIP EN DIE VINNIGSTE SKINK IN DIE WESTE NOU NA WIE HULLE BEDIEN HET",
     "W DWÓCH GRACZY PREMIE ZA VIP-A I NAJSZYBSZE NALEWANIE NA DZIKIM ZACHODZIE TRAFIAJĄ TERAZ DO TEGO, KTO ICH OBSŁUŻYŁ",
   ],
   [
@@ -8522,7 +8524,58 @@ const DICT_ROWS                             = [
   [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
-    "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ LUB WODA",
+    "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  // (v2.3.27) IN OTHER WORDS
+  ["IN OTHER WORDS", "MET ANDER WOORDE", "INNYMI SŁOWY"],
+  [
+    "AFRIKAANS AND POLISH: CLEANER WORDING FOR THE LINES ADDED THIS WEEK, AND THE SAME WORD FOR THE SAME THING THROUGHOUT",
+    "AFRIKAANS EN POOLS: SKONER WOORDKEUSE VIR DIE REËLS WAT HIERDIE WEEK BYGEKOM HET, EN DIESELFDE WOORD VIR DIESELFDE DING ORAL",
+    "AFRIKAANS I POLSKI: STARANNIEJSZE SFORMUŁOWANIA W LINIJKACH DODANYCH W TYM TYGODNIU I TO SAMO SŁOWO NA TĘ SAMĄ RZECZ WSZĘDZIE",
+  ],
+  // (v2.3.26) WELL EARNED
+  ["WELL EARNED", "GOED VERDIEN", "ZASŁUŻONE"],
+  [
+    "A NEW TROPHY, BARTENDER LEVEL OR UNLOCKED HAT EARNED AT A STOP'S END IS ALWAYS SHOWN - IT COULD BE MISSED",
+    "'N NUWE TROFEE, KROEGMANVLAK OF OOPGESLUITE HOED WAT AAN DIE EINDE VAN 'N STOP VERDIEN IS, WORD ALTYD GEWYS - DIT KON GEMIS WORD",
+    "NOWE TROFEUM, POZIOM BARMANA LUB ODBLOKOWANY KAPELUSZ ZDOBYTY NA KOŃCU PRZYSTANKU ZAWSZE SIĘ POKAZUJE - MOŻNA BYŁO GO PRZEOCZYĆ",
+  ],
+  [
+    "RELAX GAMES STAY OUT OF THE HIGH SCORES AND YOUR RECORDS, AND TWO-PLAYER GAMES OUT OF YOUR RECORDS",
+    "ONTSPAN-SPELE BLY UIT DIE TOPTELLINGS EN JOU REKORDS, EN TWEESPELERSPELE UIT JOU REKORDS",
+    "GRY W TRYBIE RELAKS NIE TRAFIAJĄ DO WYNIKÓW ANI TWOICH REKORDÓW, A GRY DWÓCH GRACZY DO TWOICH REKORDÓW",
+  ],
+  [
+    "BOSS RUSH'S SHORT STOPS NO LONGER COUNT AS WHOLE STOPS FOR YOUR BARTENDER LEVEL",
+    "BAAS-STORMLOOP SE KORT STOPPE TEL NIE MEER AS HELE STOPPE VIR JOU KROEGMANVLAK NIE",
+    "KRÓTKIE PRZYSTANKI SZTURMU NA BOSSÓW NIE LICZĄ SIĘ JUŻ JAK CAŁE PRZYSTANKI DO POZIOMU BARMANA",
+  ],
+  [
+    "EACH PLAYER PROFILE GETS ITS OWN TWO-PLAYER KEY CARD AND TEAM TIPS",
+    "ELKE SPELERPROFIEL KRY SY EIE TWEESPELER-SLEUTELKAART EN SPANWENKE",
+    "KAŻDY PROFIL GRACZA DOSTAJE WŁASNĄ KARTĘ KLAWISZY DLA DWÓCH I WŁASNE PORADY DRUŻYNOWE",
+  ],
+  // (v2.3.25) SEE IT CLEARLY
+  ["SEE IT CLEARLY", "SIEN DIT DUIDELIK", "WIDAĆ WYRAŹNIE"],
+  [
+    "THE BARTENDER NO LONGER WASHES OUT TO WHITE UNDER THE LIGHTS AT THE TAPS",
+    "DIE KROEGMAN WORD NIE MEER SPIERWIT ONDER DIE LIGTE BY DIE KRANE NIE",
+    "BARMAN NIE ROZMYWA SIĘ JUŻ NA BIAŁO POD ŚWIATŁAMI PRZY KRANACH",
+  ],
+  [
+    "EMPTY GLASSES HAVE A LIGHT RIM, SO THEY SHOW ON DARK BARS - AND CHOCOLATE IS A LIGHTER MILK CHOCOLATE",
+    "LEË GLASE HET 'N LIGTE RAND, SODAT HULLE OP DONKER TOONBANKE WYS - EN SJOKOLADE IS 'N LIGTER MELKSJOKOLADE",
+    "PUSTE SZKLANKI MAJĄ JASNY BRZEG, WIĘC WIDAĆ JE NA CIEMNYCH LADACH - A CZEKOLADA JEST JAŚNIEJSZA, MLECZNA",
+  ],
+  [
+    "THE CHRISTMAS TREE STANDS BESIDE THE TAPS, NOT IN FRONT OF THE BARTENDER",
+    "DIE KERSBOOM STAAN LANGS DIE KRANE, NIE VOOR DIE KROEGMAN NIE",
+    "CHOINKA STOI OBOK KRANÓW, A NIE PRZED BARMANEM",
+  ],
+  [
+    "SOFTER SOLAR FLARES, SHORTER GLORY RAYS AND A LIGHTER TINT AT EMBER, CARBONIA AND THE WANDERER",
+    "SAGTER SONUITBARSTINGS, KORTER GLORIESTRALE EN 'N LIGTER TINT BY EMBER, CARBONIA EN THE WANDERER",
+    "ŁAGODNIEJSZE ROZBŁYSKI SŁONECZNE, KRÓTSZE PROMIENIE CHWAŁY I LŻEJSZY ODCIEŃ NA EMBER, CARBONII I WĘDROWCU",
   ],
   // (v2.3.24) LOUD AND CLEAR
   ["LOUD AND CLEAR", "HARD EN DUIDELIK", "GŁOŚNO I WYRAŹNIE"],
@@ -8543,7 +8596,7 @@ const DICT_ROWS                             = [
   ],
   [
     "TEXT SIZE NOW REACHES THE GALAXY MAP, THE BOSS COUNTER, THE VIP AND OUTLAW SIGNS AND THE MINI-GAME CARD",
-    "TEKSGROOTTE BEREIK NOU DIE STERRESTELSELKAART, DIE BAASTELLER, DIE BBP- EN BANDIETBORDE EN DIE MINI-SPELKAART",
+    "TEKSGROOTTE BEREIK NOU DIE STERRESTELSELKAART, DIE BAASTELLER, DIE VIP- EN BANDIETBORDE EN DIE MINI-SPELKAART",
     "ROZMIAR TEKSTU OBEJMUJE TERAZ MAPĘ GALAKTYKI, LICZNIK BOSSA, NAPISY VIP I BANDYTA ORAZ KARTĘ MINIGRY",
   ],
   // (v2.3.23) LIGHTER ON ITS FEET
@@ -8603,7 +8656,7 @@ const DICT_ROWS                             = [
   [
     "SHAKE FEVER TAKES A LITTLE LONGER TO EARN - IT WAS ON NEARLY HALF THE TIME, SO IT HARDLY FELT SPECIAL",
     "SKOMMELKOORS VAT 'N BIETJIE LANGER OM TE VERDIEN - DIT WAS AMPER DIE HELFTE VAN DIE TYD AAN, SO DIT HET SKAARS SPESIAAL GEVOEL",
-    "GORĄCZKĘ SHAKE'ÓW ZDOBYWA SIĘ TROCHĘ DŁUŻEJ - BYŁA WŁĄCZONA PRAWIE POŁOWĘ CZASU, WIĘC LEDWO BYŁA CZYMŚ WYJĄTKOWYM",
+    "GORĄCZKĘ KOKTAJLI ZDOBYWA SIĘ TROCHĘ DŁUŻEJ - BYŁA WŁĄCZONA PRAWIE POŁOWĘ CZASU, WIĘC LEDWO BYŁA CZYMŚ WYJĄTKOWYM",
   ],
   [
     "THE RIGHT FLAVOUR FOR AN ORDER IS WORTH 250, NOT 150",
@@ -8620,7 +8673,7 @@ const DICT_ROWS                             = [
   [
     "THE STAR DRAGON GOES HOME AFTER FIVE SHAKES - IT COULD HOLD A BAR FOR MINUTES",
     "DIE STERDRAAK GAAN HUIS TOE NA VYF SKOMMELS - HY KON 'N KROEG MINUTE LANK OPHOU",
-    "GWIEZDNY SMOK WRACA DO DOMU PO PIĘCIU SHAKE'ACH - POTRAFIŁ ZATRZYMAĆ BAR NA KILKA MINUT",
+    "GWIEZDNY SMOK WRACA DO DOMU PO PIĘCIU KOKTAJLACH - POTRAFIŁ ZATRZYMAĆ BAR NA KILKA MINUT",
   ],
   [
     "ENDLESS: AT THE TOP SPEED EACH EXTRA LIFE FROM THE SCORE NEEDS TWICE THE POINTS OF THE ONE BEFORE, SO A RUN CAN END",
@@ -8664,7 +8717,7 @@ const DICT_ROWS                             = [
   [
     "KID MODE: A SHAKE NOBODY CATCHES JUST SPLASHES AWAY - NO STOP, NO EMPTIED BAR",
     "KINDERMODUS: 'N SKOMMEL WAT NIEMAND VANG NIE, SPAT NET WEG - GEEN STILSTAND, GEEN LEË KROEG NIE",
-    "TRYB DZIECIĘCY: SHAKE, KTÓREGO NIKT NIE ZŁAPIE, PO PROSTU SIĘ ROZPRYSKUJE - BEZ PRZERWY I PUSTEGO BARU",
+    "TRYB DZIECIĘCY: KOKTAJL, KTÓREGO NIKT NIE ZŁAPIE, PO PROSTU SIĘ ROZPRYSKUJE - BEZ PRZERWY I PUSTEGO BARU",
   ],
   [
     "KID MODE: THE WORDS STAY UP LONGER, AND THE ALARM GLOWS SOFT AMBER, NOT RED",
@@ -8678,7 +8731,7 @@ const DICT_ROWS                             = [
   ],
   [
     "KID MODE: THE THIEF TAKES NO POINTS, AND NO VIP LEAVES IN A HUFF",
-    "KINDERMODUS: DIE DIEF VAT GEEN PUNTE NIE, EN GEEN BBP LOOP KWAAD WEG NIE",
+    "KINDERMODUS: DIE DIEF VAT GEEN PUNTE NIE, EN GEEN VIP LOOP KWAAD WEG NIE",
     "TRYB DZIECIĘCY: ZŁODZIEJ NIE ZABIERA PUNKTÓW, A ŻADEN VIP NIE WYCHODZI OBRAŻONY",
   ],
   // (v2.3.17) kid mode's thief
@@ -8728,7 +8781,7 @@ const DICT_ROWS                             = [
   ],
   [
     "COMETS AND MIND FREEZES DON'T HOLD THE VIP OR A CUSTOMER IN A HURRY",
-    "KOMETE EN BREINVRIES HOU NIE DIE BBP OF 'N HAASTIGE KLANT TEE NIE",
+    "KOMETE EN BREINVRIES HOU NIE DIE VIP OF 'N HAASTIGE KLANT TEE NIE",
     "KOMETY I ZAMROŻENIA UMYSŁU NIE ZATRZYMUJĄ VIP-A ANI KLIENTA, KTÓREMU SIĘ SPIESZY",
   ],
   // (v2.3.14) GOALS IN REACH
@@ -8736,7 +8789,7 @@ const DICT_ROWS                             = [
   [
     "A SHAKE THAT SLIDES UNDER A BALLOON POPS IT - STOP 1'S POP 3 BALLOONS COULD HARDLY BE DONE",
     "'N SKOMMEL WAT ONDER 'N BALLON DEURGLY, LAAT HOM BARS - STOP 1 SE BARS 3 BALLONNE KON SKAARS GEDOEN WORD",
-    "SHAKE, KTÓRY PRZEJEDZIE POD BALONEM, PRZEBIJA GO - PRZEBIJ 3 BALONY NA 1. PRZYSTANKU BYŁO PRAWIE NIEWYKONALNE",
+    "KOKTAJL, KTÓRY PRZEJEDZIE POD BALONEM, PRZEBIJA GO - PRZEBIJ 3 BALONY NA 1. PRZYSTANKU BYŁO PRAWIE NIEWYKONALNE",
   ],
   [
     "SHOOTING STARS AND LOST PARCELS COME MORE OFTEN ON THE STOPS WHERE THEY ARE THE CHALLENGE",
@@ -8758,17 +8811,17 @@ const DICT_ROWS                             = [
   [
     "TRIPLE SHOT NO LONGER BREAKS YOUR ORDER STREAK WHEN ITS EXTRA SHAKES REACH CUSTOMERS WHO WANTED ANOTHER FLAVOUR",
     "DRIEDUBBELE SKOOT BREEK NIE MEER JOU BESTELLINGREEKS AS SY EKSTRA SKOMMELS KLANTE BEREIK WAT 'N ANDER GEUR WOU HÊ NIE",
-    "POTRÓJNY STRZAŁ NIE PRZERYWA JUŻ SERII ZAMÓWIEŃ, GDY JEGO DODATKOWE SHAKE'I TRAFIAJĄ DO KLIENTÓW, KTÓRZY CHCIELI INNY SMAK",
+    "POTRÓJNY STRZAŁ NIE PRZERYWA JUŻ SERII ZAMÓWIEŃ, GDY JEGO DODATKOWE KOKTAJLE TRAFIAJĄ DO KLIENTÓW, KTÓRZY CHCIELI INNY SMAK",
   ],
   [
     "A PET'S SAVE IS ALWAYS ANNOUNCED, THE DECAF SHOWS ITS TIMER, AND ROCKET SHOES START WHEN THE FIRST CUSTOMER COMES IN",
-    "'N TROETELDIER SE REDDING WORD ALTYD AANGEKONDIG, DIE DEKAF WYS SY TYDHOUER, EN VUURPYLSKOENE BEGIN WANNEER DIE EERSTE KLANT INKOM",
-    "RATUNEK ZWIERZAKA JEST ZAWSZE OGŁASZANY, BEZKOFEINOWA POKAZUJE SWÓJ CZAS, A RAKIETOWE BUTY RUSZAJĄ, GDY WEJDZIE PIERWSZY KLIENT",
+    "'N TROETELDIER SE REDDING WORD ALTYD AANGEKONDIG, DIE KAFEÏENVRY WYS SY TYDHOUER, EN VUURPYL-SKOENE BEGIN WANNEER DIE EERSTE KLANT INKOM",
+    "RATUNEK ZWIERZAKA JEST ZAWSZE OGŁASZANY, BEZKOFEINOWY POKAZUJE SWÓJ CZAS, A RAKIETOWE BUTY RUSZAJĄ, GDY WEJDZIE PIERWSZY KLIENT",
   ],
   [
     "THE MAGNET'S CATCHES COUNT FOR SHAKE FEVER AND THE CATCH CHAIN, AND THE ROBO-PUP BEEPS EARLIER",
-    "DIE MAGNEET SE VANGSTE TEL VIR SKOMMELKOORS EN DIE VANGKETTING, EN DIE ROBOHONDJIE PIEP VROEËR",
-    "ZŁAPANIA MAGNESU LICZĄ SIĘ DO GORĄCZKI SHAKE'ÓW I ŁAŃCUCHA ZŁAPAŃ, A ROBOPIESEK PISZCZY WCZEŚNIEJ",
+    "DIE MAGNEET SE VANGSTE TEL VIR SKOMMELKOORS EN DIE VANGKETTING, EN DIE ROBO-HONDJIE PIEP VROEËR",
+    "ZŁAPANIA MAGNESU LICZĄ SIĘ DO GORĄCZKI KOKTAJLI I ŁAŃCUCHA ZŁAPAŃ, A ROBO-PIESEK PISZCZY WCZEŚNIEJ",
   ],
   [
     "GEYSERA IS A LITTLE GENTLER ON HARD - IT WAS THE ONE WALL IN THE TOUR",
@@ -8819,7 +8872,7 @@ const DICT_ROWS                             = [
   [
     "A SHAKE TOO MANY AT A FULL BOSS OR THE GLUTTON NO LONGER FALLS OFF THE END AND COSTS A LIFE - HE WAVES IT AWAY",
     "'N SKOMMEL TE VEEL VIR 'N VERSADIGDE BAAS OF DIE VRAAT VAL NIE MEER VAN DIE PUNT AF EN KOS 'N LEWE NIE - HY WAAI DIT WEG",
-    "SHAKE ZA DUŻO DLA NAJEDZONEGO BOSSA LUB ŻARŁOKA NIE SPADA JUŻ Z KOŃCA I NIE KOSZTUJE ŻYCIA - ON GO ODPRAWIA",
+    "KOKTAJL ZA DUŻO DLA NAJEDZONEGO BOSSA LUB ŻARŁOKA NIE SPADA JUŻ Z KOŃCA I NIE KOSZTUJE ŻYCIA - ON GO ODPRAWIA",
   ],
   [
     "A BOSS WAITS UNTIL HIS EMPTY GLASS IS HALFWAY BACK BEFORE HE WALKS ON, SO YOU CAN CATCH IT",
@@ -8832,12 +8885,12 @@ const DICT_ROWS                             = [
     "PREMIA ZA BOSSA I ŻARŁOKA POKAZUJE PUNKTY, KTÓRE NAPRAWDĘ DOSTAŁEŚ",
   ],
   // a full boss waves away an extra shake
-  ["NO MORE!", "NIE MEER NIE!", "JUŻ DOŚĆ!"],
+  ["NO MORE!", "GENOEG!", "JUŻ DOŚĆ!"],
   // (v2.3.9) ONE THING AT A TIME
   ["ONE THING AT A TIME", "EEN DING OP 'N SLAG", "JEDNA RZECZ NA RAZ"],
   [
     "THE COACH SHOWS HOW TO DEAL WITH A DEVIL: DON'T POUR FOR IT - SHOW THE CROSS OR SEND HOLY WATER",
-    "DIE AFRIGTER WYS HOE OM 'N DUIWEL TE HANTEER: MOENIE VIR HOM SKINK NIE - WYS DIE KRUIS OF STUUR HEILIGE WATER",
+    "DIE AFRIGTER WYS HOE OM 'N DUIWEL TE HANTEER: MOENIE VIR HOM SKINK NIE - WYS DIE KRUIS OF STUUR WYWATER",
     "TRENER POKAZUJE, CO ZROBIĆ Z DIABŁEM: NIE NALEWAJ MU - POKAŻ KRZYŻ ALBO WYŚLIJ WODĘ ŚWIĘCONĄ",
   ],
   [
@@ -8853,7 +8906,7 @@ const DICT_ROWS                             = [
   [
     "ON THE VERY FIRST STOP THE NEW TWIST WAITS UNTIL YOU'VE POURED YOUR FIRST SHAKE",
     "OP DIE HEEL EERSTE STOP WAG DIE NUWE DRAAI TOTDAT JY JOU EERSTE SKOMMEL GESKINK HET",
-    "NA SAMYM PIERWSZYM PRZYSTANKU NOWA ATRAKCJA CZEKA, AŻ NALEJESZ PIERWSZEGO SHAKE'A",
+    "NA SAMYM PIERWSZYM PRZYSTANKU NOWA ATRAKCJA CZEKA, AŻ NALEJESZ PIERWSZY KOKTAJL",
   ],
   // (v2.3.8) BOSSES FIRST
   ["BOSSES FIRST", "BAASE EERSTE", "NAJPIERW BOSSOWIE"],
@@ -8868,7 +8921,7 @@ const DICT_ROWS                             = [
     "BEZ KOŃCA I SZTURM NA BOSSÓW MIESZCZĄ NAJWYŻEJ DZIEWIĘĆ ŻYĆ, WIĘC BIEG MOŻE NAPRAWDĘ SIĘ SKOŃCZYĆ",
   ],
   // (v2.3.7) A LEVEL BAR
-  ["A LEVEL BAR", "'N GELYK KROEG", "RÓWNY BAR"],
+  ["A LEVEL BAR", "'N GELYKE KROEG", "RÓWNY BAR"],
   [
     "CUSTOMERS ARE SHARED OUT EVENLY OVER THE FOUR BARS - THE TOP BARS GOT MORE OF THEM",
     "KLANTE WORD EWEREDIG OOR DIE VIER KROEË VERDEEL - DIE BOONSTE KROEË HET MEER GEKRY",
@@ -8881,7 +8934,7 @@ const DICT_ROWS                             = [
   ],
   [
     "A GUEST YOU SAVE WITH HOLY WATER PAYS THEIR POINTS AT THE DOOR TO YOU, NOT ALWAYS TO PLAYER 1",
-    "'N GAS WAT JY MET HEILIGE WATER RED, BETAAL SY PUNTE BY DIE DEUR AAN JOU, NIE ALTYD AAN SPELER 1 NIE",
+    "'N GAS WAT JY MET WYWATER RED, BETAAL SY PUNTE BY DIE DEUR AAN JOU, NIE ALTYD AAN SPELER 1 NIE",
     "GOŚĆ URATOWANY TWOJĄ WODĄ ŚWIĘCONĄ PŁACI PUNKTY PRZY DRZWIACH TOBIE, NIE ZAWSZE GRACZOWI 1",
   ],
   // (v2.3.6) AT YOUR FINGERTIPS
@@ -8976,14 +9029,14 @@ const DICT_ROWS                             = [
   ],
   [
     "THE GENTLER STOPS NEED FEWER SERVES TOO, AND THE FAR BOSSES WANT A FEW SHAKES LESS",
-    "DIE SAGTER STOPS HET OOK MINDER BEDIENINGS NODIG, EN DIE VER BAASE WIL 'N PAAR SKEIKE MINDER",
+    "DIE SAGTER STOPPE HET OOK MINDER BEDIENINGS NODIG, EN DIE VER BAASE WIL 'N PAAR SKOMMELS MINDER",
     "ŁAGODNIEJSZE PRZYSTANKI TEŻ WYMAGAJĄ MNIEJ OBSŁUŻEŃ, A DALECY BOSSOWIE CHCĄ KILKA KOKTAJLI MNIEJ",
   ],
   // (v2.3.1) A SAVE IS A SAVE
   ["A SAVE IS A SAVE", "GERED IS GERED", "URATOWANE TO URATOWANE"],
   [
     "A CUSTOMER PUSHED BACK BY YOUR SHIELD, A FREE SAVE OR YOUR PET NOW CATCHES A SHAKE SENT RIGHT AFTER",
-    "'N KLANT WAT DEUR JOU SKILD, 'N GRATIS REDDING OF JOU TROETELDIER TERUGGESTOOT IS, VANG NOU 'N SKEIK WAT DADELIK DAARNA KOM",
+    "'N KLANT WAT DEUR JOU SKILD, 'N GRATIS REDDING OF JOU TROETELDIER TERUGGESTOOT IS, VANG NOU 'N SKOMMEL WAT DADELIK DAARNA KOM",
     "KLIENT ODEPCHNIĘTY PRZEZ TARCZĘ, DARMOWY RATUNEK LUB TWOJEGO ZWIERZAKA ŁAPIE TERAZ KOKTAJL WYSŁANY ZARAZ POTEM",
   ],
   [
@@ -8998,7 +9051,7 @@ const DICT_ROWS                             = [
   ],
   [
     "THE HYPNO-WAVE LEAVES A BAR ALONE WHILE A SHAKE IS SLIDING DOWN IT",
-    "DIE HIPNO-GOLF LOS 'N KROEG UIT TERWYL 'N SKEIK DAARLANGS GLY",
+    "DIE HIPNO-GOLF LOS 'N KROEG UIT TERWYL 'N SKOMMEL DAARLANGS GLY",
     "HIPNO-FALA OMIJA BAR, PO KTÓRYM SUNIE KOKTAJL",
   ],
   // (v2.3.0) HEARD THE FIRST TIME
@@ -14225,7 +14278,7 @@ const DICT_ROWS                             = [
   [
     "WHILE IT FLOATS THE CUSTOMERS AND YOUR SHAKES DRIFT ALONG SLOWER",
     "TERWYL DIT SWEEF, DRYF DIE KLANTE EN JOU SKUDDE STADIGER AAN",
-    "GDY WSZYSTKO SIĘ UNOSI, KLIENCI I TWOJE SHAKE'I SUNĄ WOLNIEJ",
+    "GDY WSZYSTKO SIĘ UNOSI, KLIENCI I TWOJE KOKTAJLE SUNĄ WOLNIEJ",
   ],
   [
     "THEN THE ENGINEER KICKS THE GENERATOR - AND IT ALL COMES DOWN WITH A THUMP",
@@ -14895,7 +14948,7 @@ const DICT_PAT                             = [
   ],
   [
     /^DON'T POUR FOR IT! CROSS: (\w) - HOLY WATER: (\w)$/,
-    "MOENIE VIR HOM SKINK NIE! KRUIS: $1 - HEILIGE WATER: $2",
+    "MOENIE VIR HOM SKINK NIE! KRUIS: $1 - WYWATER: $2",
     "NIE NALEWAJ MU! KRZYŻ: $1 - WODA ŚWIĘCONA: $2",
   ], // (v2.3.9: the coach's devil tip)
   [
@@ -19981,6 +20034,16 @@ function update(dt) {
       }
     customers = customers.filter((c) => !c.fly || c.alpha > 0);
     if (Math.random() < dt * 30) confetti(rnd(0, PW), -10, 1);
+    // (v2.3.26 review) THE SCREEN WAITS FOR ITS NEWS: a trophy, a new bartender level and an unlock are kept in the queue
+    //  now - and the screen's 4.8 s ran out with LEVEL CLEAR and the MILESTONE +1 LIFE still waiting behind them. It
+    //  stays up while a kept big line hasn't had its second yet (12 s at most)
+    if (
+      G.clearT <= 0 &&
+      !G.demo &&
+      (G.clearEl || 0) < 12 &&
+      G.callouts.some((c) => !c.world && !c.sub && c.keep && c.life > 0 && (c.shown || 0) < 1)
+    )
+      G.clearT = 0.05;
     if (G.clearT <= 0) {
       if (CUP.match && G.level >= CUP_LEVELS) {
         gameOver();
@@ -23011,11 +23074,11 @@ function update(dt) {
           (!G.versus && !lifeRoom(G.lives)) ||
           (G.versus && !PL.some((p) => lifeRoom(p.lives)))
         )
-          callout("MILESTONE: " + G.level + " STOPS DONE", "#5ff5c8", 3);
+          calloutKeep("MILESTONE: " + G.level + " STOPS DONE", "#5ff5c8", 3); // (v2.3.26 review: kept)
         else {
           if (G.versus) for (const p of PL) p.lives += lifeRoom(p.lives);
           else G.lives++;
-          callout("MILESTONE: " + G.level + " STOPS DONE  ·  +1 LIFE", "#5ff5c8", 3);
+          calloutKeep("MILESTONE: " + G.level + " STOPS DONE  ·  +1 LIFE", "#5ff5c8", 3); // (v2.3.26 review: kept)
         }
       } // a reward every five stops
     }
@@ -26183,7 +26246,7 @@ function gameOver() {
   if (twoP()) G.score = G.versus ? Math.max(P1.score, P2.score) : P1.score + P2.score;
   // (v1.8.94: a cup match is a party game - it went into the high-score table, HI and YOUR RECORDS; leaving it out, as
   //  quitScore already did)
-  const best = !cupM && G.score > G.hi;
+  const best = !cupM && !G.free && G.score > G.hi; // (v2.3.26: nor RELAX - quitScore already left it out)
   if (best) {
     G.hi = G.score;
     store.set("hi", G.hi);
@@ -26230,11 +26293,13 @@ function gameOver() {
       ["combo", "BEST COMBO"],
       ["served", "SERVED"],
     ]) {
-      const nw = !cupM && now[k] > (R0[k] || 0) && now[k] > 0; // (v1.8.94: a cup match sets no records)
+      // (v2.3.26: nor RELAX, nor two players - their serves together made a record one player could hardly beat)
+      const recOk = !cupM && !G.free && !twoP();
+      const nw = recOk && now[k] > (R0[k] || 0) && now[k] > 0; // (v1.8.94: a cup match sets no records)
       if (now[k] > (R0[k] || 0)) R1[k] = now[k];
       rows.push([label, String(now[k]), nw ? "NEW RECORD!" : "RECORD " + (R0[k] || 0), nw]);
     }
-    if (!cupM) store.set("records", R1); // (v1.8.94: not from a cup match)
+    if (!cupM && !G.free && !twoP()) store.set("records", R1); // (v1.8.94: not from a cup match) (v2.3.26: see recOk)
     // (v1.5.93) THE TEAM AWARDS: after a co-op game, a little friendly rivalry in the results - who served the most,
     // caught the most empty glasses, lent the most helping hands and won the crown most often, with both counts
     if (coopOn() && G.coopG)
@@ -26268,7 +26333,7 @@ function gameOver() {
       }
   }
   const table = hiScores(),
-    makes = !cupM && G.score > 0 && (table.length < 20 || G.score > table[table.length - 1].s); // (v1.8.94: nor the table)
+    makes = !cupM && !G.free && G.score > 0 && (table.length < 20 || G.score > table[table.length - 1].s); // (v1.8.94: nor the table) (v2.3.26: nor RELAX)
   // (v1.4.84) WHAT HAPPENED, AND HOW TO DO BETTER: the last life's cause, in plain words, with one tip for next time -
   // so a new player learns the rule they just broke (not after a cup match, or a game that was won)
   {
@@ -27483,7 +27548,8 @@ const C = {
 };
 const FLAVORS = [
   [col("#ff8fbf"), col("#ff6fa8")],
-  [col("#9a5a3a"), col("#7a4028")],
+  // (v2.3.25: a lighter milk chocolate - the dark brown body vanished on wooden, brick and dark stops (contrast 7-9))
+  [col("#b87a4c"), col("#9a5a3a")],
   [col("#6fe0a8"), col("#3fbf88")], // (v1.4.61: a deeper mint - the pale one bloomed to white under the lamps)
 ];
 const SHIRTS = ["#ff5fa8", "#5f9fff", "#ffc34d", "#8a5fff", "#5ff5c8", "#ff7a3d"].map((h) => col(h));
@@ -32759,6 +32825,10 @@ function drawGlass(x, y, flavor, full, spin, tilt ) {
     line(9.2, -31.6, 7, -1.2, 2.4, ed);
     line(-9.2, -31.8, 9.2, -31.8, 2, ed);
     line(-7.4, -0.6, 7.4, -0.6, 2, ed);
+    // (v2.3.25: and a thin light rim outside it - on dark walls the dark edge was lost, and the empty nearly vanished)
+    const rim = withA(C.white, 0.3);
+    line(-10.6, -32.2, -8.4, -1.2, 1, rim);
+    line(10.6, -32.2, 8.4, -1.2, 1, rim);
   }
   quad4(-7.4, -30.5, 7.4, -30.5, 5.6, -2.5, -5.6, -2.5, withA(col("#9fc8e0"), 0.12)); // (the far side of the glass)
   if (full) {
@@ -32839,7 +32909,7 @@ function drawGlass(x, y, flavor, full, spin, tilt ) {
     ])
       disc(dx, dy, 0.55, withA(C.white, 0.6)); // (condensation - it's ice cold)
   if (!full) {
-    quad4(-6, -10, 6, -10, 5.5, -3, -5.5, -3, withA(col("#ffb3d1"), 0.5)); // (v1.5.23: the last of the shake - pinker)
+    quad4(-6, -10, 6, -10, 5.5, -3, -5.5, -3, withA(col("#ffb3d1"), 0.8)); // (v1.5.23: the last of the shake - pinker) (v2.3.25: 0.8, was 0.5 - easier to see)
     line(-6, -10, 6, -10, 0.8, withA(C.white, 0.55)); // (its little surface line)
     line(-5, -20, -3, -8, 1, withA(C.white, 0.5));
     for (const [dx, dy, l] of [
@@ -39920,8 +39990,9 @@ function drawLights(V, t) {
         sz = pS(p.lane, p.x, VSIDE.p);
       // (v1.5.35) softer: with her own beam from the ceiling (v1.5.24, juice.ts) as well, the full-strength light here
       // lit her past white - a pale dress or blonde hair became a glaring blob. Now she's clearly lit but keeps her colours.
-      g(sx2, sy2, 130 * sz, warm, 0.3);
-      g(sx2, sy2 + 10 * sz, 60 * sz, C.white, 0.1);
+      // (v2.3.25: 0.15 and no white - on pale rooms with the tap's light and her beam she still washed out to a white
+      //  blob (half her pixels near-white at Sirius); the light map's renderer note: turn the single light down)
+      g(sx2, sy2, 130 * sz, warm, 0.2); // (review: 0.2 - at 0.15 she was a little dim on the darkest stops)
     } // a spotlight that follows you
     for (const p of active()) {
       const [x, y] = projL(p.lane, p.x + 8, LY(p.lane, p.x) - 4, VSIDE.p);
@@ -46582,7 +46653,7 @@ function drawTwistFx(t) {
   if (G.flare > 0) {
     R.setAdd(true);
     rect(L, T, w, h, withA(col("#ffb040"), 0.14 * G.flare)); // (v1.4.49: lighter, for visibility)
-    glow(PW * 0.8, -40, 600, withA(col("#fff0c0"), 0.28 * G.flare));
+    glow(PW * 0.8, -40, 600, withA(col("#fff0c0"), 0.12 * G.flare)); // (v2.3.25: 0.12, was 0.28 - it bleached the scene for 5 s)
     R.setAdd(false);
   }
   if (G.warp) {
@@ -46711,7 +46782,7 @@ function drawTwistFx(t) {
     }
     for (const m of empties) {
       const [lx, ly] = projL(m.lane, m.x, LY(m.lane, m.x) - 10, 0);
-      lights.push([lx, ly, 50]);
+      lights.push([lx, ly, 70]); // (v2.3.25: 70, was 50 - an empty in a power cut was hard to see)
     }
     for (const tp of tips) {
       const [lx, ly] = projL(tp.lane, tp.x, LY(tp.lane, tp.x) - 8, 0);
@@ -56730,7 +56801,7 @@ function totalStars() {
   if (a === STAR_MEMO.a && b === STAR_MEMO.b) return STAR_MEMO.n;
   const s = levelStars();
   let n = 0;
-  for (const k in s) n += s[k] | 0;
+  for (const k in s) if (+k >= 1 && +k <= LAST_LEVEL) n += s[k] | 0; // (v2.3.26: only real stops' stars)
   n += store.get("dailyStars", 0) | 0;
   STAR_MEMO.a = a;
   STAR_MEMO.b = b;
@@ -57136,12 +57207,13 @@ function kidLevelClear() {
   G.starsBest = S[G.level] | 0;
   const after = totalStars(),
     un = [...HATS, ...PETS].filter((x) => x.need > before && x.need <= after);
-  if (un.length)
-    setTimeout(
-      // (v1.8.93: each name translated before they're joined - the joined names matched no row)
-      () => callout("UNLOCKED: " + un.map((u) => T(u.name)).join(" & ") + "!  (HATS & PETS)", "#ffd24d", 3),
-      1200
-    );
+  // (v2.3.26: a reward line of the clear screen at once - from a 1.2 s timer it showed 0.1 s before the cups round)
+  if (un.length) {
+    // (v1.8.93: each name translated before they're joined - the joined names matched no row)
+    const tx = "UNLOCKED: " + un.map((u) => T(u.name)).join(" & ") + "!  (HATS & PETS)";
+    calloutReward({ text: tx, c: "#ffd24d", life: 3, max: 3 });
+    say(tx);
+  }
 }
 function kidPerfect(demo) {
   if (demo) return;
@@ -60562,18 +60634,18 @@ const STOP_AIR                          = {
   "THE ORION NEBULA": { g: "#c060ff", ga: 0.1, k: "motes", c: "#ff9fe0" },
   "THE CRAB PULSAR": { g: "#60a0ff", ga: 0.08, k: "pulse", c: "#a0d0ff" },
   "SAGITTARIUS A*": { g: "#ff8040", ga: 0.08, k: "swirl", c: "#ffc080" },
-  EMBER: { g: "#ff3a10", ga: 0.14, k: "embers", c: "#ff8a30" },
+  EMBER: { g: "#ff3a10", ga: 0.08, k: "embers", c: "#ff8a30" }, // (v2.3.25: 0.08, was 0.14 - the cast dulled the glasses)
   FERRUM: { g: "#ff7020", ga: 0.1, k: "rain", c: "#ffa040" },
   AZURA: { g: "#2080ff", ga: 0.12, k: "glassrain", c: "#bfe8ff" },
   JANUS: { g: "#ffb060", g2: "#4060ff", ga: 0.1, k: "motes", c: "#fff0d0" },
   THALASSA: { g: "#20a0c0", ga: 0.12, k: "bubbles", c: "#c0f0ff" },
-  CARBONIA: { g: "#202030", ga: 0.16, k: "sparkle", c: "#ffffff" },
+  CARBONIA: { g: "#202030", ga: 0.08, k: "sparkle", c: "#ffffff" }, // (v2.3.25: 0.08, was 0.16 - see EMBER)
   PUFFBALL: { g: "#ff90d0", ga: 0.08, k: "clouds", c: "#fff0f8", n: 14 }, // (v1.4.27: wisps of cloud drifting right through the bar)
   "PA-99-N2 B": { g: "#ffa060", ga: 0.08, k: "haze", c: "#ffc890" },
   GEYSERA: { g: "#a0f0ff", ga: 0.08, k: "steam", c: "#f0ffff" },
   HALO: { g: "#ffe0a0", ga: 0.06, k: "sparkle", c: "#fff0c0" },
   PRISMA: { g: "#a0ffff", ga: 0.08, k: "diamonds", c: "#e0ffff" },
-  "THE WANDERER": { g: "#100820", ga: 0.2, k: "motes", c: "#8090c0", n: 14 },
+  "THE WANDERER": { g: "#100820", ga: 0.1, k: "motes", c: "#8090c0", n: 14 }, // (v2.3.25: 0.1, was 0.2 - the darkest stop; see EMBER)
   M32: { g: "#ffc070", ga: 0.1, k: "dust", c: "#f0c890" },
   M110: { g: "#ffb070", ga: 0.08, k: "motes", c: "#ffd0a0" },
   "NGC 206": { g: "#60c0ff", ga: 0.08, k: "sparkle", c: "#a0e0ff" },
@@ -70532,7 +70604,7 @@ const FP = {
   },
   BRK = { open: false, t: 0 };
 const FLAV_NAMES = ["STRAWBERRY", "CHOCOLATE", "MINT"],
-  FLAV_HEX = ["#ff8fbf", "#9a5a3a", "#8ff0c0"],
+  FLAV_HEX = ["#ff8fbf", "#b87a4c", "#8ff0c0"], // (v2.3.25: the lighter milk chocolate, as FLAVORS)
   FLAV_TXT = ["#ff9fca", "#d89a6a", "#8ff0c0"], // (v1.4.77: the flavours as words on the screen - chocolate lighter, so it reads)
   FLAV_ICON = ["🍓", "🍫", "🌿"];
 const oneBtn = () => !!store.get("onebtn", false) && !twoP();
@@ -70645,7 +70717,7 @@ function trophyVal(T) {
   //  second profile's menu came up empty while its own count said 10 - and importing an old MOVE MY PROGRESS code did
   //  the same. Now the trophies and the menu always agree
   if (T.k === "cocktails") return Object.keys(store.get("cocktails", {})).length;
-  return s[T.k] || 0;
+  return +s[T.k] || 0; // (v2.3.26 review: as a number - a damaged save showed "abc")
 }
 function fCheck() {
   const got = store.get("trophies", {});
@@ -70655,7 +70727,7 @@ function fCheck() {
       got[T.id] = 1;
       changed = true;
       if (!G.demo) {
-        callout("TROPHY!  " + T.name, "#ffd24d", 2.6);
+        calloutKeep("TROPHY!  " + T.name, "#ffd24d", 2.6); // (v2.3.26: kept - a stop clear's queue dropped it unseen)
         sfx("tip");
         addCoinsQuiet(10, true);
       }
@@ -70665,10 +70737,18 @@ function fCheck() {
   if (lv > (store.get("blvl", 1) | 0)) {
     store.set("blvl", lv);
     if (!G.demo && G.state !== "menu") {
-      callout("BARTENDER LEVEL " + lv + "!  " + bTitle(lv), "#5ff5c8", 2.8);
+      calloutKeep("BARTENDER LEVEL " + lv + "!  " + bTitle(lv), "#5ff5c8", 2.8); // (v2.3.26: kept, as the trophies)
       sfx("chime", undefined, 3);
       const pk = PERKS.find((p) => p.lv === lv);
-      if (pk) G.callouts.push({ text: "NEW: " + pk.name, c: "#5ff5c8", life: 2.4, max: 2.4, sub: true });
+      if (pk)
+        G.callouts.push({
+          text: "NEW: " + pk.name,
+          c: "#5ff5c8",
+          life: 2.4,
+          max: 2.4,
+          sub: true,
+          keep: true,
+        });
     }
   }
 }
@@ -70679,19 +70759,20 @@ function addCoinsQuiet(n, keep = false) {
   if (G.free && !keep) n = Math.ceil(n / 2);
   store.set("coins", fCoins() + n);
   const s = fStats();
-  s.coinsEarned = (s.coinsEarned || 0) + n;
+  s.coinsEarned = (+s.coinsEarned || 0) + n; // (v2.3.26: as a number)
   store.set("stats", s);
 }
 // ---- BARTENDER LEVELS ----
 function bXP() {
   const s = fStats();
   return (
-    (s.served || 0) +
-    (s.clears || 0) * 20 +
-    (s.bosses || 0) * 60 +
-    (s.minis || 0) * 15 +
-    (s.orders || 0) * 2 +
-    (s.vips || 0) * 10
+    // (v2.3.26: as numbers - a count saved as text added as text (level 30), or NaN broke the trophy room)
+    (+s.served || 0) +
+    (+s.clears || 0) * 20 +
+    (+s.bosses || 0) * 60 +
+    (+s.minis || 0) * 15 +
+    (+s.orders || 0) * 2 +
+    (+s.vips || 0) * 10
   );
 }
 const bLevel = () => Math.min(30, 1 + Math.floor(Math.sqrt(bXP() / 30)));
@@ -71589,7 +71670,7 @@ function funCycleFlav(P0, d = 1) {
     x: projL(P0.lane, TAPX, 0, VSIDE.p)[0],
     y: projL(P0.lane, TAPX, LY(P0.lane, TAPX) - 100, VSIDE.p)[1],
     world: true,
-    c: FLAV_HEX[P0.flav],
+    c: FLAV_TXT[P0.flav], // (v2.3.25 review: the words' colour - dark brown text on dark rooms)
     life: 0.9,
     max: 0.9,
   });
@@ -71813,7 +71894,8 @@ function funOneButton(inp) {
 }
 function funLevelClear() {
   if (G.demo) return;
-  fStat("clears");
+  // (v2.3.26: not a Boss Rush stop - ten customers since v2.3.8, and each paid a full stop's bartender XP and trophies)
+  if (!G.brush) fStat("clears");
   // (v1.8.10) the gravity trophies: stops cleared on light worlds (under 0.45 g) and on heavy ones (1.25 g and more)
   // (v1.8.28: not in time attack or boss rush, where gravity is off)
   if (G.ta || G.brush) {
@@ -75943,6 +76025,7 @@ const contOn = () => store.get("contOn", true),
     if (!(c && c.level >= 1 && c.level <= VENUES.length)) return null;
     // (v1.8.71: the numbers as numbers - a score saved as text was added to as text, "500" + 50 = "50050")
     for (const k of ["level", "g", "p1", "p2", "n", "st", "rw", "lp"]) c[k] = +c[k] || 0;
+    c.lp = Math.max(0, Math.floor(c.lp)); // (v2.3.26: never a tour below the first - a damaged save gave tour -4)
     return c;
   };
 function contRemember() {
@@ -80035,7 +80118,10 @@ function holidayBack(ev, t) {
 function holidayFront(ev, t) {
   if (ev === "xmas") {
     // the tree: three tiers, tinsel, twinkling baubles, a shining star and presents underneath
-    const x = 836,
+    // (v2.3.25: 908, was 836 - right on the bottom bar's tap, in front of the bartender, hiding half of her)
+    // (v2.3.25 review: 890 - at 908 its presents went under a tablet's touch pad; and in the tall view (a phone held
+    //  upright), whose front strip spans x 150..810, at 760 - at 908 it was off the screen)
+    const x = VERT ? 760 : 890,
       y = 514;
     for (const [w, top, bot] of [
       [34, -48, 0],
@@ -90105,7 +90191,7 @@ function drawRedeemFx(c, t) {
     const u = Math.max(0, k - RD_BURST + 0.05) / 0.95,
       ra = Math.sin(Math.min(1, u * 3) * Math.PI * 0.5) * (1 - u),
       cy = fy - 70,
-      len = 140 + u * 120;
+      len = 110 + u * 50; // (v2.3.25: shorter, was 140 + 120 - the rays washed out three bars)
     for (let i = 0; i < 14; i++) {
       const an = (i / 14) * 6.283 + t * 0.6,
         wd = 0.07;
@@ -90118,8 +90204,8 @@ function drawRedeemFx(c, t) {
         cy + Math.sin(an + wd) * len * 0.8,
         cx + Math.cos(an - wd) * len,
         cy + Math.sin(an - wd) * len * 0.8,
-        withA(i % 2 ? RD_WHITE : RD_GOLD, 0.45 * ra),
-        withA(i % 2 ? RD_WHITE : RD_GOLD, 0.45 * ra),
+        withA(i % 2 ? RD_WHITE : RD_GOLD, 0.22 * ra),
+        withA(i % 2 ? RD_WHITE : RD_GOLD, 0.22 * ra),
         withA(RD_GOLD, 0),
         withA(RD_GOLD, 0)
       );
@@ -91924,7 +92010,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.24",
+const GAME_VERSION = "v2.3.27",
   GAME_DATE = "03.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -100229,6 +100315,33 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.27",
+    title: "IN OTHER WORDS",
+    items: [
+      "AFRIKAANS AND POLISH: CLEANER WORDING FOR THE LINES ADDED THIS WEEK, AND THE SAME WORD FOR THE SAME THING THROUGHOUT",
+    ],
+  },
+  {
+    ver: "v2.3.26",
+    title: "WELL EARNED",
+    items: [
+      "A NEW TROPHY, BARTENDER LEVEL OR UNLOCKED HAT EARNED AT A STOP'S END IS ALWAYS SHOWN - IT COULD BE MISSED",
+      "RELAX GAMES STAY OUT OF THE HIGH SCORES AND YOUR RECORDS, AND TWO-PLAYER GAMES OUT OF YOUR RECORDS",
+      "BOSS RUSH'S SHORT STOPS NO LONGER COUNT AS WHOLE STOPS FOR YOUR BARTENDER LEVEL",
+      "EACH PLAYER PROFILE GETS ITS OWN TWO-PLAYER KEY CARD AND TEAM TIPS",
+    ],
+  },
+  {
+    ver: "v2.3.25",
+    title: "SEE IT CLEARLY",
+    items: [
+      "THE BARTENDER NO LONGER WASHES OUT TO WHITE UNDER THE LIGHTS AT THE TAPS",
+      "EMPTY GLASSES HAVE A LIGHT RIM, SO THEY SHOW ON DARK BARS - AND CHOCOLATE IS A LIGHTER MILK CHOCOLATE",
+      "THE CHRISTMAS TREE STANDS BESIDE THE TAPS, NOT IN FRONT OF THE BARTENDER",
+      "SOFTER SOLAR FLARES, SHORTER GLORY RAYS AND A LIGHTER TINT AT EMBER, CARBONIA AND THE WANDERER",
+    ],
+  },
   {
     ver: "v2.3.24",
     title: "LOUD AND CLEAR",

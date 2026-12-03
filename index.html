@@ -452,6 +452,15 @@ body.touch2p.tpMini #touch .tp button.holy, body.touch2p.tpCups #touch .tp butto
    took up nearly half of the top edge, and the titles centred there (ON OUR WAY..., the mini-game's clock, the endings)
    ran in under "Full screen" */
 @media (max-height: 420px) and (max-width: 760px) { #topbtns { right: 8px; top: calc(6px + env(safe-area-inset-top, 0px)); gap: 5px; } #topbtns button { min-height: 30px; padding: 4px 7px; font-size: 11px; } }
+/* (v2.3.46) ON A PHONE THE CORNER BUTTONS STEP ASIDE FOR SETTINGS AND PAUSE: they sat over the panel's top rows, and a
+   tap on MUSIC VOLUME scrolled under them pressed Full screen. Pause has its own FULL SCREEN and START OVER, and
+   Settings closes to the menu's FULL SCREEN (body.panelUp - main.ts frameWork) */
+@media (max-width: 520px), (max-height: 460px) { body.panelUp #topbtns { display: none; } }
+/* (v2.3.46) a sideways phone: the pinned DONE and Pause's RESUME smaller, so more of the options show at once (with HUGE
+   text only two rows of options were left between them) */
+@media (max-height: 420px) { .panel > button.primary:last-child, #pResume, #setBack, #moreBack { min-height: 36px; padding-top: 5px; padding-bottom: 5px; font-size: 15px; } }
+/* (v2.3.46: a long Polish or Afrikaans value in a narrow option breaks at a hyphen where the browser knows the language) */
+.panel button.opt b { hyphens: auto; }
 @media (max-width: 620px) { .controls { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .panel { padding: 16px 14px 14px; gap: 10px; width: calc(100% - 20px); max-height: calc(100% - 20px); } .keys { font-size: 12px; }
   .buttons { gap: 8px; } button, .add { font-size: 12px; padding: 9px 6px; min-height: 42px; letter-spacing: .03em; } button.primary { font-size: 19px; } kbd { display: none; }
@@ -468,7 +477,10 @@ body.touch2p.tpMini #touch .tp button.holy, body.touch2p.tpCups #touch .tp butto
 }
 @media (max-height: 520px) { .panel { top: 50%; gap: 9px; padding: 16px 20px; } .tag, .controls { display: none; } .logo { font-size: 40px; }
   /* (v1.8.74) but the map's star count, the bartender level and "You have N stars" stay - they're the only place those show */
-  #gmTag, #trTag, #wdTag { display: block; font-size: 11px; } }
+  #gmTag, #trTag, #wdTag { display: block; font-size: 11px; }
+  /* (v2.3.47: and the shop's rule - one life, one charm, one pair of shoes a game - or players stacked items expecting
+     them all to be used) */
+  #shop .tag.lim { display: block; font-size: 11px; } }
 #boot { position: fixed; inset: 0; z-index: 9999; background: #07051a; display: flex; flex-direction: column; align-items: center;
   justify-content: center; gap: 18px; color: #ffd76a; font: 700 clamp(28px, 7vw, 56px) "Courier New", monospace; letter-spacing: 4px;
   transition: opacity .45s; text-shadow: 0 0 18px #ff7a3a88; }
@@ -648,7 +660,7 @@ body.touch2p.tpMini #touch .tp button.holy, body.touch2p.tpCups #touch .tp butto
   <p class="tag">Earn coins from tips, golden VIPs, bosses, cleared levels, daily challenges and mini-games.</p>
   <h3 class="wdH">FOR YOUR NEXT GAME</h3>
   <!-- (v2.3.30) the limits, which the shop never said: one life, charm and pair of shoes a game (fun.ts funGameStart) -->
-  <p class="tag">ONE LIFE, ONE CHARM AND ONE PAIR OF SHOES ARE USED A GAME - NOT IN VERSUS, TIME ATTACK, BOSS RUSH OR ENDLESS.</p>
+  <p class="tag lim">ONE LIFE, ONE CHARM AND ONE PAIR OF SHOES ARE USED A GAME - NOT IN VERSUS, TIME ATTACK, BOSS RUSH OR ENDLESS.</p>
   <div class="buttons" id="shItems"></div>
   <h3 class="wdH">DECORATE YOUR DINER</h3>
   <div class="buttons" id="shDecor"></div>
@@ -1718,10 +1730,21 @@ function makeGL(cv, power, retro, levels, crt) {
           y2 = pts[i + 3],
           dx = x2 - x1,
           dy = y2 - y1,
-          L = Math.hypot(dx, dy) || 1,
+          L = Math.sqrt(dx * dx + dy * dy) || 1,
           nx = ((-dy / L) * w) / 2,
           ny = ((dx / L) * w) / 2;
-        this.quad(x1 + nx, y1 + ny, x2 + nx, y2 + ny, x2 - nx, y2 - ny, x1 - nx, y1 - ny, c, c, c, c);
+        // (v2.3.48) THE CORNERS GO THROUGH QV, as line() and rect() do (v1.4.77): eight loose numbers into quad() were
+        //  boxed on every segment - about 137 KB of garbage a frame at a busy stop, and the phone's clean-ups that go
+        //  with it
+        QV[0] = x1 + nx;
+        QV[1] = y1 + ny;
+        QV[2] = x2 + nx;
+        QV[3] = y2 + ny;
+        QV[4] = x2 - nx;
+        QV[5] = y2 - ny;
+        QV[6] = x1 - nx;
+        QV[7] = y1 - ny;
+        this.quadQ(c, c, c, c);
       }
     },
     // STATIC LAYERS: scenery that never changes (floor, bars, walls) is turned into triangles once, kept on the
@@ -2372,7 +2395,7 @@ function line(x1, y1, x2, y2, w, c) {
   }
   const dx = x2 - x1,
     dy = y2 - y1,
-    L = Math.hypot(dx, dy) || 1,
+    L = Math.sqrt(dx * dx + dy * dy) || 1,
     nx = ((-dy / L) * w) / 2,
     ny = ((dx / L) * w) / 2,
     m0 = M[0],
@@ -2405,7 +2428,7 @@ function line(x1, y1, x2, y2, w, c) {
 function streak(hx, hy, tx, ty, w, c) {
   const dx = tx - hx,
     dy = ty - hy,
-    L = Math.hypot(dx, dy) || 1,
+    L = Math.sqrt(dx * dx + dy * dy) || 1,
     nx = (-dy / L) * w * 0.5,
     ny = (dx / L) * w * 0.5,
     c0 = withA(c, 0);
@@ -2436,7 +2459,7 @@ function ribbon(pts, w, c, fade = 0.2) {
       b = Math.min(n - 1, i + 1),
       dx = pts[b * 2] - pts[a * 2],
       dy = pts[b * 2 + 1] - pts[a * 2 + 1],
-      L = Math.hypot(dx, dy) || 1;
+      L = Math.sqrt(dx * dx + dy * dy) || 1;
     N.push([(-dy / L) * w * 0.5, (dx / L) * w * 0.5]);
   }
   const al = (i) => {
@@ -2478,16 +2501,22 @@ const RRP           = [],
   });
 function rrect(x0, y0, w, h, r, c) {
   r = Math.max(0.5, Math.min(r, w / 2, h / 2));
+  // (v2.3.48: written in place - emptied with length = 0 and pushed again, the list's room was given back and taken
+  //  again on every rectangle; it is always 44 numbers: the centre, 20 corner points, the first point again)
   const P = RRP;
-  P.length = 0;
-  P.push(x0 + w / 2, y0 + h / 2);
+  if (P.length !== 44) P.length = 44;
+  let k = 0;
+  P[k++] = x0 + w / 2;
+  P[k++] = y0 + h / 2;
   for (let i = 0; i < 20; i++) {
     const q = (i / 5) | 0,
       cx = q === 0 || q === 3 ? x0 + r : x0 + w - r,
       cy = q < 2 ? y0 + r : y0 + h - r;
-    P.push(cx + RRC[i][0] * r, cy + RRC[i][1] * r);
+    P[k++] = cx + RRC[i][0] * r;
+    P[k++] = cy + RRC[i][1] * r;
   }
-  P.push(P[2], P[3]);
+  P[k++] = P[2];
+  P[k] = P[3];
   poly(P, c);
 }
 function poly(pts, c) {
@@ -4881,7 +4910,7 @@ const DICT_ROWS                             = [
     "TO JUŻ TO, BARMANIE: OSTATNI BAR. DAJMY IM KOKTAJLE ICH ŻYCIA!",
   ],
   ["THE STORY", "DIE STORIE", "HISTORIA"], // (v1.7.2: PLAY MORE)
-  ["1 STOP TO THE GRAND FESTIVAL", "1 STOP TOT BY DIE GROOT FEES", "1 PRZYSTANEK DO WIELKIEGO FESTIWALU"],
+  ["1 STOP TO THE GRAND FESTIVAL", "1 HALTE TOT BY DIE GROOT FEES", "1 PRZYSTANEK DO WIELKIEGO FESTIWALU"],
   [
     "THE GRAND FESTIVAL - YOU'VE ARRIVED!",
     "DIE GROOT FEES - JULLE IS DAAR!",
@@ -8593,6 +8622,89 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  // (v2.3.49) BETWEEN THE STOPS
+  ["BETWEEN THE STOPS", "TUSSEN DIE HALTES", "MIĘDZY PRZYSTANKAMI"],
+  [
+    "CUPS ROUND: FOUND IT! +POINTS SHOWS AT ONCE - A QUICK PICK NO LONGER HIDES YOUR REWARD",
+    "KOPPIE-RONDTE: GEVIND! +PUNTE WYS DADELIK - 'N VINNIGE KEUSE VERSTEEK NIE MEER JOU BELONING NIE",
+    "RUNDA KUBKÓW: ZNALEZIONE! +PUNKTY POKAZUJE SIĘ OD RAZU - SZYBKI WYBÓR NIE CHOWA JUŻ NAGRODY",
+  ],
+  [
+    "THE MILKY WAY BONUS IS ANNOUNCED WHEN YOU REACH ANDROMEDA",
+    "DIE MELKWEG-BONUS WORD AANGEKONDIG WANNEER JY ANDROMEDA BEREIK",
+    "BONUS ZA DROGĘ MLECZNĄ JEST OGŁASZANY PO DOTARCIU DO ANDROMEDY",
+  ],
+  [
+    "POSTCARDS AND ENDINGS: ENTER NO LONGER PRESSES FULL SCREEN; A CONTROLLER'S POUR SKIPS THE WARP AND THE ENDING",
+    "POSKAARTE EN EINDES: ENTER DRUK NIE MEER VOLSKERM NIE; 'N BEHEERDER SE SKINK SLAAN DIE SPRONG EN DIE EINDE OOR",
+    "POCZTÓWKI I ZAKOŃCZENIA: ENTER NIE NACISKA JUŻ PEŁNEGO EKRANU; NALEWANIE NA KONTROLERZE POMIJA SKOK I ZAKOŃCZENIE",
+  ],
+  [
+    "CLEAR SCREEN: THE PRESENT AND THE FLAWLESS TAG KEEP OFF THE STARS AND THE BIG SIGN",
+    "KLAAR-SKERM: DIE GESKENK EN DIE FOUTLOOS-ETIKET BLY WEG VAN DIE STERRE EN DIE GROOT BORD",
+    "EKRAN UKOŃCZENIA: PREZENT I ZNACZEK BEZBŁĘDNIE NIE ZASŁANIAJĄ GWIAZDEK ANI DUŻEGO SZYLDU",
+  ],
+  // (v2.3.48) LIGHTER LOAD
+  ["LIGHTER LOAD", "LIGTER VRAG", "LŻEJSZY ŁADUNEK"],
+  [
+    "SMOOTHER ON PHONES: FAR LESS MEMORY CHURN WHILE YOU PLAY - FEWER LITTLE HITCHES",
+    "GLADDER OP FONE: BAIE MINDER GEHEUE-GEMORS TERWYL JY SPEEL - MINDER KLEIN HAPERINGS",
+    "PŁYNNIEJ NA TELEFONACH: DUŻO MNIEJ ŚMIECI W PAMIĘCI PODCZAS GRY - MNIEJ DROBNYCH ZACIĘĆ",
+  ],
+  [
+    "ON A PHONE THE BLURRED GAME BEHIND THE MENU IS DRAWN LESS OFTEN - THE MENU STAYS QUICK AND SPARES THE BATTERY",
+    "OP 'N FOON WORD DIE VAAG SPEL AGTER DIE KIESLYS MINDER DIKWELS GETEKEN - DIE KIESLYS BLY VINNIG EN SPAAR DIE BATTERY",
+    "NA TELEFONIE ROZMYTA GRA ZA MENU JEST RYSOWANA RZADZIEJ - MENU DZIAŁA SZYBKO I OSZCZĘDZA BATERIĘ",
+  ],
+  [
+    "THE PICTURE IS EXACTLY THE SAME - ONLY THE WORK BEHIND IT IS LIGHTER",
+    "DIE PRENT IS PRESIES DIESELFDE - NET DIE WERK DAARAGTER IS LIGTER",
+    "OBRAZ JEST DOKŁADNIE TAKI SAM - LŻEJSZA JEST TYLKO PRACA ZA NIM",
+  ],
+  // (v2.3.47) SHOP TALK
+  ["SHOP TALK", "WINKELPRAATJIES", "ROZMOWY O SKLEPIE"],
+  [
+    "SHOP: WITH KEYS OR A CONTROLLER THE CURSOR STAYS ON WHAT YOU BOUGHT - NO SURPRISE BUYS",
+    "WINKEL: MET SLEUTELS OF 'N BEHEERDER BLY DIE WYSER OP WAT JY GEKOOP HET - GEEN VERRASSINGSAANKOPE NIE",
+    "SKLEP: Z KLAWIATURĄ LUB KONTROLEREM KURSOR ZOSTAJE NA KUPIONYM - ŻADNYCH ZAKUPÓW NIECHCĄCY",
+  ],
+  [
+    "SHOP: A DECORATION YOU PUT AWAY SAYS SO; ROCKET SHOES LEAVE YOUR POCKET ONLY WHEN THEY START",
+    "WINKEL: 'N VERSIERING WAT JY WEGGEPAK HET, SÊ SO; VUURPYLSKOENE VERLAAT JOU SAK EERS WANNEER HULLE BEGIN",
+    "SKLEP: SCHOWANA OZDOBA TO MÓWI; RAKIETOWE BUTY OPUSZCZAJĄ KIESZEŃ DOPIERO, GDY RUSZAJĄ",
+  ],
+  [
+    "WARDROBE: AN EGG SHOWS WHAT ITS PET WILL DO",
+    "KLEERKAS: 'N EIER WYS WAT SY TROETELDIER SAL DOEN",
+    "GARDEROBA: JAJKO POKAZUJE, CO BĘDZIE ROBIŁ JEGO PUPIL",
+  ],
+  [
+    "PHONES: THE SHOP AND THE BARTENDER PICKER OPEN AT THEIR TITLE - PLAYER 2'S TURN CAN BE SEEN",
+    "FONE: DIE WINKEL EN DIE KROEGMAN-KIESER MAAK BY HUL TITEL OOP - SPELER 2 SE BEURT IS SIGBAAR",
+    "TELEFONY: SKLEP I WYBÓR BARMANA OTWIERAJĄ SIĘ NA TYTULE - WIDAĆ KOLEJ GRACZA 2",
+  ],
+  // (v2.3.46) SETTLED IN
+  ["SETTLED IN", "TUIS GEMAAK", "JAK U SIEBIE"],
+  [
+    "SETTINGS: THE KEYS SHOWN ON ITS BUTTONS (M, N, L, C, G, V, T) WORK THERE TOO",
+    "INSTELLINGS: DIE SLEUTELS OP SY KNOPPIES (M, N, L, C, G, V, T) WERK OOK DAAR",
+    "USTAWIENIA: KLAWISZE NA PRZYCISKACH (M, N, L, C, G, V, T) DZIAŁAJĄ TEŻ TAM",
+  ],
+  [
+    "VOLUME: LEFT AND RIGHT TURN IT DOWN AND UP - ON A CONTROLLER OR THE KEYBOARD",
+    "VOLUME: LINKS EN REGS DRAAI DIT SAGTER EN HARDER - OP 'N BEHEERDER OF DIE SLEUTELBORD",
+    "GŁOŚNOŚĆ: W LEWO I W PRAWO ŚCISZA I PODGŁAŚNIA - NA KONTROLERZE LUB KLAWIATURZE",
+  ],
+  [
+    "A NEW LANGUAGE BRINGS YOU BACK TO SETTINGS, NOT TO THE DEMO",
+    "'N NUWE TAAL BRING JOU TERUG NA INSTELLINGS, NIE NA DIE DEMO NIE",
+    "NOWY JĘZYK PRZENOSI CIĘ Z POWROTEM DO USTAWIEŃ, A NIE DO DEMA",
+  ],
+  [
+    "PAUSE: A FRESH PAUSE NEVER QUITS ON ONE PRESS; ON A PHONE THE CORNER BUTTONS STEP ASIDE",
+    "POUSE: 'N NUWE POUSE HOU NOOIT OP MET EEN DRUK NIE; OP 'N FOON STAAN DIE HOEKKNOPPIES OPSY",
+    "PAUZA: NOWA PAUZA NIGDY NIE KOŃCZY GRY JEDNYM NACIŚNIĘCIEM; NA TELEFONIE PRZYCISKI W ROGU USTĘPUJĄ",
   ],
   // (v2.3.45) FIND YOUR WAY
   ["FIND YOUR WAY", "VIND JOU PAD", "ZNAJDŹ DROGĘ"],
@@ -13637,6 +13749,11 @@ const DICT_ROWS                             = [
   ["YOURS!", "JOUNE!", "TWOJE!"],
   ["WON!", "GEWEN!", "WYGRANE!"],
   [
+    "put away - tap to show it again",
+    "weggepak - tik om dit weer te wys",
+    "schowane - dotknij, by znów pokazać",
+  ], // (v2.3.47)
+  [
     "in your diner! (tap to hide / show)",
     "in jou eetplek! (tik om te versteek / te wys)",
     "w twoim barze! (dotknij, by ukryć / pokazać)",
@@ -15180,7 +15297,7 @@ const DICT_PAT                             = [
   [/^DREAM SHIFT!  \+(\d+) EACH$/, "DROOMSKOF!  +$1 ELK", "WYMARZONA ZMIANA!  +$1 KAŻDY"], // (v1.6.14)
   [
     /^(\d+) STOPS TO THE GRAND FESTIVAL$/,
-    "$1 STOPS TOT BY DIE GROOT FEES",
+    "$1 HALTES TOT BY DIE GROOT FEES",
     "PRZYSTANKÓW DO WIELKIEGO FESTIWALU: $1",
   ], // (v1.7.2)
   // (v1.7.1) the festival stamps
@@ -15883,6 +16000,9 @@ function setLang(l) {
   sfx("click");
   if (l === LANG) return;
   store.set("lang", l);
+  try {
+    sessionStorage.setItem("reopen", "settings"); // (v2.3.46: back on SETTINGS after the restart - main.ts)
+  } catch (e) {}
   reloadGame(120);
 }
 // =====================================================================================
@@ -16173,6 +16293,9 @@ let LAYOUT_MIRROR = false;
 //  frameWork sets it and calls resize() as a mini-game starts and ends)
 let LAYOUT_MINI = false;
 function resize() {
+  // (v2.3.48 review: counted, so the next frame draws the cleared canvases at once - main.ts frameWork; on the window,
+  //  not a const, since resize can run while the page is still loading)
+  (window       ).resizeN = ((window       ).resizeN || 0) + 1;
   cssW = Math.max(1, window.innerWidth);
   cssH = Math.max(1, window.innerHeight);
   // landscape: the whole diner fits the screen. Portrait (a phone held upright): zoom in so the bars fill the
@@ -19219,7 +19342,21 @@ window.addEventListener("keydown", (e) => {
   //  flipped it - and Tab walked the focus onto them
   if (
     ["Enter", "NumpadEnter", "Tab"].includes(k) &&
-    ["play", "lost", "clear", "bonus", "mini", "approach", "jump"].includes(G.state)
+    // (v2.3.49: and Bogdan's postcards, the ending, the fired scene and the island - Enter read a postcard line and
+    //  clicked "Full screen" too, every line)
+    [
+      "play",
+      "lost",
+      "clear",
+      "bonus",
+      "mini",
+      "approach",
+      "jump",
+      "story",
+      "ending",
+      "fired",
+      "castaway",
+    ].includes(G.state)
   )
     e.preventDefault();
   if (e.repeat) {
@@ -19308,7 +19445,13 @@ window.addEventListener("keydown", (e) => {
     return;
   }
   // (v1.8.70: not while two are playing - F is one of player 1's pour keys then, and every F pour flipped full screen)
-  if (k === "KeyF" && !held && !(twoP() && ["play", "lost", "clear", "bonus", "mini"].includes(G.state))) {
+  // (v2.3.49: nor on the arrival card, the postcards or the warp - F, player 1's POUR, skipped the card and flipped full
+  //  screen together)
+  if (
+    k === "KeyF" &&
+    !held &&
+    !(twoP() && ["play", "lost", "clear", "bonus", "mini", "approach", "story", "jump"].includes(G.state))
+  ) {
     toggleFull();
     return;
   }
@@ -19644,10 +19787,15 @@ function readPads() {
     G.end.toMenu = true; // (v1.4.41: the gamepad's B - back to the menu)
     return;
   }
+  // (v2.3.49: X and the triggers - POUR - too, as on the other screens; review: not at the final choice, where only A
+  //  plays on)
   if (
     G.state === "ending" &&
     G.end &&
-    ((pad.a && !pad.aW) || (pad.start && !pad.startW) || (pad2.a && !pad2.aW))
+    ((pad.a && !pad.aW) ||
+      (pad.start && !pad.startW) ||
+      (pad2.a && !pad2.aW) ||
+      ((pad.pour || pad2.pour) && !pourW && !G.end.choose))
   ) {
     G.end.skip = true;
     return;
@@ -19685,7 +19833,11 @@ function readPads() {
     else if (G.state === "paused") pause(false);
     else pause(true);
   }
-  if (G.state === "jump" && ((pad.a && !pad.aW) || (pad2.a && !pad2.aW))) {
+  // (v2.3.49: and POUR - X or a trigger - as on the arrival card and the clear screen; the warp alone ignored it)
+  if (
+    G.state === "jump" &&
+    ((pad.a && !pad.aW) || (pad2.a && !pad2.aW) || ((pad.pour || pad2.pour) && !pourW))
+  ) {
     skipJump();
     return;
   }
@@ -26681,7 +26833,9 @@ function startEnding(kind = "final") {
       );
     }
     SCORER = null;
-    callout("THE WHOLE MILKY WAY SERVED!  ON TO ANDROMEDA!", "#ffd24d", 3.2);
+    // (v2.3.49) SAID ON ARRIVAL: pushed here, the jump that starts in this same frame emptied the queue - the score leapt
+    //  by 40,000 or more with no word on the screen (see finishJump, as TOUR n!)
+    G.mwCall = true;
     sfx("bonus");
     G.mwDone = true;
     G.state = "bonus";
@@ -27440,6 +27594,11 @@ function finishJump() {
       G.tourCall = false;
       calloutKeep("TOUR " + (G.loop + 1) + "!  EVERYTHING IS FASTER NOW", "#ff5fa8", 3.2); // (review: kept)
     }
+    if (G.mwCall) {
+      G.mwCall = false;
+      calloutKeep("THE WHOLE MILKY WAY SERVED!  ON TO ANDROMEDA!", "#ffd24d", 3.2); // (v2.3.49: see the galaxy bonus)
+      G.callouts.unshift(G.callouts.pop()); // (first of the arrival's lines - last, it waited behind ten of them)
+    }
     startApproach();
     // (v1.7.4: stop 4's card is Bogdan's warning about the Black Hole Bistro - only where it really races you)
     // (v1.8.72: not in ENDLESS - since it travels it was handed the tour's postcards: Bogdan's hello again at stop 1, the
@@ -27638,6 +27797,11 @@ function pickDome(i) {
 function revealDome() {
   const b = bonus,
     i = b.sel;
+  // (v2.3.49) THE RESULT SHOWS AT ONCE: picked quickly, "WHERE IS IT?" was still up, FOUND IT! +N queued behind it, and
+  //  a POUR to hurry the reveal left the points on screen for a quarter of a second. The question goes when it's answered
+  // (review: and one-button co-op's "PLAYER 2: PICK ANOTHER CUP")
+  const ask = ["WHERE IS IT?", "FIND IT - THE FASTER PLAYER WINS!", "PLAYER 2: PICK ANOTHER CUP"];
+  G.callouts = G.callouts.filter((c) => !ask.includes(c.text));
   b.phase = "reveal";
   b.t = 2.6;
   // (v2.1.6) TWO SPOTLIGHTS: whoever found it wins the points - when both did, the one who chose first. In co-op the
@@ -40524,10 +40688,14 @@ function drawShow(t) {
 const ARCP           = [];
 function arc(cx, cy, r, a0, a1, w, c, n = 12) {
   const pts = ARCP;
-  pts.length = 0; // (one reused list - polyline reads it straight away)
-  for (let i = 0; i <= n; i++) {
+  // (one reused list - polyline reads it straight away)
+  // (v2.3.48: written in place, its length set only when n changes - length = 0 then push gave its room back and took
+  //  it again on every arc)
+  if (pts.length !== 2 * (n + 1)) pts.length = 2 * (n + 1);
+  for (let i = 0, k = 0; i <= n; i++) {
     const a = a0 + ((a1 - a0) * i) / n;
-    pts.push(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+    pts[k++] = cx + Math.cos(a) * r;
+    pts[k++] = cy + Math.sin(a) * r;
   }
   polyline(pts, w, c);
 }
@@ -58794,6 +58962,7 @@ function kidHud(g, s, t, fD, sx, sy) {
     }
     const mlh = mpx * 1.2,
       mExtra = Math.max(0, cy + 46 * s + (mLines.length - 1) * mlh + mpx * 0.7 - (cy + 66 * s)); // (how far it would hang out of the card)
+    G.starsCardB = cy + 66 * s + mExtra; // (v2.3.49: the card's bottom - the present keeps below it, fun.ts giftHud)
     if (pa > 0) {
       const h = 116 * s + mExtra;
       g.globalAlpha = pa;
@@ -58881,8 +59050,10 @@ function kidHud(g, s, t, fD, sx, sy) {
     const n = bonus.duo && bonus.pk ? duoPeeks(bonus) : (bonus.peeks ?? 1); // (v2.2.5 review: duoPeeks)
     g.font = fD(12);
     g.fillStyle = n > 0 || (inv().peek | 0) > 0 ? "#ffd24d" : "rgba(255,255,255,.4)";
+    // (v2.3.47: with only a shop peek left the line still says which key or where to tap - it said just "PEEK AGAIN
+    //  WITH YOUR SHOP PEEK")
     const pt =
-      n > 0
+      n > 0 || (inv().peek | 0) > 0
         ? "MAGNIFYING GLASS - PEEK: " +
           (lastDev === "pad"
             ? "D-PAD UP"
@@ -60929,7 +61100,9 @@ function drawGrowPet(pl, pet, px, py, t, mv) {
 function petGrowLine(h) {
   if (!h.id) return h.line;
   const r = petRec(h.id);
-  if (r.s < PET_HATCH) return "an egg - hatches after " + (PET_HATCH - r.s) + " more shakes";
+  // (v2.3.47: and what it will do - every egg in the wardrobe said only this, so pets were chosen blind; the two lines
+  //  are their own text, for the page's translator)
+  if (r.s < PET_HATCH) return h.line + "<br>an egg - hatches after " + (PET_HATCH - r.s) + " more shakes";
   const n = petTricks(r.s);
   return h.line + (n ? "  ·  " + n + (n === 1 ? " trick" : " tricks") : "");
 }
@@ -71795,10 +71968,13 @@ function funGameStart() {
       G.lives++;
       G.startMsg = "EXTRA LIFE FROM THE SHOP!";
     }
+    G.mwCall = false; // (v2.3.49: a game quit during the warp leaves no galaxy line for the next)
     // (v1.8.55: in VERSUS neither - the ROCKET SHOES only ever sped up player 1, and the LUCKY CHARM saved whoever
     //  slipped first, the opponent too)
     G.shoesDue = false; // (v2.3.13 review: shoes waiting from a game quit during READY don't carry over)
-    G.shoes = !G.versus && !recRun && invUse("shoes");
+    // (v2.3.47) THE SHOES LEAVE YOUR POCKET WHEN THEY START: taken here, a game quit on the arrival screen or in READY
+    //  lost the pair before they ever ran (see funUpdate - as the LUCKY CHARM, below)
+    G.shoes = !G.versus && !recRun && (inv().shoes || 0) > 0;
     // (v1.8.69: the LUCKY CHARM is only taken from your pocket when it actually saves you - taken at the start, an unused
     //  one was simply gone after the game)
     G.charm = canLose && !G.versus && (inv().save || 0) > 0;
@@ -72542,9 +72718,12 @@ function funUpdate(dt, demo) {
   // (v2.3.13) ROCKET SHOES WHEN THERE'S SOMEONE TO RUN FOR: bought in the shop, they used to start at the stop's start
   if (G.shoesDue && !(G.readyT > 0) && customers.some((c) => c.state === "walk" && c.x > X0)) {
     G.shoesDue = false;
-    G.pw.speed = 12;
-    (G.pwMax || (G.pwMax = {})).speed = 12; // (the HUD's bar runs down from 12, not the pickup's 8)
-    G.callouts.push({ text: "ROCKET SHOES!  SUPER SPEED", c: "#ffd040", life: 2, max: 2, sub: true });
+    // (v2.3.47: the pair is taken from your pocket now - see funGameStart)
+    if (invUse("shoes")) {
+      G.pw.speed = 12;
+      (G.pwMax || (G.pwMax = {})).speed = 12; // (the HUD's bar runs down from 12, not the pickup's 8)
+      G.callouts.push({ text: "ROCKET SHOES!  SUPER SPEED", c: "#ffd040", life: 2, max: 2, sub: true });
+    }
   }
   rivalUpdate(dt); // (v1.7.3: the Black Hole Bistro's race)
   rivalHole(dt); // (v1.7.7: and Chef Grumblo's black hole)
@@ -72770,7 +72949,15 @@ function giftHud(g, s, t, fD) {
   const u = G.time - G0.at - 1.5; // (after the stars have popped in)
   if (u < 0) return;
   const cx = cssW / 2,
-    cy = Math.min(cssH * 0.45, cssH * 0.24 + 136 * s), // (under the stars, above the galaxy map)
+    // (under the stars, above the galaxy map)
+    // (v2.3.49: and below the stars' card as it really is - with big text on a sideways phone its line wraps, the card
+    //  grows, and the present sat over "...PERFECT POURS...")
+    //  (v2.3.49 review: but never down into the galaxy map, cssH * 0.6 - drawn after it, the map hid the gift's words;
+    //  where there's no room for both, the present overlaps the card's foot as before)
+    cy = Math.min(
+      Math.max(Math.min(cssH * 0.45, cssH * 0.24 + 136 * s), cssH * 0.6 - 52 * s),
+      Math.max(Math.min(cssH * 0.45, cssH * 0.24 + 136 * s), (G.starsCardB || 0) + 33 * s)
+    ),
     drop = Math.min(1, u / 0.45),
     yy = cy - (1 - drop * drop) * 120 * s,
     wob = u > 0.45 && u < 1.3 ? Math.sin((u - 0.45) * 22) * 0.12 * (1.3 - u) : 0,
@@ -77105,7 +77292,9 @@ function openFP(id) {
       if (pn) {
         const a = el.getBoundingClientRect(),
           b = pn.getBoundingClientRect();
-        if (a.top < b.top || a.bottom > b.bottom) el.scrollIntoView({ block: "nearest" });
+        // (v2.3.47: only when it can't be seen at all - half in sight, the shop on a small phone opened scrolled past its
+        //  title, the only place the coins show)
+        if (a.bottom <= b.top || a.top >= b.bottom) el.scrollIntoView({ block: "nearest" });
       }
     }
   }, 30);
@@ -77133,6 +77322,24 @@ function fpClearAll() {
   FP_PARENT = null;
 }
 function buildShop() {
+  // (v2.3.47) THE CURSOR STAYS WHERE YOU BOUGHT: the lists are built afresh after a buy, and the focus jumped to the
+  //  first owned decoration - with a keyboard or a controller the next press hid the NEON SIGN, or bought a LUCKY
+  //  CHARM, instead of a second EXTRA LIFE. The same button (by its place in its list) gets it back
+  const fa = document.activeElement          ,
+    fl =
+      fa && fa.parentElement && ["shItems", "shDecor"].includes(fa.parentElement.id)
+        ? fa.parentElement.id
+        : "",
+    fi = fl ? Array.from(fa.parentElement.children).indexOf(fa) : -1;
+  buildShop0();
+  if (fl) {
+    const b = $k(fl).children[fi]          ;
+    // (v2.3.47 review: no navMark here - the keyboard / pad highlight follows focus by itself (menus.ts focusin), and
+    //  marked by hand it stayed lit on a button bought with the mouse)
+    if (b) b.focus({ preventScroll: true });
+  }
+}
+function buildShop0() {
   $k("shTitle").textContent = "COIN SHOP  ● " + fCoins();
   const I = inv(),
     D = decor();
@@ -77172,15 +77379,18 @@ function buildShop() {
   for (const it of DECOR) {
     const el = document.createElement("button"),
       own = !!D[it.id],
+      hid = D[it.id] === 2, // (v2.3.47: owned but put away - it looked just like a shown one, so a tap seemed to do nothing)
       can = own || fCoins() >= it.price;
-    el.className = (can ? "" : "lock") + (own ? " on" : "");
+    el.className = (can ? "" : "lock") + (own && !hid ? " on" : "");
     el.innerHTML =
       '<span class="nm">' +
       it.name +
       "</span>" +
-      (own ? '<span class="price own">✓</span>' : '<span class="price">● ' + it.price + "</span>") +
+      (own
+        ? '<span class="price own">' + (hid ? "○" : "✓") + "</span>"
+        : '<span class="price">● ' + it.price + "</span>") +
       "<small>" +
-      (own ? "in your diner! (tap to hide / show)" : it.line) +
+      (hid ? "put away - tap to show it again" : own ? "in your diner! (tap to hide / show)" : it.line) +
       "</small>";
     el.onclick = () => {
       const D2 = decor();
@@ -78595,10 +78805,14 @@ function funPrint(p, t) {
 // an arc of an oval (arc() is always round)
 function arcE(cx, cy, rx, ry, a0, a1, w, c, n = 12) {
   const pts = ARCP;
-  pts.length = 0; // (one reused list - polyline reads it straight away)
-  for (let i = 0; i <= n; i++) {
+  // (one reused list - polyline reads it straight away)
+  // (v2.3.48: written in place, its length set only when n changes - length = 0 then push gave its room back and took
+  //  it again on every arc)
+  if (pts.length !== 2 * (n + 1)) pts.length = 2 * (n + 1);
+  for (let i = 0, k = 0; i <= n; i++) {
     const a = a0 + ((a1 - a0) * i) / n;
-    pts.push(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry);
+    pts[k++] = cx + Math.cos(a) * rx;
+    pts[k++] = cy + Math.sin(a) * ry;
   }
   polyline(pts, w, c);
 }
@@ -89092,6 +89306,9 @@ function assisted(p) {
 }
 function flawHud(g, s, pad, fD) {
   if (G.demo || !(G.flawless > 0) || !["play", "clear", "lost", "paused"].includes(G.state)) return; // (v1.8.87: and while paused, as the rest of the HUD)
+  // (v2.3.49: not while the clear screen's big sign is up - it sat on the sign's edge, or over LEVEL 27 CLEAR with big
+  //  text on a phone; the sign says FLAWLESS itself)
+  if (G.state === "clear" && G.callouts.some((c) => !c.sub && !c.world)) return; // (review: not the floating words)
   g.font = fD(11);
   g.textAlign = "left";
   g.fillStyle = "#ffd24d";
@@ -92952,7 +93169,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.45",
+const GAME_VERSION = "v2.3.49",
   GAME_DATE = "03.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -99918,6 +100135,9 @@ function toggleSound() {
 // =====================================================================================
 //  MENUS AND BUTTONS
 // =====================================================================================
+// (v2.3.46: each PRESS TWICE button's disarm, so a new pause starts with them all at their plain label - see pause.
+//  Up here, before anything can call pause)
+const PRESS2_OFF = [];
 // the touch buttons: in play on a touch screen - (v1.6.8) and with two players sharing one, in the mini-games too (the
 // duels and races need player 2's buttons; player 1 can steer with a finger, but player 2 couldn't play at all)
 const touchWanted = () =>
@@ -99996,6 +100216,9 @@ function pause(on) {
   // (v1.8.77: a pause starts without "STILL THERE?" - left up from an earlier auto-pause it moved the buttons, and a tap
   //  meant for RESUME joined a second player; the idle check shows it again after this)
   if (on) $("pAfk").hidden = true;
+  // (v2.3.46) A FRESH PAUSE IS NOT ARMED: QUIT TO MENU pressed once, then a resume and a pause within 3 s, still said
+  //  PRESS AGAIN - and one press quit the run
+  if (on) for (const f of PRESS2_OFF) f();
   if (on && ["play", "lost", "clear", "bonus", "mini"].includes(G.state)) {
     voiceHush(); // (v1.8.50: the reading stops while paused)
     G.prev = G.state;
@@ -100219,6 +100442,14 @@ for (const [id, which] of [
     e.preventDefault();
     step(1);
   };
+  // (v2.3.46: for left / right on a focused volume button - see navDir; the arrows stop at silence and at full, a press
+  //  still goes round)
+  //  (v2.3.46 review: at silence or full it says false, and the arrow moves on to the next button as before)
+  ($(id)       ).volStep = (d) => {
+    if (!(d > 0 ? VOL[which] < 1 : VOL[which] > 0)) return false;
+    step(d);
+    return true;
+  };
 }
 volText2();
 $("pSound").onclick = toggleSound;
@@ -100236,6 +100467,12 @@ $("pMusic").onclick = () => {
 function pressTwice(id, sureText, action) {
   const b = $(id),
     label = b.textContent;
+  let tm = 0; // (v2.3.46 review: the 3-second timer, cleared by a disarm or a new arming - an old one disarmed a fresh press)
+  PRESS2_OFF.push(() => {
+    clearTimeout(tm);
+    b.classList.remove("sure");
+    b.textContent = label;
+  });
   b.onclick = () => {
     if (b.classList.contains("sure")) {
       b.classList.remove("sure");
@@ -100246,10 +100483,11 @@ function pressTwice(id, sureText, action) {
     b.classList.add("sure");
     b.textContent = sureText;
     sfx("tick");
-    setTimeout(() => {
+    clearTimeout(tm);
+    tm = setTimeout(() => {
       b.classList.remove("sure");
       b.textContent = label;
-    }, 3000);
+    }, 3000)       ;
   };
 }
 $("pResume").onclick = () => pause(false);
@@ -100694,7 +100932,12 @@ function confirmChar() {
     sfx("click");
     setTimeout(() => {
       const el = $("csList").querySelector(`[data-i="${P2.char}"]`)               ; // (v1.5.26: by number, not place)
-      if (el) el.focus();
+      // (v2.3.47) PLAYER 2'S TURN SHOWS ITS TITLE: the focus scrolled the list to player 2's bartender, low in the list,
+      //  and on a phone "PLAYER 2: CHOOSE YOUR BARTENDER" went off the top - two players sharing it didn't see the turn
+      //  had passed. The panel goes back to its top; the next arrow press scrolls to the cursor
+      if (el) el.focus({ preventScroll: true });
+      const pn = $("chars");
+      if (pn) pn.scrollTop = 0;
     }, 30);
     return;
   }
@@ -100730,7 +100973,7 @@ function openChars(start) {
   showPanels();
   setTimeout(() => {
     const el = $("csList").querySelector(`[data-i="${P1.char}"]`)               ; // (v1.5.26: by number, not place)
-    if (el) el.focus();
+    if (el) el.focus({ preventScroll: true }); // (v2.3.47: the picker opens at its title - see confirmChar)
   }, 30);
 }
 function closeChars() {
@@ -100830,6 +101073,10 @@ function navDir(dx, dy) {
   const bs = navButtons();
   if (!bs.length) return;
   const a = document.activeElement          ;
+  // (v2.3.46) VOLUME BOTH WAYS: a press turns a volume down a quarter (only a mouse's right click turned it up) - on a
+  //  phone or a controller, 75% to 100% went down through 50%, 25% and silence first. Left / right on a volume button
+  //  now turn it down / up
+  if (dx && !dy && a && bs.includes(a) && (a       ).volStep && (a       ).volStep(dx)) return;
   if (!bs.includes(a)) {
     NAVT.side = "L"; // (a fresh menu: start on the left)
     NAVT.col = null;
@@ -101005,8 +101252,8 @@ window.addEventListener(
     if (
       G.state === "paused" &&
       !$("pAfk").hidden &&
-      ["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "KeyW", "KeyS", "KeyA", "KeyD"].includes(
-        e.code
+      ["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "KeyW", "KeyS", "KeyA", "KeyD"].some(
+        (c) => c === e.code || c === KM.map[e.code] // (v2.3.46: or a key the player moved one of those to - CONTROLS)
       )
     ) {
       e.preventDefault();
@@ -101139,6 +101386,17 @@ window.addEventListener(
       toMenu();
       return;
     }
+    // (v2.3.46) THE KEYS ON THE SETTINGS BUTTONS WORK THERE: M, N, L, C, G, V and T are shown as badges on their
+    //  buttons, but this stop swallowed them - they did nothing on the very screen that names them
+    if (
+      FP.settings &&
+      !SB.open &&
+      !WD.open &&
+      !BRK.open &&
+      fpWhich() === "settings" &&
+      ["KeyM", "KeyN", "KeyL", "KeyC", "KeyG", "KeyV", "KeyT"].includes(k)
+    )
+      return;
     if (SB.open || WD.open || fpAny() || BRK.open) {
       e.stopImmediatePropagation();
     }
@@ -101370,6 +101628,45 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.49",
+    title: "BETWEEN THE STOPS",
+    items: [
+      "CUPS ROUND: FOUND IT! +POINTS SHOWS AT ONCE - A QUICK PICK NO LONGER HIDES YOUR REWARD",
+      "THE MILKY WAY BONUS IS ANNOUNCED WHEN YOU REACH ANDROMEDA",
+      "POSTCARDS AND ENDINGS: ENTER NO LONGER PRESSES FULL SCREEN; A CONTROLLER'S POUR SKIPS THE WARP AND THE ENDING",
+      "CLEAR SCREEN: THE PRESENT AND THE FLAWLESS TAG KEEP OFF THE STARS AND THE BIG SIGN",
+    ],
+  },
+  {
+    ver: "v2.3.48",
+    title: "LIGHTER LOAD",
+    items: [
+      "SMOOTHER ON PHONES: FAR LESS MEMORY CHURN WHILE YOU PLAY - FEWER LITTLE HITCHES",
+      "ON A PHONE THE BLURRED GAME BEHIND THE MENU IS DRAWN LESS OFTEN - THE MENU STAYS QUICK AND SPARES THE BATTERY",
+      "THE PICTURE IS EXACTLY THE SAME - ONLY THE WORK BEHIND IT IS LIGHTER",
+    ],
+  },
+  {
+    ver: "v2.3.47",
+    title: "SHOP TALK",
+    items: [
+      "SHOP: WITH KEYS OR A CONTROLLER THE CURSOR STAYS ON WHAT YOU BOUGHT - NO SURPRISE BUYS",
+      "SHOP: A DECORATION YOU PUT AWAY SAYS SO; ROCKET SHOES LEAVE YOUR POCKET ONLY WHEN THEY START",
+      "WARDROBE: AN EGG SHOWS WHAT ITS PET WILL DO",
+      "PHONES: THE SHOP AND THE BARTENDER PICKER OPEN AT THEIR TITLE - PLAYER 2'S TURN CAN BE SEEN",
+    ],
+  },
+  {
+    ver: "v2.3.46",
+    title: "SETTLED IN",
+    items: [
+      "SETTINGS: THE KEYS SHOWN ON ITS BUTTONS (M, N, L, C, G, V, T) WORK THERE TOO",
+      "VOLUME: LEFT AND RIGHT TURN IT DOWN AND UP - ON A CONTROLLER OR THE KEYBOARD",
+      "A NEW LANGUAGE BRINGS YOU BACK TO SETTINGS, NOT TO THE DEMO",
+      "PAUSE: A FRESH PAUSE NEVER QUITS ON ONE PRESS; ON A PHONE THE CORNER BUTTONS STEP ASIDE",
+    ],
+  },
   {
     ver: "v2.3.45",
     title: "FIND YOUR WAY",
@@ -105699,7 +105996,7 @@ let slowN = 0,
   qualCool = 0,
   qualUpWait = 30,
   qualUpAt = -1e9;
-const PAUSE_DRAW = { n: 0 }; // (v1.8.43: see frameWork)
+const PAUSE_DRAW = { n: 0, m: 0, rs: 0 }; // (v1.8.43: see frameWork; v2.3.48: m - the phone menu's own count)
 let qualTop = 0; // (v2.3.23: the best frame rate seen - see autoQuality)
 function autoQuality(f) {
   if (document.hidden) return;
@@ -105958,6 +106255,9 @@ function frameWork(ts) {
       te = $("touch");
     if (te && te.hidden === tw) te.hidden = !tw;
     padIdle(); // (v2.2.11: the dimmed pad buttons follow the game too - menus.ts)
+    // (v2.3.46: Settings or Pause up - the corner buttons step aside on a phone, head.html)
+    const pu = !$("pause").hidden || !$("settings").hidden;
+    if (document.body.classList.contains("panelUp") !== pu) document.body.classList.toggle("panelUp", pu);
     // (v2.3.40: the mini-games centred on a sideways touch screen - see LAYOUT_MINI, setup.ts)
     //  (and while a mini-game is paused - the field stays put behind the pause screen)
     const inMini = G.state === "mini" || (G.state === "paused" && G.prev === "mini");
@@ -106023,12 +106323,24 @@ function frameWork(ts) {
   update(dt);
   // (v1.8.43) PAUSED, THE PICTURE STANDS STILL: it was drawn in full sixty times a second under the pause screen - now
   //  every third frame (the screen keeps showing the last one), which spares a phone's battery while you're away
-  if (G.state === "paused" && PAUSE_DRAW.n++ % 3) return;
+  //  (v2.3.48 review: but a frame right after resize() always draws - the canvases it cleared showed dark under the
+  //  menu (and the pause screen) for up to three frames)
+  const rsz = (window       ).resizeN || 0,
+    fresh = rsz !== PAUSE_DRAW.rs;
+  PAUSE_DRAW.rs = rsz;
+  if (G.state === "paused" && PAUSE_DRAW.n++ % 3 && !fresh) return;
   // (v2.3.23) UNDER A MENU, EVERY OTHER FRAME: the game behind the menu (blurred under the panel) was drawn in full sixty
   //  times a second - 10 ms of a cheap phone's frame. Not the attract show, which is meant to be watched
-  if (G.state === "menu" && !ATTRACT.on && PAUSE_DRAW.n++ % 2) return;
-  draw();
-  drawHud(fps);
+  // (v2.3.48) ON A PHONE, ONE FRAME IN FOUR: there the panel covers nearly the whole screen, blurred, and the game under
+  //  it still cost ~7 ms of a throttled phone's frame. The map, the music box and the cups panel keep every other frame
+  if (G.state === "menu" && !ATTRACT.on && PAUSE_DRAW.n++ % 2 && !fresh) return;
+  //  (v2.3.48 review: not under the bartender picker, the wardrobe or the sticker book - their stages, drawn here, are
+  //  meant to be watched)
+  const stageUp = CS.open || WD.open || SB.open;
+  if (fresh || !(G.state === "menu" && !ATTRACT.on && coarse && !stageUp && PAUSE_DRAW.m++ % 2)) {
+    draw();
+    drawHud(fps);
+  }
   drawJukebox();
   jbAutoTick();
   drawMapPanel();
@@ -106102,7 +106414,15 @@ try {
 $("vMusic").textContent = $("vMusic2").textContent = MUSIC_NAMES[MY.mode];
 resetGame(true);
 newsCheck(); // (the WHAT'S NEW button's "★ NEW", after an update)
-startAttract(); // the cabinet wakes up in demo mode; the menu comes when you touch it
+// (v2.3.46) A NEW LANGUAGE BRINGS YOU BACK TO SETTINGS: picking one restarts the page, and it always woke up in the
+//  silent demo - the player had to wake it, find SETTINGS again and scroll to see the change (a child thought it reset)
+let reopenAt = "";
+try {
+  reopenAt = sessionStorage.getItem("reopen") || "";
+  sessionStorage.removeItem("reopen");
+} catch (e) {} // (no session storage - the demo, as before)
+if (reopenAt === "settings") openFP("settings");
+else startAttract(); // the cabinet wakes up in demo mode; the menu comes when you touch it
 requestAnimationFrame(frame);
 // LOADING: the splash that covers the page while it starts up fades away once the first picture is drawn
 const BOOT_EL = document.getElementById("boot");

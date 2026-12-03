@@ -172,6 +172,14 @@ body.txt1 .panel :is(button, h2, button span, button small, button b), body.txt2
   #over p.big { margin: 0; font-size: 20px; }
   #over .stats { margin: 0 0 4px; font-size: 11.5px; gap: 1px 12px; }
   #overTip { padding: 6px 10px; gap: 2px; }
+  /* (v2.3.39) THE INITIALS BOX ABOVE THE FOLD: on a phone held sideways it sat right under the pinned buttons - a tap
+     meant for it pressed CONTINUE - and the score table was off the bottom. The box and the table now come straight
+     after the score; the tip and the stats follow */
+  #over > * { order: 3; }
+  #over > h2, #overScore { order: 0; }
+  #overInfo { order: 1; }
+  #nameForm, #overTable { order: 2; }
+  #over > .buttons { order: 9; }
   #over > .buttons button.primary { min-height: 42px; font-size: 18px; }
   #over > .buttons button { min-height: 40px; }
   /* (v1.8.98) ONE ROW OF BUTTONS: on a phone held sideways CONTINUE and PLAY AGAIN each took a full row and the four
@@ -5051,6 +5059,7 @@ const DICT_ROWS                             = [
   ["CROWN OF STARS", "KROON VAN STERRE", "KORONA Z GWIAZD"],
   ["BOSS BEATEN", "BAAS VERSLAAN", "BOSS POKONANY"],
   ["DAILY CHALLENGE", "DAAGLIKSE UITDAGING", "WYZWANIE DNIA"],
+  ["NEW ENDLESS BEST!", "NUWE EINDLOSE REKORD!", "NOWY REKORD TRYBU BEZ KOŃCA!"], // (v2.3.41)
   ["EASTER EGG", "PAASEIER", "PISANKA"],
   ["PUPPY FETCHED A TIP", "HONDJIE HET 'N FOOI GAAN HAAL", "SZCZENIAK PRZYNIÓSŁ NAPIWEK"],
   ["TIP", "FOOI", "NAPIWEK"],
@@ -8573,6 +8582,72 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
+  // (v2.3.41) A NEW DAY
+  ["A NEW DAY", "'N NUWE DAG", "NOWY DZIEŃ"],
+  [
+    "THE DAILY CHALLENGE MIXES ITS GOALS PROPERLY - IT SWAPPED BETWEEN THE SAME TWO SETS OF THREE",
+    "DIE DAAGLIKSE UITDAGING MENG SY DOELWITTE BEHOORLIK - DIT HET TUSSEN DIESELFDE TWEE STELLE VAN DRIE GEWISSEL",
+    "WYZWANIE DNIA PORZĄDNIE MIESZA CELE - WCZEŚNIEJ ZMIENIAŁO SIĘ MIĘDZY TYMI SAMYMI DWOMA ZESTAWAMI PO TRZY",
+  ],
+  [
+    "ON A PHONE HELD SIDEWAYS THE DAILY LINE SITS UP TOP, OFF THE BARS; THE TABLE SAYS DAILY CHALLENGE",
+    "OP 'N FOON WAT DWARS GEHOU WORD, IS DIE DAAGLIKSE REËL BO, WEG VAN DIE KROEË; DIE TABEL SÊ DAAGLIKSE UITDAGING",
+    "NA TELEFONIE TRZYMANYM POZIOMO LINIA WYZWANIA JEST NA GÓRZE, Z DALA OD BARÓW; TABELA PISZE WYZWANIE DNIA",
+  ],
+  [
+    "ENDLESS ON EASY GETS HARDER OVER TIME, AND KEEPS ITS OWN BEST",
+    "EINDLOOS OP MAKLIK WORD MET TYD MOEILIKER, EN HOU SY EIE BESTE",
+    "TRYB BEZ KOŃCA NA ŁATWYM Z CZASEM TRUDNIEJE I MA WŁASNY REKORD",
+  ],
+  [
+    "GAME OVER SAYS NEW ENDLESS BEST! WHEN YOU SET ONE",
+    "SPEL VERBY SÊ NUWE EINDLOSE REKORD! WANNEER JY EEN OPSTEL",
+    "KONIEC GRY MÓWI NOWY REKORD TRYBU BEZ KOŃCA!, GDY GO USTANOWISZ",
+  ],
+  // (v2.3.40) MINI BUT FAIR
+  ["MINI BUT FAIR", "KLEIN MAAR REGVERDIG", "MAŁE, ALE UCZCIWE"],
+  [
+    "CHERRY DUEL: EACH GLASS GETS ONE LUCKY BOUNCE, AS THE ONE-PLAYER GAME HAS",
+    "KERSIE-TWEEGEVEG: ELKE GLAS KRY EEN GELUKSBONS, SOOS DIE EENSPELER-SPEL",
+    "POJEDYNEK NA WIŚNIE: KAŻDA SZKLANKA MA JEDNO SZCZĘŚLIWE ODBICIE, JAK W GRZE DLA JEDNEGO GRACZA",
+  ],
+  [
+    "TEAM MIXER: AN EXTRA OF WHAT YOU HAVE JUST BOUNCES OFF - ONLY A WRONG THING SPOILS THE SHAKE",
+    "SPAN-MENGER: 'N EKSTRA VAN WAT JULLE HET, BONS NET AF - NET 'N VERKEERDE DING BEDERF DIE SKOMMEL",
+    "MIKSER DRUŻYNOWY: NADMIAR TEGO, CO JUŻ MACIE, PO PROSTU SIĘ ODBIJA - TYLKO ZŁA RZECZ PSUJE KOKTAJL",
+  ],
+  [
+    "KID MODE'S MIXER: A WRONG THING BOUNCES OFF AND THE SHAKE STAYS",
+    "KINDERMODUS SE MENGER: 'N VERKEERDE DING BONS AF EN DIE SKOMMEL BLY",
+    "MIKSER W TRYBIE DZIECIĘCYM: ZŁA RZECZ SIĘ ODBIJA, A KOKTAJL ZOSTAJE",
+  ],
+  [
+    "ON A PHONE HELD SIDEWAYS THE MINI-GAMES ARE CENTRED; ONE-BUTTON MODE HAS ITS OWN CARDS",
+    "OP 'N FOON WAT DWARS GEHOU WORD, IS DIE MINISPELETJIES IN DIE MIDDEL; EENKNOPMODUS HET SY EIE KAARTE",
+    "NA TELEFONIE TRZYMANYM POZIOMO MINIGRY SĄ NA ŚRODKU; TRYB JEDNEGO PRZYCISKU MA WŁASNE KARTY",
+  ],
+  // (v2.3.39) KEEP YOUR SCORE
+  ["KEEP YOUR SCORE", "HOU JOU TELLING", "ZACHOWAJ WYNIK"],
+  [
+    "GAME OVER: A CONTROLLER'S START PRESSES THE LIT BUTTON - IT NO LONGER THROWS AWAY YOUR CONTINUE",
+    "SPEL VERBY: 'N BEHEERDER SE START DRUK DIE VERLIGTE KNOPPIE - DIT GOOI NIE MEER JOU VOORTGAAN WEG NIE",
+    "KONIEC GRY: START NA KONTROLERZE NACISKA PODŚWIETLONY PRZYCISK - JUŻ NIE PRZEPADA TWOJA KONTYNUACJA",
+  ],
+  [
+    "A HIGH SCORE IS SAVED EVEN IF YOU CLOSE THE GAME OR PRESS START OVER ON GAME OVER",
+    "'N HOË TELLING WORD GESTOOR SELFS AS JY DIE SPEL TOEMAAK OF OOR BEGIN DRUK BY SPEL VERBY",
+    "REKORD ZAPISUJE SIĘ, NAWET GDY ZAMKNIESZ GRĘ LUB NACIŚNIESZ OD NOWA NA KOŃCU GRY",
+  ],
+  [
+    "ON A PHONE HELD SIDEWAYS THE INITIALS BOX AND THE TABLE SIT ABOVE THE BUTTONS",
+    "OP 'N FOON WAT DWARS GEHOU WORD, IS DIE VOORLETTERSBLOKKIE EN DIE TABEL BO DIE KNOPPIES",
+    "NA TELEFONIE TRZYMANYM POZIOMO POLE INICJAŁÓW I TABELA SĄ NAD PRZYCISKAMI",
+  ],
+  [
+    "NO CONTINUE AT THE FIRST STOP - IT WAS THE SAME AS PLAY AGAIN; ESC AND B LEAVE THE INITIALS BOX",
+    "GEEN VOORTGAAN BY DIE EERSTE HALTE NIE - DIT WAS DIESELFDE AS SPEEL WEER; ESC EN B VERLAAT DIE VOORLETTERSBLOKKIE",
+    "BRAK KONTYNUACJI NA PIERWSZYM PRZYSTANKU - BYŁA TYM SAMYM CO ZAGRAJ PONOWNIE; ESC I B WYCHODZĄ Z POLA INICJAŁÓW",
+  ],
   // (v2.3.38) A BETTER MIX
   ["A BETTER MIX", "'N BETER KLANKMENGSEL", "LEPSZE BRZMIENIE"],
   [
@@ -9158,6 +9233,33 @@ const DICT_ROWS                             = [
     "THE BOSS AND GLUTTON BONUS SHOWS THE POINTS YOU REALLY GOT",
     "DIE BAAS- EN VRAATBONUS WYS DIE PUNTE WAT JY REGTIG GEKRY HET",
     "PREMIA ZA BOSSA I ŻARŁOKA POKAZUJE PUNKTY, KTÓRE NAPRAWDĘ DOSTAŁEŚ",
+  ],
+  // (v2.3.40) the mini-game cards: a lucky bounce in the duel, kid mode's mixer, one-button mode
+  [
+    "Two glasses: pink is player 1, blue is player 2. Catch ONLY the cherries - the most cherries wins! The first wrong thing bounces off - the second puts your glass out for a few seconds.",
+    "Twee glase: pienk is speler 1, blou is speler 2. Vang SLEGS die kersies - die meeste kersies wen! Die eerste verkeerde ding bons af - die tweede sit jou glas vir 'n paar sekondes uit.",
+    "Dwie szklanki: różowa to gracz 1, niebieska to gracz 2. Łap TYLKO wiśnie - wygrywa ten, kto ma ich więcej! Pierwsza zła rzecz się odbija - druga wyłącza twoją szklankę na kilka sekund.",
+  ],
+  [
+    "Two glasses: pink is player 1, blue is player 2. Catch ONLY the cherries - the most cherries wins! The first wrong thing bounces off - the second puts your glass out.",
+    "Twee glase: pienk is speler 1, blou is speler 2. Vang SLEGS die kersies - die meeste kersies wen! Die eerste verkeerde ding bons af - die tweede sit jou glas uit.",
+    "Dwie szklanki: różowa to gracz 1, niebieska to gracz 2. Łap TYLKO wiśnie - wygrywa ten, kto ma ich więcej! Pierwsza zła rzecz się odbija - druga wyłącza twoją szklankę.",
+  ],
+  ["Catch what the card shows!", "Vang wat die kaart wys!", "Łap to, co pokazuje karta!"],
+  [
+    "Two glasses, one recipe: catch what the recipe needs in either glass - together! A thing that isn't in the recipe spoils the shake for both of you.",
+    "Twee glase, een resep: vang wat die resep nodig het in enige glas - saam! 'n Ding wat nie in die resep is nie, bederf die skommel vir julle albei.",
+    "Dwie szklanki, jeden przepis: łapcie to, czego wymaga przepis, do dowolnej szklanki - razem! Rzecz spoza przepisu psuje koktajl wam obojgu.",
+  ],
+  [
+    "The glass moves by itself - press to turn it round. Catch ONLY the cherries!",
+    "Die glas beweeg vanself - druk om dit om te draai. Vang SLEGS die kersies!",
+    "Szklanka jedzie sama - naciśnij, żeby zawróciła. Łap TYLKO wiśnie!",
+  ],
+  [
+    "The glass moves by itself - press to turn it round. Catch only what the recipe needs!",
+    "Die glas beweeg vanself - druk om dit om te draai. Vang net wat die resep nodig het!",
+    "Szklanka jedzie sama - naciśnij, żeby zawróciła. Łap tylko to, czego wymaga przepis!",
   ],
   // a full boss waves away an extra shake
   ["NO MORE!", "GENOEG!", "JUŻ DOŚĆ!"],
@@ -15941,6 +16043,9 @@ function layoutText() {
 }
 // (v2.3.32 review) the mirror stop, for the layout - set by kids2LevelStart (G itself isn't made yet when resize first runs)
 let LAYOUT_MIRROR = false;
+// (v2.3.40: no touch slide in the mini-games - their field sat left of the cards and under player 1's pad; main.ts
+//  frameWork sets it and calls resize() as a mini-game starts and ends)
+let LAYOUT_MINI = false;
 function resize() {
   cssW = Math.max(1, window.innerWidth);
   cssH = Math.max(1, window.innerHeight);
@@ -15967,7 +16072,8 @@ function resize() {
     //  about half the slide needed there; -110 keeps the doors on screen - measured with astro-cafe-full.html, as the
     //  bare astro-cafe.html has no viewport tag and lays out 980 wide on a phone)
     //  (v2.3.32 review: not at the mirror stop - its taps are on the left, and the slide pushed them off the edge)
-    if (touchUI && !VERT && !LAYOUT_MIRROR) ox = clamp((cssW - 215) / k - 905, cssW < 700 ? -110 : -60, ox);
+    if (touchUI && !VERT && !LAYOUT_MIRROR && !LAYOUT_MINI)
+      ox = clamp((cssW - 215) / k - 905, cssW < 700 ? -110 : -60, ox);
   }
   // the tall view: under the title and score at the top, above the touch buttons at the bottom
   {
@@ -18074,8 +18180,20 @@ const nextLifeMark = (x) =>
 //  40 or more and a run could hardly end: 35 minutes of Endless, 35 lives lost and 44 left)
 // (v2.3.19) A RECORD MODE'S HIGH SCORE SAYS SO: Endless, Time Attack and Boss Rush went into the table as "LEVEL n" -
 //  in Endless just the bar it ended on (round and round 1-40), with scores far past a tour's
+// (v2.3.41: and the DAILY CHALLENGE - it went in as "LEVEL 7" for a game that began at stop 7)
 const modeSec = () =>
-  G.endless ? "ENDLESS  ·  SERVED " + (G.endServed || 0) : G.ta ? "TIME ATTACK" : G.brush ? "BOSS RUSH" : "";
+  G.endless
+    ? "ENDLESS  ·  SERVED " + (G.endServed || 0)
+    : G.ta
+      ? "TIME ATTACK"
+      : G.brush
+        ? "BOSS RUSH"
+        : G.daily
+          ? "DAILY CHALLENGE"
+          : "";
+// (v2.3.41) ENDLESS BESTS BY DIFFICULTY: EASY Endless ran 60 minutes with no life lost and its 1,617 served beat any
+//  NORMAL record - EASY keeps its own best (and climbs faster now, see params)
+const endBestKey = () => (difficulty === "easy" ? "endlessBestEasy" : "endlessBest");
 const lifeRoom = (have, n = 1) =>
   difficulty === "easy"
     ? Math.max(0, Math.min(n, EASY_MAX_LIVES + (coopOn() ? 2 : 0) - have))
@@ -18259,7 +18377,7 @@ const paramsRaw = () => {
     k2 = G.players === 2 ? (G.versus ? 1.35 : D0.kid || D0.easy ? 1.35 : D0 === DIFFS.hard ? 1.6 : 1.5) : 1,
     D = DF(); // two bartenders get a busier bar
   // (v1.5.9) EASY, GENTLER STILL: the stops count for 30% now (was 45%), so Easy climbs more slowly again
-  const L = D.kid ? 1 + (L0 - 1) * 0.4 : D.easy ? 1 + (L0 - 1) * 0.3 : L0; // KID MODE: the stages get harder much more slowly (v1.4.42: EASY a good deal more slowly too)
+  const L = D.kid ? 1 + (L0 - 1) * 0.4 : D.easy ? 1 + (L0 - 1) * (G.endless ? 0.6 : 0.3) : L0; // KID MODE: the stages get harder much more slowly (v1.4.42: EASY a good deal more slowly too)
   // a curve for the 20-stop tour: it climbs quickly through the solar system, then keeps tightening gently out in the galaxy
   const e0 = 1 - Math.exp(-(L - 1) / (D.easy ? 10 : 7)); // 0 at level 1, 0.73 at 10, 0.93 at 20 (kept for EASY and KID MODE) (v1.5.9: EASY on a longer, flatter curve)
   // (v1.4.57) NORMAL and HARD climb GRADUALLY over the whole 40-stop tour now - before, nearly all of it came in the first
@@ -18927,7 +19045,20 @@ const pad2           = {
 };
 window.addEventListener("keydown", (e) => {
   audio();
-  if (e.target && (e.target          ).id === "nameIn") return;
+  if (e.target && (e.target          ).id === "nameIn") {
+    // (v2.3.39) OUT OF THE INITIALS BOX: Esc, the arrows and Tab did nothing there (for the first 20 games every GAME
+    //  OVER has the box) - Esc now saves the score as it stands and goes to the menu; down saves and lights the buttons
+    if (e.code === "Escape" && G.state === "over") {
+      e.preventDefault();
+      keepScore();
+      toMenu();
+    } else if (e.code === "ArrowDown" && G.state === "over") {
+      e.preventDefault();
+      keepScore();
+      overFocus();
+    }
+    return;
+  }
   // (v1.8.60) A TEXT BOX IS FOR TYPING: in the other boxes (a new player's name, a rename, the cup's eight names, the
   // MOVE MY PROGRESS code) every letter also worked as a shortcut - "CLARA" switched on the CRT look, changed the look
   // and the layout - and Enter started a game. Now the keys stay in the box, and Enter presses the box's own button
@@ -18951,6 +19082,12 @@ window.addEventListener("keydown", (e) => {
   const held = e.ctrlKey || e.metaKey;
   const k = e.code;
   if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(k)) e.preventDefault();
+  // (v2.3.39: Space on a lit GAME OVER button presses it - the line above cancelled the button's own click, and while
+  //  the initials box shows the panel's key moves are off)
+  if (k === "Space" && G.state === "over" && tg && tg.tagName === "BUTTON" && $("over").contains(tg)) {
+    if (!e.repeat) tg.click();
+    return;
+  }
   // (v1.9.6) ENTER POURS, IT DOESN'T PRESS BUTTONS: in play Enter (player 2's POUR, and a POUR key alone) also clicked the
   //  corner button that had the focus - two pours on "Start over" restarted the whole game, on "Full screen" every pour
   //  flipped it - and Tab walked the focus onto them
@@ -19287,7 +19424,13 @@ function readPads() {
     if (e("left")) padName("left");
     if (e("right")) padName("right");
     if (e("a")) padName("next");
-    if (e("b")) padName("back");
+    // (v2.3.39: B on the first letter saves and goes to the buttons - there was no way out of the box with B)
+    if (e("b")) {
+      if (NAME.pos <= 0) {
+        padName("save");
+        overFocus();
+      } else padName("back");
+    }
     if (pad.start && !pad.startW) padName("save");
     return;
   }
@@ -26772,7 +26915,9 @@ function gameOver() {
     // (v1.8.47: only after a tour game - after a time attack, boss rush, endless, relax or daily game it offered an old
     //  tour's CONTINUE (with the focus on it), as if this game could be continued)
     const sv = contOn() && !G.won && !(G.ta || G.brush || G.endless || G.daily || G.free) && contSave();
-    $("oCont").hidden = !sv;
+    // (v2.3.39) NO CONTINUE AT THE FIRST STOP: it replayed stop 1 just as PLAY AGAIN does, but first and focused, with
+    //  "CONTINUES USED: 1" added - two green buttons doing the same thing (tour 2's first stop still offers it)
+    $("oCont").hidden = !sv || (sv.level <= 1 && !(sv.lp > 0));
     if (sv) $("vOCont").textContent = "LEVEL " + sv.level; // (v2.3.22: LEVEL, as the GAME OVER line beside it - was STAGE)
     if (G.contN)
       $("overInfo").textContent +=
@@ -57505,6 +57650,9 @@ function stickerCount() {
     s = stk();
   return [all.filter((i) => s[i.key]).length, all.length];
 }
+// (v2.3.41) THE DAILY LINE UP TOP: a phone held sideways with the touch buttons showing - kidHud draws it under the
+//  score, and the power-up timers (hud.ts) step down below it as they do for Endless's line
+const dailyTopL = () => !!G.daily && G.state === "play" && !G.demo && !!touchTops() && !VERT && cssH < 520;
 // ---- the DAILY CHALLENGE ----
 const DAILY_GOALS = [
   { id: "serve", n: 15, text: "SERVE 15 IN A ROW WITHOUT A BREAK" },
@@ -57519,7 +57667,12 @@ function dailyToday() {
     seed = d.split("-").reduce((a, v) => a * 31 + +v, 7),
     // (v1.9.8: the seed stirred first - it grows by one a day, so the stop stayed the same eight days running and the
     //  goals came round in a fixed order)
-    h = Math.imul(seed ^ (seed >>> 15), 0x2c1b3c6d) >>> 0;
+    h0 = Math.imul(seed ^ (seed >>> 15), 0x2c1b3c6d),
+    // (v2.3.41) A REAL MIX: multiplying by an odd number keeps the seed's lowest bit, so the goal swapped between two sets
+    //  of three every day (the same goal two days apart 62% of the time) - two more stirs spread it out (14-19%)
+    h1 = Math.imul(h0 ^ (h0 >>> 16), 0x7feb352d),
+    h2 = Math.imul(h1 ^ (h1 >>> 15), 0x846ca68b),
+    h = (h2 ^ (h2 >>> 16)) >>> 0;
   const g0 = DAILY_GOALS[h % DAILY_GOALS.length],
     lv = 1 + ((h >>> 8) % 8);
   // (v2.3.29: a combo of 4 on stops 1-3 - so few come in at once there that serving well peaked at 2-4)
@@ -58537,14 +58690,32 @@ function kidHud(g, s, t, fD, sx, sy) {
         : "DAILY: " + D.goal.text + "   " + Math.min(D.prog, D.goal.n) + " / " + D.goal.n,
       tbd = touchTops(),
       dy = tbd ? Math.min(cssH - 40 * s, Math.min(tbd.l, tbd.r) - 30 * s) : cssH - 40 * s,
-      dw = g.measureText(dt0).width;
-    if (dw > cssW - 24) g.font = fD((11 * (cssW - 24)) / dw);
-    g.textAlign = "center";
-    g.lineJoin = "round";
-    g.lineWidth = 3 * s;
-    g.strokeStyle = "rgba(8,4,16,.85)";
-    g.strokeText(dt0, cssW / 2, dy);
-    g.fillText(dt0, cssW / 2, dy);
+      dw = g.measureText(dt0).width,
+      // (v2.3.41) ON A PHONE HELD SIDEWAYS IT GOES UP TOP: above the buttons it ran across bar 3 and the bartender - it
+      //  sits in the top left under the score there, where Endless writes its line (modesHud)
+      topL = dailyTopL();
+    if (topL) {
+      g.save();
+      g.textAlign = "left";
+      g.textBaseline = "top";
+      const mw = cssW * 0.3; // (v2.3.41 review: 0.3, not 0.42 - clear of the callouts and sticker toasts up top)
+      if (dw > mw) g.font = fD((11 * mw) / dw);
+      g.lineJoin = "round";
+      g.lineWidth = 3 * s;
+      g.strokeStyle = "rgba(8,4,16,.85)";
+      const ty = 14 * s + (twoP() ? 96 : 66) * s;
+      g.strokeText(dt0, 14 * s, ty);
+      g.fillText(dt0, 14 * s, ty);
+      g.restore();
+    } else {
+      if (dw > cssW - 24) g.font = fD((11 * (cssW - 24)) / dw);
+      g.textAlign = "center";
+      g.lineJoin = "round";
+      g.lineWidth = 3 * s;
+      g.strokeStyle = "rgba(8,4,16,.85)";
+      g.strokeText(dt0, cssW / 2, dy);
+      g.fillText(dt0, cssW / 2, dy);
+    }
   }
   // kid mode: a friendly reminder
   if (kidOn() && G.state === "lost") {
@@ -71173,6 +71344,8 @@ const TROPHIES = [
 ];
 function trophyVal(T) {
   const s = fStats();
+  // (v2.3.41 review: ENDLESS ENERGY counts EASY's Endless best too - it's kept apart now, see endBestKey)
+  if (T.k === "endlessBest") return Math.max(+s.endlessBest || 0, +s.endlessBestEasy || 0);
   if (T.k === "_stars") return totalStars();
   if (T.k === "_stickers") return stickerCount()[0];
   if (T.k === "_stickersAll") {
@@ -71609,7 +71782,7 @@ function funServe(c, s, demo) {
   if (c.type.bot || ["robot", "bots", "robogob"].includes(c.type.kind)) fStat("robots");
   if (G.endless) {
     G.endServed++;
-    if (!DF().kid && !twoP()) fStat("endlessBest", G.endServed, true); // (v1.8.55: nor two players together - two players' serves made a record one player could hardly beat) // (v1.8.47: KID MODE never loses a life - no endless record there)
+    if (!DF().kid && !twoP()) fStat(endBestKey(), G.endServed, true); // (v2.3.41: EASY apart - endBestKey) // (v1.8.55: nor two players together - two players' serves made a record one player could hardly beat) // (v1.8.47: KID MODE never loses a life - no endless record there)
     if (G.endServed % 12 === 0) {
       G.endLvl++;
       // (v1.8.72: the speed tops out at 40 (setup.ts) - past it, "FASTER! SPEED 41, 42..." promised what never came)
@@ -72593,8 +72766,10 @@ function funGameOver() {
   if ((G.stamps || 0) > 0 && !G.endless) add("FESTIVAL STAMPS: " + G.stamps);
   if ((G.rivalWins || 0) > 0 && !G.endless) add("RACES WON: " + G.rivalWins); // (v1.8.14: and the Bistro races won)
   if (G.endless) {
-    const b = fStats().endlessBest || 0;
+    const b = fStats()[endBestKey()] || 0; // (v2.3.41: this difficulty's best)
     add("ENDLESS: SERVED " + G.endServed + "  (BEST " + b + ")");
+    // (v2.3.41: and when this run set it)
+    if (G.endServed > 0 && G.endServed >= b && !DF().kid && !twoP()) add("NEW ENDLESS BEST!");
   }
 }
 // the time between worlds: a mini-game every third level, then the trip. (Bogdan's words come AFTER the trip, just before the new place is shown)
@@ -72654,18 +72829,20 @@ const storkX = () => {
 const MINI_KINDS = ["cherry", "stork", "mixer"],
   MINI_NAMES = { cherry: "CHERRY CATCH", stork: "BOGDAN'S SPACE DELIVERY", mixer: "THE SHAKE MIXER" };
 // (v1.5.95) the cherry duel's own instructions
+// (v2.3.40 review: an extra of what you have only bounces off now - see teamMixCatch)
 const TEAM_MIX_HELP =
-  "Two glasses, one recipe: catch what the recipe needs in either glass - together! Anything else spoils the shake for both of you.";
+  "Two glasses, one recipe: catch what the recipe needs in either glass - together! A thing that isn't in the recipe spoils the shake for both of you.";
 // (v2.2.4: the feather shield - and in a team game a crashed stork comes back - see storkHit)
 const STORK_RACE_HELP =
   "Two storks: pink is player 1, blue is player 2. Up and down to fly - the most stars wins! Each feather shield takes one bump; the second asteroid ends that delivery.";
 const STORK_COOP_HELP =
   "Two storks: pink is player 1, blue is player 2. Up and down to fly and collect the stars together! A feather shield takes one bump, and a crashed stork flies back in.";
 // (v2.2.7: in co-op a glass that's out comes back - see miniDuelStep)
+// (v2.3.40: the first wrong thing bounces off in the duel too)
 const DUEL_COOP_HELP =
-  "Two glasses: pink is player 1, blue is player 2. Catch ONLY the cherries - the most cherries wins! Catch anything else and your glass is out for a few seconds.";
+  "Two glasses: pink is player 1, blue is player 2. Catch ONLY the cherries - the most cherries wins! The first wrong thing bounces off - the second puts your glass out for a few seconds.";
 const DUEL_HELP =
-  "Two glasses: pink is player 1, blue is player 2. Catch ONLY the cherries - the most cherries wins! Catch anything else and your glass is out.";
+  "Two glasses: pink is player 1, blue is player 2. Catch ONLY the cherries - the most cherries wins! The first wrong thing bounces off - the second puts your glass out.";
 const MINI_HELP = {
   cherry:
     "Move the glass left and right. Catch ONLY the cherries! The first wrong thing bounces off - the second ends the round.", // (v2.3.5)
@@ -72677,6 +72854,13 @@ const MINI_HELP = {
 const KID_MINI_HELP = {
   cherry: "Catch the cherries!",
   stork: "Fly up and down. Get the stars!",
+  mixer: "Catch what the card shows!", // (v2.3.40: a wrong thing just bounces off there)
+};
+// (v2.3.40) ONE-BUTTON MODE's cards: the glass moves by itself there and each press turns it - the usual card said
+//  "move the glass left and right" and nothing said to press
+const ONEBTN_MINI_HELP = {
+  cherry: "The glass moves by itself - press to turn it round. Catch ONLY the cherries!",
+  mixer: "The glass moves by itself - press to turn it round. Catch only what the recipe needs!",
 };
 const ING = {
   cherry: "#e0203a",
@@ -73208,7 +73392,9 @@ function funMiniUpdate(dt) {
           sfx("boing");
           sfx("clink"); // ...it bounces straight back OFF the glass
           M.hurt = 0.8;
-          if (M.kind === "mixer") {
+          // (v2.3.40) KID MODE'S MIXER JUST BOUNCES: a little one chasing what falls got 12-18 "YUCK! START AGAIN" a
+          //  round and often no star - the wrong thing bounces off there and the shake stays (as in its CHERRY CATCH)
+          if (M.kind === "mixer" && !kidOn()) {
             // (v1.4.71) THE MIXER, as its instructions say: the wrong thing spoils this shake - the glass is emptied and
             // you start that shake again - but the round goes on (it used to end the whole round at once)
             M.yuck = 1.3;
@@ -73447,12 +73633,18 @@ function miniDuelStep(M, dt, inp0) {
         }
         // (v1.9.5: KID MODE, two players - the wrong thing bounces off the glass, as in the one-player game since
         //  v1.8.36; one sock put that child's glass out of CHERRY DUEL)
-        if (it.kind !== "cherry" && kidOn()) {
+        // (v2.3.40) ONE LUCKY BOUNCE EACH IN THE DUEL TOO: the one-player game forgives the first wrong thing since
+        //  v2.3.5, but one sock put a duel glass out - 3 duels in 8 were over in 7-14 s (gl.bounced, as M.bounced)
+        if (it.kind !== "cherry" && (kidOn() || !gl.bounced)) {
           it.vx = (dx >= 0 ? 1 : -1) * rnd(160, 260);
           it.vy = -rnd(320, 420);
           it.spin = rnd(-9, 9);
           gl.hurt = 0.5;
           sfx("boing");
+          if (!kidOn()) {
+            gl.bounced = true;
+            miniPop(M, gl.x, MINI_GY - 90, "LUCKY BOUNCE - CHERRIES ONLY!");
+          }
           caughtNow = true;
           break;
         }
@@ -73502,6 +73694,19 @@ function teamMixCatch(M, gl, it, dx) {
     for (const o of M.gl) o.pile = [];
     for (const o of M.items) if (o.inG) o.dead = true;
   };
+  // (v2.3.40) A FAIRER TEAM MIXER: two glasses catch twice the wrong things - a pair of good players made fewer shakes
+  //  than one player whose partner stood still. A second one of what the team already has now just bounces off, and
+  //  only a thing that isn't in the recipe spoils the shake (in kid mode nothing does)
+  if (M.recipe.includes(it.kind) || kidOn()) {
+    if (!(M.recipe.includes(it.kind) && !M.have.includes(it.kind))) {
+      it.vx = (dx >= 0 ? 1 : -1) * rnd(160, 260);
+      it.vy = -rnd(320, 420);
+      it.spin = rnd(-9, 9);
+      sfx("boing");
+      gl.hurt = 0.5;
+      return;
+    }
+  }
   if (!(M.recipe.includes(it.kind) && !M.have.includes(it.kind))) {
     // not in the recipe (or the team has it already): it bounces off - and spoils the shake for both
     it.vx = (dx >= 0 ? 1 : -1) * rnd(160, 260);
@@ -75693,7 +75898,9 @@ function funHud(g, s, t, fD, sx, sy) {
                   ? DUEL_COOP_HELP // (v2.2.7)
                   : DUEL_HELP
             : // (v2.3.36: KID MODE's own short cards - the plain ones said "the second ends the round", which it doesn't there)
-              (kidReal() && KID_MINI_HELP[M.kind]) || MINI_HELP[M.kind]
+              (kidReal() && KID_MINI_HELP[M.kind]) ||
+                (oneBtn() && ONEBTN_MINI_HELP[M.kind]) || // (v2.3.40)
+                MINI_HELP[M.kind]
         ),
         hw * 2
       ).forEach((ln, i, a) => {
@@ -75877,7 +76084,13 @@ function funHud(g, s, t, fD, sx, sy) {
         if (yn) {
           g.font = fD(15);
           g.fillStyle = "#fff3e2";
-          g.fillText(yn + " IS NOT IN THIS RECIPE (OR YOU HAVE IT ALREADY)", cssW / 2, msgY + 30 * s);
+          // (v2.3.40: never wider than the screen - on an upright phone it ran off both edges)
+          g.fillText(
+            yn + " IS NOT IN THIS RECIPE (OR YOU HAVE IT ALREADY)",
+            cssW / 2,
+            msgY + 30 * s,
+            cssW - 24
+          );
         }
       } // (v1.4.71: and what it was)
       if (M.made > 0) neon2(g, "SHAKE MADE!", cssW / 2, msgY, 26 * s, "#5ff5c8");
@@ -76608,7 +76821,7 @@ function funMenuText() {
     lv = bLevel();
   if ($k("vShop")) $k("vShop").textContent = "● " + fCoins();
   if ($k("vTroph")) $k("vTroph").textContent = got + "/" + TROPHIES.length + "  ·  LV " + lv;
-  if ($k("vEndless")) $k("vEndless").textContent = "BEST " + (s.endlessBest || 0) + " SERVED";
+  if ($k("vEndless")) $k("vEndless").textContent = "BEST " + (s[endBestKey()] || 0) + " SERVED"; // (v2.3.41: by difficulty)
   modesMenuText();
   if ($k("vOneBtn")) $k("vOneBtn").textContent = store.get("onebtn", false) ? "ON" : "OFF";
   // the comfort settings: CALM MODE, FLAVOUR SHAPES, VIBRATION (only where the device can buzz)
@@ -92546,7 +92759,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.38",
+const GAME_VERSION = "v2.3.41",
   GAME_DATE = "03.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -93130,7 +93343,10 @@ function drawHud(fps) {
       // (v1.5.33 "polish") on a phone the announcement drops to its own row under the buttons - where a wide one ran
       // right across the HOLY water bottles under the score. If it reaches over that corner, it now hangs just below it
       // (v1.9.8: and the TIME ATTACK / BOSS RUSH / ENDLESS line under it - a two-line warning landed on it)
-      leftBot = 14 * s + (twoP() ? 96 : 66) * s + (modesTxt() ? (ghostDiff() !== null ? 36 : 20) * s : 0),
+      leftBot =
+        14 * s +
+        (twoP() ? 96 : 66) * s +
+        (modesTxt() ? (ghostDiff() !== null ? 36 : 20) * s : dailyTopL() ? 20 * s : 0),
       y0 =
         plate && sgY && cx - wNow < Math.max(HUDB.scoreW, G.level >= 2 ? HUDB.holyR : 0)
           ? Math.max(y00, leftBot + 5 * s + ((lines.length - 1) / 2) * lh)
@@ -93709,11 +93925,12 @@ function drawHud(fps) {
         const P0 = POWERS[k],
           // (v1.5.71: below the TIME ATTACK / BOSS RUSH / ENDLESS line, and the ghost's, when they're up - the
           //  timers were written right over "TIME ATTACK  13 / 50")
+          // (v2.3.41 review: and the daily line on a sideways phone - dailyTopL, kids.ts)
           y =
             pad +
             (twoP() ? 104 : 72) * s +
             (holyOn ? 20 * s : 0) +
-            (modesTxt() ? (ghostDiff() !== null ? 36 : 20) * s : 0) +
+            (modesTxt() ? (ghostDiff() !== null ? 36 : 20) * s : dailyTopL() ? 20 * s : 0) +
             (G.time - (HUDB.flawDown ?? -9) < 0.5 ? 16 * s : 0) + // (v1.9.0: under FLAWLESS when it moved down - coach.ts)
             row * 22 * s;
         // (v1.9.7: in versus a power-up that's one player's own is drawn in their colour - whose SHIELD was running?)
@@ -93754,7 +93971,7 @@ function drawHud(fps) {
           pad +
           72 * s +
           (holyOn ? 20 * s : 0) +
-          (modesTxt() ? (ghostDiff() !== null ? 36 : 20) * s : 0) +
+          (modesTxt() ? (ghostDiff() !== null ? 36 : 20) * s : dailyTopL() ? 20 * s : 0) +
           (G.time - (HUDB.flawDown ?? -9) < 0.5 ? 16 * s : 0) +
           row * 22 * s;
         g.fillStyle = POWERS.decaf.c;
@@ -99710,8 +99927,15 @@ function padName(act) {
     .padEnd(3, "A")
     .slice(0, 3)
     .split("");
+  // (v2.3.39) "GL" STAYS "GL": the letters were padded to three with an A on any controller press - one START saved
+  //  "GLA", and that became the profile's name. A save keeps what was typed; the padded A only stays once you've moved
+  //  onto that letter
+  const typed = (inp.value || "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "")
+    .slice(0, 3);
   if (act === "save") {
-    inp.value = v.join("");
+    inp.value = typed || v.join("");
     $("nameForm").requestSubmit ? $("nameForm").requestSubmit() : $("nameSave").click();
     return;
   }
@@ -99731,7 +99955,7 @@ function padName(act) {
     NAME.pos++;
     sfx("tick");
   }
-  inp.value = v.join("");
+  inp.value = v.join("").slice(0, Math.max(typed.length, NAME.pos + 1)); // (v2.3.39: see `typed`)
   nameLabel();
   try {
     inp.focus();
@@ -100243,6 +100467,13 @@ function beginGame() {
   // (v1.8.61: after a CUP match PLAY AGAIN is hidden - START / Enter then started an ordinary game with no bracket;
   //  now they press BACK TO THE CUP, the card's own button)
   if (G.state === "over") {
+    // (v2.3.39) THE LIT BUTTON IS THE ONE THAT'S PRESSED: a controller's START on GAME OVER pressed PLAY AGAIN while
+    //  CONTINUE FROM LEVEL n had the focus - a 22,000-point tour thrown away for a fresh game (the GAME OVER audit)
+    const fb = document.activeElement          ;
+    if (fb && fb.tagName === "BUTTON" && !fb.hidden && $("over").contains(fb)) {
+      fb.click();
+      return;
+    }
     ($("oAgain").hidden ? $("oMenu") : $("oAgain")).click();
     return;
   }
@@ -100945,6 +101176,36 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.41",
+    title: "A NEW DAY",
+    items: [
+      "THE DAILY CHALLENGE MIXES ITS GOALS PROPERLY - IT SWAPPED BETWEEN THE SAME TWO SETS OF THREE",
+      "ON A PHONE HELD SIDEWAYS THE DAILY LINE SITS UP TOP, OFF THE BARS; THE TABLE SAYS DAILY CHALLENGE",
+      "ENDLESS ON EASY GETS HARDER OVER TIME, AND KEEPS ITS OWN BEST",
+      "GAME OVER SAYS NEW ENDLESS BEST! WHEN YOU SET ONE",
+    ],
+  },
+  {
+    ver: "v2.3.40",
+    title: "MINI BUT FAIR",
+    items: [
+      "CHERRY DUEL: EACH GLASS GETS ONE LUCKY BOUNCE, AS THE ONE-PLAYER GAME HAS",
+      "TEAM MIXER: AN EXTRA OF WHAT YOU HAVE JUST BOUNCES OFF - ONLY A WRONG THING SPOILS THE SHAKE",
+      "KID MODE'S MIXER: A WRONG THING BOUNCES OFF AND THE SHAKE STAYS",
+      "ON A PHONE HELD SIDEWAYS THE MINI-GAMES ARE CENTRED; ONE-BUTTON MODE HAS ITS OWN CARDS",
+    ],
+  },
+  {
+    ver: "v2.3.39",
+    title: "KEEP YOUR SCORE",
+    items: [
+      "GAME OVER: A CONTROLLER'S START PRESSES THE LIT BUTTON - IT NO LONGER THROWS AWAY YOUR CONTINUE",
+      "A HIGH SCORE IS SAVED EVEN IF YOU CLOSE THE GAME OR PRESS START OVER ON GAME OVER",
+      "ON A PHONE HELD SIDEWAYS THE INITIALS BOX AND THE TABLE SIT ABOVE THE BUTTONS",
+      "NO CONTINUE AT THE FIRST STOP - IT WAS THE SAME AS PLAY AGAIN; ESC AND B LEAVE THE INITIALS BOX",
+    ],
+  },
   {
     ver: "v2.3.38",
     title: "A BETTER MIX",
@@ -105269,12 +105530,31 @@ let RESETTING = false;
 function hardReset() {
   if (RESETTING) return;
   RESETTING = true;
+  // (v2.3.39: a score on GAME OVER not yet in the table goes in first - "Start over" lost it; see also pagehide below)
+  try {
+    keepScore();
+  } catch (e) {}
   try {
     audio();
     if (AC) AC.suspend();
   } catch (e) {}
   reloadGame();
 }
+// (v2.3.39) A HIGH SCORE ISN'T LOST WHEN THE APP IS CLOSED ON GAME OVER: on a phone nobody presses SAVE, and the
+// score only went into the table when you left by a panel button - closing or switching away from the app lost it
+window.addEventListener("pagehide", () => {
+  try {
+    keepScore();
+  } catch (e) {}
+});
+document.addEventListener("visibilitychange", () => {
+  // (v2.3.39 review: not while you're typing in the box - a quick tab switch on a PC saved "BO" for "BOB"; leaving the
+  //  page for good (pagehide) still saves it)
+  if (document.hidden && document.activeElement !== $("nameIn"))
+    try {
+      keepScore();
+    } catch (e) {}
+});
 // HARD RESET FROM THE CONTROLLER: hold START + SELECT (BACK / VIEW / SHARE - the two middle buttons) for 2 seconds.
 // It runs on its own little timer, so it still works even if the game itself has stopped drawing.
 // The same timer keeps the menu highlight honest: with a controller or keys, exactly one option is always lit.
@@ -105446,6 +105726,13 @@ function frameWork(ts) {
       te = $("touch");
     if (te && te.hidden === tw) te.hidden = !tw;
     padIdle(); // (v2.2.11: the dimmed pad buttons follow the game too - menus.ts)
+    // (v2.3.40: the mini-games centred on a sideways touch screen - see LAYOUT_MINI, setup.ts)
+    //  (and while a mini-game is paused - the field stays put behind the pause screen)
+    const inMini = G.state === "mini" || (G.state === "paused" && G.prev === "mini");
+    if (inMini !== LAYOUT_MINI) {
+      LAYOUT_MINI = inMini;
+      resize();
+    }
     // (v1.8.68) THE PAUSE BUTTON FOLLOWS THE GAME TOO: it was only set when the panels were redrawn - a game begins on
     // the arrival screen (no pause there), so from v1.8.46 on the button never came back once the stop began, and a
     // phone had no way to pause

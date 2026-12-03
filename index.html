@@ -104,6 +104,18 @@ body.calm .panel { animation: none; }
 #sbList button, #wdHats button, #wdPets button { text-align: left; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 8px 10px; min-height: 42px; font-size: 13px; }
 #sbList button small, #wdHats button small, #wdPets button small { font-size: 11px; color: var(--muted, #b9a8b8); letter-spacing: .03em; }
 #sbList button.lock, #wdHats button.lock, #wdPets button.lock { opacity: .55; }
+/* (v2.3.42) ONE THING SCROLLS: the trophy list and the sticker book scrolled inside a panel that scrolled too (on an
+   upright phone the last rows needed both, under DONE) - the list now takes the panel's room that's left and is the only
+   thing that scrolls */
+#trophies #trList, #stickers #sbList { max-height: none; flex: 1 1 auto; min-height: 56px; overflow-y: auto; }
+/* (v2.3.42) A PHONE HELD SIDEWAYS: the six sticker tabs on one row and three columns - only about a row and a half
+   of stickers and two of trophies showed there */
+@media (max-height: 460px) {
+  #sbTabs { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; } #stickers #sbTabs button { min-height: 30px; padding: 3px 2px; font-size: 9.5px; letter-spacing: 0; overflow-wrap: normal; word-break: keep-all; hyphens: manual; }
+  #trList, #sbList { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #trList button, #sbList button { min-height: 36px; padding: 5px 7px; font-size: 12px; }
+  #sbList button small { display: none; } /* (as on an upright phone - three across, the "not found yet" was cut) */
+}
 /* (v1.5.77) A LONG WORD STAYS IN ITS BUTTON: in Afrikaans a hat or a sticker tab can be one long word ("KOEIWAGTERHOED",
    "SEEROWERSHOED", "RUIMTEVERTONING"), and on a phone held upright it ran out over the button's edge. It now breaks onto
    the next line instead - hyphenated where the browser knows the language */
@@ -8582,6 +8594,84 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
+  // (v2.3.45) FIND YOUR WAY
+  ["FIND YOUR WAY", "VIND JOU PAD", "ZNAJDŹ DROGĘ"],
+  [
+    "GALAXY MAP: A TAP WHERE STOPS CROWD TOGETHER JUST PICKS ONE - IT NO LONGER STARTS THE WRONG STOP",
+    "STERREKAART: 'N TIK WAAR HALTES SAAMDROM KIES NET EEN - DIT BEGIN NIE MEER DIE VERKEERDE HALTE NIE",
+    "MAPA GALAKTYKI: DOTKNIĘCIE TAM, GDZIE PRZYSTANKI SĄ STŁOCZONE, TYLKO JEDEN WYBIERA - NIE ZACZYNA JUŻ ZŁEGO PRZYSTANKU",
+  ],
+  [
+    "GALAXY MAP: THE INFO LINE NAMES EACH STOP'S TWIST",
+    "STERREKAART: DIE INLIGTINGSREËL NOEM ELKE HALTE SE DRAAI",
+    "MAPA GALAKTYKI: WIERSZ INFORMACJI PODAJE ZWROT AKCJI KAŻDEGO PRZYSTANKU",
+  ],
+  [
+    "GALAXY MAP: AFTER A MOUSE PICK, ENTER PLAYS THE STOP",
+    "STERREKAART: NA 'N MUISKEUSE SPEEL ENTER DIE HALTE",
+    "MAPA GALAKTYKI: PO WYBORZE MYSZKĄ ENTER URUCHAMIA PRZYSTANEK",
+  ],
+  // (v2.3.44) FINGERTIPS
+  ["FINGERTIPS", "VINGERPUNTE", "OPUSZKI PALCÓW"],
+  [
+    'TOUCH: "START OVER" NO LONGER GROWS OVER THE PAUSE BUTTON - A TAP MEANT FOR PAUSE RESTARTED THE GAME',
+    'AANRAAK: "BEGIN OOR" GROEI NIE MEER OOR DIE POUSEKNOPPIE NIE - \'N TIK VIR POUSE HET DIE SPEL HERBEGIN',
+    'DOTYK: "OD NOWA" JUŻ NIE ROZROSTA SIĘ NA PRZYCISK PAUZY - DOTKNIĘCIE PAUZY ZACZYNAŁO GRĘ OD NOWA',
+  ],
+  [
+    "TOUCH: A DOUBLE TAP ON ANOTHER BAR JUST TAKES YOU THERE - NO TURBO RUN AWAY FROM THE TAP",
+    "AANRAAK: 'N DUBBELTIK OP 'N ANDER TOONBANK NEEM JOU NET DAARHEEN - GEEN TURBO-HARDLOOP WEG VAN DIE TIK NIE",
+    "DOTYK: PODWÓJNE DOTKNIĘCIE INNEJ LADY PO PROSTU CIĘ TAM PRZENOSI - BEZ TURBO-BIEGU OD MIEJSCA DOTKNIĘCIA",
+  ],
+  [
+    "TOUCH: ROLL YOUR THUMB FROM ◀ TO ▶ AND THE BARTENDER TURNS ROUND",
+    "AANRAAK: ROL JOU DUIM VAN ◀ NA ▶ EN DIE KROEGMAN DRAAI OM",
+    "DOTYK: PRZESUŃ KCIUK Z ◀ NA ▶, A BARMAN SIĘ ODWRÓCI",
+  ],
+  [
+    "SCREEN READERS SPEAK THE BUTTONS' NAMES IN AFRIKAANS AND POLISH TOO",
+    "SKERMLESERS SÊ DIE KNOPPIES SE NAME OOK IN AFRIKAANS EN POOLS",
+    "CZYTNIKI EKRANU CZYTAJĄ NAZWY PRZYCISKÓW TAKŻE PO AFRIKAANS I PO POLSKU",
+  ],
+  // (v2.3.43) STRAIGHT TO IT
+  ["STRAIGHT TO IT", "REGUIT DAARHEEN", "PROSTO DO RZECZY"],
+  [
+    "ENDLESS STARTS QUICKER - IT SPEEDS UP EVERY 6 SERVES UNTIL SPEED 10",
+    "EINDLOOS BEGIN VINNIGER - DIT VERSNEL ELKE 6 BEDIENINGS TOT SPOED 10",
+    "TRYB BEZ KOŃCA ZACZYNA SIĘ SZYBCIEJ - PRZYSPIESZA CO 6 OBSŁUŻONYCH DO PRĘDKOŚCI 10",
+  ],
+  [
+    "THE CAFE MOVES ON 36 SERVES INTO EVERY STOP",
+    "DIE KAFEE TREK AAN NA 36 BEDIENINGS BY ELKE HALTE",
+    "KAWIARNIA RUSZA DALEJ PO 36 OBSŁUŻONYCH NA KAŻDYM PRZYSTANKU",
+  ],
+  [
+    "ENDLESS PLAYS THE CUPS ROUND LESS OFTEN - LESS WAITING, MORE SERVING",
+    "EINDLOOS SPEEL DIE KOPPIERONDTE MINDER DIKWELS - MINDER WAG, MEER BEDIEN",
+    "TRYB BEZ KOŃCA RZADZIEJ GRA RUNDĘ Z KUBKAMI - MNIEJ CZEKANIA, WIĘCEJ OBSŁUGI",
+  ],
+  // (v2.3.42) ON THE SHELF
+  ["ON THE SHELF", "OP DIE RAK", "NA PÓŁCE"],
+  [
+    "THE TROPHY ROOM AND STICKER BOOK SCROLL IN ONE PLACE - NOT A LIST INSIDE A SCROLLING PANEL",
+    "DIE TROFEEKAMER EN PLAKKERBOEK ROL OP EEN PLEK - NIE 'N LYS IN 'N ROLLENDE PANEEL NIE",
+    "SALA TROFEÓW I ALBUM NAKLEJEK PRZEWIJAJĄ SIĘ W JEDNYM MIEJSCU - NIE LISTA W PRZEWIJANYM PANELU",
+  ],
+  [
+    "ON A PHONE HELD SIDEWAYS THEY SHOW THREE ACROSS, WITH THE STICKER TABS ON ONE ROW",
+    "OP 'N FOON WAT DWARS GEHOU WORD, WYS HULLE DRIE LANGS MEKAAR, MET DIE PLAKKEROORTJIES IN EEN RY",
+    "NA TELEFONIE TRZYMANYM POZIOMO POKAZUJĄ TRZY OBOK SIEBIE, A ZAKŁADKI NAKLEJEK W JEDNYM RZĘDZIE",
+  ],
+  [
+    "A TROPHY WON OUTSIDE A GAME IS COUNTED AS SOON AS YOU LOOK",
+    "'N TROFEE WAT BUITE 'N SPEL GEWEN IS, WORD GETEL SODRA JY KYK",
+    "TROFEUM ZDOBYTE POZA GRĄ LICZY SIĘ OD RAZU, GDY ZAJRZYSZ",
+  ],
+  [
+    "ENDLESS ENERGY COUNTS AN EASY ENDLESS RUN TOO",
+    "EINDELOSE ENERGIE TEL OOK 'N EINDLOSE SPEL OP MAKLIK",
+    "NIESPOŻYTA ENERGIA LICZY TEŻ GRĘ BEZ KOŃCA NA ŁATWYM",
+  ],
   // (v2.3.41) A NEW DAY
   ["A NEW DAY", "'N NUWE DAG", "NOWY DZIEŃ"],
   [
@@ -9234,6 +9324,37 @@ const DICT_ROWS                             = [
     "DIE BAAS- EN VRAATBONUS WYS DIE PUNTE WAT JY REGTIG GEKRY HET",
     "PREMIA ZA BOSSA I ŻARŁOKA POKAZUJE PUNKTY, KTÓRE NAPRAWDĘ DOSTAŁEŚ",
   ],
+  ["TWIST", "DRAAI", "ZWROT AKCJI"], // (v2.3.45: the stop's twist, on the map)
+  // (v2.3.44) the buttons' and panels' names a screen reader speaks (aria-label)
+  ["Astro Café menu", "Astro Café-kieslys", "Menu Astro Café"],
+  ["Change flavour", "Verander geur", "Zmień smak"],
+  ["Choose your bartender", "Kies jou kroegman", "Wybierz barmana"],
+  ["Coin shop", "Muntwinkel", "Sklep z monetami"],
+  ["Controls", "Kontroles", "Sterowanie"],
+  ["Cup tournament", "Bekertoernooi", "Turniej pucharowy"],
+  ["Down", "Af", "W dół"],
+  ["Galaxy map", "Sterrestelselkaart", "Mapa galaktyki"],
+  ["Game over", "Spel verby", "Koniec gry"],
+  ["Hats and pets", "Hoede en troeteldiere", "Kapelusze i zwierzaki"],
+  ["Holy water", "Wywater", "Woda święcona"],
+  ["How to play", "Hoe om te speel", "Jak grać"],
+  ["Left", "Links", "W lewo"],
+  ["Music box", "Musiekdoos", "Pozytywka"],
+  ["Paused", "Gepouseer", "Pauza"],
+  ["Play more", "Speel meer", "Graj więcej"],
+  ["Player 1 controls", "Speler 1 se kontroles", "Sterowanie gracza 1"],
+  ["Player 2 controls", "Speler 2 se kontroles", "Sterowanie gracza 2"],
+  ["Pour", "Skink", "Nalej"],
+  ["Right", "Regs", "W prawo"],
+  ["Settings", "Instellings", "Ustawienia"],
+  ["Show the cross", "Wys die kruis", "Pokaż krzyż"],
+  ["Sticker book", "Plakkerboek", "Album naklejek"],
+  ["The game in three steps", "Die spel in drie stappe", "Gra w trzech krokach"],
+  ["Time for a break", "Tyd vir 'n blaaskans", "Czas na przerwę"],
+  ["Trophies", "Trofeë", "Trofea"],
+  ["Up", "Op", "W górę"],
+  ["What's new and credits", "Wat's nuut en erkennings", "Co nowego i podziękowania"],
+  ["Who's playing", "Wie speel", "Kto gra"],
   // (v2.3.40) the mini-game cards: a lucky bounce in the duel, kid mode's mixer, one-button mode
   [
     "Two glasses: pink is player 1, blue is player 2. Catch ONLY the cherries - the most cherries wins! The first wrong thing bounces off - the second puts your glass out for a few seconds.",
@@ -15703,6 +15824,9 @@ function langPage() {
       // (v1.5.54) TOOLTIPS TOO: the words that pop up when the mouse rests on a button (its title) stayed in English
       const tt = n.getAttribute("title");
       if (tt && T(tt) !== tt) n.setAttribute("title", T(tt));
+      // (v2.3.44: and the names a screen reader speaks - the touch buttons said "Pour" and "Holy water" in English)
+      const al = n.getAttribute("aria-label");
+      if (al && T(al) !== al) n.setAttribute("aria-label", T(al));
       if (SKIP[n.nodeName]) {
         const ph = n.getAttribute("placeholder");
         if (ph && T(ph) !== ph) n.setAttribute("placeholder", T(ph));
@@ -15725,8 +15849,10 @@ function langPage() {
       else if (m.type === "attributes") {
         // (v1.5.54) a tooltip given later (the daily button's event) - translated as it's set
         const el = m.target           ,
-          tt = el.getAttribute("title");
+          tt = el.getAttribute("title"),
+          al = el.getAttribute("aria-label"); // (v2.3.44)
         if (tt && T(tt) !== tt) el.setAttribute("title", T(tt));
+        if (al && T(al) !== al) el.setAttribute("aria-label", T(al));
       } else for (const n of m.addedNodes) doNode(n);
     }
   }).observe(document.body, {
@@ -15734,7 +15860,7 @@ function langPage() {
     childList: true,
     characterData: true,
     attributes: true,
-    attributeFilter: ["title"],
+    attributeFilter: ["title", "aria-label"], // (v2.3.44: aria-label too)
   });
   // ---- and everything the game draws as text ----
   const P = CanvasRenderingContext2D.prototype,
@@ -19729,6 +19855,22 @@ function bindHold(id, key) {
     };
   el.addEventListener("pointerdown", (e) => ids.add(e.pointerId));
   el.addEventListener("pointerdown", on);
+  // (v2.3.44) ROLL YOUR THUMB FROM ◀ TO ▶: a touch stays with the button it began on, so rolling across kept ◀ held
+  //  (the bartender ran on the wrong way) - the run buttons let go of the finger, and a finger sliding onto one
+  //  presses it
+  if (key === "left" || key === "right") {
+    el.addEventListener("pointerdown", (e) => {
+      try {
+        if (e.pointerType === "touch" && el.hasPointerCapture(e.pointerId))
+          el.releasePointerCapture(e.pointerId);
+      } catch (er) {}
+    });
+    el.addEventListener("pointerenter", (e) => {
+      if (e.pointerType !== "touch" || ids.has(e.pointerId)) return;
+      ids.add(e.pointerId);
+      on(e);
+    });
+  }
   el.addEventListener("pointerup", off);
   el.addEventListener("pointercancel", off);
   el.addEventListener("pointerleave", off);
@@ -19822,7 +19964,7 @@ for (const n of [1, 2]) {
 // On the game picture: tap (or click) a bar to jump to it; press and hold on your own bar to pour;
 // swipe up / down to change bar; drag left / right to run. In the bonus round, tap a dome to pick it.
 const GEST = new Map();
-const TAP2 = { t: 0, x: 0, y: 0 }; // (v1.4.27: the last press on the bar - to spot a double click / double tap for TURBO)
+const TAP2                                                      = { t: 0, x: 0, y: 0 }; // (v1.4.27: the last press on the bar - to spot a double click / double tap for TURBO)
 function laneAt(wx, wy) {
   // (v1.8.73: the tall view too - a tap on the score, the HI score or the stop's name, high above the bars' far end,
   //  sent the barman to whichever bar was below it; well above the far end (and its customers) is no bar at all)
@@ -19968,12 +20110,20 @@ function bindPointer(canvas) {
     // (v1.4.27) TURBO only on a DOUBLE click / DOUBLE tap: a single press just runs him there
     const bx = mine ? barXAt(lane, wx, wy) : 0,
       now = performance.now(),
-      dbl =
-        now - (TAP2.t || 0) < 350 && Math.abs(e.clientX - TAP2.x) < 60 && Math.abs(e.clientY - TAP2.y) < 60;
+      near =
+        now - (TAP2.t || 0) < 350 && Math.abs(e.clientX - TAP2.x) < 60 && Math.abs(e.clientY - TAP2.y) < 60,
+      // (v2.3.44) A DOUBLE TAP ON ANOTHER BAR JUST GOES THERE: the first tap's lift jumped you to that bar, and the
+      //  second then counted as a press up your own bar - a TURBO run away from where you tapped, and no pour till you
+      //  walked back. A turbo needs both taps on your own bar, and the second tap after a jump does nothing more
+      jumpTap = near && TAP2.mine === false,
+      dbl = near && TAP2.mine === true;
     TAP2.t = now;
     TAP2.x = e.clientX;
     TAP2.y = e.clientY;
-    if (mine && bx < P1.x - 60) {
+    TAP2.mine = mine;
+    if (jumpTap && mine && bx < P1.x - 60) {
+      // (see jumpTap - v2.3.44 review: only the run is left out; a press at the taps end still pours)
+    } else if (mine && bx < P1.x - 60) {
       GEST.get(e.pointerId).run = true;
       touchHeld.runTo = bx;
       if (dbl && !(P1.dashCD > 0) && !(P1.tired > 0) && !G.demo) {
@@ -20556,6 +20706,9 @@ function update(dt) {
         startLevel();
         G.state = "menu";
       } else if (G.level % 3 === 0) afterLevelNoCups();
+      // (v2.3.43) LESS WAITING IN ENDLESS: about a third of a run was spent off the bar (clear screens, cups, the trip,
+      //  mini-games) - Endless plays the cups round at every other stop only
+      else if (G.endless && G.level % 2 === 0) afterLevelNoCups();
       else startBonus(); // (ONE between levels: the cups round, or - every third level - a mini-game instead, never both)
     }
     return;
@@ -71366,11 +71519,12 @@ function fCheck() {
     if (!got[T.id] && trophyVal(T) >= T.n) {
       got[T.id] = 1;
       changed = true;
-      if (!G.demo) {
+      // (v2.3.42 review: in the menu quietly - no callout, no voice - only the coins)
+      if (!G.demo && G.state !== "menu") {
         calloutKeep("TROPHY!  " + T.name, "#ffd24d", 2.6); // (v2.3.26: kept - a stop clear's queue dropped it unseen)
         sfx("tip");
         addCoinsQuiet(10, true);
-      }
+      } else if (G.state === "menu") store.set("coins", fCoins() + 10); // (v2.3.42 review: the menu runs as a demo - paid there too, now the room checks; addCoinsQuiet refuses the demo)
     }
   if (changed) store.set("trophies", got);
   const lv = bLevel();
@@ -71621,6 +71775,8 @@ function funGameStart() {
   G.endlessNext = false;
   G.endLvl = 1;
   G.endServed = 0;
+  G.endStepAt = 6; // (v2.3.43: the serve that brings the next speed-up)
+  G.endLast = -1; // (v2.3.43 review: the stop whose LAST ORDERS were called - none yet)
   G.hiFivesAll = G.twinsAll = 0; // (v1.5.86: co-op's whole-game counts start again)
   G.tgStreak = 0; // (v1.6.2: the team's goal streak)
   G.stamps = 0; // (v1.7.1: festival stamps - a new tour, a new card)
@@ -71650,6 +71806,7 @@ function funGameStart() {
   modesGameStart(); // (TIME ATTACK, BOSS RUSH)
 }
 function funLevelStart() {
+  G.endStop0 = G.endServed || 0; // (v2.3.43 review: where this stop's 36 Endless serves count from)
   G.petUsed = {};
   envoyLevelStart(); // (v1.7.1: an envoy from Andromeda on this stop?)
   rivalLevelStart(); // (v1.7.3: the Black Hole Bistro racing you here?)
@@ -71783,7 +71940,10 @@ function funServe(c, s, demo) {
   if (G.endless) {
     G.endServed++;
     if (!DF().kid && !twoP()) fStat(endBestKey(), G.endServed, true); // (v2.3.41: EASY apart - endBestKey) // (v1.8.55: nor two players together - two players' serves made a record one player could hardly beat) // (v1.8.47: KID MODE never loses a life - no endless record there)
-    if (G.endServed % 12 === 0) {
+    // (v2.3.43) A QUICKER START: every Endless run began with 4-5 risk-free minutes on the same first stops (the first
+    //  life lost at 240-280 s) - up to speed 10 it speeds up every 6 serves, then every 12 as before
+    if (G.endServed >= (G.endStepAt || 6)) {
+      G.endStepAt = G.endServed + (G.endLvl + 1 < 10 ? 6 : 12);
       G.endLvl++;
       // (v1.8.72: the speed tops out at 40 (setup.ts) - past it, "FASTER! SPEED 41, 42..." promised what never came)
       if (G.endLvl <= 40) {
@@ -71793,10 +71953,14 @@ function funServe(c, s, demo) {
       // (v1.8.40) ENDLESS MOVES ON: every third speed-up the café takes off for the next stop of the tour - its own bar,
       //  its music and its twist (the speed keeps climbing). Last orders: whoever is on the bar now is served, nobody
       //  new comes in, and the stop clears as usual (a bonus round, the warp) - endless used to be the one bar forever
-      if ((G.endLvl - 1) % 3 === 0) {
-        G.total = G.served + customers.filter((q) => q.state !== "out" && !q.extra).length; // (v1.8.46: extras never count as served)
-        callout("LAST ORDERS!  THEN THE CAFE MOVES ON", "#ffd24d", 2.4);
-      }
+    }
+    // (v2.3.43 review) THE CAFE MOVES ON 36 SERVES INTO EACH STOP: the moves were tied to fixed serve counts, so a stop
+    //  that took long to clear left the next one 6 serves before its LAST ORDERS (and one stop got 54) - each stop now
+    //  counts from its own start (G.endStop0, set in funLevelStart)
+    if (G.endLast !== G.level && G.endServed - (G.endStop0 || 0) >= 36) {
+      G.endLast = G.level;
+      G.total = G.served + customers.filter((q) => q.state !== "out" && !q.extra).length; // (v1.8.46: extras never count as served)
+      callout("LAST ORDERS!  THEN THE CAFE MOVES ON", "#ffd24d", 2.4);
     }
   }
 }
@@ -76817,7 +76981,10 @@ function continueGame() {
 }
 function funMenuText() {
   const s = fStats(),
-    got = Object.keys(store.get("trophies", {})).length,
+    // (v2.3.42: what the room will show - reached counts too, see buildTroph)
+    // (v2.3.42 review: counted, not paid here - this runs as the page loads, and a trophy's callout then reached the
+    //  voice before voice.ts had run: the page died on every reload for a save with a trophy due)
+    got = TROPHIES.filter((T) => store.get("trophies", {})[T.id] || trophyVal(T) >= T.n).length,
     lv = bLevel();
   if ($k("vShop")) $k("vShop").textContent = "● " + fCoins();
   if ($k("vTroph")) $k("vTroph").textContent = got + "/" + TROPHIES.length + "  ·  LV " + lv;
@@ -77035,6 +77202,10 @@ function buildShop() {
   }
 }
 function buildTroph() {
+  // (v2.3.42) THE COUNT AND THE LIST AGREE: a goal reached outside a game (a sticker from the menu's space show, the
+  //  daily streak) showed WON! in the list while the title still counted it out, until the next serve - it's paid out
+  //  as the room opens
+  fCheck();
   const got = store.get("trophies", {}),
     lv = bLevel(),
     xp = bXP(),
@@ -88972,7 +89143,8 @@ function flawHud(g, s, pad, fD) {
 //  (with a gold dot for each star), your little flying diner waits at the next one. In the menu (GALAXY MAP) you can pick
 //  any stop and PLAY it; after every level the map slides in under the stars and the ship hops on.
 // =====================================================================================
-const GMV = { hover: -1, t0: 0, cur: 0, sel: 0, armed: false }; // (v1.8.52: armed - see the tap in buildMap)
+const GMV = { hover: -1, t0: 0, cur: 0, sel: 0, armed: false, crowd: false }; // (v2.3.45: crowd - more than one stop under the finger)
+// (v1.8.52: armed - see the tap in buildMap)
 const GM_REGIONS = [
   { from: 0, to: 11, name: "THE SOLAR SYSTEM", c: "#ffb060" },
   { from: 12, to: 19, name: "BEYOND THE SUN", c: "#6fb4ff" },
@@ -89400,9 +89572,17 @@ function gmPlayText() {
       (gv < 0.1 ? gv.toFixed(2) : gv.toFixed(gv < 1 ? 2 : 1)) +
       " g  ·  HOUSE COCKTAIL: " +
       (ck && store.get("cocktails", {})[k] ? ck.n : "???") +
-      gmSpecIcons(k); // (v2.0.2)
+      gmSpecIcons(k) + // (v2.0.2)
+      gmTwist(k); // (v2.3.45)
   }
 }
+// (v2.3.45) THE STOP'S TWIST ON THE MAP: what a stop holds was gravity, the cocktail and a few pictures - its twist (ICE
+//  FLOOR, SOLAR FLARES...) wasn't named anywhere on the map
+const gmTwist = (k) => {
+  const tw = VENUES[k] && VENUES[k].tw,
+    T0 = tw !== undefined ? TWISTS[tw] : null;
+  return T0 && T0.name ? "  ·  " + T("TWIST") + ": " + T(T0.name) : "";
+};
 // (v2.0.2) the chosen stop's specials as their pictures ("   🎈 ⭐") - for the line under the map
 const gmSpecIcons = (k) => {
   // (v2.3.14 review: tour 1's after all - PLAY from the map always starts tour 1, and G.loop is left from the last game)
@@ -89446,7 +89626,7 @@ function gmInfoLine(g, w, h) {
     gv = GRAV[k] ?? 1,
     ck = HOUSE_CK[k],
     known = !!store.get("cocktails", {})[k],
-    a = T("GRAVITY " + (gv < 0.1 ? gv.toFixed(2) : gv.toFixed(gv < 1 ? 2 : 1)) + " g"),
+    a = T("GRAVITY " + (gv < 0.1 ? gv.toFixed(2) : gv.toFixed(gv < 1 ? 2 : 1)) + " g") + gmTwist(k), // (v2.3.45: and the twist)
     // (v2.0.2: and the stop's specials, as their little pictures)
     b = T("HOUSE COCKTAIL") + ": " + (ck && known ? T(ck.n) : "???") + gmSpecIcons(k),
     tall = gmTall();
@@ -89489,14 +89669,19 @@ function gmInfoLine(g, w, h) {
         x = e.clientX - r.left,
         y = e.clientY - r.top;
       let best = -1,
-        bd = (L.r * 3.2) ** 2;
+        bd = (L.r * 3.2) ** 2,
+        d2 = Infinity;
       L.pts.forEach(([px, py], i) => {
         const d = (px - x) ** 2 + (py - y) ** 2;
         if (d < bd) {
+          if (best >= 0) d2 = bd; // (only a real stop counts as the second-nearest, not the pick radius)
           bd = d;
           best = i;
-        }
+        } else if (d < d2) d2 = d;
       });
+      // (v2.3.45) CROWDED = the tap could as well mean another stop: the second-nearest stop is almost as close as the
+      //  nearest (squared distances, 1.6x apart). A tap right on a stop still plays it, even among close neighbours
+      GMV.crowd = best >= 0 && d2 < 2.56 * bd + (L.r * 0.6) ** 2;
       return best;
     };
     c.addEventListener("pointermove", (e) => (GMV.hover = near(e)));
@@ -89506,7 +89691,9 @@ function gmInfoLine(g, w, h) {
       if (i < 0) return;
       // (v1.8.52: only once you've picked it here - the stop that's picked as the map opens glows, and the first tap on
       //  or near it started a game at once)
-      if (i === GMV.sel && e.pointerType !== "mouse" && GMV.armed) {
+      // (v2.3.45) NOT WHERE THE STOPS CROWD: on a phone the Solar System's stops sit 4-5 px apart - a tap aimed at the
+      //  next stop picked this one again and started it. Where the tap could mean a neighbour too, PLAY starts it
+      if (i === GMV.sel && e.pointerType !== "mouse" && GMV.armed && !GMV.crowd) {
         gmPlay();
         return;
       } // (tap the picked stop again to play it)
@@ -89514,6 +89701,12 @@ function gmInfoLine(g, w, h) {
       GMV.sel = i;
       gmPlayText();
       sfx("click");
+      // (v2.3.45: a click leaves PLAY lit, so Enter plays it - it went to the page and Enter did nothing)
+      if (e.pointerType === "mouse")
+        setTimeout(() => {
+          const pb = $k("gmPlay");
+          if (pb) pb.focus({ preventScroll: true });
+        }, 0);
     });
     c.addEventListener("dblclick", (e) => {
       if (near(e) === GMV.sel) gmPlay();
@@ -92759,7 +92952,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.41",
+const GAME_VERSION = "v2.3.45",
   GAME_DATE = "03.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -93653,7 +93846,8 @@ function drawHud(fps) {
       : G.endless
         ? G.endLvl >= 40
           ? 1 // (v2.3.19: full at the top speed - it filled every twelve with nothing at the end)
-          : ((G.endServed || 0) % 12) / 12
+          : // (v2.3.43 review: towards the next speed-up, 6 or 12 serves apart now - G.endStepAt, fun.ts)
+            clamp(1 - ((G.endStepAt || 6) - (G.endServed || 0)) / ((G.endLvl || 1) < 10 ? 6 : 12), 0, 1)
         : G.free
           ? ((G.freeServed || 0) % 12) / 12 // (v1.8.72: RELAX - round and round every twelve; it never moved)
           : G.served / Math.max(1, G.total); // (Time Attack: towards its fifty)
@@ -101177,6 +101371,44 @@ profWire();
 // =====================================================================================
 const NEWS = [
   {
+    ver: "v2.3.45",
+    title: "FIND YOUR WAY",
+    items: [
+      "GALAXY MAP: A TAP WHERE STOPS CROWD TOGETHER JUST PICKS ONE - IT NO LONGER STARTS THE WRONG STOP",
+      "GALAXY MAP: THE INFO LINE NAMES EACH STOP'S TWIST",
+      "GALAXY MAP: AFTER A MOUSE PICK, ENTER PLAYS THE STOP",
+    ],
+  },
+  {
+    ver: "v2.3.44",
+    title: "FINGERTIPS",
+    items: [
+      'TOUCH: "START OVER" NO LONGER GROWS OVER THE PAUSE BUTTON - A TAP MEANT FOR PAUSE RESTARTED THE GAME',
+      "TOUCH: A DOUBLE TAP ON ANOTHER BAR JUST TAKES YOU THERE - NO TURBO RUN AWAY FROM THE TAP",
+      "TOUCH: ROLL YOUR THUMB FROM ◀ TO ▶ AND THE BARTENDER TURNS ROUND",
+      "SCREEN READERS SPEAK THE BUTTONS' NAMES IN AFRIKAANS AND POLISH TOO",
+    ],
+  },
+  {
+    ver: "v2.3.43",
+    title: "STRAIGHT TO IT",
+    items: [
+      "ENDLESS STARTS QUICKER - IT SPEEDS UP EVERY 6 SERVES UNTIL SPEED 10",
+      "THE CAFE MOVES ON 36 SERVES INTO EVERY STOP",
+      "ENDLESS PLAYS THE CUPS ROUND LESS OFTEN - LESS WAITING, MORE SERVING",
+    ],
+  },
+  {
+    ver: "v2.3.42",
+    title: "ON THE SHELF",
+    items: [
+      "THE TROPHY ROOM AND STICKER BOOK SCROLL IN ONE PLACE - NOT A LIST INSIDE A SCROLLING PANEL",
+      "ON A PHONE HELD SIDEWAYS THEY SHOW THREE ACROSS, WITH THE STICKER TABS ON ONE ROW",
+      "A TROPHY WON OUTSIDE A GAME IS COUNTED AS SOON AS YOU LOOK",
+      "ENDLESS ENERGY COUNTS AN EASY ENDLESS RUN TOO",
+    ],
+  },
+  {
     ver: "v2.3.41",
     title: "A NEW DAY",
     items: [
@@ -105820,10 +106052,21 @@ document.getElementById("tReset").onclick = (e) => {
     return;
   }
   b.dataset.sure = "1";
+  // (v2.3.44) IT DOESN'T GROW OVER PAUSE: the longer words widened the button leftwards right over the PAUSE button
+  //  beside it - a second tap meant for PAUSE restarted the whole game. It keeps its width and wraps instead
+  b.style.width = b.offsetWidth + "px";
+  b.style.whiteSpace = "normal";
+  // (v2.3.44 review: smaller, and the row doesn't stretch - in Polish four lines made every corner button 78 px tall)
+  b.style.fontSize = "9px";
+  b.style.lineHeight = "1.1";
+  b.style.alignSelf = "flex-start";
   b.textContent = "Tap again to start over";
   setTimeout(() => {
     b.dataset.sure = "";
     b.textContent = "↻ Start over";
+    b.style.width = "";
+    b.style.whiteSpace = "";
+    b.style.fontSize = b.style.lineHeight = b.style.alignSelf = "";
   }, 2500);
 };
 pressTwice("pReset", "PRESS AGAIN TO START OVER", hardReset);

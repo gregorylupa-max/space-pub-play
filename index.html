@@ -8637,6 +8637,50 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
+  // (v2.3.54) FIRST STEPS
+  ["FIRST STEPS", "EERSTE TREE", "PIERWSZE KROKI"],
+  [
+    "EACH NEW RULE'S EXPLANATION NOW SHOWS UNDER ITS OWN HEADLINE",
+    "ELKE NUWE REËL SE VERDUIDELIKING WYS NOU ONDER SY EIE OPSKRIF",
+    "OBJAŚNIENIE KAŻDEJ NOWEJ ZASADY POKAZUJE SIĘ TERAZ POD JEJ WŁASNYM NAGŁÓWKIEM",
+  ],
+  [
+    "STOP 1 IS CALMER: THE NEWS COMES ONE THING AT A TIME AFTER YOUR FIRST POUR",
+    "HALTE 1 IS RUSTIGER: DIE NUUS KOM EEN DING OP 'N SLAG NA JOU EERSTE SKINK",
+    "PRZYSTANEK 1 JEST SPOKOJNIEJSZY: WIEŚCI PRZYCHODZĄ PO KOLEI PO PIERWSZYM NALANIU",
+  ],
+  [
+    'NO "PHEW! A FREE SAVE" WHILE A LIFE IS REALLY LOST; NO LOAD SHEDDING BEFORE STOP 4 ON YOUR FIRST TOUR',
+    "GEEN \"SJOE! 'N GRATIS REDDING\" TERWYL 'N LEWE REGTIG VERLOOR WORD NIE; GEEN BEURTKRAG VOOR HALTE 4 OP JOU EERSTE TOER NIE",
+    'BEZ "UFF! DARMOWY RATUNEK", GDY ŻYCIE NAPRAWDĘ PRZEPADA; BEZ WYŁĄCZEŃ PRĄDU PRZED PRZYSTANKIEM 4 W PIERWSZEJ TRASIE',
+  ],
+  [
+    'ON TOUCH SCREENS THE FLAVOUR HINT SAYS "SWITCH WITH FLAVOUR"',
+    'OP RAAKSKERMS SÊ DIE GEURWENK "WISSEL MET GEUR"',
+    'NA EKRANACH DOTYKOWYCH PODPOWIEDŹ SMAKU MÓWI "ZMIEŃ PRZYCISKIEM SMAK"',
+  ],
+  // (v2.3.53) HAPPY ENDING
+  ["HAPPY ENDING", "GELUKKIGE EINDE", "SZCZĘŚLIWE ZAKOŃCZENIE"],
+  [
+    "THE ENDING: THE STORY'S LAST LINES STAY ABOVE THE WINNERS AND THEIR TROPHY",
+    "DIE EINDE: DIE STORIE SE LAASTE REËLS BLY BO DIE WENNERS EN HULLE TROFEE",
+    "ZAKOŃCZENIE: OSTATNIE ZDANIA HISTORII ZOSTAJĄ NAD ZWYCIĘZCAMI I ICH PUCHAREM",
+  ],
+  [
+    "NO EXTRA LIFE BANNERS OVER THE FLIGHT HOME",
+    "GEEN EKSTRA-LEWE-BANIERE OOR DIE VLUG HUIS TOE NIE",
+    "BEZ NAPISÓW O DODATKOWYM ŻYCIU NAD LOTEM DO DOMU",
+  ],
+  [
+    "WITH THE READING VOICE ON, A TAP MOVES BOGDAN'S POSTCARDS ON AT ONCE",
+    "MET DIE LEESSTEM AAN SKUIF 'N TIK BOGDAN SE POSKAARTE DADELIK AAN",
+    "Z WŁĄCZONYM GŁOSEM LEKTORA STUKNIĘCIE OD RAZU PRZEWIJA POCZTÓWKI BOGDANA",
+  ],
+  [
+    "THE ENDING'S SKIP LINE IS FULLY TRANSLATED",
+    "DIE EINDE SE OORSLAANREËL IS HEELTEMAL VERTAAL",
+    "NAPIS POMIJANIA ZAKOŃCZENIA JEST W PEŁNI PRZETŁUMACZONY",
+  ],
   // (v2.3.52) FAIR PLAY
   ["FAIR PLAY", "REGVERDIGE SPEL", "CZYSTA GRA"],
   [
@@ -8659,6 +8703,9 @@ const DICT_ROWS                             = [
     "DIE GEHEIME KODE SE EKSTRA LEWE WERK NOU OOK MET TWEE SPELERS",
     "DODATKOWE ŻYCIE Z SEKRETNEGO KODU DZIAŁA TERAZ TEŻ DLA DWÓCH GRACZY",
   ],
+  // (v2.3.53) the ending's skip line's second half
+  ["ESC: MAIN MENU", "ESC: HOOFKIESLYS", "ESC: MENU GŁÓWNE"],
+  ["B: MAIN MENU", "B: HOOFKIESLYS", "B: MENU GŁÓWNE"],
   // (v2.3.51) AGAINST THE CLOCK
   ["AGAINST THE CLOCK", "TEEN DIE KLOK", "Z ZEGAREM W WYŚCIGU"],
   [
@@ -15696,6 +15743,12 @@ const DICT_PAT                             = [
   [/^FLAVOUR: (\w+)(.*)$/, "GEUR: $1$2", "SMAK: $1$2"],
   [/^P(\d) FLAVOUR: (\w+)(.*)$/, "P$1 GEUR: $2$3", "P$1 SMAK: $2$3"], // (v1.6.3: each player's, with two)
   [/^✔ ORDER ON THIS BAR: (\w+)$/, "✔ BESTELLING BY HIERDIE TOONBANK: $1", "✔ ZAMÓWIENIE NA TYM BARZE: $1"],
+  // (v2.3.54: the FLAVOUR button by its word)
+  [
+    /^ORDER ON THIS BAR: (\w+) - SWITCH WITH FLAVOUR$/,
+    "BESTELLING BY HIERDIE TOONBANK: $1 - WISSEL MET GEUR",
+    "ZAMÓWIENIE NA TYM BARZE: $1 - ZMIEŃ PRZYCISKIEM SMAK",
+  ],
   [
     /^ORDER ON THIS BAR: (\w+) - SWITCH WITH (.+)$/,
     "BESTELLING BY HIERDIE TOONBANK: $1 - WISSEL MET $2",
@@ -20730,6 +20783,21 @@ function emptyK() {
     one = !down && coopOn() && ps.some((p) => p.stunT > 0 || p.slipT > 0);
   return (G.twE || 1) * (hasPw("slow") ? 0.5 : 1) * (down ? 0.6 : one ? 0.8 : 1);
 }
+// (v2.3.54) A RULE UNDER ITS OWN HEADLINE: the big lines and the small ones are two queues, and an explanation came out
+//  one headline late - "NEW FACE: AN OLD GENTLEMAN!" over the Sun's heat rule, "NEW: BALLOON POP" over a fact about
+//  bowler hats. A small line pushed with its headline (c.with) waits until that headline is the one showing (or gone)
+function subOk(c, head) {
+  const w = c.with;
+  return !w || w === head || w.life <= 0 || !G.callouts.includes(w);
+}
+// (v2.3.54) and the rule of the headline showing goes before the other small lines waiting (a NEW STICKER line held it
+//  back two seconds)
+function subPick(list, head) {
+  return (
+    (head && list.find((c) => c.life > 0 && c.text && c.with === head)) ||
+    list.find((c) => c.life > 0 && subOk(c, head))
+  );
+}
 function update(dt) {
   // (v1.5.3) HIT-STOP: for a split second after a big hit (a demon banished) everything moves in slow motion
   // (v1.6.15: the screen flash fades on real time - in the slow motion it lingered four times as long)
@@ -20831,8 +20899,9 @@ function update(dt) {
     // big ones: the first one shows and counts down, the rest wait their go (hurried along a little when there's a
     // queue), and no more than four ever wait
     const subs = G.callouts.filter((c) => c.sub && c.life > 0);
-    if (subs.length > 4) for (const c of subs.slice(1, subs.length - 3)) if (!c.keep) c.life = 0;
-    const subHead = subs.find((c) => c.life > 0);
+    if (subs.length > 4)
+      for (const c of subs.slice(1, subs.length - 3)) if (!c.keep && c !== subPick(subs, head)) c.life = 0; // (v2.3.54 review: never the one showing)
+    const subHead = subPick(subs, head); // (v2.3.54: a rule waits for its own headline - and goes first under it)
     for (let i = G.callouts.length - 1; i >= 0; i--) {
       const c = G.callouts[i];
       // (v2.3.17: KID MODE - a gentler hurry in play: 354 of 527 long lines were up for under 2.5 s for young readers)
@@ -20841,7 +20910,9 @@ function update(dt) {
       const kidPlay = DF().kid && G.state === "play",
         bigK = kidPlay ? (big.length > 2 ? 1.4 : 1) : big.length > 1 ? 1.8 : 1,
         subK = kidPlay ? (subs.length > 2 ? 1.2 : 1) : subs.length > 1 ? 1.4 : 1;
-      if (c.world || c === head) c.life -= dt * (c === head ? bigK : 1);
+      // (v2.3.54: a headline stays up while its own rule is being read - the rule ran on under the next headline)
+      const holdH = c === head && subHead && subHead.with === head && c.life < c.max * 0.34;
+      if (c.world || (c === head && !holdH)) c.life -= dt * (c === head ? bigK : 1);
       else if (c.sub && c === subHead) c.life -= dt * subK;
       if (c === head || c === subHead) c.shown = (c.shown || 0) + dt; // (v2.3.14 review: real time on screen - keyLeft)
       if (c.life <= 0) G.callouts.splice(i, 1);
@@ -24315,7 +24386,9 @@ function startTwist() {
   // of the stage, 12 to 30 seconds in
   {
     const last = G.lsLevel ?? -9,
-      want = G.level >= 2 && Math.abs(G.level - last) >= 2 && Math.random() < 0.5;
+      // (v2.3.54: from stop 4 on the first tour - on a new player's stop 2 it came with the first devils)
+      want =
+        (G.level >= 4 || laterTour()) && G.level >= 2 && Math.abs(G.level - last) >= 2 && Math.random() < 0.5;
     G.lsT = want ? rnd(12, 30) : 1e9;
     if (want) G.lsLevel = G.level;
   }
@@ -24351,6 +24424,7 @@ function startTwist() {
   G.tw = T ? { kind: T.kind, def: T, next: rnd(12, 18), seq: [], ev: null, evT: 0 } : null;
   G.twIntroDue = false;
   G.twIntroT = 0;
+  G.twRelT = undefined; // (v2.3.54)
   if (T && !G.demo) {
     if (newbieHold()) G.twIntroDue = true;
     else twistIntro(T);
@@ -24370,9 +24444,11 @@ function twistIntro(T) {
   }
   seen[T.name] = (seen[T.name] || 0) + 1;
   store.set("twSeen", seen);
-  G.callouts.push({ text: "NEW: " + T.name, c: "#ffd24d", life: 3.6, max: 3.6 });
+  const hd = { text: "NEW: " + T.name, c: "#ffd24d", life: 3.6, max: 3.6, keep: true }; // (v2.3.54 review: kept with its rule)
+  G.callouts.push(hd);
   // (v2.3.0: kept - the queue trimming threw the rule away unseen at most first stops; it's how the twist works)
-  G.callouts.push({ text: T.how, c: "#fff3e2", life: 4.2, max: 4.2, sub: true, keep: true });
+  // (v2.3.54: and shown under its own headline - with)
+  G.callouts.push({ text: T.how, c: "#fff3e2", life: 4.2, max: 4.2, sub: true, keep: true, with: hd });
   G.twSay = ["NEW: " + T.name, T.how]; // (v2.3.50: and its rule read out too, not only the name)
 }
 // (v2.3.9) THE FIRST POUR FIRST: on stop 1 a brand-new player got two NEW rule cards (the twist and the special) and the
@@ -24674,6 +24750,12 @@ function updateTwist(dt, demo) {
   if (G.twIntroDue) {
     // (v2.3.9: held for a brand-new player's first pour - see newbieHold)
     G.twIntroT = (G.twIntroT || 0) + dt;
+    // (v2.3.54) ONE THING AT A TIME: released the instant the first shake was poured, the twist's card came with the new
+    //  face, the special, the locals and the stickers - nine lines in nine seconds. Now 4 seconds after that first pour
+    if (!newbieHold() && G.twIntroT <= 20 && G.twIntroT > 0.5) {
+      G.twRelT = (G.twRelT ?? 0) + dt;
+      if (G.twRelT < 4) return;
+    }
     if (!newbieHold() || G.twIntroT > 20) {
       G.twIntroDue = false;
       if (W.def) twistIntro(W.def);
@@ -26555,6 +26637,8 @@ function lose(why, lane, x) {
     LOSER = null;
     return;
   }
+  // (v2.3.54: no "PHEW! A FREE SAVE" over a real loss - nor the saved slip's reason; shown or not, review)
+  G.callouts = G.callouts.filter((c) => !c.freeSave);
   const who = LOSER || P1;
   LOSER = null;
   G.loser = who;
@@ -26997,6 +27081,10 @@ function startEnding(kind = "final") {
     addScore(G.versus ? (25000 + Math.max(0, p.lives) * 5000) * big : Math.round(prize / active().length));
   }
   SCORER = null;
+  // (v2.3.53: the lives the prize earns are kept, but not their big "EXTRA LIFE" lines - they flashed over the flight
+  //  home at the start of the ending, one after the other)
+  G.callouts = G.callouts.filter((c) => !/^EXTRA LIFE/.test(c.text || ""));
+  if (VOICE.on) voiceHush(); // (v2.3.53 review: and the reading voice doesn't read them either)
   // who stands where: versus - the winner on top; co-op - side by side; one player - alone at the top
   const ps = twoP() ? [...PL].sort((a, b) => b.score - a.score) : [P1];
   for (const p of PL) {
@@ -46675,11 +46763,13 @@ function drawEnding(t) {
     // you, on top, with the golden shaker
     const ps = E.ps,
       gap = co ? 80 : 0;
+    let podTop = Infinity; // (v2.3.53: the top of the winners, raised trophy included - hud.ts keeps the story lines above it)
     ps.forEach((p, i) => {
       const onTop = !G.versus || i === 0,
         x = G.versus ? (i === 0 ? 0 : -topW / 2 - 55) : two ? (i ? gap / 2 : -gap / 2) : 0,
         y = fl - (onTop ? topH : 46),
         s = 2.3;
+      if (onTop) podTop = Math.min(podTop, y - 262 * (buildOf(p).h || 1)); // (the sparkle over the trophy too)
       R.setAdd(true);
       disc(x, y, 50, withA(C.cream, 0.15), 10);
       R.setAdd(false);
@@ -46706,6 +46796,7 @@ function drawEnding(t) {
           et
         );
     });
+    E.podTopW = S.cy + podTop * S.u; // (v2.3.53: in world units - hud.ts maps it to the screen)
   }
   pop();
   // fade in from the bar, and between the two halves
@@ -77123,8 +77214,9 @@ function funHud(g, s, t, fD, sx, sy) {
               (lastDev === "pad"
                 ? "SELECT"
                 : lastDev === "touch" || coarse
-                  ? FLAV_ICON[P1.flav ?? 0] // (v1.5.42: the strawberry on the FLAVOUR button - "THE FLAVOUR BUTTON" didn't fit on a phone) (v1.8.97: the icon the button really shows - your flavour now; it always said 🍓)
-                  : "E");
+                  ? "FLAVOUR" // (v2.3.54: the button's word - its icon (your flavour now) read as "switch to chocolate")
+                  : // was FLAV_ICON[P1.flav ?? 0]: (v1.5.42: the strawberry on the FLAVOUR button - "THE FLAVOUR BUTTON" didn't fit on a phone) (v1.8.97: the icon the button really shows - your flavour now; it always said 🍓)
+                    "E");
           // (v1.5.42) NEVER UNDER THE BUTTONS: on a phone held upright the long line ("...SWITCH WITH THE FLAVOUR BUTTON")
           // reached past the left-hand buttons and ran in under RUN and POUR - now it shrinks to fit the room left of them
           if (tbs) {
@@ -77872,6 +77964,9 @@ function funPointer(type, x, y) {
     } else if (type === "down" && G.story.t > 0.6) {
       const per = G.story.per || 3.2; // (v1.7.0)
       G.story.t = (Math.floor(G.story.t / per) + 1) * per;
+      // (v2.3.53: and the reading stops, as a key's press does - with VOICE on the line waited for the voice and the
+      //  tap was undone the next frame)
+      if (VOICE.on) voiceHush();
     }
     return true;
   }
@@ -79661,8 +79756,9 @@ function specLevelStart() {
 //  facts - "SERVE THEM BEFORE THE BEAM TAKES THEM" came after BEAMED UP!, the whale's line with its song nearly over.
 //  While an event starts (SPEC_SOON) its lines go right after the line showing now, not at the end
 let SPEC_SOON = false;
-function specCall(text, c, sec, sub = false) {
-  const line      = { text, c, life: sec, max: sec, keep: true, sub };
+const SPEC_LAST      = { line: null }; // (v2.3.54)
+function specCall(text, c, sec, sub = false, withL = undefined) {
+  const line      = { text, c, life: sec, max: sec, keep: true, sub, with: withL }; // (v2.3.54: with - its headline)
   if (SPEC_SOON) {
     const head = G.callouts.findIndex((o) => !o.world && !!o.sub === sub && o.life > 0);
     let i = head < 0 ? G.callouts.length : head + 1;
@@ -79670,6 +79766,7 @@ function specCall(text, c, sec, sub = false) {
     line.soonEv = true;
     G.callouts.splice(i, 0, line);
   } else G.callouts.push(line);
+  SPEC_LAST.line = line; // (v2.3.54: for the next line's with)
   say(text);
 }
 // tell the player what's on tonight - a moment after the stop's own arrival lines, NEW the first time ever
@@ -79683,7 +79780,7 @@ function specAnnounce() {
       seen[k] = 1;
       fresh = true;
       specCall("NEW: " + P0.n, P0.c, 2.6);
-      specCall(P0.hint, "#fff3e2", 5, true);
+      specCall(P0.hint, "#fff3e2", 5, true, SPEC_LAST.line); // (v2.3.54: under its own headline)
     }
   }
   if (fresh) store.set("specSeen", seen);
@@ -79714,7 +79811,7 @@ function specUpdate(dt) {
       S.held = true;
       return;
     }
-    if (S.held && S.relT === undefined) S.relT = S.t + 6;
+    if (S.held && S.relT === undefined) S.relT = S.t + 14; // (v2.3.54: 14, not 6 - ten seconds after the twist's card, now 4 s after the first pour)
     if (S.t > 2.6 && (S.relT === undefined || S.t > S.relT)) {
       S.said = true;
       specAnnounce();
@@ -84700,7 +84797,8 @@ function newFaceFor(type, demo) {
     return null;
   const now = NEW_FACES.find((f) => f[0] === G.level),
     met = NEW_FACES.filter((f) => f[0] < G.level);
-  if (now && !G.nfIntro && (G.served >= 2 || demo)) {
+  // (v2.3.54: on the first tour's stop 1 after five serves - it came with the twist's and the special's first cards)
+  if (now && !G.nfIntro && (G.served >= (G.level === 1 && !laterTour() ? 5 : 2) || demo)) {
     // the first visit: a callout and a fact
     G.nfIntro = true;
     // (v1.8.91) NEW ONLY THE FIRST TIME: a face this profile has met before isn't announced as NEW again every game -
@@ -84708,9 +84806,11 @@ function newFaceFor(type, demo) {
     const met0 = demo ? {} : store.get("facesMet", {});
     if (!demo && met0[now[1]]) G.callouts.push({ text: now[2], c: "#ffd24d", life: 2, max: 2, sub: true });
     else if (!demo) {
-      callout("NEW FACE: " + now[2], "#ffd24d", 2.8);
+      calloutKeep("NEW FACE: " + now[2], "#ffd24d", 2.8); // (v2.3.54 review: kept, as its fact is)
+      const hd = G.callouts[G.callouts.length - 1]; // (v2.3.54: its fact shows under it - update.ts subOk)
       // (v2.3.36: not in KID MODE - a grown-up's fact, "THE BOWLER HAT WAS FIRST MADE IN LONDON IN 1849", for a young reader)
-      if (!kidReal()) G.callouts.push({ text: now[3], c: "#ffe6a0", life: 3.6, max: 3.6, sub: true });
+      if (!kidReal())
+        G.callouts.push({ text: now[3], c: "#ffe6a0", life: 3.6, max: 3.6, sub: true, with: hd, keep: true });
       sfx("chime", X0, 2);
       met0[now[1]] = 1;
       store.set("facesMet", met0);
@@ -89373,12 +89473,16 @@ function freeSave(why, lane, x) {
       wn === 2 ? "#5fb0ff" : "#ff5fa8",
       2
     );
+  if (!DF().kid && G.callouts.length) G.callouts[0].freeSave = true; // (v2.3.54 review: the saved slip's reason too)
   if (!DF().kid)
     callout(
       coopOn() ? "PHEW! A FREE SAVE  (TWO EACH LEVEL FOR A TEAM)" : "PHEW! A FREE SAVE  (ONE EACH LEVEL)", // (v2.2.5)
       "#9fe8c8",
       2.2
     ); // (v1.8.48: means nothing where no life is lost)
+  // (v2.3.54: marked - a real loss right after takes it back off the queue, see lose(): "PHEW! A FREE SAVE" showed on
+  //  the smashed-glass card of the life that was lost a moment later)
+  if (!DF().kid && G.callouts.length) G.callouts[G.callouts.length - 1].freeSave = true;
   sfx("shieldpop", x);
   if (why === "grab")
     for (const c of customers)
@@ -93340,7 +93444,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.52",
+const GAME_VERSION = "v2.3.54",
   GAME_DATE = "03.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -93829,7 +93933,14 @@ function drawHud(fps) {
   const liveHud =
     inGame && !ATTRACT.on && !G.demo && ["play", "lost", "clear", "bonus", "paused"].includes(G.state);
   const bigNow = liveHud ? G.callouts.find((c) => !c.world && !c.sub && c.life > 0) : null,
-    subNow = liveHud ? G.callouts.filter((c) => c.sub && c.life > 0 && c.text) : []; // (v1.5.67: and never an empty one - see update.ts)
+    subNow = liveHud
+      ? [
+          subPick(
+            G.callouts.filter((c) => c.sub && c.life > 0 && c.text),
+            bigNow
+          ),
+        ].filter(Boolean)
+      : []; // (v1.5.67: and never an empty one - see update.ts) (v2.3.54: nor one waiting for its headline)
   const readyNow = liveHud && G.state === "play" && G.readyT > 0;
   const signText = (txt0, colr, a, plate = false) => {
     // (v1.4.78) translated as a WHOLE first, then broken into lines - split first, each half was a piece of English
@@ -94704,7 +94815,12 @@ function drawHud(fps) {
   const headBig = G.callouts.find((c) => !c.world && !c.sub);
   // (v1.2.0: fewer words at once - only the three newest floating words over the bars, the two newest lines of a message)
   const liveW = new Set(G.callouts.filter((c) => c.world && c.life > 0).slice(-3)),
-    liveS = new Set(G.callouts.filter((c) => c.sub && c.life > 0 && c.text).slice(0, 1)); // (v1.4.83: one at a time, in turn)
+    liveS = new Set([
+      subPick(
+        G.callouts.filter((c) => c.sub && c.life > 0 && c.text),
+        G.callouts.find((b) => !b.world && !b.sub && b.life > 0)
+      ),
+    ]); // (v1.4.83: one at a time, in turn) (v2.3.54: a rule waits for its headline)
   drawDanger(g, s, t, sx, sy);
   for (const c of G.callouts) {
     if (!c.world && !c.sub && c !== headBig) continue; // (only one big announcement at a time)
@@ -95541,27 +95657,44 @@ function drawEndingHud(g, s, fD, fB) {
       Math.min(ta, pt * 2)
     );
     big(title, ty0 + 44 * s, "#ff5fa8", 26, Math.min(ta, (pt - 0.6) * 2));
+    // (v2.3.53) ABOVE THE WINNERS: the story lines crossed the raised trophy and the winner's face on a phone held
+    //  sideways (and the second line the trophy on a PC) - the podium is placed from the bottom, the words from the top.
+    //  Now: when there's no room for both lines above the winners, the Queen's / Grumblo's line takes the first line's
+    //  place after a few seconds; and a line that would still reach the trophy is lifted to just above it
+    const qt =
+      fin && (G.queenDone || (G.rivalWins || 0) > 0)
+        ? G.queenDone && G.rivalWins
+          ? "The Queen made you guests of honour - and even Chef Grumblo asked for your recipe!"
+          : G.queenDone
+            ? "The Queen of Andromeda made you her guests of honour!"
+            : "Even Chef Grumblo of the Black Hole Bistro asked for your recipe!"
+        : null;
+    const podY = E.podTopW !== undefined ? (E.podTopW + oy) * u : Infinity,
+      lh1 = 15 * s * TXT(),
+      // (no room at all above them - a phone held sideways: under the stage, on the carpet above the skip line)
+      y1 =
+        ty0 + 64 * s > podY - lh1 * 1.3
+          ? cssH - 46 * s - (11 * 0.5 + 15 * 1.25) * s * TXT() - 6 * s // (v2.3.53 review: room for a two-row line above the skip hint)
+          : Math.min(ty0 + 80 * s, podY - lh1 * 1.3),
+      both = !qt || (y1 === ty0 + 80 * s && ty0 + 104 * s + 14 * s * TXT() * 1.4 <= podY),
+      swapT = 18; // (when the Queen's line takes the first line's place)
     const drop = small(
       fin
         ? "You served every bar in TWO galaxies - and the Grand Festival will never forget your shakes!" // (v1.7.0: the story's end)
         : "You served every bar in our home galaxy. Next stop: ANDROMEDA!",
-      ty0 + 80 * s,
+      y1,
       "#fff3e2",
       15,
-      Math.min(ta, (pt - 1.2) * 2)
+      Math.max(0, Math.min(ta, (pt - 1.2) * 2, both ? 1 : (swapT - et) * 2)) // (never below 0 - canvas ignores it)
     );
     // (v1.7.5) THE STORY'S LAST WORD: the Queen of Andromeda, if you served her, and Chef Grumblo, if you beat him
-    if (fin && (G.queenDone || (G.rivalWins || 0) > 0))
+    if (qt)
       small(
-        G.queenDone && G.rivalWins
-          ? "The Queen made you guests of honour - and even Chef Grumblo asked for your recipe!"
-          : G.queenDone
-            ? "The Queen of Andromeda made you her guests of honour!"
-            : "Even Chef Grumblo of the Black Hole Bistro asked for your recipe!",
-        ty0 + 104 * s + drop * 1.2, // (v1.8.15: lower when the line above took two rows)
+        qt,
+        both ? ty0 + 104 * s + drop * 1.2 : y1, // (v1.8.15: lower when the line above took two rows)
         "#ffe98a",
         14,
-        Math.min(ta, (pt - 1.8) * 2)
+        Math.max(0, Math.min(ta, both ? (pt - 1.8) * 2 : (et - swapT - 0.5) * 2))
       );
     if (fin && et > 33 && !E.choose)
       small(
@@ -101812,6 +101945,26 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.54",
+    title: "FIRST STEPS",
+    items: [
+      "EACH NEW RULE'S EXPLANATION NOW SHOWS UNDER ITS OWN HEADLINE",
+      "STOP 1 IS CALMER: THE NEWS COMES ONE THING AT A TIME AFTER YOUR FIRST POUR",
+      'NO "PHEW! A FREE SAVE" WHILE A LIFE IS REALLY LOST; NO LOAD SHEDDING BEFORE STOP 4 ON YOUR FIRST TOUR',
+      'ON TOUCH SCREENS THE FLAVOUR HINT SAYS "SWITCH WITH FLAVOUR"',
+    ],
+  },
+  {
+    ver: "v2.3.53",
+    title: "HAPPY ENDING",
+    items: [
+      "THE ENDING: THE STORY'S LAST LINES STAY ABOVE THE WINNERS AND THEIR TROPHY",
+      "NO EXTRA LIFE BANNERS OVER THE FLIGHT HOME",
+      "WITH THE READING VOICE ON, A TAP MOVES BOGDAN'S POSTCARDS ON AT ONCE",
+      "THE ENDING'S SKIP LINE IS FULLY TRANSLATED",
+    ],
+  },
   {
     ver: "v2.3.52",
     title: "FAIR PLAY",

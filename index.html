@@ -121,6 +121,11 @@ body.calm .panel { animation: none; }
 @media (max-height: 460px) {
   #sbTabs { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; } #stickers #sbTabs button { min-height: 30px; padding: 3px 2px; font-size: 9.5px; letter-spacing: 0; overflow-wrap: normal; word-break: keep-all; hyphens: manual; }
   #trList, #sbList { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* (v2.3.77) TROPHIES TWO ACROSS: three columns in the sideways phone's ~290px panel split names mid-word ("BARTEND|ER",
+     "ZAPRACO|WANY") - the sticker book keeps three */
+  #trList { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* (v2.3.77) and the title on one line: "TROPHY / ROOM" on two lines left a single row of trophies */
+  #trophies #trTitle { font-size: 26px; margin-bottom: 2px; }
   #trList button, #sbList button { min-height: 36px; padding: 5px 7px; font-size: 12px; }
   #sbList button small { display: none; } /* (as on an upright phone - three across, the "not found yet" was cut) */
 }
@@ -708,7 +713,7 @@ body.touch2p.tpOut1 #touch .tp1, body.touch2p.tpOut2 #touch .tp2 { opacity: 0.3;
   <p class="tag">Earn coins from tips, golden VIPs, bosses, cleared levels, daily challenges and mini-games.</p>
   <h3 class="wdH">FOR YOUR NEXT GAME</h3>
   <!-- (v2.3.30) the limits, which the shop never said: one life, charm and pair of shoes a game (fun.ts funGameStart) -->
-  <p class="tag lim">ONE LIFE, ONE CHARM AND ONE PAIR OF SHOES ARE USED A GAME - NOT IN VERSUS, TIME ATTACK, BOSS RUSH OR ENDLESS.</p>
+  <p class="tag lim">ONE LIFE, ONE CHARM AND ONE PAIR OF SHOES ARE USED A GAME - NOT IN VERSUS, TIME ATTACK, BOSS RUSH OR ENDLESS; THE LIFE AND THE CHARM WAIT IN RELAX AND KID MODE.</p>
   <div class="buttons" id="shItems"></div>
   <h3 class="wdH">DECORATE YOUR DINER</h3>
   <div class="buttons" id="shDecor"></div>
@@ -3859,10 +3864,11 @@ const DICT_ROWS                             = [
   ["HATS", "HOEDE", "CZAPKI"],
   ["PETS", "TROETELDIERE", "ZWIERZAKI"],
   // (v2.3.30) the shop's limits line
+  // (v2.3.77: and what waits in RELAX and KID MODE - a life bought there seemed to do nothing)
   [
-    "ONE LIFE, ONE CHARM AND ONE PAIR OF SHOES ARE USED A GAME - NOT IN VERSUS, TIME ATTACK, BOSS RUSH OR ENDLESS.",
-    "EEN LEWE, EEN TALISMAN EN EEN PAAR SKOENE WORD PER SPEL GEBRUIK - NIE IN TEEN MEKAAR, TYDJAG, BAAS-STORMLOOP OF DIE EINDLOSE SPEL NIE.",
-    "JEDNO ŻYCIE, JEDEN TALIZMAN I JEDNA PARA BUTÓW NA GRĘ - NIE W POJEDYNKU, TRYBIE NA CZAS, SZTURMIE NA BOSSÓW ANI W TRYBIE BEZ KOŃCA.",
+    "ONE LIFE, ONE CHARM AND ONE PAIR OF SHOES ARE USED A GAME - NOT IN VERSUS, TIME ATTACK, BOSS RUSH OR ENDLESS; THE LIFE AND THE CHARM WAIT IN RELAX AND KID MODE.",
+    "EEN LEWE, EEN TALISMAN EN EEN PAAR SKOENE WORD PER SPEL GEBRUIK - NIE IN TEEN MEKAAR, TYDJAG, BAAS-STORMLOOP OF DIE EINDLOSE SPEL NIE; DIE LEWE EN DIE TALISMAN WAG IN ONTSPAN EN KINDERMODUS.",
+    "JEDNO ŻYCIE, JEDEN TALIZMAN I JEDNA PARA BUTÓW NA GRĘ - NIE W POJEDYNKU, TRYBIE NA CZAS, SZTURMIE NA BOSSÓW ANI W TRYBIE BEZ KOŃCA; ŻYCIE I TALIZMAN CZEKAJĄ W TRYBIE RELAKSU I DZIECIĘCYM.",
   ],
   [
     "Earn coins from tips, golden VIPs, bosses, cleared levels, daily challenges and mini-games.",
@@ -8697,6 +8703,95 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  // (v2.3.79) SIDE ROADS
+  ["SIDE ROADS", "SYPAAIE", "BOCZNE DROGI"],
+  [
+    "ENDLESS MODE'S OPENING LINE SHOWS AT GO - IT RAN OUT BEHIND THE ARRIVAL CARD",
+    "DIE EINDLOSE SPEL SE OPENINGSREËL WYS BY GAAN - DIT HET AGTER DIE AANKOMSKAART UITGELOOP",
+    "ZDANIE NA START TRYBU BEZ KOŃCA POJAWIA SIĘ PRZY START - WCZEŚNIEJ ZNIKAŁO ZA KARTĄ PRZYLOTU",
+  ],
+  [
+    "TIME ATTACK AND BOSS RUSH ARRIVAL CARDS NAME THE MODE AND DROP THE GRAVITY AND COCKTAIL LINES",
+    "TYDJAG EN BAAS-STORMLOOP SE AANKOMSKAARTE NOEM DIE SPELVORM EN LAAT DIE SWAARTEKRAG- EN MENGELDRANKREËLS WEG",
+    "KARTY PRZYLOTU W TRYBIE NA CZAS I SZTURMIE NA BOSSÓW PODAJĄ NAZWĘ TRYBU BEZ GRAWITACJI I KOKTAJLU",
+  ],
+  [
+    "BOSS RUSH'S FINISH NO LONGER SAYS BOSS 15 OF 14, AND ENDLESS RESULTS DROP THE LEVEL ROW",
+    "BAAS-STORMLOOP SE EINDE SÊ NIE MEER BAAS 15 VAN 14 NIE, EN DIE EINDLOSE SPEL SE UITSLAE LAAT DIE VLAKRY WEG",
+    "KONIEC SZTURMU NA BOSSÓW NIE MÓWI JUŻ BOSS 15 Z 14, A WYNIKI TRYBU BEZ KOŃCA NIE MAJĄ WIERSZA POZIOMU",
+  ],
+  [
+    "THE DAILY GOAL LINE MOVES UP TOP ON A SMALL SIDEWAYS PHONE, CLEAR OF THE BARS",
+    "DIE DAAGLIKSE DOELWITREËL SKUIF BOONTOE OP 'N KLEIN DWARS FOON, WEG VAN DIE KROEË",
+    "LINIA CELU DNIA PRZESUWA SIĘ NA GÓRĘ NA MAŁYM TELEFONIE POZIOMO, Z DALA OD BARÓW",
+  ],
+  // (v2.3.78) MINI-GAME MANNERS
+  ["MINI-GAME MANNERS", "SPELETJIE-MANIERE", "MANIERY MINIGIER"],
+  [
+    "HOLDING ESC TO LEAVE THE PAUSE MENU NO LONGER SKIPS THE MINI-GAME AND ITS COINS",
+    "AS JY ESC INHOU OM DIE POUSEKIESLYS TE VERLAAT, SLAAN DIT NIE MEER DIE SPELETJIE EN SY MUNTE OOR NIE",
+    "PRZYTRZYMANIE ESC, BY WYJŚĆ Z MENU PAUZY, NIE POMIJA JUŻ MINIGRY I JEJ MONET",
+  ],
+  [
+    "KID MODE WITH TWO PLAYERS: A ROCK ONLY BUMPS THE STORKS, AS IT DOES FOR ONE",
+    "KINDERMODUS MET TWEE SPELERS: 'N ROTS STAMP DIE OOIEVAARS NET, SOOS VIR EEN",
+    "TRYB DZIECIĘCY DLA DWÓCH GRACZY: SKAŁA TYLKO POTRĄCA BOCIANY, JAK PRZY JEDNYM GRACZU",
+  ],
+  [
+    "WORDS OVER THE GLASS STAY ON THE SCREEN ON AN UPRIGHT PHONE, AND RELAX SHOWS ITS OWN HELP CARD",
+    "WOORDE BO DIE GLAS BLY OP DIE SKERM OP 'N REGOP FOON, EN ONTSPAN WYS SY EIE HULPKAART",
+    "NAPISY NAD SZKLANKĄ ZOSTAJĄ NA EKRANIE NA PIONOWYM TELEFONIE, A RELAKS MA WŁASNĄ KARTĘ POMOCY",
+  ],
+  [
+    "CALM MODE: THE COUNTDOWN, THE STARS AND THE +1S NO LONGER ZOOM",
+    "RUSTIGE MODUS: DIE AFTELLING, DIE STERRE EN DIE +1'E ZOEM NIE MEER IN NIE",
+    "TRYB SPOKOJNY: ODLICZANIE, GWIAZDKI I +1 JUŻ SIĘ NIE POWIĘKSZAJĄ",
+  ],
+  // (v2.3.78 review) kid mode's stork card for two
+  [
+    "Two storks: pink is player 1, blue is player 2. Fly up and down. Get the stars!",
+    "Twee ooievaars: pienk is speler 1, blou is speler 2. Vlieg op en af. Kry die sterre!",
+    "Dwa bociany: różowy to gracz 1, niebieski to gracz 2. Leć w górę i w dół. Zbieraj gwiazdki!",
+  ],
+  // (v2.3.77) FAIR TRADE
+  ["FAIR TRADE", "EERLIKE HANDEL", "UCZCIWY HANDEL"],
+  [
+    "ON A PHONE HELD SIDEWAYS THE TROPHY ROOM SHOWS TWO WIDE COLUMNS, SO NO NAME IS SPLIT IN THE MIDDLE",
+    "OP 'N FOON WAT DWARS GEHOU WORD, WYS DIE TROFEEKAMER TWEE BREË KOLOMME, SODAT GEEN NAAM IN DIE MIDDEL GESPLIT WORD NIE",
+    "NA TELEFONIE TRZYMANYM POZIOMO SALA TROFEÓW MA DWIE SZEROKIE KOLUMNY, WIĘC ŻADNA NAZWA NIE JEST DZIELONA W POŁOWIE",
+  ],
+  [
+    "THE COINS FOR A TROPHY WON OUTSIDE A GAME NOW COUNT TOWARDS MONEY BAGS",
+    "DIE MUNTE VIR 'N TROFEE WAT BUITE 'N SPEL GEWEN IS, TEL NOU VIR GELDSAKKE",
+    "MONETY ZA TROFEUM ZDOBYTE POZA GRĄ LICZĄ SIĘ TERAZ DO TROFEUM WOREK PIENIĘDZY",
+  ],
+  [
+    "THE SHOP SAYS THAT A BOUGHT LIFE AND CHARM WAIT IN RELAX AND KID MODE",
+    "DIE WINKEL SÊ DAT 'N GEKOOPTE LEWE EN TALISMAN IN ONTSPAN EN KINDERMODUS WAG",
+    "SKLEP MÓWI, ŻE KUPIONE ŻYCIE I TALIZMAN CZEKAJĄ W TRYBIE RELAKSU I DZIECIĘCYM",
+  ],
+  // (v2.3.76) GOOD VIBRATIONS
+  ["GOOD VIBRATIONS", "GOEIE KLANK", "DOBRE BRZMIENIE"],
+  [
+    "THE SAD TROMBONE PLAYS ONCE AT GAME OVER, AND THE MENU MUSIC WAITS UNTIL THE BARTENDER HAS LEFT",
+    "DIE TREURIGE TROMBONE SPEEL EEN KEER BY SPEL VERBY, EN DIE KIESLYS-MUSIEK WAG TOT DIE KROEGMAN WEG IS",
+    "SMUTNY PUZON GRA RAZ NA KOŃCU GRY, A MUZYKA MENU CZEKA, AŻ BARMAN WYJDZIE",
+  ],
+  [
+    "THE FANFARE FOR THE BIG MOMENTS CAN REALLY BE HEARD NOW",
+    "DIE FANFARE VIR DIE GROOT OOMBLIKKE KAN NOU REGTIG GEHOOR WORD",
+    "FANFARĘ NA WIELKIE CHWILE NAPRAWDĘ SŁYCHAĆ",
+  ],
+  [
+    "THE READING VOICE KEEPS THE RULES AND DROPS STALE COUNTS, AND NO LONGER CUTS A RULE OFF MID-SENTENCE",
+    "DIE LEESSTEM HOU DIE REËLS EN LAAT OU TELLINGS VAL, EN SNY NIE MEER 'N REËL MIDDEL IN 'N SIN AF NIE",
+    "GŁOS LEKTORA ZACHOWUJE ZASADY, POMIJA NIEAKTUALNE LICZNIKI I NIE PRZERYWA JUŻ ZASADY W POŁOWIE ZDANIA",
+  ],
+  [
+    "KID MODE: NO THUNDER AT THE STORMY CAFES, AND A LANDING BOSS GOES BOING",
+    "KINDERMODUS: GEEN DONDER BY DIE STORMAGTIGE KAFEES NIE, EN 'N BAAS WAT LAND SÊ BOING",
+    "TRYB DZIECIĘCY: BEZ GRZMOTÓW W BURZOWYCH KAWIARNIACH, A LĄDUJĄCY BOSS ROBI BOING",
   ],
   // (v2.3.75) HEAD TO HEAD
   ["HEAD TO HEAD", "KOP AAN KOP", "ŁEB W ŁEB"],
@@ -23014,7 +23109,7 @@ function update(dt) {
     sfx("hypno");
   }
   G.mind = mindNow;
-  if (venue() === 6 && G.time % 7 < dt) bgSfx("thunder", rnd(0, PW));
+  if (venue() === 6 && G.time % 7 < dt && !DF().kid) bgSfx("thunder", rnd(0, PW)); // (v2.3.76: not in KID MODE - its storms boing)
   if (venue() === 3 && Math.random() < dt * 5)
     emit({
       kind: "puff",
@@ -26400,8 +26495,13 @@ function coopTwinServed(c, s, demo) {
 // their own bartender, on a bar of their own, bringing two more lives to the team's pool. Not in the demo, the Cup or
 // versus (those are chosen at the start)
 // (v1.8.96: not in ONE-BUTTON mode - a partner dropping in switched the one-button helper off in the middle of a stop)
+// (v2.3.78: not while a mini-game or the cups round is paused - the game stayed one-player there, "PLAYER 1'S TURN")
 const canJoin = () =>
-  !G.demo && !twoP() && !CUP.match && !store.get("onebtn", false) && ["play", "paused"].includes(G.state);
+  !G.demo &&
+  !twoP() &&
+  !CUP.match &&
+  !store.get("onebtn", false) &&
+  (G.state === "play" || (G.state === "paused" && !["mini", "bonus"].includes(G.prev)));
 function joinP2() {
   if (!canJoin()) return false;
   G.players = 2;
@@ -28016,12 +28116,17 @@ function gameOver() {
       rows                                      = [
         ["HIGH SCORE", String(G.hi).padStart(6, "0"), best ? "NEW HIGH SCORE!" : "", best],
         // (v1.9.1: and which tour - "LEVEL 12" on tour 2 read as worse than stop 39 on the first)
-        [
-          "LEVEL",
-          (G.loop ? "TOUR " + (G.loop + 1) + "  ·  " : "") + G.level + "  ·  " + titleCase(here().name),
-          "",
-          false,
-        ],
+        // (v2.3.79: not in ENDLESS - it goes round the stops, and the bar it ended on means nothing; SERVED is below)
+        ...((G.endless
+          ? []
+          : [
+              [
+                "LEVEL",
+                (G.loop ? "TOUR " + (G.loop + 1) + "  ·  " : "") + G.level + "  ·  " + titleCase(here().name),
+                "",
+                false,
+              ],
+            ])                                       ),
       ];
     for (const [k, label] of [
       ["perf", "PERFECT STREAK"],
@@ -28091,7 +28196,10 @@ function gameOver() {
   // (v1.4.65) after the grand celebration (you WON) no sad game-over sound while you type your initials - a happy
   // fanfare instead; the sad one is only for a game that really ended
   // (v2.3.29: a finished Time Attack or Boss Rush ends on the fanfare, not the sad trombone)
-  sfx(G.won || (G.ta && G.ta.served >= TA_GOAL) || (G.brush && G.brush.done) ? "fanfare" : "over");
+  // (v2.3.76: and not a second time after the "you're fired" scene - it had already played its own trombone)
+  const happy = G.won || (G.ta && G.ta.served >= TA_GOAL) || (G.brush && G.brush.done);
+  // (v2.3.76: a fired scene skipped before its trombone, 1.3-2.5 s in, still gets this one)
+  if (happy || !(G.fire && G.fire.did && G.fire.did.trombone)) sfx(happy ? "fanfare" : "over");
   {
     // (v1.8.47: only after a tour game - after a time attack, boss rush, endless, relax or daily game it offered an old
     //  tour's CONTINUE (with the focus on it), as if this game could be continued)
@@ -28233,7 +28341,9 @@ function calloutKeep(text, c, sec) {
 function calloutNow(text, c, sec) {
   if (!text) return;
   G.callouts.unshift({ text, c, life: sec, max: sec, urgent: true });
-  say(text, true); // (v1.8.50: urgent - read at once, not dropped behind a tip)
+  // (v1.8.50: urgent - read at once, not dropped behind a tip) (v2.3.76: at the head of the queue - cancelling cut the
+  //  rule being read off mid-sentence, every ten serves for HOUSE SPECIAL READY)
+  say(text, false, true);
 }
 
 // =====================================================================================
@@ -58861,7 +58971,10 @@ function stickerCount() {
 }
 // (v2.3.41) THE DAILY LINE UP TOP: a phone held sideways with the touch buttons showing - kidHud draws it under the
 //  score, and the power-up timers (hud.ts) step down below it as they do for Endless's line
-const dailyTopL = () => !!G.daily && G.state === "play" && !G.demo && !!touchTops() && !VERT && cssH < 520;
+// (v2.3.79: by the screen's shape - cssH is the game's own scaled height, 552 on a 640x360 phone, so the line stayed
+//  across bar 2 there)
+const dailyTopL = () =>
+  !!G.daily && G.state === "play" && !G.demo && !!touchTops() && !VERT && (cssH < 520 || cssH / cssW < 0.6);
 // ---- the DAILY CHALLENGE ----
 const DAILY_GOALS = [
   { id: "serve", n: 15, text: "SERVE 15 IN A ROW WITHOUT A BREAK" },
@@ -59177,7 +59290,7 @@ function kidUpdate(dt, demo) {
       if (c.bornT !== undefined && !c.landed && G.time - c.bornT > 0.55) {
         c.landed = true;
         G.shake = Math.max(G.shake || 0, 10);
-        sfx("bump", c.x);
+        sfx(DF().kid ? "boing" : "bump", c.x); // (v2.3.76: KID MODE - a boing, as the other thumps there)
       }
       if (c.fedAt !== undefined && c.burpAt !== c.fedAt && G.time - c.fedAt > 0.75) {
         c.burpAt = c.fedAt;
@@ -72609,7 +72722,14 @@ function fCheck() {
           calloutKeep("TROPHY!  " + T.name, "#ffd24d", 2.6); // (v2.3.26: kept - a stop clear's queue dropped it unseen)
           sfx("tip");
           addCoinsQuiet(10, true);
-        } else if (G.state === "menu") store.set("coins", fCoins() + 10); // (v2.3.42 review: the menu runs as a demo - paid there too, now the room checks; addCoinsQuiet refuses the demo)
+        } else if (G.state === "menu") {
+          store.set("coins", fCoins() + 10); // (v2.3.42 review: the menu runs as a demo - paid there too, now the room checks; addCoinsQuiet refuses the demo)
+          // (v2.3.77) COUNTED FOR MONEY BAGS: a trophy paid in the menu (a sticker or a daily streak reached outside a
+          //  game) never reached "earn 300 coins" - addCoinsQuiet's count, kept here too
+          const st = fStats();
+          st.coinsEarned = (+st.coinsEarned || 0) + 10;
+          store.set("stats", st);
+        }
       }
   } finally {
     FC_STK = null;
@@ -74137,6 +74257,9 @@ const STORK_RACE_HELP =
 const STORK_COOP_HELP =
   "Two storks: pink is player 1, blue is player 2. Up and down to fly and collect the stars together! A feather shield takes one bump, and a crashed stork flies back in.";
 // (v2.2.7: in co-op a glass that's out comes back - see miniDuelStep)
+// (v2.3.78 review) KID MODE'S STORK CARD FOR TWO: rocks only bump there now - the race card said the second asteroid
+//  ends that delivery
+const STORK_KID2_HELP = "Two storks: pink is player 1, blue is player 2. Fly up and down. Get the stars!";
 // (v2.3.40: the first wrong thing bounces off in the duel too)
 const DUEL_COOP_HELP =
   "Two glasses: pink is player 1, blue is player 2. Catch ONLY the cherries - the most cherries wins! The first wrong thing bounces off - the second puts your glass out for a few seconds.";
@@ -74820,6 +74943,13 @@ function storkDuelStep(M, dt, inp0) {
         sfx("chime", b.x, b.score % 4);
         M.fx.push({ kind: "star", x: it.x, y: it.y, t: 0 });
         miniPop(M, it.x, it.y, "+1");
+      } else if (kidReal()) {
+        // (v2.3.78) KID MODE WITH TWO: a rock only bumps, as for one player (v2.3.36) - the storks crashed with a boom
+        //  and in versus the delivery was over in seconds
+        sfx("bonk");
+        b.hurt = 3.1;
+        b.vy = it.y > b.y ? -260 : 260; // (review: knocked away from the rock, as storkBump does)
+        G.shake = 3;
       } else {
         b.crashed = true;
         b.hurt = 2.4;
@@ -77236,16 +77366,20 @@ function funHud(g, s, t, fD, sx, sy) {
         T(
           M.gl
             ? M.kind === "stork"
-              ? coopOn()
-                ? STORK_COOP_HELP // (v2.2.4: a team game - a crashed stork flies back in)
-                : STORK_RACE_HELP
+              ? kidReal()
+                ? STORK_KID2_HELP
+                : coopOn()
+                  ? STORK_COOP_HELP // (v2.2.4: a team game - a crashed stork flies back in)
+                  : STORK_RACE_HELP
               : M.team
                 ? TEAM_MIX_HELP
                 : coopOn()
                   ? DUEL_COOP_HELP // (v2.2.7)
                   : DUEL_HELP
             : // (v2.3.36: KID MODE's own short cards - the plain ones said "the second ends the round", which it doesn't there)
-              (kidReal() && KID_MINI_HELP[M.kind]) ||
+              // (v2.3.78: kidOn - RELAX bounces the wrong things too, and its card said the second ends the round; the
+              //  stork's rocks bump in the real kid mode only)
+              ((M.kind === "stork" ? kidReal() : kidOn()) && KID_MINI_HELP[M.kind]) ||
                 (oneBtn() && ONEBTN_MINI_HELP[M.kind]) || // (v2.3.40)
                 MINI_HELP[M.kind]
         ),
@@ -77336,7 +77470,15 @@ function funHud(g, s, t, fD, sx, sy) {
       if (cd > 0) {
         g.fillText("GET READY...", cssW / 2, cssH * 0.5);
         g.globalAlpha = Math.min(1, (1 - fr) * 4);
-        neon2(g, String(cd), cssW / 2, cssH * 0.62, (46 + 26 * Math.max(0, 1 - fr * 4)) * s, "#ffe066");
+        // (v2.3.78: calm mode - no zoom on each digit, as GET READY's GO! since v2.3.63)
+        neon2(
+          g,
+          String(cd),
+          cssW / 2,
+          cssH * 0.62,
+          (46 + (COMFORT.calm ? 0 : 26 * Math.max(0, 1 - fr * 4))) * s,
+          "#ffe066"
+        );
         g.globalAlpha = 1;
       }
     } else if (M.phase === "go") {
@@ -77421,12 +77563,17 @@ function funHud(g, s, t, fD, sx, sy) {
       // (v1.4.94) and the "+1"s floating up from the catches
       for (const p of M.pops || []) {
         g.globalAlpha = Math.min(1, (1 - p.t) * 3);
+        // (v2.3.78) KEPT ON THE SCREEN: over a glass at the edge of an upright phone "LUCKY BOUNCE - CHERRIES ONLY!"
+        //  showed as "CE - CHERRIES ONLY!" - clamped as the PLAYER n IS OUT line; and no growing in calm mode
+        const pfs = (COMFORT.calm ? 20 : 16 + 8 * Math.min(1, p.t * 6)) * s;
+        g.font = Math.round(pfs) + "px " + FD;
+        const phw = g.measureText(T(p.txt)).width / 2 + 8 * s;
         neon2(
           g,
           p.txt,
-          fitCssX(p.x),
+          Math.max(phw, Math.min(cssW - phw, fitCssX(p.x))),
           fitCssY(p.y) - p.t * 46 * s,
-          (16 + 8 * Math.min(1, p.t * 6)) * s,
+          pfs,
           "#ffe066"
         );
         g.globalAlpha = 1;
@@ -77608,7 +77755,11 @@ function funHud(g, s, t, fD, sx, sy) {
       for (let i = 0; i < 3; i++) {
         const on = i < M.stars,
           pop = clamp((M.t - 0.3 - i * 0.25) * 4, 0, 1),
-          sz = (on ? 34 : 26) * s * (on ? 0.6 + 0.4 * pop + 0.15 * Math.sin(Math.min(1, pop) * Math.PI) : 1);
+          // (v2.3.78: calm mode - the stars fade in at their size, no overshoot)
+          sz =
+            (on ? 34 : 26) *
+            s *
+            (on && !COMFORT.calm ? 0.6 + 0.4 * pop + 0.15 * Math.sin(Math.min(1, pop) * Math.PI) : 1);
         g.globalAlpha = on ? pop : 0.5;
         neon2(g, on ? "★" : "☆", cssW / 2 + (i - 1) * 46 * s, cssH * 0.52, sz, on ? "#ffd24d" : "#8a7aa8");
       }
@@ -77739,7 +77890,8 @@ function funHud(g, s, t, fD, sx, sy) {
     // (v1.8.27: in ENDLESS the heading said "LEVEL 1 OF 40" - there is no 40th in endless; it names the mode instead)
     neon2(
       g,
-      G.endless ? "ENDLESS MODE" : levelOfTour(" OF "), // (v1.9.1: "TOUR 2  ·  LEVEL 7 OF 40" on a later tour)
+      // (v2.3.79: and Time Attack / Boss Rush - "LEVEL 5 OF 40" on Boss Rush's first card)
+      G.endless ? "ENDLESS MODE" : G.ta ? "TIME ATTACK" : G.brush ? "BOSS RUSH" : levelOfTour(" OF "), // (v1.9.1: "TOUR 2  ·  LEVEL 7 OF 40" on a later tour)
       cssW / 2,
       ty0,
       14 * s,
@@ -77802,7 +77954,8 @@ function funHud(g, s, t, fD, sx, sy) {
         "#c69bff"
       );
     // (v1.8.0) THIS WORLD'S GRAVITY: how strong it is (Earth = 1) and what it's like - under the other lines
-    {
+    // (v2.3.79: not in Time Attack or Boss Rush - gravity and the house cocktail are off there, as on the pause screen)
+    if (!(G.ta || G.brush)) {
       const gv = gravNow(),
         gq = gravQ();
       fitText(
@@ -77817,7 +77970,7 @@ function funHud(g, s, t, fD, sx, sy) {
       );
     }
     // (v1.8.7) ON THE MENU: this stop's house cocktail, in its own colour (put together from its translated pieces)
-    {
+    if (!(G.ta || G.brush)) {
       const ck = HOUSE_CK[tourStop()];
       if (ck)
         fitText(
@@ -78621,7 +78774,8 @@ function funPanelsInit() {
     sfx("click");
     G.endlessNext = true;
     startGame();
-    callout("ENDLESS MODE!  HOW MANY CAN YOU SERVE?", "#ff5fa8", 2.6);
+    // (v2.3.79: calloutGo, as Time Attack, Boss Rush and the Daily - a plain callout ran out behind the arrival card)
+    calloutGo("ENDLESS MODE!  HOW MANY CAN YOU SERVE?", "#ff5fa8", 2.6);
   };
   $k("bTa").onclick = () => modeStart("ta");
   $k("bFree").onclick = freeStart;
@@ -91711,7 +91865,12 @@ function modesTxt() {
     return "TIME ATTACK  ·  " + Math.min(G.ta.served, TA_GOAL) + " / " + TA_GOAL + "  ·  " + fmtTime(G.ta.t);
   if (G.brush)
     return (
-      "BOSS RUSH  ·  BOSS " + (G.brush.i + 1) + " / " + RUSH_LEVELS.length + "  ·  " + fmtTime(G.brush.t)
+      "BOSS RUSH  ·  BOSS " +
+      Math.min(G.brush.i + 1, RUSH_LEVELS.length) +
+      " / " /* (v2.3.79: "BOSS 15 / 14" on the finish line) */ +
+      RUSH_LEVELS.length +
+      "  ·  " +
+      fmtTime(G.brush.t)
     );
   // (v1.5.71) ENDLESS joins them up here, in the top left - it was written across the middle of the screen, where on
   // a phone held upright it ran over the announcements on the sign
@@ -94342,7 +94501,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.75",
+const GAME_VERSION = "v2.3.79",
   GAME_DATE = "04.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -98087,8 +98246,11 @@ function sfx(name, x , kind ) {
       tone("sine", 300, 1200, 1, 0.03, out, now);
       break;
     case "fanfare":
+      // (v2.3.76: three times as loud, with a triangle an octave up - it measured 18 dB under a catch while the music
+      //  still ducked for it, so the big moments had a hole where their fanfare should be)
       ["C5", "E5", "G5", "C6"].forEach((n, i) => {
-        tone("sawtooth", nf(n), nf(n), 0.25, 0.025, out, now + i * 0.12);
+        tone("sawtooth", nf(n), nf(n), 0.25, 0.075, out, now + i * 0.12);
+        tone("triangle", nf(n) * 2, nf(n) * 2, 0.22, 0.04, out, now + i * 0.12);
       });
       break;
     case "chime":
@@ -101048,7 +101210,8 @@ function musicWanted() {
   if (G.state === "jump" && G.jump && G.jump.core) return CORE_TRACK; // (v1.4.7) the heart of Andromeda
   if (G.state === "over" && G.won) return VICTORY_TRACK;
   if (G.state === "story") return DEEP_TRACK; // Bogdan's story: the mysterious deep-space tune
-  if (["play", "lost", "clear", "bonus", "paused", "jump", "approach", "mini"].includes(G.state))
+  // (v2.3.76: "fired" too - the menu's boogie swelled in under the sad trombone as the bartender walked out)
+  if (["play", "lost", "clear", "bonus", "paused", "jump", "approach", "mini", "fired"].includes(G.state))
     return recInGame() ?? recInDemo() ?? G.folk ?? here().trk ?? tourStop(); // (v1.5.8: from the first stop, every other stop plays a record - records.ts (v1.5.9: records all the way now, each carrying on over the next stops until it has played right through); on the others, now and then the band plays a folk song instead)
   if (ATTRACT.on && ATTRACT.phase === "demo") return recInDemo() ?? here().trk ?? tourStop(); // (v1.5.17: a record, in the demo too)
   return 0;
@@ -101913,6 +102076,13 @@ $("tSkip").onclick = (e) => {
 window.addEventListener(
   "keydown",
   (e) => {
+    // (v2.3.78) A HELD Esc LEAVES THE PAUSE MENU ONLY: its first press resumed the mini-game and the key's auto-repeat
+    //  then skipped the round (and its coins) - the cups round too
+    if (e.repeat && ["Escape", "Backspace"].includes(e.code) && ["mini", "bonus"].includes(G.state)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
     if (
       // (v2.3.63: not K - it's a POUR key, and pressing it to start early skipped the whole mini-game)
       (G.state === "mini" && ["Escape", "Backspace"].includes(e.code)) ||
@@ -102929,6 +103099,45 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.79",
+    title: "SIDE ROADS",
+    items: [
+      "ENDLESS MODE'S OPENING LINE SHOWS AT GO - IT RAN OUT BEHIND THE ARRIVAL CARD",
+      "TIME ATTACK AND BOSS RUSH ARRIVAL CARDS NAME THE MODE AND DROP THE GRAVITY AND COCKTAIL LINES",
+      "BOSS RUSH'S FINISH NO LONGER SAYS BOSS 15 OF 14, AND ENDLESS RESULTS DROP THE LEVEL ROW",
+      "THE DAILY GOAL LINE MOVES UP TOP ON A SMALL SIDEWAYS PHONE, CLEAR OF THE BARS",
+    ],
+  },
+  {
+    ver: "v2.3.78",
+    title: "MINI-GAME MANNERS",
+    items: [
+      "HOLDING ESC TO LEAVE THE PAUSE MENU NO LONGER SKIPS THE MINI-GAME AND ITS COINS",
+      "KID MODE WITH TWO PLAYERS: A ROCK ONLY BUMPS THE STORKS, AS IT DOES FOR ONE",
+      "WORDS OVER THE GLASS STAY ON THE SCREEN ON AN UPRIGHT PHONE, AND RELAX SHOWS ITS OWN HELP CARD",
+      "CALM MODE: THE COUNTDOWN, THE STARS AND THE +1S NO LONGER ZOOM",
+    ],
+  },
+  {
+    ver: "v2.3.77",
+    title: "FAIR TRADE",
+    items: [
+      "ON A PHONE HELD SIDEWAYS THE TROPHY ROOM SHOWS TWO WIDE COLUMNS, SO NO NAME IS SPLIT IN THE MIDDLE",
+      "THE COINS FOR A TROPHY WON OUTSIDE A GAME NOW COUNT TOWARDS MONEY BAGS",
+      "THE SHOP SAYS THAT A BOUGHT LIFE AND CHARM WAIT IN RELAX AND KID MODE",
+    ],
+  },
+  {
+    ver: "v2.3.76",
+    title: "GOOD VIBRATIONS",
+    items: [
+      "THE SAD TROMBONE PLAYS ONCE AT GAME OVER, AND THE MENU MUSIC WAITS UNTIL THE BARTENDER HAS LEFT",
+      "THE FANFARE FOR THE BIG MOMENTS CAN REALLY BE HEARD NOW",
+      "THE READING VOICE KEEPS THE RULES AND DROPS STALE COUNTS, AND NO LONGER CUTS A RULE OFF MID-SENTENCE",
+      "KID MODE: NO THUNDER AT THE STORMY CAFES, AND A LANDING BOSS GOES BOING",
+    ],
+  },
   {
     ver: "v2.3.75",
     title: "HEAD TO HEAD",
@@ -107410,7 +107619,14 @@ setTimeout(() => {
 //  (English and Polish voices are on nearly every device; an Afrikaans voice only on some - without one it reads in
 //  the device's own voice.) Switched on in the settings: VOICE.
 // =====================================================================================
-const VOICE = { on: !!store.get("voice", false), last: "", lastT: 0, q: []            , hold: false };
+const VOICE = {
+  on: !!store.get("voice", false),
+  last: "",
+  lastT: 0,
+  q: []            ,
+  hold: false,
+  urg: new Set        (),
+};
 // (v2.3.24: quiet in a hidden tab - the sound stops there, the voice read on)
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && "speechSynthesis" in window) {
@@ -107437,7 +107653,7 @@ function voiceFor(lang) {
   }
 }
 // read one text out (translated; quietly skipped if the same was just said, or if something more important is talking)
-function say(text, important = false) {
+function say(text, important = false, front = false) {
   if (
     !VOICE.on ||
     !text ||
@@ -107468,7 +107684,30 @@ function say(text, important = false) {
     // (v1.8.50) A SHORT QUEUE: a line that came while another was being read was simply dropped - the arrival's fact
     //  after its name, a tip after an announcement. Up to two now wait their turn (and are read when the voice is free)
     if (speechSynthesis.speaking && !important) {
-      if (!VOICE.q.includes(text) && VOICE.q.length < 2) VOICE.q.push(text);
+      // (v2.3.76) THE RULES OVER THE SCORE-KEEPING: with the queue full a new rule ("A VAMPIRE! SHOW THE CROSS") was
+      //  dropped while "3 SAVED IN A ROW" and "TROPHY!" waited, read late and out of date. Those give their place up
+      //  now, and an urgent line (calloutNow - front) waits at the head of the queue rather than cutting a rule off
+      //  mid-sentence
+      const low = (x) => /IN A ROW|TROPHY|FESTIVAL STAMP/.test(String(x));
+      if (VOICE.q.includes(text)) return;
+      if (low(text)) {
+        for (let i = VOICE.q.length - 1; i >= 0; i--) if (low(VOICE.q[i])) VOICE.q.splice(i, 1); // (the newest count only)
+      } else if (VOICE.q.length >= 2) {
+        const i = VOICE.q.findIndex(low);
+        if (i >= 0) VOICE.q.splice(i, 1);
+      }
+      if (!VOICE.q.length) VOICE.urg.clear();
+      if (front) {
+        // (v2.3.76) URGENT LINES KEEP THEIR ORDER: "NOBODY CAUGHT IT!" then "LIVES 2" - each waits after the urgent
+        //  ones already at the head (the second went in front of, or over, the first); a full queue gives up its first
+        //  ordinary line, and the newest urgent one is dropped only when every waiting line is urgent
+        let k = 0;
+        while (k < VOICE.q.length && VOICE.urg.has(VOICE.q[k])) k++;
+        if (VOICE.q.length < 2) VOICE.q.splice(k, 0, text);
+        else if (k < VOICE.q.length) VOICE.q[k] = text;
+        else return;
+        VOICE.urg.add(text);
+      } else if (VOICE.q.length < 2) VOICE.q.push(text);
       return;
     }
     if (important) {

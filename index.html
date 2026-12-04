@@ -132,6 +132,8 @@ body.txt1 .panel :is(button, h2, button span, button small, button b), body.txt2
   max-width: 100%; overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; }
 @media (max-width: 380px) { .panel :is(button, h2, button span, button small, button b) {
   max-width: 100%; overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; } }
+/* (v2.3.62) a setting's VALUE breaks only between words where it can - "ORYGINALNA" split as ORYGINAL / NA */
+body.txt1 .panel button b, body.txt2 .panel button b { overflow-wrap: break-word; }
 #sbList button.on, #sbTabs button.on, #wdHats button.on, #wdPets button.on, #wdWho button.on { border-color: var(--amber, #ffc34d); box-shadow: 0 0 16px rgba(255,195,77,.4); }
 .wdH { margin: 0; font-family: var(--display); font-weight: 400; color: var(--amber, #ffc34d); letter-spacing: .05em; font-size: 18px; }
 #csList button { text-align: left; display: flex; flex-direction: column; gap: 3px; padding: 9px 12px; }
@@ -333,6 +335,15 @@ body.lefty #touch #tFlav { order: -1; }
    and in the cup the eight name boxes are a little slimmer, so START THE CUP isn't half hidden behind DONE */
 @media (max-height: 520px) {
   #gmCanvas { aspect-ratio: auto; height: max(140px, calc(100vh - 205px)); margin: 4px 0 6px; }
+  /* (v2.3.64) with BIG / HUGE text the panel is zoomed, so 100vh-205px came out taller than the screen and PLAY / DONE
+     covered the bottom of the map */
+  body.txt1 #gmCanvas { height: max(120px, calc(100vh / 1.12 - 215px)); }
+  body.txt2 #gmCanvas { height: max(110px, calc(100vh / 1.25 - 225px)); }
+}
+/* (v2.3.64 review) and on the smallest sideways phones, where PLAY wraps to two or three lines, the map's PLAY / DONE row
+   scrolls with the map instead of sitting over it */
+@media (max-height: 520px) and (max-width: 780px) {
+  body.txt1 #galmap > .profRow:last-child, body.txt2 #galmap > .profRow:last-child { position: static; }
   #cupList { gap: 6px; }
   #cupList input { padding: 6px 10px; font-size: 14px; }
 }
@@ -2743,7 +2754,11 @@ const RM_Q = (() => {
 // can this device buzz or rumble? (a phone or tablet, or a controller)
 const canBuzz = () => {
   try {
-    return ("vibrate" in navigator && matchMedia("(pointer: coarse)").matches) || !!navigator.getGamepads;
+    // (v2.3.62: a controller in use, not just a browser that knows about them - it showed on every PC and iPhone)
+    return (
+      ("vibrate" in navigator && matchMedia("(pointer: coarse)").matches) ||
+      (typeof lastDev !== "undefined" && lastDev === "pad")
+    );
   } catch (e) {
     return false;
   }
@@ -3872,6 +3887,17 @@ const DICT_ROWS                             = [
     "NOG DAAR? Die spel het self gepouseer sodat jy nie 'n lewe verloor terwyl jy weg is nie. Druk SKINK, 'n pyltjie of GAAN VOORT.",
     "JESTEŚ TAM? Gra sama się zatrzymała, żebyś nie stracił życia. Naciśnij NALEJ, strzałkę lub WZNÓW, by grać dalej.",
   ],
+  // (v2.3.62) the same note for touch screens and controllers
+  [
+    "STILL THERE? The game paused itself so you don't lose a life while you're away. Tap RESUME to carry on.",
+    "NOG DAAR? Die spel het self gepouseer sodat jy nie 'n lewe verloor terwyl jy weg is nie. Tik GAAN VOORT.",
+    "JESTEŚ TAM? Gra sama się zatrzymała, żebyś nie stracił życia. Dotknij WZNÓW, by grać dalej.",
+  ],
+  [
+    "STILL THERE? The game paused itself so you don't lose a life while you're away. Press B or RESUME to carry on.",
+    "NOG DAAR? Die spel het self gepouseer sodat jy nie 'n lewe verloor terwyl jy weg is nie. Druk B of GAAN VOORT.",
+    "JESTEŚ TAM? Gra sama się zatrzymała, żebyś nie stracił życia. Naciśnij B lub WZNÓW, by grać dalej.",
+  ],
   ["RESUME", "GAAN VOORT", "WZNÓW"],
   ["QUIT TO MENU", "TERUG NA KIESLYS", "WYJDŹ DO MENU"],
   [
@@ -4480,6 +4506,11 @@ const DICT_ROWS                             = [
     "LUS NIE?  TIK  SLAAN OOR ▶▶  OM HIERDIE MINISPELETJIE OOR TE SLAAN",
     "NIE MASZ OCHOTY?  STUKNIJ  POMIŃ ▶▶, BY POMINĄĆ TĘ MINIGRĘ",
   ],
+  [
+    "DON'T FANCY IT?  PRESS ESC TO SKIP THIS MINI-GAME",
+    "LUS NIE?  DRUK ESC OM HIERDIE MINISPELETJIE OOR TE SLAAN",
+    "NIE MASZ OCHOTY?  NACIŚNIJ ESC, BY POMINĄĆ TĘ MINIGRĘ",
+  ], // (v2.3.63)
   [
     "DON'T FANCY IT?  PRESS ESC (OR K) TO SKIP THIS MINI-GAME",
     "LUS NIE?  DRUK ESC (OF K) OM HIERDIE MINISPELETJIE OOR TE SLAAN",
@@ -8639,6 +8670,108 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
+  // (v2.3.67) HAPPY HOLIDAYS
+  ["HAPPY HOLIDAYS", "GESEËNDE VAKANSIE", "WESOŁYCH ŚWIĄT"],
+  [
+    "THE HOLIDAY GREETING SHOWS AT THE START OF A GAME AGAIN - IT WAS NEVER SEEN",
+    "DIE VAKANSIEGROET WYS WEER AAN DIE BEGIN VAN 'N SPEL - DIT IS NOOIT GESIEN NIE",
+    "ŚWIĄTECZNE POZDROWIENIE ZNÓW POJAWIA SIĘ NA POCZĄTKU GRY - NIGDY GO NIE BYŁO WIDAĆ",
+  ],
+  [
+    "THE NATIONAL DAY BANNER STAYS ON THE MENU AND GAME OVER, FITS THE SCREEN AND KEEPS OFF TAP THE SCREEN",
+    "DIE NASIONALE DAG-BANIER BLY OP DIE KIESLYS EN SPEL VERBY, PAS OP DIE SKERM EN BLY WEG VAN RAAK DIE SKERM",
+    "BANER ŚWIĘTA NARODOWEGO ZOSTAJE W MENU I NA KOŃCU GRY, MIEŚCI SIĘ NA EKRANIE I NIE ZASŁANIA DOTKNIJ EKRANU",
+  ],
+  [
+    "NO EASTER EGGS IN ENDLESS, AND CALM MODE SOFTENS THE CONFETTI AND CHRISTMAS LIGHTS",
+    "GEEN PAASEIERS IN EINDLOOS NIE, EN KALM MODUS MAAK DIE KONFETTI EN KERSLIGGIES SAGTER",
+    "BEZ PISANEK W TRYBIE BEZ KOŃCA, A TRYB SPOKOJNY ŁAGODZI KONFETTI I ŚWIĄTECZNE LAMPKI",
+  ],
+  // (v2.3.66) GUESTS OF HONOUR
+  ["GUESTS OF HONOUR", "EREGASTE", "GOŚCIE HONOROWI"],
+  [
+    "RUNNING INTO THE ENVOY, THE QUEEN OR CHEF GRUMBLO NO LONGER MARCHES THEM OUT UNSERVED, NOR DOES DRAGON FIRE",
+    "AS JY IN DIE AFGESANT, DIE KONINGIN OF SJEF GRUMBLO VASLOOP, STUUR DIT HULLE NIE MEER ONBEDIEN UIT NIE, EN DRAKEVUUR OOK NIE",
+    "WPADNIĘCIE NA WYSŁANNIKA, KRÓLOWĄ LUB SZEFA GRUMBLO JUŻ ICH NIE WYRZUCA BEZ OBSŁUGI, ANI OGIEŃ SMOKA",
+  ],
+  [
+    "GRUMBLO'S BLACK HOLE LETS A HOUSE SPECIAL PASS",
+    "GRUMBLO SE SWART GAT LAAT 'N HUISSPESIALITEIT VERBY",
+    "CZARNA DZIURA GRUMBLO PRZEPUSZCZA SPECJAŁ DOMU",
+  ],
+  [
+    "SKIPPING A STORY CARD STOPS THE VOICE READING IT",
+    "AS JY 'N STORIEKAART OORSLAAN, HOU DIE STEM OP OM DIT VOOR TE LEES",
+    "POMINIĘCIE KARTY HISTORII ZATRZYMUJE GŁOS, KTÓRY JĄ CZYTA",
+  ],
+  // (v2.3.65) CALM WATERS
+  ["CALM WATERS", "KALM WATERS", "SPOKOJNE WODY"],
+  [
+    "CALM MODE: THE DOOR LAMP, THE BOSS JUMP ARROWS AND THE OUTLAW'S DRAW! STAY STEADY INSTEAD OF BLINKING",
+    "KALM MODUS: DIE DEURLAMP, DIE BAAS SE SPRINGPYLE EN DIE BANDIET SE TREK! BLY BESTENDIG IN PLAAS VAN OM TE KNIPPER",
+    "TRYB SPOKOJNY: LAMPA PRZY DRZWIACH, STRZAŁKI SKOKU BOSSA I DOBYWAJ! BANDYTY ŚWIECĄ RÓWNO ZAMIAST MRUGAĆ",
+  ],
+  [
+    "CALM MODE: NO LEFT-RIGHT FLIP IN THE BARTENDER'S DANCE, AND THE FEVER METER CHANGES COLOUR SLOWLY",
+    "KALM MODUS: GEEN LINKS-REGS-OMDRAAI IN DIE KROEGMAN SE DANS NIE, EN DIE KOORSMETER VERANDER STADIG VAN KLEUR",
+    "TRYB SPOKOJNY: BEZ OBROTÓW W TAŃCU BARMANA, A MIERNIK GORĄCZKI ZMIENIA KOLOR POWOLI",
+  ],
+  [
+    "CALM MODE: FADING POWER-UPS, A NEAR EMPTY AND THE VIP'S TIMER DIM OR GLOW INSTEAD OF FLASHING",
+    "KALM MODUS: VERDWYNENDE KRAGTE, 'N NABY LEË GLAS EN DIE BBP SE TYDHOUER VERDOF OF GLOEI IN PLAAS VAN OM TE FLITS",
+    "TRYB SPOKOJNY: ZNIKAJĄCE BONUSY, BLISKA PUSTA SZKLANKA I CZAS VIP-A PRZYGASAJĄ LUB ŚWIECĄ ZAMIAST MIGAĆ",
+  ],
+  // (v2.3.64) THE MAP
+  ["THE MAP", "DIE KAART", "MAPA"],
+  [
+    "WITH BIG OR HUGE TEXT ON A SIDEWAYS PHONE THE PLAY AND DONE BUTTONS NO LONGER COVER THE GALAXY MAP",
+    "MET GROOT OF REUSAGTIGE TEKS OP 'N SYWAARTSE FOON BEDEK DIE SPEEL- EN KLAAR-KNOPPIES NIE MEER DIE STERRESTELSELKAART NIE",
+    "Z DUŻYM LUB OGROMNYM TEKSTEM NA TELEFONIE BOKIEM PRZYCISKI GRAJ I GOTOWE NIE ZASŁANIAJĄ JUŻ MAPY GALAKTYKI",
+  ],
+  [
+    "ON AN UPRIGHT PHONE THE MAP AFTER A STOP IS BIGGER",
+    "OP 'N REGOP FOON IS DIE KAART NA 'N HALTE GROTER",
+    "NA TELEFONIE PIONOWO MAPA PO PRZYSTANKU JEST WIĘKSZA",
+  ],
+  [
+    "THE MAP'S HOUSE COCKTAIL NAME IS TRANSLATED, AND THE STOP LABEL FOLLOWS THE ARROW KEYS",
+    "DIE KAART SE HUISMENGELDRANKIE SE NAAM WORD VERTAAL, EN DIE HALTE-ETIKET VOLG DIE PYLTJIESLEUTELS",
+    "NAZWA KOKTAJLU DOMU NA MAPIE JEST PRZETŁUMACZONA, A ETYKIETA PRZYSTANKU PODĄŻA ZA STRZAŁKAMI",
+  ],
+  // (v2.3.63) FAIR GAMES
+  ["FAIR GAMES", "REGVERDIGE SPELETJIES", "UCZCIWE GRY"],
+  [
+    "THE SHAKE MIXER: A SECOND ONE OF SOMETHING YOU HAVE BOUNCES OFF INSTEAD OF EMPTYING THE GLASS",
+    "DIE SKOMMELMENGER: 'N TWEEDE EEN VAN IETS WAT JY HET, BONS AF IN PLAAS VAN OM DIE GLAS LEEG TE MAAK",
+    "MIKSER KOKTAJLI: DRUGI TAKI SAM SKŁADNIK ODBIJA SIĘ, ZAMIAST OPRÓŻNIAĆ SZKLANKĘ",
+  ],
+  [
+    "K NO LONGER SKIPS A MINI-GAME, AND IN ONE-BUTTON MODE WRONG THINGS BOUNCE OFF IN THE MIXER",
+    "K SLAAN NIE MEER 'N MINISPELETJIE OOR NIE, EN IN EENKNOPMODUS BONS VERKEERDE DINGE AF IN DIE MENGER",
+    "K JUŻ NIE POMIJA MINIGRY, A W TRYBIE JEDNEGO PRZYCISKU ZŁE RZECZY ODBIJAJĄ SIĘ W MIKSERZE",
+  ],
+  [
+    "ON A SIDEWAYS PHONE THE TWO PLAYERS' GLASSES STAY BETWEEN THE TOUCH PADS",
+    "OP 'N SYWAARTSE FOON BLY DIE TWEE SPELERS SE GLASE TUSSEN DIE RAAKBLOKKE",
+    "NA TELEFONIE BOKIEM SZKLANKI DWÓCH GRACZY ZOSTAJĄ MIĘDZY PANELAMI DOTYKOWYMI",
+  ],
+  // (v2.3.62) YOUR WAY
+  ["YOUR WAY", "JOU MANIER", "PO TWOJEMU"],
+  [
+    "START OVER IN THE MIDDLE OF A GAME KEEPS YOUR SCORE IN THE TABLE, AS QUIT TO MENU DOES",
+    "BEGIN OOR IN DIE MIDDEL VAN 'N SPEL HOU JOU TELLING IN DIE TABEL, SOOS TERUG NA KIESLYS",
+    "ZACZNIJ OD NOWA W TRAKCIE GRY ZACHOWUJE TWÓJ WYNIK W TABELI, TAK JAK WYJŚCIE DO MENU",
+  ],
+  [
+    "THE BREAK REMINDER COUNTS FROM WHEN YOU TURN IT ON",
+    "DIE POUSE-HERINNERING TEL VANAF WANNEER JY DIT AANSKAKEL",
+    "PRZYPOMNIENIE O PRZERWIE LICZY OD CHWILI WŁĄCZENIA",
+  ],
+  [
+    "NO FULL SCREEN OR VIBRATION BUTTONS WHERE THEY CAN'T WORK, AND STILL THERE? NAMES THE RIGHT BUTTON",
+    "GEEN VOLSKERM- OF VIBRASIEKNOPPIES WAAR HULLE NIE KAN WERK NIE, EN NOG DAAR? NOEM DIE REGTE KNOPPIE",
+    "BEZ PRZYCISKÓW PEŁNEGO EKRANU I WIBRACJI TAM, GDZIE NIE DZIAŁAJĄ, A JESTEŚ TAM? PODAJE WŁAŚCIWY PRZYCISK",
+  ],
   // (v2.3.61) TROPHY CASE
   ["TROPHY CASE", "TROFEEKAS", "GABLOTA TROFEÓW"],
   [
@@ -9753,6 +9886,11 @@ const DICT_ROWS                             = [
     "Die glas beweeg vanself - druk om dit om te draai. Vang SLEGS die kersies!",
     "Szklanka jedzie sama - naciśnij, żeby zawróciła. Łap TYLKO wiśnie!",
   ],
+  [
+    "The glass moves by itself - press to turn it round. Catch what the recipe needs - the rest bounces off!",
+    "Die glas beweeg vanself - druk om dit om te draai. Vang wat die resep nodig het - die res bons af!",
+    "Szklanka jedzie sama - naciśnij, żeby zawróciła. Łap to, czego wymaga przepis - reszta się odbija!",
+  ], // (v2.3.63)
   [
     "The glass moves by itself - press to turn it round. Catch only what the recipe needs!",
     "Die glas beweeg vanself - druk om dit om te draai. Vang net wat die resep nodig het!",
@@ -12912,6 +13050,17 @@ const DICT_ROWS                             = [
     "Die Koningin het julle eregaste gemaak - en selfs Sjef Grumblo het vir jou resep gevra!",
     "Królowa uczyniła was honorowymi gośćmi - a nawet Szef Grumblo poprosił o twój przepis!",
   ],
+  // (v2.3.66) the ending when the Queen didn't get her mint
+  [
+    "The Queen loved your shakes - and even Chef Grumblo asked for your recipe!",
+    "Die Koningin was mal oor julle skommels - en selfs Sjef Grumblo het vir jou resep gevra!",
+    "Królowa pokochała wasze koktajle - a nawet Szef Grumblo poprosił o twój przepis!",
+  ],
+  [
+    "The Queen of Andromeda loved your shakes!",
+    "Die Koningin van Andromeda was mal oor julle skommels!",
+    "Królowa Andromedy pokochała wasze koktajle!",
+  ],
   [
     "The Queen of Andromeda made you her guests of honour!",
     "Die Koningin van Andromeda het julle haar eregaste gemaak!",
@@ -15664,6 +15813,8 @@ const DICT_PAT                             = [
     "VERGROOTGLAS - LOER: $1  ($2 OOR)",
     "LUPA - ZERKNIJ: $1  (ZOSTAŁO: $2)",
   ],
+  // (v2.3.63) an extra of what you have just bounces now
+  [/^(.+) IS NOT IN THIS RECIPE$/, "$1 IS NIE IN HIERDIE RESEP NIE", "$1 - TEGO NIE MA W PRZEPISIE"],
   [
     /^(.+) IS NOT IN THIS RECIPE \(OR YOU HAVE IT ALREADY\)$/,
     "$1 IS NIE IN HIERDIE RESEP NIE (OF JY HET DIT REEDS)",
@@ -16349,6 +16500,7 @@ const KM
 // L, C (the view settings), E / R (flavour) - chosen for an action, they no longer did their own job (with P taken,
 // the mini-games and the bonus round could not be paused from the keyboard at all)
 // (v1.9.0: and Tab, Backspace and K - moving between buttons, and skipping a mini-game)
+// (v2.3.63: K no longer skips a mini-game, but it stays here - it's a built-in POUR key)
 const KM_RESERVED = [
   "Tab",
   "Backspace",
@@ -19394,6 +19546,7 @@ function startGame() {
   G.level = fromLevel;
   G.fromStart = fromLevel === 1; // (v1.8.59: a tour begun at the first stop - only that one earns GALACTIC CHAMPION, endgame.ts)
   G.callouts = [];
+  G.eventSaid = false; // (v2.3.67: resetGame's unseen first startLevel had "said" the holiday, and the list was cleared)
   startLevel();
   // (v2.1.7) WHO PRESSES WHAT, WITH TWO: the coach keeps quiet with two players, so a new pair had nothing saying which
   //  keys were whose. On the first stop of a two-player game (the first five such games) the little card with both
@@ -19422,10 +19575,12 @@ function keepScore() {
 // (v1.8.77) QUIT TO MENU KEEPS THE SCORE: a game left from the pause menu dropped its score - 30,000 points gone, and the
 // next GAME OVER called a tiny score the HIGH SCORE. It goes in the table under your initials as they stand (as leaving
 // the GAME OVER screen does since v1.5.41), marked QUIT; not a cup match, the demo or a game with no points
-function quitScore() {
-  const live = ["play", "paused", "lost", "clear", "bonus", "mini", "approach", "story", "jump"].includes(
-    G.state
-  );
+// (v2.3.62) late: START OVER (main.ts hardReset) also keeps a score on the "you're fired" screen and the won tour's
+//  ending - neither has a QUIT TO MENU, and the ending's is the biggest score of all
+function quitScore(late = false) {
+  const live =
+    ["play", "paused", "lost", "clear", "bonus", "mini", "approach", "story", "jump"].includes(G.state) ||
+    (late && ["fired", "ending"].includes(G.state));
   // (v1.9.4: nor RELAX - it can't be lost or cleared, so its score went in the table as a NORMAL game and became HI)
   if (!live || G.demo || CUP.match || G.free || !(G.score > 0)) return;
   const table = hiScores();
@@ -19445,7 +19600,7 @@ function quitScore() {
         G.level +
         (difficulty !== "normal" ? " " + DIFFS[difficulty].name : "") +
         (twoP() ? (G.versus ? "  ·  VERSUS" : "  ·  CO-OP") : "") +
-        "  ·  QUIT",
+        (G.state === "ending" && G.won ? "  ·  WON" : "  ·  QUIT"), // (v2.3.62: a won tour's ending isn't a quit)
   });
   table.sort((a, b) => b.s - a.s);
   table.length = Math.min(20, table.length);
@@ -19454,6 +19609,7 @@ function quitScore() {
 function toMenu(quit ) {
   keepScore();
   // (v1.8.77: a game left half-way keeps its score too - see quitScore; only from QUIT TO MENU, not a crash recovery)
+  //  (v2.3.62: the crash screen's START OVER keeps it now, through hardReset; its MENU button still doesn't)
   if (quit === true) quitScore();
   G.mini = null; // (v1.8.62: quit from a paused mini-game, it stayed set - and kept the cosmic weather away next game)
   if (CUP.match) {
@@ -21451,6 +21607,10 @@ function update(dt) {
           !c.type.boss &&
           !c.type.glutton &&
           !c.type.dragonB &&
+          // (v2.3.66: nor the envoy, the Queen or Chef Grumblo - they left unserved, the stamp or the finale lost)
+          !c.envoy &&
+          !c.queen &&
+          !c.grumblo &&
           c.lane === P.lane &&
           Math.abs(P.x - (c.x + 22)) < 30
         ) {
@@ -26233,7 +26393,16 @@ function dragonFire(d, s, demo) {
   }
   for (const c of customers)
     // (v2.3.10 review: not a boss or the Glutton - the fire marched a hungry one to the door, unserved)
-    if (c !== d && lanes.includes(c.lane) && c.state === "walk" && !c.type.glutton) {
+    // (v2.3.66: nor the envoy, the Queen or Chef Grumblo - blown out of the door unserved)
+    if (
+      c !== d &&
+      lanes.includes(c.lane) &&
+      c.state === "walk" &&
+      !c.type.glutton &&
+      !c.envoy &&
+      !c.queen &&
+      !c.grumblo
+    ) {
       if (c.type.evil) {
         P = PL[s.owner || 0];
         refuse(c, demo);
@@ -32244,7 +32413,7 @@ function drawPowerup(u, t) {
   const P0 = POWERS[u.type],
     c = col(P0.c),
     y = LY(u.lane, u.x) - 20 + Math.sin(t * 4 + u.x) * 2.5,
-    fade = u.t > 10 ? (Math.sin(t * 20) > 0 ? 1 : 0.3) : 1;
+    fade = u.t > 10 ? (COMFORT.calm ? 0.6 : Math.sin(t * 20) > 0 ? 1 : 0.3) : 1; // (v2.3.65: dimmed, not blinking, in calm mode)
   if (u.t < 0.6) {
     const k = u.t / 0.6;
     R.setAdd(true);
@@ -40183,7 +40352,7 @@ function playerBody(t, flying) {
   // a little victory dance when the level is cleared: disco point, hip shake, a spin, then arms up
   const danceT = P.dance !== undefined ? P.dance : clear ? 3.2 - G.clearT : -1,
     move = clear ? Math.min(3, Math.floor(danceT / 0.8)) : -1;
-  if (move === 2) face = Math.floor(t * 10) % 2 ? 1 : -1;
+  if (move === 2 && !COMFORT.calm) face = Math.floor(t * 10) % 2 ? 1 : -1; // (v2.3.65: no flip-flop spin in calm mode)
   if (idleAct === "lean" && P.x >= TAPX - 1) face = -1; // turn and lean on the end of the bar
   const ST = BARTENDERS[P.char ?? 0] || BARTENDERS[0],
     fem = ST.sex === "f";
@@ -58736,7 +58905,7 @@ const BOSS_WARN = 1.1,
 function bossHopUp(c) {
   if (c.hopWarn !== undefined) {
     const k = Math.min(1, (G.time - c.hopWarn) * 4);
-    return -10 * k + Math.sin(G.time * 60) * 2.5 * k; // (the crouch, trembling)
+    return -10 * k + Math.sin(G.time * 60) * 2.5 * k * MOTION(); // (the crouch, trembling) (v2.3.65: less in calm mode)
   }
   if (c.hopAt === undefined) return 0;
   const k = (G.time - c.hopAt) / 0.4;
@@ -58766,8 +58935,8 @@ function bossHopWarn(c, t) {
   if (c.hopWarn === undefined || OUT || c.state === "out") return;
   const fy = c.fy !== undefined ? c.fy : LY(c.lane, c.x) + 22,
     up = LY(c.hopTo, c.x) < LY(c.lane, c.x) ? -1 : 1,
-    on = Math.sin(t * 22) > -0.3,
-    bob = Math.sin(t * 10) * 10 * up,
+    on = COMFORT.calm || Math.sin(t * 22) > -0.3, // (v2.3.65: steady in calm mode)
+    bob = Math.sin(t * 10) * 10 * up * MOTION(),
     x = c.x - 120, // (beside him, clear of his name and the shake counter)
     y = fy - 120 + bob,
     yel = col(on ? "#ffe04a" : "#ff8a3a");
@@ -72433,6 +72602,7 @@ function funLevelStart() {
   ckLevelStart(); // (v1.8.1: the house special starts again)
   specLevelStart(); // (v2.0.0: tonight's STOP SPECIALS - specials.ts)
   G.queenDone = false; // (v1.7.4: the Queen of Andromeda not served yet - see queenUpdate)
+  G.queenMint = false; // (v2.3.66: and whether she got her mint - the ending says so)
   G.queenAt = 0;
   G.grumbloDone = false; // (v1.7.6: Chef Grumblo not served yet - see grumbloUpdate)
   G.grumbloAt = 0;
@@ -72488,7 +72658,8 @@ function funLevelStart() {
   }
   // (v1.8.75: not in the modes with records or a cup match - picked on the menu, EASTER gave free points and coins there
   //  all year)
-  if (!G.demo && G.event === "easter" && !G.ta && !G.brush && !G.daily && !CUP.match)
+  // (v2.3.67: nor Endless - three eggs at every bar)
+  if (!G.demo && G.event === "easter" && !G.ta && !G.brush && !G.daily && !CUP.match && !G.endless)
     for (let i = 0; i < 3; i++)
       G.eggs.push({
         lane: Math.floor(Math.random() * LANES),
@@ -72504,10 +72675,11 @@ function funLevelStart() {
     G.event &&
     EVENT_NAMES[G.event] &&
     !G.eventSaid &&
-    !(G.event === "easter" && (G.ta || G.brush || G.daily || CUP.match))
+    !(G.event === "easter" && (G.ta || G.brush || G.daily || CUP.match || G.endless))
   ) {
     G.eventSaid = true;
-    G.callouts.push({ text: EVENT_NAMES[G.event], c: "#ffd24d", life: 2.4, max: 2.4, sub: true });
+    // (v2.3.67 review: kept - starting at a busy stop, the caption trimming dropped it unseen for the whole game)
+    G.callouts.push({ text: EVENT_NAMES[G.event], c: "#ffd24d", life: 2.4, max: 2.4, sub: true, keep: true });
   }
   // (v2.3.13: they start once the first customer is in - see funUpdate; 40-50% of their 12 s ran out on an empty bar)
   if (!G.demo && G.shoes) {
@@ -73681,7 +73853,8 @@ const KID_MINI_HELP = {
 //  "move the glass left and right" and nothing said to press
 const ONEBTN_MINI_HELP = {
   cherry: "The glass moves by itself - press to turn it round. Catch ONLY the cherries!",
-  mixer: "The glass moves by itself - press to turn it round. Catch only what the recipe needs!",
+  mixer:
+    "The glass moves by itself - press to turn it round. Catch what the recipe needs - the rest bounces off!", // (v2.3.63)
 };
 const ING = {
   cherry: "#e0203a",
@@ -73797,6 +73970,7 @@ function startMiniGame() {
   if (kind === "mixer") newRecipe(G.mini);
 }
 // SKIP A MINI-GAME: the on-screen SKIP button, Esc / Backspace / K, or B / BACK on a controller - straight on with the tour (no coins)
+// (v2.3.63: not K any more - it's a POUR key; see menus.ts)
 function skipMini() {
   if (G.state === "bonus" && bonus) return skipBonus(); // (the bonus round - FIND THE ALIEN - is skipped the same way)
   if (G.state !== "mini" || !G.mini) return;
@@ -74216,7 +74390,9 @@ function funMiniUpdate(dt) {
           M.hurt = 0.8;
           // (v2.3.40) KID MODE'S MIXER JUST BOUNCES: a little one chasing what falls got 12-18 "YUCK! START AGAIN" a
           //  round and often no star - the wrong thing bounces off there and the shake stays (as in its CHERRY CATCH)
-          if (M.kind === "mixer" && !kidOn()) {
+          // (v2.3.63) nor in ONE-BUTTON MODE, where the glass can't stop (as its CHERRY CATCH) - and a second one of
+          //  something already in the glass just bounces, as in the TEAM MIXER (it emptied the whole shake)
+          if (M.kind === "mixer" && !kidOn() && !oneBtn() && !M.recipe.includes(it.kind)) {
             // (v1.4.71) THE MIXER, as its instructions say: the wrong thing spoils this shake - the glass is emptied and
             // you start that shake again - but the round goes on (it used to end the whole round at once)
             M.yuck = 1.3;
@@ -74354,11 +74530,31 @@ function storkDuelStep(M, dt, inp0) {
     }
   }
 }
+// (v2.3.63) THE DUEL'S GLASSES STAY BETWEEN THE TWO TOUCH PADS: on a phone held sideways each glass slid in under its
+//  own player's pad at the ends of the counter, where catches couldn't be seen
+function duelRange() {
+  let lo = MINI_TALL() ? 190 : 70,
+    hi = MINI_TALL() ? 770 : 890;
+  const tb = typeof touchTops === "function" ? touchTops() : null;
+  if (tb && Math.min(tb.l, tb.r) < fitCssY(MINI_GY) + 20) {
+    const a = fitCssX(0),
+      k = (fitCssX(100) - a) / 100;
+    if (k > 0) {
+      const l2 = Math.max(lo, (tb.lx - a) / k + MINI_HW + 6),
+        h2 = Math.min(hi, (tb.rx - a) / k - MINI_HW - 6);
+      // (v2.3.63 review: 200 - at 568x320 the room between the pads is 283 and 300 left them under the pads)
+      if (h2 - l2 > 200) {
+        lo = l2;
+        hi = h2;
+      }
+    }
+  }
+  return [lo, hi];
+}
 // (v1.5.95) THE CHERRY DUEL, one step: each glass moves on its own player's controls (player 1's also by touch), the
 // two can't pass through each other, and a falling thing goes into whichever glass it drops into
 function miniDuelStep(M, dt, inp0) {
-  const lo = MINI_TALL() ? 190 : 70,
-    hi = MINI_TALL() ? 770 : 890;
+  const [lo, hi] = duelRange();
   for (const gl of M.gl) {
     const inp = gl.id ? miniInp(playerInput(1)) : inp0; // (player 1's controls were read already this frame)
     if (!gl.wrong) {
@@ -74409,7 +74605,7 @@ function miniDuelStep(M, dt, inp0) {
             ]; /* (v1.8.33: no gold star - it is the prize in the stork game, and here it ended the round) */ /* (v2.3.5: no strawberry - see above) */
     M.items.push({
       kind: k,
-      x: MINI_TALL() ? rnd(200, 760) : rnd(80, 880),
+      x: MINI_TALL() ? rnd(200, 760) : rnd(duelRange()[0] + 10, duelRange()[1] - 10),
       y: -20,
       vy: (rnd(150, 230) + M.t * 5) * miniGrav(), // (v1.8.3: slower on a light world, faster on a heavy one)
       rot: rnd(0, 6),
@@ -75046,6 +75242,8 @@ function funStoryUpdate(dt) {
     if (VOICE.on) voiceHush(); // (v1.8.52: a press moves on at once - the line being read stops, so it isn't held)
   }
   S0.held = inp.pour;
+  // (v2.3.66: skipped by Esc, SKIP, B or START, the line being read stops too - it read on over the next screen)
+  if (S0.skip && VOICE.on) voiceHush();
   if (S0.t >= total || S0.skip) {
     const th = S0.then;
     G.story = null;
@@ -75166,6 +75364,7 @@ function envoyLevelStart() {
 function envoySpawn(c, demo) {
   if (demo || !c || !(G.envoyAt > 0) || G.time < G.envoyAt || G.state !== "play") return;
   if (c.type.evil || c.type.glutton || c.type.boss || c.fan || c.hurry || c.gold || c.twin || c.extra) return;
+  if (c.type.dragonB) return; // (v2.3.66: not the black dragon - a once-a-stop guest with fire of its own)
   G.envoyAt = -1;
   c.envoy = true;
   G.callouts.push({
@@ -75215,7 +75414,8 @@ function envoyServed(c, demo) {
 function envoyLine() {
   const n = ENVOY_LINES.length;
   let i = ((+fStats().stamps || G.stamps) - 1) % n;
-  if ((i === 7 || i === 8) && !(G.rivalWins > 0) && !G.loop) i = 9 % n;
+  // (v2.3.66: nor in versus, which never races)
+  if ((i === 7 || i === 8) && ((!(G.rivalWins > 0) && !G.loop) || G.versus)) i = 9 % n;
   return i;
 }
 // (v1.7.3) THE BLACK HOLE BISTRO - a rival on the road to the festival: Chef Grumblo's grumpy purple café wants the
@@ -75333,7 +75533,8 @@ function rivalHole(dt) {
   }
   const before = shakes.length;
   shakes = shakes.filter((s) => {
-    if (s.lane !== h.lane || Math.abs(s.x - h.x) > 20 || s.holy) return true;
+    // (v2.3.66: nor a HOUSE SPECIAL - it was gone for good, ten more serves for the next)
+    if (s.lane !== h.lane || Math.abs(s.x - h.x) > 20 || s.holy || s.special !== undefined) return true;
     sparkle(h.x, LY(h.lane, h.x) - 12, [0.78, 0.6, 1, 1], 6, h.lane);
     return false;
   });
@@ -75589,6 +75790,7 @@ function queenServed(c, s, demo) {
   SCORER = null;
   addCoins(recipe ? 30 : mint ? 20 : 10, "THE QUEEN");
   if (mint) fStat("queen");
+  G.queenMint = mint; // (v2.3.66: only a mint shake made you guests of honour - see the ending, hud.ts)
   callout(
     (recipe
       ? "THE QUEEN'S OWN RECIPE!  +"
@@ -76125,7 +76327,11 @@ function funDecor(V, t, layer) {
           175 + i * 21,
           33 + Math.sin(i * 0.7) * 6,
           6,
-          withA(col(c), Math.sin(t * 3 + i) > 0 ? 0.9 : 0.35)
+          // (v2.3.67: in calm mode they fade gently instead of switching on and off)
+          withA(
+            col(c),
+            COMFORT.calm ? 0.6 + 0.25 * Math.sin(t * 1.5 + i) : Math.sin(t * 3 + i) > 0 ? 0.9 : 0.35
+          )
         );
       }
       R.setAdd(false);
@@ -76403,7 +76609,7 @@ const miniSkipText = () =>
     ? "DON'T FANCY IT?  PRESS B TO SKIP THIS MINI-GAME"
     : lastDev === "touch" || matchMedia("(pointer: coarse)").matches
       ? "DON'T FANCY IT?  TAP  SKIP ▶▶  TO SKIP THIS MINI-GAME"
-      : "DON'T FANCY IT?  PRESS ESC (OR K) TO SKIP THIS MINI-GAME";
+      : "DON'T FANCY IT?  PRESS ESC TO SKIP THIS MINI-GAME"; // (v2.3.63: K pours)
 // ---- HUD bits ----
 // (v1.8.42) THE STORY'S WORDS FOLLOW THE TEXT SIZE setting (BIG, HUGE) - the postcard box wraps and grows to fit
 const storySz = (s) => Math.max(12, Math.min(19 * s, cssW / 34)) * TXT();
@@ -76818,7 +77024,15 @@ function funHud(g, s, t, fD, sx, sy) {
       if (M.t < 0.9) {
         // (v1.4.95) and GO! as it starts
         g.globalAlpha = Math.min(1, (0.9 - M.t) * 3);
-        neon2(g, "GO!", cssW / 2, cssH * 0.4, (40 + M.t * 40) * s, "#5ff5c8");
+        // (v2.3.63: lower on a tall screen - it sat on the CAUGHT / TIME line; and no zoom in calm mode)
+        neon2(
+          g,
+          "GO!",
+          cssW / 2,
+          cssH * (VERT ? 0.5 : 0.4),
+          (COMFORT.calm ? 52 : 40 + M.t * 40) * s,
+          "#5ff5c8"
+        );
         g.globalAlpha = 1;
       }
       g.font = fD(18);
@@ -76918,7 +77132,7 @@ function funHud(g, s, t, fD, sx, sy) {
           g.fillStyle = "#fff3e2";
           // (v2.3.40: never wider than the screen - on an upright phone it ran off both edges)
           g.fillText(
-            yn + " IS NOT IN THIS RECIPE (OR YOU HAVE IT ALREADY)",
+            yn + " IS NOT IN THIS RECIPE", // (v2.3.63: an extra of what you have just bounces now)
             cssW / 2,
             msgY + 30 * s,
             cssW - 24
@@ -77182,7 +77396,8 @@ function funHud(g, s, t, fD, sx, sy) {
       tbr = tbe && !tbe.hidden ? tbe.getBoundingClientRect() : null,
       ty0 = tbr ? Math.max(cssH * 0.07, tbr.bottom + 10 * s) : cssH * 0.07;
     if (A0.t < 1.05 && !A0.orbit) {
-      g.globalAlpha = (A0.t < 0.5 && Math.floor(A0.t * 6) % 2 ? 0.55 : 1) * (1 - ek);
+      // (v2.3.64: no blink in calm mode)
+      g.globalAlpha = (A0.t < 0.5 && !COMFORT.calm && Math.floor(A0.t * 6) % 2 ? 0.55 : 1) * (1 - ek);
       neon2(
         g,
         (G.level > 1 ? "WARP TO " : "HELLO, ") + (v.place || v.name),
@@ -78134,6 +78349,7 @@ function funPanelsInit() {
     const m = store.get("breakMin", 0) | 0,
       nx = { 0: 20, 20: 30, 30: 45, 45: 0 }[m] ?? 0;
     store.set("breakMin", nx);
+    if (!m) G.playSecs = 0; // (v2.3.62: turned on, it counts from now - time played while it was OFF opened it at once)
     funMenuText();
     sfx("click");
   };
@@ -89858,6 +90074,15 @@ function flawHud(g, s, pad, fD) {
     y = pad + 24 * s + 16 * s * TXT(); // (under the HI line...)
     if (HUDB.holyY > 0 && G.time - (HUDB.holyT ?? -9) < 0.5) y = Math.max(y, HUDB.holyY + 22 * s); // (...and the HOLY row)
   }
+  // (v2.3.64) AND CLEAR OF THE STOP LINE ("PLUTO · MILKY WAY 11 OF 20 · SERVED"): on a phone it ran over the line's start
+  const L = HUDB.lvl,
+    fw0 = g.measureText(txt).width;
+  //  (v2.3.64 review: it says just "x1.1" there, or nothing - dropping a row put it on the power-up timers)
+  if (L && G.time - L.at < 0.5 && x < L.r && x + fw0 > L.l && Math.abs(y - L.y) < 14 * s * TXT()) {
+    const short = "x" + flawMul().toFixed(1);
+    if (x + g.measureText(short).width < L.l - 4 * s) return void g.fillText(short, x, y);
+    return;
+  }
   g.fillText(txt, x, y);
   // (v1.9.8: the floating words keep clear of it, as of the rest of the HUD)
   const fw = g.measureText(T(txt)).width;
@@ -90188,7 +90413,7 @@ function drawGalaxyMap(
       g.strokeStyle = "#5ff5c8";
       g.lineWidth = 2;
       g.beginPath();
-      g.arc(x, y, rN * 1.9 * (1 + 0.22 * Math.sin(t * 5)), 0, 6.283);
+      g.arc(x, y, rN * 1.9 * (1 + (COMFORT.calm ? 0 : 0.22) * Math.sin(t * 5)), 0, 6.283); // (v2.3.64: still in calm mode)
       g.stroke();
     }
     if (i === sel && sel !== cur) {
@@ -90298,11 +90523,13 @@ function gmPlayText() {
       gv = GRAV[k] ?? 1,
       ck = HOUSE_CK[k];
     inf.hidden = !gmTall(); // (v1.8.22: the same test as the band on the map - one or the other, never both)
+    // (v2.3.64: each piece translated, as gmInfoLine does - the whole line matched no row, so the name stayed English)
     inf.textContent =
-      "GRAVITY " +
-      (gv < 0.1 ? gv.toFixed(2) : gv.toFixed(gv < 1 ? 2 : 1)) +
-      " g  ·  HOUSE COCKTAIL: " +
-      (ck && store.get("cocktails", {})[k] ? ck.n : "???") +
+      T("GRAVITY " + (gv < 0.1 ? gv.toFixed(2) : gv.toFixed(gv < 1 ? 2 : 1)) + " g") +
+      "  ·  " +
+      T("HOUSE COCKTAIL") +
+      ": " +
+      (ck && store.get("cocktails", {})[k] ? T(ck.n) : "???") +
       gmSpecIcons(k) + // (v2.0.2)
       gmTwist(k); // (v2.3.45)
   }
@@ -90463,6 +90690,7 @@ window.addEventListener(
 function gmStep(d) {
   const was = GMV.sel;
   GMV.sel = clamp(GMV.sel + d, 0, VENUES.length - 1);
+  GMV.hover = -1; // (v2.3.64: the label follows the keys - it kept naming the stop under a resting mouse)
   gmPlayText();
   if (GMV.sel !== was) sfx("tick");
 }
@@ -90472,7 +90700,9 @@ function gmClearHud(g, s) {
   const k = clamp((G.starsT - 1.7) / 0.4, 0, 1);
   if (k <= 0) return;
   const w = Math.min(cssW * 0.9, 900 * s),
-    h = Math.min(cssH * 0.36, w * 0.45),
+    // (v2.3.64: an upright phone gets a taller window - side by side, the 12 Solar System stops were a blob a few pixels
+    //  across, with the bottom third of the screen empty) (review: it stays side by side, about a fifth bigger)
+    h = Math.min(cssH * 0.36, w * (cssH > cssW ? 0.95 : 0.45)),
     x = (cssW - w) / 2,
     y = cssH * 0.6 + (1 - k) * 30 * s;
   g.save();
@@ -91499,12 +91729,12 @@ function playerSpot(pl, t) {
 function emptyDanger(m, gy, t) {
   if (OUT || m.danger === undefined) return;
   const k = Math.min(1, (G.time - m.danger) * 5),
-    p = 0.6 + 0.4 * Math.sin(t * 18),
+    p = COMFORT.calm ? 0.8 : 0.6 + 0.4 * Math.sin(t * 18), // (v2.3.65: steady in calm mode)
     red = col(DF().kid ? "#ffb347" : "#ff3a3a"); // (v2.3.17 review: KID MODE - soft amber, as the alarms)
   R.setAdd(true);
   glow(m.x, gy - 14, 42, withA(red, 0.6 * k * p));
   R.setAdd(false);
-  const y = gy - 58 - Math.abs(Math.sin(t * 9)) * 6;
+  const y = gy - 58 - Math.abs(Math.sin(t * 9)) * 6 * MOTION(); // (v2.3.65: less bounce in calm mode)
   disc(m.x, y, 11 * k, withA(red, 0.95));
   rect(m.x - 1.8, y - 6.5, 3.6, 8, withA(C.white, k));
   rect(m.x - 1.8, y + 3, 3.6, 3.2, withA(C.white, k));
@@ -91829,7 +92059,7 @@ function redeemLift(c) {
   const k = D.t;
   if (k < RD_BURST) {
     const e = Math.min(1, k / RD_BURST);
-    return e * e * 26 + Math.sin(G.time * 40) * 2.2 * e; // (rising, and shaking harder and harder)
+    return e * e * 26 + Math.sin(G.time * 40) * 2.2 * e * MOTION(); // (rising, and shaking harder and harder) (v2.3.65: MOTION)
   }
   const u = Math.min(1, (k - RD_BURST) / 0.7);
   return 26 * (1 - u * u * (3 - 2 * u));
@@ -91950,7 +92180,7 @@ const DOOR_WARN = 0.8, // (seconds of warning)
 function doorWarn(lane, t) {
   if (OUT || G.nextLane !== lane || G.state !== "play" || !(G.spawnT < DOOR_WARN) || G.spawnT < -0.6) return;
   const k = clamp(1 - G.spawnT / DOOR_WARN, 0, 1),
-    on = Math.sin(t * 22) > -0.2 ? 1 : 0.35, // (blink, blink)
+    on = COMFORT.calm || Math.sin(t * 22) > -0.2 ? 1 : 0.35, // (blink, blink) (v2.3.65: steady in calm mode)
     x = X0 - 42,
     y = LY(lane, X0),
     ly = y - 82;
@@ -92624,6 +92854,14 @@ function attractTick(dt) {
   if (G.playIdle > afk && idle > afk && !document.hidden) {
     G.playIdle = 0;
     pause(true);
+    // (v2.3.62: the note names what works on this device - the touch POUR and arrows are hidden while paused)
+    $("pAfk").textContent = T(
+      lastDev === "touch"
+        ? "STILL THERE? The game paused itself so you don't lose a life while you're away. Tap RESUME to carry on."
+        : lastDev === "pad"
+          ? "STILL THERE? The game paused itself so you don't lose a life while you're away. Press B or RESUME to carry on."
+          : "STILL THERE? The game paused itself so you don't lose a life while you're away. Press POUR, an arrow or RESUME to carry on."
+    );
     $("pAfk").hidden = false;
     sfx("tick");
   } // nobody playing? pause, rather than lose lives while you're away   // nobody playing? pause, rather than lose lives while you're away
@@ -93524,8 +93762,9 @@ const EGG_CSS = (c, glow, px) =>
 function holiday() {
   // (v1.8.75: HOLIDAY: NONE switches these off too, and they keep off the bar while you play - the line sat on the
   //  phone's touch buttons and the confetti fell over the bar all day)
-  if (store.get("eventPick", "auto") === "none" || ["play", "lost", "bonus", "mini"].includes(G.state))
-    return null;
+  // (v2.3.67) ONLY ON THE MENU AND GAME OVER: on the arrival card, pause, the clear screen and the jump it sat over the
+  //  fact, TAP TO START and the frozen bar
+  if (store.get("eventPick", "auto") === "none" || !["menu", "over"].includes(G.state)) return null;
   // (v1.9.8: a HOLIDAY picked in the settings decides it - Freedom Day's banner showed over a Halloween pub)
   const pk = store.get("eventPick", "auto");
   if (pk !== "auto") return pk === "freedom" ? "za" : pk === "plind" ? "pl" : null;
@@ -93627,7 +93866,9 @@ function drawEggs(g, s) {
         ? "HAPPY FREEDOM DAY, SOUTH AFRICA!"
         : "ŚWIĘTO NIEPODLEGŁOŚCI!  HAPPY INDEPENDENCE DAY, POLAND!", // (v1.8.75: with its Polish letters, and translated)
       W0 / 2,
-      H0 - 46 * s
+      // (v2.3.67: higher on an upright phone while the demo's TAP THE SCREEN shows - it sat on it; not under the menu card)
+      H0 - (H0 > W0 && $("menu") && $("menu").hidden ? 90 : 46) * s,
+      W0 - 24 // (v2.3.67: never wider than the screen - Afrikaans ran off both edges of an upright phone)
     );
     // (v1.5.35) the paper pieces TUMBLE as they fall - each one spins, flips over (narrowing to an edge and showing its
     // darker back) and drifts from side to side, instead of sliding straight down as a flat block
@@ -93635,12 +93876,12 @@ function drawEggs(g, s) {
       const sp = 0.09 + hash(i * 3.7) * 0.07,
         y = ((now * sp + hash(i * 5.1)) % 1) * (H0 + 20 * s) - 10 * s,
         x = hash(i * 2.9) * W0 + Math.sin(now * (0.9 + hash(i) * 0.8) + i) * 14 * s,
-        flip = Math.cos(now * (3 + hash(i * 1.3) * 4) + i * 1.7),
+        flip = Math.cos(now * (3 + hash(i * 1.3) * 4) * (COMFORT.calm ? 0.2 : 1) + i * 1.7), // (v2.3.67: calm)
         c0 =
           hd === "za" ? ["#007749", "#ffb81c", "#e03c31", "#001489"][i % 4] : i % 2 ? "#ffffff" : "#dc143c";
       g.save();
       g.translate(x, y);
-      g.rotate(now * (hash(i * 4.4) - 0.5) * 5 + i);
+      g.rotate(now * (hash(i * 4.4) - 0.5) * 5 * MOTION() + i); // (v2.3.67: slow spin in calm mode)
       g.fillStyle = c0;
       g.fillRect(-2.5 * s * Math.abs(flip) - 0.3 * s, -3.5 * s, 5 * s * Math.abs(flip) + 0.6 * s, 7 * s);
       g.globalAlpha = 0.9 * (flip < 0 ? 0.35 : 0.12 * (1 - flip)); // (the back of the paper, and the shade as it turns)
@@ -93724,7 +93965,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.61",
+const GAME_VERSION = "v2.3.67",
   GAME_DATE = "04.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -93807,6 +94048,7 @@ function touchTops() {
 const vEdge = (y) => (HUDB.l > 0 && !$("topbtns").hidden && y - 6 < (HUDB.b || 0) ? HUDB.l - 6 : HUDB.right);
 const HUDB = {
   w: 0,
+  lvl: null       , // (v2.3.64: the stop line's box - see coach.ts flawHud)
   t: -9,
   l: 0,
   b: 0,
@@ -94593,6 +94835,9 @@ function drawHud(fps) {
       g.globalAlpha = 1;
       g.fillStyle = "rgba(255,243,226,.9)";
       g.fillText(lt, sx(PW / 2), lineY);
+      // (v2.3.64: where it is - FLAWLESS steps below it, coach.ts)
+      const lw = g.measureText(lt).width;
+      HUDB.lvl = { l: sx(PW / 2) - lw / 2, r: sx(PW / 2) + lw / 2, y: lineY, at: G.time };
     }
     const bw = 220 * s,
       bx = sx(PW / 2) - bw / 2,
@@ -94636,7 +94881,13 @@ function drawHud(fps) {
     rb(bx + 2 * s, by + 0.5 * s, Math.max(0, bw * sk - 4 * s), 1.2 * s, "rgba(255,255,255,.45)");
     rb(bx, fy, bw, 3 * s, "rgba(255,255,255,.1)");
     if (fk > 0) {
-      rb(bx, fy, Math.max(3 * s, bw * fk), 3 * s, fv ? "hsl(" + ((t * 360) % 360) + " 95% 65%)" : "#ff5fd8");
+      rb(
+        bx,
+        fy,
+        Math.max(3 * s, bw * fk),
+        3 * s,
+        fv ? "hsl(" + ((t * (COMFORT.calm ? 30 : 360)) % 360) + " 95% 65%)" : "#ff5fd8"
+      ); // (v2.3.65: slow in calm mode)
       rb(bx + 2 * s, fy + 0.4 * s, Math.max(0, bw * fk - 4 * s), 1 * s, "rgba(255,255,255,.4)");
     }
     if (fv) {
@@ -94930,7 +95181,8 @@ function drawHud(fps) {
               : "#ff5fa8"
             : P0.c;
         g.fillStyle = pc;
-        g.globalAlpha = left < 2 && Math.sin(t * 18) < 0 ? 0.4 : 1;
+        // (v2.3.65: dimmed, not blinking, in calm mode)
+        g.globalAlpha = left >= 2 ? 1 : COMFORT.calm ? 0.7 : Math.sin(t * 18) < 0 ? 0.4 : 1;
         g.font = fD(10);
         g.fillText(P0.name, pad, y);
         g.fillStyle = "rgba(255,255,255,.15)";
@@ -95740,7 +95992,7 @@ function drawSigns(g, s, t, sx, sy) {
       if (c.outlaw) {
         const drawn = G.tw && G.tw.o && G.tw.o.draw;
         g.font = Math.round((drawn ? 16 : 11) * s * TXT()) + "px " + FD; // (v2.3.24: TEXT SIZE)
-        g.fillStyle = drawn ? (Math.sin(t * 20) > 0 ? "#ff5f3a" : "#ffd24d") : "#e0a050";
+        g.fillStyle = drawn ? (!COMFORT.calm && Math.sin(t * 20) > 0 ? "#ff5f3a" : "#ffd24d") : "#e0a050"; // (v2.3.65: steady in calm mode)
         g.fillText(drawn ? "DRAW!" : "OUTLAW", X, Y);
       } else {
         const k = Math.max(0, c.vip / c.vipMax);
@@ -95748,7 +96000,7 @@ function drawSigns(g, s, t, sx, sy) {
         g.fillStyle = "#ffd24d";
         g.fillText("VIP", X, Y);
         g.lineWidth = 3 * s;
-        g.strokeStyle = k < 0.3 && Math.sin(t * 14) > 0 ? "#ff3b4f" : "#ffd24d";
+        g.strokeStyle = k < 0.3 && (COMFORT.calm || Math.sin(t * 14) > 0) ? "#ff3b4f" : "#ffd24d"; // (v2.3.65: steady red in calm mode)
         g.beginPath();
         g.arc(X, Y, 13 * s * TXT(), -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); // (v2.3.24 review: round the bigger word)
         g.stroke();
@@ -95944,12 +96196,17 @@ function drawEndingHud(g, s, fD, fB) {
     //  sideways (and the second line the trophy on a PC) - the podium is placed from the bottom, the words from the top.
     //  Now: when there's no room for both lines above the winners, the Queen's / Grumblo's line takes the first line's
     //  place after a few seconds; and a line that would still reach the trophy is lifted to just above it
+    // (v2.3.66: guests of honour only when the Queen got her mint - otherwise she loved your shakes)
     const qt =
       fin && (G.queenDone || (G.rivalWins || 0) > 0)
         ? G.queenDone && G.rivalWins
-          ? "The Queen made you guests of honour - and even Chef Grumblo asked for your recipe!"
+          ? G.queenMint
+            ? "The Queen made you guests of honour - and even Chef Grumblo asked for your recipe!"
+            : "The Queen loved your shakes - and even Chef Grumblo asked for your recipe!"
           : G.queenDone
-            ? "The Queen of Andromeda made you her guests of honour!"
+            ? G.queenMint
+              ? "The Queen of Andromeda made you her guests of honour!"
+              : "The Queen of Andromeda loved your shakes!"
             : "Even Chef Grumblo of the Black Hole Bistro asked for your recipe!"
         : null;
     const podY = E.podTopW !== undefined ? (E.podTopW + oy) * u : Infinity,
@@ -96151,7 +96408,7 @@ function drawFiredHud(g, s, t, fD, fB, sx, sy) {
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.fillStyle = big ? "#e0303a" : "#140a1e";
-    const jit = big ? Math.sin(t * 50) * 1.5 * s : 0;
+    const jit = big && !COMFORT.calm ? Math.sin(t * 50) * 1.5 * s : 0; // (v2.3.65: no jitter in calm mode)
     g.font = fD(f0);
     g.fillText(lines[0], bx + jit, by - h * 0.2);
     g.font = fD(f1);
@@ -101245,7 +101502,8 @@ window.addEventListener(
   "keydown",
   (e) => {
     if (
-      (G.state === "mini" && ["Escape", "Backspace", "KeyK"].includes(e.code)) ||
+      // (v2.3.63: not K - it's a POUR key, and pressing it to start early skipped the whole mini-game)
+      (G.state === "mini" && ["Escape", "Backspace"].includes(e.code)) ||
       (G.state === "bonus" && ["Escape", "Backspace"].includes(e.code)) // (in the bonus round K picks a cup)
     ) {
       e.preventDefault();
@@ -101257,6 +101515,9 @@ window.addEventListener(
 );
 $("tFull").onclick = toggleFull;
 $("pFull").onclick = toggleFull;
+// (v2.3.62) NO FULL SCREEN BUTTONS WHERE THE BROWSER CAN'T DO IT (an iPhone): pressing them did nothing
+if (!(document.fullscreenEnabled || (document       ).webkitFullscreenEnabled))
+  for (const id of ["tFull", "pFull", "bFull"]) $(id).hidden = true;
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && ["play", "bonus", "mini", "lost", "clear"].includes(G.state))
     pause(true); // (v1.8.62: mini-games, bonus round too) (v2.3.57: lost, clear)
@@ -102243,6 +102504,60 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.67",
+    title: "HAPPY HOLIDAYS",
+    items: [
+      "THE HOLIDAY GREETING SHOWS AT THE START OF A GAME AGAIN - IT WAS NEVER SEEN",
+      "THE NATIONAL DAY BANNER STAYS ON THE MENU AND GAME OVER, FITS THE SCREEN AND KEEPS OFF TAP THE SCREEN",
+      "NO EASTER EGGS IN ENDLESS, AND CALM MODE SOFTENS THE CONFETTI AND CHRISTMAS LIGHTS",
+    ],
+  },
+  {
+    ver: "v2.3.66",
+    title: "GUESTS OF HONOUR",
+    items: [
+      "RUNNING INTO THE ENVOY, THE QUEEN OR CHEF GRUMBLO NO LONGER MARCHES THEM OUT UNSERVED, NOR DOES DRAGON FIRE",
+      "GRUMBLO'S BLACK HOLE LETS A HOUSE SPECIAL PASS",
+      "SKIPPING A STORY CARD STOPS THE VOICE READING IT",
+    ],
+  },
+  {
+    ver: "v2.3.65",
+    title: "CALM WATERS",
+    items: [
+      "CALM MODE: THE DOOR LAMP, THE BOSS JUMP ARROWS AND THE OUTLAW'S DRAW! STAY STEADY INSTEAD OF BLINKING",
+      "CALM MODE: NO LEFT-RIGHT FLIP IN THE BARTENDER'S DANCE, AND THE FEVER METER CHANGES COLOUR SLOWLY",
+      "CALM MODE: FADING POWER-UPS, A NEAR EMPTY AND THE VIP'S TIMER DIM OR GLOW INSTEAD OF FLASHING",
+    ],
+  },
+  {
+    ver: "v2.3.64",
+    title: "THE MAP",
+    items: [
+      "WITH BIG OR HUGE TEXT ON A SIDEWAYS PHONE THE PLAY AND DONE BUTTONS NO LONGER COVER THE GALAXY MAP",
+      "ON AN UPRIGHT PHONE THE MAP AFTER A STOP IS BIGGER",
+      "THE MAP'S HOUSE COCKTAIL NAME IS TRANSLATED, AND THE STOP LABEL FOLLOWS THE ARROW KEYS",
+    ],
+  },
+  {
+    ver: "v2.3.63",
+    title: "FAIR GAMES",
+    items: [
+      "THE SHAKE MIXER: A SECOND ONE OF SOMETHING YOU HAVE BOUNCES OFF INSTEAD OF EMPTYING THE GLASS",
+      "K NO LONGER SKIPS A MINI-GAME, AND IN ONE-BUTTON MODE WRONG THINGS BOUNCE OFF IN THE MIXER",
+      "ON A SIDEWAYS PHONE THE TWO PLAYERS' GLASSES STAY BETWEEN THE TOUCH PADS",
+    ],
+  },
+  {
+    ver: "v2.3.62",
+    title: "YOUR WAY",
+    items: [
+      "START OVER IN THE MIDDLE OF A GAME KEEPS YOUR SCORE IN THE TABLE, AS QUIT TO MENU DOES",
+      "THE BREAK REMINDER COUNTS FROM WHEN YOU TURN IT ON",
+      "NO FULL SCREEN OR VIBRATION BUTTONS WHERE THEY CAN'T WORK, AND STILL THERE? NAMES THE RIGHT BUTTON",
+    ],
+  },
   {
     ver: "v2.3.61",
     title: "TROPHY CASE",
@@ -106809,6 +107124,11 @@ function hardReset() {
   // (v2.3.39: a score on GAME OVER not yet in the table goes in first - "Start over" lost it; see also pagehide below)
   try {
     keepScore();
+  } catch (e) {}
+  // (v2.3.62) AND A GAME STILL GOING: START OVER from pause, the corner button, F8 or START+SELECT threw its score away,
+  //  where QUIT TO MENU keeps it (quitScore skips the demo, cup matches, RELAX and a 0)
+  try {
+    quitScore(true);
   } catch (e) {}
   try {
     audio();

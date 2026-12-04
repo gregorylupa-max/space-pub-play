@@ -4600,6 +4600,11 @@ const DICT_ROWS                             = [
     "Małpy przelatują obok i zrzucają skórki od bananów za ladę - uważaj, gdzie stajesz",
   ],
   [
+    "Monkeys swing past on their vines - just watch them go", // (v2.3.71: KID MODE's rule - no peels there)
+    "Ape swaai verby aan hul rankplante - kyk net hoe hulle gaan",
+    "Małpy przelatują obok na lianach - po prostu patrz, jak lecą",
+  ],
+  [
     "Slide a shake on the pulsar's beat - when the ring at your feet flashes - for bonus points",
     "Gly 'n skommel op die pulsar se maat - as die ring by jou voete flits - vir bonuspunte",
     "Wyślij koktajl w rytm pulsara - gdy błyśnie pierścień u twoich stóp - po dodatkowe punkty",
@@ -8672,6 +8677,28 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  // (v2.3.71) TWISTS IN THE OPEN
+  ["TWISTS IN THE OPEN", "DRAAIE IN DIE OOP", "ZWROTY NA WIDOKU"],
+  [
+    "THE ARRIVAL CARD NAMES THE STOP'S TWIST, AS THE MAP DOES",
+    "DIE AANKOMSKAART NOEM DIE HALTE SE DRAAI, SOOS DIE KAART",
+    "KARTA PRZYLOTU PODAJE ZWROT PRZYSTANKU, TAK JAK MAPA",
+  ],
+  [
+    "RAIN, WIND AND ZERO-G STOP WHEN A STOP IS CLEARED - THEY KEPT FALLING AND FLOATING OVER THE FIREWORKS",
+    "REËN, WIND EN GEWIGLOOSHEID HOU OP WANNEER 'N HALTE KLAAR IS - HULLE HET OOR DIE VUURWERK BLY VAL EN SWEEF",
+    "DESZCZ, WIATR I NIEWAŻKOŚĆ USTAJĄ PO UKOŃCZENIU PRZYSTANKU - WCZEŚNIEJ PADAŁY I UNOSIŁY SIĘ NAD FAJERWERKAMI",
+  ],
+  [
+    "HIGH NOON AND THE VIP SAY THE BONUS ACTUALLY PAID",
+    "HOOGMIDDAG EN DIE VIP SÊ DIE BONUS WAT WERKLIK BETAAL IS",
+    "POJEDYNEK W SAMO POŁUDNIE I VIP PODAJĄ PREMIĘ NAPRAWDĘ WYPŁACONĄ",
+  ],
+  [
+    "KID MODE: NO SIREN OR THUNDER IN STORMS, AND THE MONKEY DROPS NO BANANA PEELS",
+    "KINDERMODUS: GEEN SIRENE OF DONDER IN STORMS NIE, EN DIE AAP LOS GEEN PIESANGSKILLE NIE",
+    "TRYB DZIECIĘCY: BEZ SYRENY I GRZMOTÓW W BURZY, A MAŁPA NIE RZUCA SKÓREK OD BANANÓW",
   ],
   // (v2.3.70) THE GRAND FINALE
   ["THE GRAND FINALE", "DIE GROOT FINALE", "WIELKI FINAŁ"],
@@ -16179,6 +16206,13 @@ const DICT_PAT                             = [
   [/^FOUND IT!  \+(\d+)$/, "GEVIND!  +$1", "ZNALEZIONE!  +$1"],
   // (v1.8.78) bonuses that now show the points really added (they were fixed numbers)
   [/^CRYSTAL HARMONY!  \+(\d+)$/, "KRISTALHARMONIE!  +$1", "KRYSZTAŁOWA HARMONIA!  +$1"],
+  // (v2.3.71: the banners say what was paid)
+  [
+    /^FASTEST POUR IN THE WEST!  \+(\d+)$/,
+    "VINNIGSTE SKINKER IN DIE WESTE!  +$1",
+    "NAJSZYBSZE NALEWANIE NA DZIKIM ZACHODZIE!  +$1",
+  ],
+  [/^THE VIP IS DELIGHTED!  \+(\d+)$/, "DIE VIP IS IN SY KNOPPIES!  +$1", "VIP JEST ZACHWYCONY!  +$1"],
   [/^HANDSHAKE IN SPACE!  \+(\d+)$/, "HANDDRUK IN DIE RUIMTE!  +$1", "UŚCISK DŁONI W KOSMOSIE!  +$1"],
   [
     /^INTERNATIONAL SPACE STATION!  ALL THREE CREWS  \+(\d+)$/,
@@ -24490,6 +24524,12 @@ function update(dt) {
     //  LIGHTS OUT, a flare, a sandstorm or fog kept it frozen over the stars, the fireworks and the map
     G.flare = G.dark = G.sand = G.warp = G.fog = G.hwave = 0; // (v2.3.11 review: hwave too)
     G.ls = null;
+    // (v2.3.71: and the rest - iron rain, a gust, ZERO-G and a gravity failure kept falling and floating over the
+    //  fireworks; the monkey and the geyser stood frozen mid-bar)
+    G.rain = G.wind = G.lowg = G.roll = 0;
+    G.gf = null;
+    G.monkey = G.geyser = null;
+    G.peels = []; // (v2.3.71 review: and the banana peels, as the shakes and empties)
     levelClearMech(demo);
     G.clearT = demo ? 1.5 : 3.2;
     shakes = [];
@@ -24919,8 +24959,11 @@ function twistIntro(T) {
   G.callouts.push(hd);
   // (v2.3.0: kept - the queue trimming threw the rule away unseen at most first stops; it's how the twist works)
   // (v2.3.54: and shown under its own headline - with)
-  G.callouts.push({ text: T.how, c: "#fff3e2", life: 4.2, max: 4.2, sub: true, keep: true, with: hd });
-  G.twSay = ["NEW: " + T.name, T.how]; // (v2.3.50: and its rule read out too, not only the name)
+  // (v2.3.71 review: KID MODE's monkey drops no peels - its rule mustn't promise them)
+  const how =
+    DF().kid && T.kind === "monkey" ? "Monkeys swing past on their vines - just watch them go" : T.how;
+  G.callouts.push({ text: how, c: "#fff3e2", life: 4.2, max: 4.2, sub: true, keep: true, with: hd });
+  G.twSay = ["NEW: " + T.name, how]; // (v2.3.50: and its rule read out too, not only the name)
 }
 // (v2.3.9) THE FIRST POUR FIRST: on stop 1 a brand-new player got two NEW rule cards (the twist and the special) and the
 //  stop's news in the first three seconds, on top of the coach's HOLD SPACE TO POUR - now the twist (its card and its
@@ -25282,9 +25325,11 @@ function updateTwist(dt, demo) {
   if (kind === "bump") {
     if (W.next <= 0 && !W.b) {
       W.b = { t: 0 };
-      if (!demo) callout(say || "HOLD ON!", "#9fe8ff", 1.2);
-      sfx(say === "THUNDER!" ? "thunder" : "alarm");
-      if (say === "THUNDER!") G.flash = 0.5;
+      // (v2.3.71 review: no THUNDER! in KID MODE - there's no thunderclap now)
+      if (!demo) callout(DF().kid && say === "THUNDER!" ? "HOLD ON!" : say || "HOLD ON!", "#9fe8ff", 1.2);
+      // (v2.3.71: KID MODE - a boing, no siren or thunderclap and no flash, as rush hour and the gravity failure)
+      sfx(DF().kid ? "boing" : say === "THUNDER!" ? "thunder" : "alarm");
+      if (say === "THUNDER!" && !DF().kid) G.flash = 0.5;
     }
     if (W.b) {
       W.b.t += dt;
@@ -25356,8 +25401,9 @@ function updateTwist(dt, demo) {
         } else if (c.state === "pushed") {
           c.left = 9999;
           if (!demo) {
-            fairBonus(1000, c.servedBy, c.x + 20, LY(c.lane, c.x) - 100); // (v1.5.99: to whoever served him)
-            callout("FASTEST POUR IN THE WEST!  +1000", "#ffd24d", 2);
+            // (v1.5.99: to whoever served him) (v2.3.71: the banner says what was paid - SHAKE FEVER paid +2000 under "+1000")
+            const got = fairBonus(1000, c.servedBy, c.x + 20, LY(c.lane, c.x) - 100) || 1000;
+            callout("FASTEST POUR IN THE WEST!  +" + got, "#ffd24d", 2);
           }
         }
       }
@@ -25423,6 +25469,11 @@ function updateTwist(dt, demo) {
       M.x += 330 * dt;
       for (let i = 0; i < M.drops.length; i++)
         if (M.drops[i] && M.x >= M.drops[i]) {
+          // (v2.3.71: KID MODE has no bananas - the monkey just swings past)
+          if (DF().kid) {
+            M.drops[i] = 0;
+            continue;
+          }
           G.peels = G.peels || [];
           G.peels.push({ lane: M.lane, x: M.drops[i], age: 0, rot: rnd(-0.5, 0.5) });
           M.drops[i] = 0;
@@ -25532,8 +25583,9 @@ function updateTwist(dt, demo) {
         c.vipDone = true;
         c.left = 9999;
         if (!demo) {
-          fairBonus(1500, c.servedBy, c.x + 20, LY(c.lane, c.x) - 100); // (v1.5.99: to whoever served them)
-          callout("THE VIP IS DELIGHTED!  +1500", "#ffd24d", 2);
+          // (v1.5.99: to whoever served them) (v2.3.71: and the banner says what was paid, as HIGH NOON's)
+          const got = fairBonus(1500, c.servedBy, c.x + 20, LY(c.lane, c.x) - 100) || 1500;
+          callout("THE VIP IS DELIGHTED!  +" + got, "#ffd24d", 2);
         }
         sfx("tip");
       }
@@ -48312,7 +48364,10 @@ function drawTwistFx(t) {
     }
     R.setAdd(false);
   }
-  if (G.rain > 0) {
+  // (v2.3.71 review) RAIN, WIND AND ZERO-G IN PLAY ONLY (and the demo), as the heat wave: a game lost mid-gust kept them
+  //  frozen over GAME OVER and the "fired" screen
+  const fxLive = G.state === "play" || G.state === "paused" || !!G.demo;
+  if (G.rain > 0 && fxLive) {
     const k = G.rain,
       c = col(G.rainC || "#9fd0ff");
     R.setAdd(true);
@@ -48323,7 +48378,7 @@ function drawTwistFx(t) {
     }
     R.setAdd(false);
   }
-  if (G.wind) {
+  if (G.wind && fxLive) {
     const k = Math.abs(G.wind),
       dir = Math.sign(G.wind);
     R.setAdd(true);
@@ -48335,9 +48390,9 @@ function drawTwistFx(t) {
     }
     R.setAdd(false);
   }
-  if (G.gf) drawGravFail(t, L, T, w, h);
+  if (G.gf && fxLive) drawGravFail(t, L, T, w, h);
   if (G.ufo) drawUfoVisit(t); // (v1.5.16: the visiting saucer - juice.ts) // (v1.5.13: the alarm lights and everything off the bars, floating - juice.ts)
-  if (G.lowg > 0) {
+  if (G.lowg > 0 && fxLive) {
     const k = G.lowg;
     R.setAdd(true);
     for (let i = 0; i < 30; i++) {
@@ -77671,6 +77726,26 @@ function funHud(g, s, t, fD, sx, sy) {
           12 * s * kA,
           "#9fe8ff"
         );
+      // (v2.3.71) AND THE STOP'S TWIST: the card named the special, the event and the challenge but never the twist - once
+      //  seen twice, ICE FLOOR or SOLAR FLARES came with only a short name callout in play (the map names it too)
+      {
+        const tw0 = here().tw,
+          TW0 = tw0 !== undefined ? TWISTS[tw0] : null;
+        // (v2.3.71 review: only with room for the CHALLENGE row under it - a short sideways screen pushed that off the
+        //  bottom, over TAP TO START)
+        const room = ty0 + (row + 24) * s * kA < cssH * 0.955 - 13 * s * Math.min(1.3, TXT());
+        if (TW0 && TW0.name && room)
+          fitText(
+            g,
+            T("TWIST") + ": " + T(TW0.name),
+            cssW / 2,
+            nextRow(),
+            cssW - 24,
+            "700 ",
+            12 * s * kA,
+            "#ffb877"
+          );
+      }
       // (v2.0.3) and the stop's challenge (ticked if you've done it before)
       const gl = on.length ? SPEC_GOAL[on[0]] : null;
       if (gl)
@@ -94111,7 +94186,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.70",
+const GAME_VERSION = "v2.3.71",
   GAME_DATE = "04.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -102672,6 +102747,16 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.71",
+    title: "TWISTS IN THE OPEN",
+    items: [
+      "THE ARRIVAL CARD NAMES THE STOP'S TWIST, AS THE MAP DOES",
+      "RAIN, WIND AND ZERO-G STOP WHEN A STOP IS CLEARED - THEY KEPT FALLING AND FLOATING OVER THE FIREWORKS",
+      "HIGH NOON AND THE VIP SAY THE BONUS ACTUALLY PAID",
+      "KID MODE: NO SIREN OR THUNDER IN STORMS, AND THE MONKEY DROPS NO BANANA PEELS",
+    ],
+  },
   {
     ver: "v2.3.70",
     title: "THE GRAND FINALE",

@@ -107,7 +107,8 @@ body.calm .panel { animation: none; }
 /* (v2.3.42) ONE THING SCROLLS: the trophy list and the sticker book scrolled inside a panel that scrolled too (on an
    upright phone the last rows needed both, under DONE) - the list now takes the panel's room that's left and is the only
    thing that scrolls */
-#trophies #trList, #stickers #sbList { max-height: none; flex: 1 1 auto; min-height: 56px; overflow-y: auto; }
+#trophies #trList, #stickers #sbList { max-height: none; flex: 1 1 auto; min-height: 56px; overflow-y: auto; grid-auto-rows: max-content; }
+  /* (v2.3.61) grid-auto-rows: the rows were squeezed to the buttons' 42px and the progress line ran over the next trophy */
 /* (v2.3.42) A PHONE HELD SIDEWAYS: the six sticker tabs on one row and three columns - only about a row and a half
    of stickers and two of trophies showed there */
 @media (max-height: 460px) {
@@ -5114,6 +5115,7 @@ const DICT_ROWS                             = [
   ["CROWN OF STARS", "KROON VAN STERRE", "KORONA Z GWIAZD"],
   ["BOSS BEATEN", "BAAS VERSLAAN", "BOSS POKONANY"],
   ["DAILY CHALLENGE", "DAAGLIKSE UITDAGING", "WYZWANIE DNIA"],
+  ["DAILY CHALLENGE DONE!", "DAAGLIKSE UITDAGING KLAAR!", "WYZWANIE DNIA UKOŃCZONE!"], // (v2.3.60)
   ["NEW ENDLESS BEST!", "NUWE EINDLOSE REKORD!", "NOWY REKORD TRYBU BEZ KOŃCA!"], // (v2.3.41)
   ["EASTER EGG", "PAASEIER", "PISANKA"],
   ["PUPPY FETCHED A TIP", "HONDJIE HET 'N FOOI GAAN HAAL", "SZCZENIAK PRZYNIÓSŁ NAPIWEK"],
@@ -8636,6 +8638,57 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  // (v2.3.61) TROPHY CASE
+  ["TROPHY CASE", "TROFEEKAS", "GABLOTA TROFEÓW"],
+  [
+    "THE TROPHY ROOM'S PROGRESS LINES SIT UNDER EACH TROPHY'S NAME AGAIN, EASY TO READ",
+    "DIE TROFEEKAMER SE VORDERINGSREËLS STAAN WEER ONDER ELKE TROFEE SE NAAM, MAKLIK OM TE LEES",
+    "LINIE POSTĘPU W SALI TROFEÓW ZNÓW SĄ POD NAZWĄ KAŻDEGO TROFEUM, ŁATWE DO PRZECZYTANIA",
+  ],
+  [
+    "THE CUPS ROUND COUNTS SHOP PEEKS ONLY WHERE THEY WORK",
+    "DIE KOPPIES-RONDTE TEL WINKEL-LOERE NET WAAR HULLE WERK",
+    "RUNDA KUBKÓW LICZY PODGLĄDY ZE SKLEPU TYLKO TAM, GDZIE DZIAŁAJĄ",
+  ],
+  [
+    "DECORATIONS KA-CHING WHEN BOUGHT, AND PETS SAY WHEN THEY HELP ONCE A LEVEL",
+    "VERSIERINGS KLING WANNEER GEKOOP, EN TROETELDIERE SÊ WANNEER HULLE EEN KEER PER VLAK HELP",
+    "DEKORACJE BRZĘCZĄ PRZY ZAKUPIE, A ZWIERZAKI MÓWIĄ, GDY POMAGAJĄ RAZ NA POZIOM",
+  ],
+  // (v2.3.60) EVERY DAY
+  ["EVERY DAY", "ELKE DAG", "KAŻDEGO DNIA"],
+  [
+    "ENDLESS GAME OVER SAYS NEW ENDLESS BEST ONLY WHEN YOU BEAT IT, NOT FOR A TIE",
+    "EINDLOSE SPEL VERBY SÊ NUWE REKORD NET AS JY DIT KLOP, NIE VIR 'N GELYKOP NIE",
+    "KONIEC GRY BEZ KOŃCA MÓWI O NOWYM REKORDZIE TYLKO GDY GO POBIJESZ, NIE PRZY REMISIE",
+  ],
+  [
+    "THE GAME-OVER CARD SAYS HOW FAR THE DAILY CHALLENGE GOT",
+    "DIE SPEL-VERBY-KAART SÊ HOE VER DIE DAAGLIKSE UITDAGING GEKOM HET",
+    "KARTA KOŃCA GRY MÓWI, JAK DALEKO ZASZŁO WYZWANIE DNIA",
+  ],
+  [
+    "A DAILY ALREADY DONE TODAY SAYS SO AT THE START, AND THE SHARE CARD SHOWS ENDLESS SERVES",
+    "'N DAAGLIKSE UITDAGING WAT VANDAG AL KLAAR IS, SÊ SO BY DIE BEGIN, EN DIE DEELKAART WYS EINDLOSE BEDIENINGS",
+    "WYZWANIE DNIA JUŻ ZALICZONE MÓWI O TYM NA STARCIE, A KARTA DO UDOSTĘPNIENIA POKAZUJE OBSŁUŻONYCH W TRYBIE BEZ KOŃCA",
+  ],
+  // (v2.3.59) LITTLE STARS
+  ["LITTLE STARS", "KLEIN STERRETJIES", "MAŁE GWIAZDKI"],
+  [
+    "KID MODE: THE HIGH NOON OUTLAW WAITS TWICE AS LONG AND NOBODY SAYS TOO SLOW",
+    "KINDERMODUS: DIE MIDDAG-BANDIET WAG TWEE KEER SO LANK EN NIEMAND SÊ TE STADIG NIE",
+    "TRYB DZIECIĘCY: BANDYTA W SAMO POŁUDNIE CZEKA DWA RAZY DŁUŻEJ I NIKT NIE MÓWI ZA WOLNO",
+  ],
+  [
+    "KID MODE: RUSH HOUR AND GRAVITY FAILURE BOING INSTEAD OF SOUNDING A SIREN",
+    "KINDERMODUS: SPITSUUR EN SWAARTEKRAGONDERBREKING MAAK BOING IN PLAAS VAN 'N SIRENE",
+    "TRYB DZIECIĘCY: GODZINA SZCZYTU I AWARIA GRAWITACJI ROBIĄ BOING ZAMIAST SYRENY",
+  ],
+  [
+    "KID MODE: STILL THERE? WAITS 45 SECONDS, AND NO HOLY WATER ROW WITH NO DEVILS TO REFUSE",
+    "KINDERMODUS: NOG DAAR? WAG 45 SEKONDES, EN GEEN WYWATER-RY SONDER DUIWELS OM TE WEIER NIE",
+    "TRYB DZIECIĘCY: JESTEŚ TAM? CZEKA 45 SEKUND I NIE MA RZĘDU WODY ŚWIĘCONEJ BEZ DIABŁÓW DO ODMOWY",
   ],
   // (v2.3.58) FRESH START
   ["FRESH START", "VARS BEGIN", "ŚWIEŻY START"],
@@ -12272,12 +12325,12 @@ const DICT_ROWS                             = [
   ["HEAVYWEIGHT", "SWAARGEWIG", "WAGA CIĘŻKA"],
   [
     "clear 5 stops with low gravity",
-    "voltooi 5 stops met lae swaartekrag",
+    "voltooi 5 haltes met lae swaartekrag",
     "ukończ 5 przystanków z niską grawitacją",
   ],
   [
     "clear 5 stops with heavy gravity",
-    "voltooi 5 stops met swaar swaartekrag",
+    "voltooi 5 haltes met swaar swaartekrag",
     "ukończ 5 przystanków z silną grawitacją",
   ],
   // (v1.8.9) HEAVY STEPS
@@ -13881,16 +13934,28 @@ const DICT_ROWS                             = [
   ["a bubble of air", "'n borrel lug", "bańka powietrza"],
   ["for the galaxy's best", "vir die sterrestelsel se beste", "dla najlepszych w galaktyce"],
   ["just you", "net jy", "tylko ty"],
-  ["catches a glass you miss", "vang 'n glas wat jy mis", "łapie szklankę, którą przegapisz"],
+  [
+    "catches a glass you miss, once a level",
+    "vang 'n glas wat jy mis, een keer per vlak",
+    "łapie szklankę, którą przegapisz, raz na poziom",
+  ],
   ["spots the shake thief", "sien die skommeldief raak", "wypatruje złodzieja koktajli"],
   ["fetches tips on your bar", "haal fooitjies op jou kroeg", "przynosi napiwki z twojego baru"],
-  ["catches a dropped shake", "vang 'n gevalle skommel", "łapie upuszczony koktajl"],
-  ["beeps when someone gets close", "piep as iemand naby kom", "piszczy, gdy ktoś się zbliża"],
-  ["freezes a customer at the end", "vries 'n klant aan die einde", "zamraża klienta na końcu baru"],
   [
-    "puffs one back down the bar",
-    "blaas een terug teen die kroeg af",
-    "zdmuchuje jednego z powrotem wzdłuż baru",
+    "catches a dropped shake, once a level",
+    "vang 'n gevalle skommel, een keer per vlak",
+    "łapie upuszczony koktajl, raz na poziom",
+  ],
+  ["beeps when someone gets close", "piep as iemand naby kom", "piszczy, gdy ktoś się zbliża"],
+  [
+    "freezes a customer at the end, once a level",
+    "vries 'n klant aan die einde, een keer per vlak",
+    "zamraża klienta na końcu baru, raz na poziom",
+  ],
+  [
+    "puffs one back down your bar, once a level",
+    "blaas een terug teen jou kroeg af, een keer per vlak",
+    "zdmuchuje jednego z powrotem wzdłuż twojego baru, raz na poziom",
   ],
   ["a rainbow shield, once a level", "'n reënboogskild, een keer per vlak", "tęczowa tarcza, raz na poziom"],
   [
@@ -15740,6 +15805,8 @@ const DICT_PAT                             = [
   ],
   // (v1.5.72) ENDLESS speeding up, and its line on the game-over card
   [/^FASTER!  SPEED (\d+)$/, "VINNIGER!  SPOED $1", "SZYBCIEJ!  TEMPO $1"],
+  // (v2.3.60) on the game-over card and the share card
+  [/^ENDLESS: SERVED (\d+)$/, "EINDLOSE SPEL: $1 BEDIEN", "BEZ KOŃCA: OBSŁUŻONO $1"],
   [
     /^ENDLESS: SERVED (\d+)  \(BEST (\d+)\)$/,
     "EINDLOSE SPEL: $1 BEDIEN  (BESTE $2)",
@@ -21650,7 +21717,7 @@ function update(dt) {
     if (G.rushT <= 0 && !(G.rush > 0) && !(G.rushWarn > 0)) {
       G.rushWarn = 1.6;
       if (!demo) callout("RUSH HOUR!", "#ff7a3d", 1.6);
-      sfx("alarm");
+      sfx(DF().kid ? "boing" : "alarm"); // (v2.3.59: kid mode - a boing, not a siren)
     }
     if (G.rushWarn > 0) {
       G.rushWarn -= dt;
@@ -23501,7 +23568,18 @@ function update(dt) {
       }
       if (catcher.type.smok && !demo) {
         catcher.happy = 3;
-        worldText(catcher.seed < 0.5 ? "SMACZNE! *HIC*" : "PYCHA! *HIC!*", catcher, "#7af07a");
+        // (v2.3.59: kid mode - no hiccups)
+        worldText(
+          kidReal()
+            ? catcher.seed < 0.5
+              ? "SMACZNE!"
+              : "PYCHA!"
+            : catcher.seed < 0.5
+              ? "SMACZNE! *HIC*"
+              : "PYCHA! *HIC!*",
+          catcher,
+          "#7af07a"
+        );
       } // the Wawel Dragon: "delicious!" ...and the hiccups
       if (catcher.type.bot && !demo) {
         catcher.happy = 1.5;
@@ -24681,7 +24759,7 @@ function gravityFail(dt, demo) {
     if (G.gfT > 0 || G.ls || G.lowg > 0 || G.dark > 0) return; // (it waits for a power cut or a zero-G spell to end)
     G.gf = { t: 0, k: DF().kid ? 0.75 : 1 };
     G.gfT = 1e9;
-    sfx("alarm");
+    sfx(DF().kid ? "boing" : "alarm"); // (v2.3.59: kid mode - a boing, not a siren)
     if (!demo) {
       // (v1.9.9: kid mode - fun, not a red alarm)
       if (DF().kid) calloutKeep("WHEE! THE GRAVITY IS OFF!", "#9fe8ff", 2.2);
@@ -24983,7 +25061,7 @@ function updateTwist(dt, demo) {
           outlaw: true,
           hold: true,
           extra: true,
-          angry: true,
+          angry: !DF().kid, // (v2.3.59: kid mode - not a scowling outlaw)
         };
       customers.push(c);
       W.o = { c, t: 0 };
@@ -25008,7 +25086,8 @@ function updateTwist(dt, demo) {
         if (c.state === "pushed" && (c.servedBy === undefined || c.refused || c.dry)) {
           c.left = 9999;
           c.refused = true;
-          if (!demo) callout("TOO SLOW, PARTNER", "#e0a050", 1.4);
+          // (v2.3.59) KID MODE: no "too slow" telling-off - he just wanders off
+          if (!demo && !DF().kid) callout("TOO SLOW, PARTNER", "#e0a050", 1.4);
         } else if (c.state === "pushed") {
           c.left = 9999;
           if (!demo) {
@@ -25017,13 +25096,14 @@ function updateTwist(dt, demo) {
           }
         }
       }
-      if (!o.done && o.t > 4) {
+      // (v2.3.59) KID MODE: twice as long to draw (8 s) and no "too slow" line
+      if (!o.done && o.t > (DF().kid ? 8 : 4)) {
         o.done = true;
         c.hold = false;
         c.state = "pushed";
         c.left = 9999;
         c.refused = true;
-        if (!demo) callout("TOO SLOW, PARTNER", "#e0a050", 1.4);
+        if (!demo && !DF().kid) callout("TOO SLOW, PARTNER", "#e0a050", 1.4);
       }
       if (o.done && (c.state === "out" || o.t > 12)) {
         W.o = null;
@@ -25432,8 +25512,13 @@ function twistServed(c, s, demo) {
     }
     if (!demo && Math.random() < 0.45) {
       sfx("burp", c.x);
+      // (v2.3.59: no *HIC* in kid mode)
       worldText(
-        ["BUUURP!", "*HIC*", "OOF... MORE!", "MY BELT!", "BURP! PARDON ME"][Math.floor(Math.random() * 5)],
+        (kidReal()
+          ? ["BUUURP!", "YUM!", "OOF... MORE!", "MY BELT!", "BURP! PARDON ME"]
+          : ["BUUURP!", "*HIC*", "OOF... MORE!", "MY BELT!", "BURP! PARDON ME"])[
+          Math.floor(Math.random() * 5)
+        ],
         c,
         "#ffb0e0"
       );
@@ -58070,15 +58155,16 @@ const HATS = [
   { id: "astro", name: "SPACE HELMET", need: 30, line: "a bubble of air" },
   { id: "crown", name: "GOLDEN CROWN", need: 40, line: "for the galaxy's best" },
 ];
+// (v2.3.61: the once-a-level pets say so - only the unicorn did)
 const PETS = [
   { id: "", name: "NO PET", need: 0, line: "just you" },
-  { id: "cat", name: "KITTY", need: 1, line: "catches a glass you miss" },
+  { id: "cat", name: "KITTY", need: 1, line: "catches a glass you miss, once a level" },
   { id: "droid", name: "DETECTIVE DROID", need: 3, line: "spots the shake thief" },
   { id: "puppy", name: "PUPPY", need: 4, line: "fetches tips on your bar" },
-  { id: "chick", name: "STORK CHICK", need: 7, line: "catches a dropped shake" },
+  { id: "chick", name: "STORK CHICK", need: 7, line: "catches a dropped shake, once a level" },
   { id: "robot", name: "ROBO-PUP", need: 11, line: "beeps when someone gets close" },
-  { id: "alien", name: "BABY ALIEN", need: 15, line: "freezes a customer at the end" },
-  { id: "dragon", name: "BABY DRAGON", need: 22, line: "puffs one back down the bar" },
+  { id: "alien", name: "BABY ALIEN", need: 15, line: "freezes a customer at the end, once a level" },
+  { id: "dragon", name: "BABY DRAGON", need: 22, line: "puffs one back down your bar, once a level" },
   { id: "unicorn", name: "UNICORN", need: 32, line: "a rainbow shield, once a level" },
 ];
 const hatOf = (id) => store.get("hat" + (id + 1), ""),
@@ -58367,7 +58453,12 @@ function startDaily() {
   G.dailyNext = { goal: T.goal, prog: 0, done: dn, done0: dn, date: T.date }; // (v2.3.29: done0 - done before this run)
   startGame();
   fromLevel = keep; // (your own START AT LEVEL choice is kept)
-  calloutGo("DAILY CHALLENGE: " + T.goal.text, "#ff9fe0", 3.4); // (v2.3.29: at GO - see calloutGo)
+  // (v2.3.29: at GO - see calloutGo) (v2.3.60: a replay of a challenge already done today says so)
+  calloutGo(
+    "DAILY CHALLENGE: " + (dn ? "ALREADY DONE TODAY - PLAYING FOR FUN" : T.goal.text),
+    "#ff9fe0",
+    3.4
+  );
 }
 function dailyAdd(id, v, set ) {
   const D = G.daily;
@@ -58390,7 +58481,8 @@ function dailyAdd(id, v, set ) {
     if (!(S.last > D.date)) store.set("daily", { last: D.date, streak }); // (v1.9.8: never back to an earlier day)
     store.set("dailyStars", (store.get("dailyStars", 0) | 0) + 2);
     funDaily();
-    callout(
+    // (v2.3.60: kept - in a busy moment the queue trimming dropped it unseen)
+    calloutKeep(
       "DAILY CHALLENGE DONE!  +2 STARS  ·  STREAK: " + streak + (streak === 1 ? " DAY" : " DAYS"),
       "#ff9fe0",
       3.6
@@ -59356,7 +59448,7 @@ function kidHud(g, s, t, fD, sx, sy) {
           : "DAILY CHALLENGE DONE!  KEEP GOING"
         : "DAILY: " + D.goal.text + "   " + Math.min(D.prog, D.goal.n) + " / " + D.goal.n,
       tbd = touchTops(),
-      dy = tbd ? Math.min(cssH - 40 * s, Math.min(tbd.l, tbd.r) - 30 * s) : cssH - 40 * s,
+      dy = tbd ? Math.min(cssH - 40 * s, Math.min(tbd.l, tbd.r) - 50 * s) : cssH - 40 * s, // (v2.3.60: 50, clear of the tune's name)
       dw = g.measureText(dt0).width,
       // (v2.3.41) ON A PHONE HELD SIDEWAYS IT GOES UP TOP: above the buttons it ran across bar 3 and the bartender - it
       //  sits in the top left under the score there, where Endless writes its line (modesHud)
@@ -59393,12 +59485,14 @@ function kidHud(g, s, t, fD, sx, sy) {
   // the cups round: the magnifying glass
   if (G.state === "bonus" && bonus && bonus.phase === "pick") {
     const n = bonus.duo && bonus.pk ? duoPeeks(bonus) : (bonus.peeks ?? 1); // (v2.2.5 review: duoPeeks)
+    // (v2.3.61: shop peeks only where they work - Endless, versus, cups matches showed "(3 LEFT)" and the press only ticked)
+    const shopPk = peekShopOk() ? inv().peek | 0 : 0;
     g.font = fD(12);
-    g.fillStyle = n > 0 || (inv().peek | 0) > 0 ? "#ffd24d" : "rgba(255,255,255,.4)";
+    g.fillStyle = n > 0 || shopPk > 0 ? "#ffd24d" : "rgba(255,255,255,.4)";
     // (v2.3.47: with only a shop peek left the line still says which key or where to tap - it said just "PEEK AGAIN
     //  WITH YOUR SHOP PEEK")
     const pt =
-      n > 0 || (inv().peek | 0) > 0
+      n > 0 || shopPk > 0
         ? "MAGNIFYING GLASS - PEEK: " +
           (lastDev === "pad"
             ? "D-PAD UP"
@@ -59410,9 +59504,9 @@ function kidHud(g, s, t, fD, sx, sy) {
                 ? "P1: W  ·  P2: ↑" // (v2.2.4: a peek each - see bonusPeek)
                 : "↑ OR E") +
           "  (" +
-          (n + (inv().peek | 0)) +
+          (n + shopPk) +
           " LEFT)"
-        : (inv().peek | 0) > 0
+        : shopPk > 0
           ? "PEEK AGAIN WITH YOUR SHOP PEEK"
           : "NO PEEKS LEFT";
     // (v1.5.42) KEPT ON THE SCREEN: centred over the left-hand side of the stage, on a phone the first half of the line
@@ -72283,6 +72377,9 @@ const STORY = {
 //  HOOKS FROM THE GAME
 // =====================================================================================
 function funGameStart() {
+  // (v2.3.60) THE ENDLESS BEST BEFORE THIS RUN: the record is raised as you serve, so at game over a tie or the run's own
+  //  number read as "(BEST n) NEW ENDLESS BEST!"
+  G.endBest0 = fStats()[endBestKey()] || 0;
   fpClearAll(); // (no SETTINGS or PLAY MORE screen left open behind the game)
   G.folkUsed = []; // (v1.4.65: a new game - every folk song can be played once again)
   G.rivalWins = 0; // (v1.7.4: a new game - Chef Grumblo's lines start again from the first)
@@ -73475,12 +73572,25 @@ function funGameOver() {
     add("TEAM: " + (G.hiFivesAll || 0) + " HIGH FIVES  ·  " + (G.twinsAll || 0) + " TWINS");
   // (v1.7.1) the festival stamps collected on the tour
   if ((G.stamps || 0) > 0 && !G.endless) add("FESTIVAL STAMPS: " + G.stamps);
+  // (v2.3.60) THE DAILY CHALLENGE ON THE GAME-OVER CARD: done, or how far it got (the card said nothing about it)
+  const D = G.daily;
+  if (D && D.goal && !D.done0)
+    add(
+      D.done
+        ? "DAILY CHALLENGE DONE!"
+        : "DAILY: " + D.goal.text + "   " + Math.min(D.prog, D.goal.n) + " / " + D.goal.n
+    );
   if ((G.rivalWins || 0) > 0 && !G.endless) add("RACES WON: " + G.rivalWins); // (v1.8.14: and the Bistro races won)
   if (G.endless) {
     const b = fStats()[endBestKey()] || 0; // (v2.3.41: this difficulty's best)
-    add("ENDLESS: SERVED " + G.endServed + "  (BEST " + b + ")");
-    // (v2.3.41: and when this run set it)
-    if (G.endServed > 0 && G.endServed >= b && !DF().kid && !twoP()) add("NEW ENDLESS BEST!");
+    // (v2.3.60: a best beaten says so instead of "(BEST n)"; two players and kid mode can't set it, so no best for them)
+    const rec = !DF().kid && !twoP();
+    // (v2.3.60 review: the saved best went up - also when a second player dropped in after a solo record)
+    if (b > (G.endBest0 || 0)) {
+      add("ENDLESS: SERVED " + G.endServed);
+      add("NEW ENDLESS BEST!");
+    } else if (rec) add("ENDLESS: SERVED " + G.endServed + "  (BEST " + b + ")");
+    else add("ENDLESS: SERVED " + G.endServed);
   }
 }
 // the time between worlds: a mini-game every third level, then the trip. (Bogdan's words come AFTER the trip, just before the new place is shown)
@@ -73819,9 +73929,10 @@ function storkBump(M, b, it, bx) {
   b.hurt = M.gl ? 3.1 : 1.5; // (the race's storks blink while hurt > 1.6 - see the drawing - the one alone while > 0)
   b.vy = it.y > b.y ? -260 : 260; // (knocked away from the rock)
   sfx("bonk");
-  G.shake = Math.max(G.shake || 0, 5);
+  G.shake = Math.max(G.shake || 0, kidReal() ? 3 : 5); // (v2.3.59: a gentler shake in kid mode)
   M.fx.push({ kind: "bump", x: it.x, y: it.y, t: 0, r: it.r });
-  miniPop(M, bx, b.y - 70, "SHIELD GONE!"); // (over its head, not across it)
+  // (v2.3.59: kid mode - no "SHIELD GONE!" scolding, just the bonk)
+  if (!kidReal()) miniPop(M, bx, b.y - 70, "SHIELD GONE!"); // (over its head, not across it)
   return true;
 }
 // (v2.2.9) THE STORKS STAY ABOVE THE TOUCH PADS: on a phone held sideways, two players' pads cover the bottom of the
@@ -77767,14 +77878,16 @@ function buildShop0() {
       const D2 = decor();
       if (own) {
         D2[it.id] = D2[it.id] === 2 ? 1 : 2;
+        uiSfx("click"); // (v2.3.61: hiding or showing one clicks)
       } else {
+        // (v2.3.61: uiSfx - the menu let plain sfx tick/tip through silently)
         if (fCoins() < it.price) {
-          sfx("tick");
+          uiSfx("tick");
           return;
         }
         store.set("coins", fCoins() - it.price);
         D2[it.id] = 1;
-        sfx("tip");
+        uiSfx("tip");
       }
       store.set("decor", D2);
       buildShop();
@@ -92506,7 +92619,9 @@ function attractTick(dt) {
     lastInput = performance.now() - 6000;
   }
   G.playIdle = G.state === "play" && !G.demo && !(G.readyT > 0) && idle > 0.5 ? (G.playIdle || 0) + dt : 0; // (only time in actual play counts - never the trip, Bogdan or the new planet)
-  if (G.playIdle > 15 && idle > 15 && !document.hidden) {
+  // (v2.3.59) KID MODE: little ones take longer - STILL THERE? after 45 s, not 15
+  const afk = DF().kid ? 45 : 15;
+  if (G.playIdle > afk && idle > afk && !document.hidden) {
     G.playIdle = 0;
     pause(true);
     $("pAfk").hidden = false;
@@ -93609,7 +93724,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.58",
+const GAME_VERSION = "v2.3.61",
   GAME_DATE = "04.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -94726,7 +94841,10 @@ function drawHud(fps) {
       g.textBaseline = "top";
     }
     // holy water left: little blue bottles under the score
-    const holyOn = G.state !== "bonus" && G.level >= 2;
+    // (v2.3.59: no holy-water row in kid mode - there are no devils to refuse)
+    const holyOn = G.state !== "bonus" && G.level >= 2 && !DF().kid;
+    // (v2.3.59: a hidden row takes no room - the demo's last width stayed and pushed the stop name and facts aside)
+    if (!holyOn) HUDB.holyR = 0;
     if (holyOn) {
       const y0 = pad + (twoP() ? 80 : 50) * s;
       let x0 = pad;
@@ -102126,6 +102244,33 @@ profWire();
 // =====================================================================================
 const NEWS = [
   {
+    ver: "v2.3.61",
+    title: "TROPHY CASE",
+    items: [
+      "THE TROPHY ROOM'S PROGRESS LINES SIT UNDER EACH TROPHY'S NAME AGAIN, EASY TO READ",
+      "THE CUPS ROUND COUNTS SHOP PEEKS ONLY WHERE THEY WORK",
+      "DECORATIONS KA-CHING WHEN BOUGHT, AND PETS SAY WHEN THEY HELP ONCE A LEVEL",
+    ],
+  },
+  {
+    ver: "v2.3.60",
+    title: "EVERY DAY",
+    items: [
+      "ENDLESS GAME OVER SAYS NEW ENDLESS BEST ONLY WHEN YOU BEAT IT, NOT FOR A TIE",
+      "THE GAME-OVER CARD SAYS HOW FAR THE DAILY CHALLENGE GOT",
+      "A DAILY ALREADY DONE TODAY SAYS SO AT THE START, AND THE SHARE CARD SHOWS ENDLESS SERVES",
+    ],
+  },
+  {
+    ver: "v2.3.59",
+    title: "LITTLE STARS",
+    items: [
+      "KID MODE: THE HIGH NOON OUTLAW WAITS TWICE AS LONG AND NOBODY SAYS TOO SLOW",
+      "KID MODE: RUSH HOUR AND GRAVITY FAILURE BOING INSTEAD OF SOUNDING A SIREN",
+      "KID MODE: STILL THERE? WAITS 45 SECONDS, AND NO HOLY WATER ROW WITH NO DEVILS TO REFUSE",
+    ],
+  },
+  {
     ver: "v2.3.58",
     title: "FRESH START",
     items: [
@@ -106346,13 +106491,15 @@ function shareCard(kind                ) {
           ? G.brush.done
             ? "BOSS RUSH: ALL FOURTEEN BOSSES IN " + fmtTime(G.brush.t)
             : "BOSS RUSH: " + G.brush.i + " OF " + RUSH_LEVELS.length + " BOSSES BEATEN"
-          : G.won
-            ? "CONQUERED THE GALAXY!"
-            : (G.loop ? "TOUR " + (G.loop + 1) + "  ·  " : "") +
-              "REACHED LEVEL " +
-              G.level +
-              "  ·  " +
-              here().name, // (v1.9.1: the tour too)
+          : G.endless
+            ? "ENDLESS: SERVED " + (G.endServed || 0) // (v2.3.60: the level means nothing in Endless)
+            : G.won
+              ? "CONQUERED THE GALAXY!"
+              : (G.loop ? "TOUR " + (G.loop + 1) + "  ·  " : "") +
+                "REACHED LEVEL " +
+                G.level +
+                "  ·  " +
+                here().name, // (v1.9.1: the tour too)
       780,
       34,
       "#fff3e2"

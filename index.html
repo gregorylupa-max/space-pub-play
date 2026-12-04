@@ -439,6 +439,8 @@ body.touch2p #touch .tp button.pour { font-size: 13px; font-weight: 700; }
 body.touch2p #touch .tp button.holy { width: 60px; height: 60px; font-size: 11px; flex-direction: column; }
 /* (v2.2.11) pad buttons with no job right now are dimmed: HOLY in the mini-games and at stop 1, HOLY and the down arrow in the cups round */
 body.touch2p.tpMini #touch .tp button.holy, body.touch2p.tpCups #touch .tp button.holy, body.touch2p.tpCups #touch .tp button.d { opacity: 0.25; filter: grayscale(1); }
+/* (v2.3.75: a versus player who's out - their whole pad dimmed until they're back) */
+body.touch2p.tpOut1 #touch .tp1, body.touch2p.tpOut2 #touch .tp2 { opacity: 0.3; filter: grayscale(1); }
 #touch .tp1 button { border-color: rgba(255, 95, 168, .85); }
 #touch .tp2 button { border-color: rgba(95, 176, 255, .85); }
 #touch .tp .who { position: absolute; top: -18px; left: 0; font: 700 12px var(--disp, sans-serif); color: #ff5fa8; }
@@ -8696,6 +8698,40 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
+  // (v2.3.75) HEAD TO HEAD
+  ["HEAD TO HEAD", "KOP AAN KOP", "ŁEB W ŁEB"],
+  [
+    "VERSUS: A POUR TAPPED WHILE YOU'RE OUT NO LONGER FIRES A SHAKE THE MOMENT YOU'RE BACK",
+    "TEEN MEKAAR: 'N SKINK WAT JY GETIK HET TERWYL JY UIT IS, SKIET NIE MEER 'N SKUD SODRA JY TERUG IS NIE",
+    "POJEDYNEK: NALEWANIE STUKNIĘTE, GDY ODPADŁEŚ, NIE WYSTRZELIWUJE JUŻ KOKTAJLU ZARAZ PO POWROCIE",
+  ],
+  [
+    "AN OUT PLAYER'S TAG LEAVES THE EMPTY TAP AND THEIR TOUCH PAD DIMS UNTIL THEY'RE BACK",
+    "'N UITGESAKTE SPELER SE ETIKET VERLAAT DIE LEË KRAAN EN HUL KNOPPIES VERDOF TOT HULLE TERUG IS",
+    "ETYKIETA GRACZA, KTÓRY ODPADŁ, ZNIKA ZNAD PUSTEGO KRANU, A JEGO PANEL BLAKNIE DO POWROTU",
+  ],
+  [
+    "BACK IN N NO LONGER RUNS INTO THE SCORE, AND THE VIP'S BIG TIP SAYS WHAT IT PAID",
+    "TERUG OOR N LOOP NIE MEER IN DIE TELLING IN NIE, EN DIE VIP SE GROOT FOOI SÊ WAT DIT BETAAL HET",
+    "POWRÓT ZA N NIE NACHODZI JUŻ NA WYNIK, A WIELKI NAPIWEK VIP PODAJE WYPŁACONĄ KWOTĘ",
+  ],
+  // (v2.3.74) SMOOTH RUNNING
+  ["SMOOTH RUNNING", "GLAD LOOP", "PŁYNNE DZIAŁANIE"],
+  [
+    "A LONG SESSION CHECKED: NO MEMORY LEAKS, AND NOTHING RUNS WHILE THE TAB IS HIDDEN",
+    "'N LANG SESSIE NAGEGAAN: GEEN GEHEUELEKKASIES NIE, EN NIKS LOOP TERWYL DIE OORTJIE VERSTEEK IS NIE",
+    "SPRAWDZONO DŁUGĄ SESJĘ: BEZ WYCIEKÓW PAMIĘCI I NIC NIE DZIAŁA, GDY KARTA JEST UKRYTA",
+  ],
+  [
+    "THE TROPHY CHECK AFTER EACH SERVE DOES LESS WORK",
+    "DIE TROFEE-TOETS NA ELKE BEDIENING DOEN MINDER WERK",
+    "SPRAWDZANIE TROFEÓW PO KAŻDYM PODANIU WYKONUJE MNIEJ PRACY",
+  ],
+  [
+    "THE CROWD SHOWS' COLOUR CACHE HAS A CEILING",
+    "DIE SKARE-VERTONINGS SE KLEURGEHEUE HET 'N PLAFON",
+    "PAMIĘĆ KOLORÓW W POKAZACH TŁUMU MA GÓRNY LIMIT",
+  ],
   // (v2.3.73) NO MOUSE NEEDED
   ["NO MOUSE NEEDED", "GEEN MUIS NODIG", "MYSZ NIEPOTRZEBNA"],
   [
@@ -16276,6 +16312,11 @@ const DICT_PAT                             = [
     "NAJSZYBSZE NALEWANIE NA DZIKIM ZACHODZIE!  +$1",
   ],
   [/^THE VIP IS DELIGHTED!  \+(\d+)$/, "DIE VIP IS IN SY KNOPPIES!  +$1", "VIP JEST ZACHWYCONY!  +$1"],
+  [
+    /^THE VIP LOVES IT!  BIG TIP \+(\d+)$/,
+    "DIE VIP IS MAL DAAROOR!  GROOT FOOI +$1",
+    "VIP JEST ZACHWYCONY!  WIELKI NAPIWEK +$1",
+  ], // (v2.3.75: the amount paid)
   [/^HANDSHAKE IN SPACE!  \+(\d+)$/, "HANDDRUK IN DIE RUIMTE!  +$1", "UŚCISK DŁONI W KOSMOSIE!  +$1"],
   [
     /^INTERNATIONAL SPACE STATION!  ALL THREE CREWS  \+(\d+)$/,
@@ -21417,6 +21458,11 @@ function update(dt) {
           //  the moment they came back)
           const e0 = p.id ? pressedEdge2 : pressedEdge;
           for (const k in e0) e0[k] = k === "jump" ? -1 : false;
+          // (v2.3.75: and a POUR tapped on the touch pad while out - it poured a shake the moment they were back, onto an
+          //  empty bar, and cost the one life they came back with)
+          (p.id ? touchHeld2 : touchHeld).pourTap = false;
+          // (review: and a POUR still held - a finger on the pad, Space, a trigger - waits to be let go once)
+          if (G.pourLock) G.pourLock[p.id] = true;
           callout("PLAYER " + (p.id + 1) + " IS BACK!", p.id ? "#5fb0ff" : "#ff5fa8", 2.2);
           sfx("chime", X0, 2);
         }
@@ -43147,7 +43193,11 @@ const lerpA = (a, b, f) => a + (b - a) * f,
 const SHX = new Map                             ();
 const shadeHex = (h, m) => {
   let by = SHX.get(h);
-  if (!by) SHX.set(h, (by = new Map()));
+  if (!by) {
+    // (v2.3.74: a ceiling, as the other colour caches have - after eighty stops it held 250 colours of up to 200 shades)
+    if (SHX.size > 300) SHX.clear(); // (review: 300, which a long session does reach)
+    SHX.set(h, (by = new Map()));
+  }
   let s = by.get(m);
   if (s === undefined) {
     const c = col(h);
@@ -59048,11 +59098,12 @@ function kidServe(c, s, demo) {
     fStat("vips");
     addCoins(10, "VIP");
     SCORER = PL[s.owner || 0];
-    addScore(1000, c.x + 20, LY(lane, c.x) - 120);
+    // (v2.3.75: the banner says what was paid - difficulty, SHAKE FEVER and FLAWLESS change it; RELAX paid +600)
+    const got = addScore(1000, c.x + 20, LY(lane, c.x) - 120) || 1000;
     SCORER = null;
     coins(lane, c.x + 10, LY(lane, c.x) - 60, 26);
     sfx("tip", c.x);
-    callout("THE VIP LOVES IT!  BIG TIP +1000", "#ffd24d", 2);
+    callout("THE VIP LOVES IT!  BIG TIP +" + got, "#ffd24d", 2);
     dailyAdd("vip", 1);
     fireworks(2);
   }
@@ -72438,6 +72489,8 @@ function addCoins(n, why , keep = false) {
     G.callouts.push({ text: "+" + n + " COINS  ·  " + why, c: "#ffd24d", life: 1.6, max: 1.6, sub: true });
 }
 let FSTATS = null;
+// (v2.3.74: the sticker count for one fCheck - it rebuilt the whole sticker catalogue twice on every fStat, ~80 a minute)
+let FC_STK                  = null;
 const fStats = () => FSTATS || (FSTATS = store.get("stats", {}));
 function fStat(k, add = 1, max ) {
   if (G.demo) return;
@@ -72526,9 +72579,9 @@ function trophyVal(T) {
   // (v2.3.41 review: ENDLESS ENERGY counts EASY's Endless best too - it's kept apart now, see endBestKey)
   if (T.k === "endlessBest") return Math.max(+s.endlessBest || 0, +s.endlessBestEasy || 0);
   if (T.k === "_stars") return totalStars();
-  if (T.k === "_stickers") return stickerCount()[0];
+  if (T.k === "_stickers") return (FC_STK || stickerCount())[0];
   if (T.k === "_stickersAll") {
-    const [a, b] = stickerCount();
+    const [a, b] = FC_STK || stickerCount();
     return a >= b ? 1 : 0;
   }
   if (T.k === "_streak") return dailyInfo().streak;
@@ -72541,17 +72594,26 @@ function trophyVal(T) {
 function fCheck() {
   const got = store.get("trophies", {});
   let changed = false;
-  for (const T of TROPHIES)
-    if (!got[T.id] && trophyVal(T) >= T.n) {
-      got[T.id] = 1;
-      changed = true;
-      // (v2.3.42 review: in the menu quietly - no callout, no voice - only the coins)
-      if (!G.demo && G.state !== "menu") {
-        calloutKeep("TROPHY!  " + T.name, "#ffd24d", 2.6); // (v2.3.26: kept - a stop clear's queue dropped it unseen)
-        sfx("tip");
-        addCoinsQuiet(10, true);
-      } else if (G.state === "menu") store.set("coins", fCoins() + 10); // (v2.3.42 review: the menu runs as a demo - paid there too, now the room checks; addCoinsQuiet refuses the demo)
-    }
+  FC_STK = null;
+  // (v2.3.74: worked out once here, only if a sticker trophy is still to win - see FC_STK)
+  if (TROPHIES.some((T) => !got[T.id] && (T.k === "_stickers" || T.k === "_stickersAll")))
+    FC_STK = stickerCount();
+  // (v2.3.74 review: try/finally - a throw in the loop left the count for the next reader)
+  try {
+    for (const T of TROPHIES)
+      if (!got[T.id] && trophyVal(T) >= T.n) {
+        got[T.id] = 1;
+        changed = true;
+        // (v2.3.42 review: in the menu quietly - no callout, no voice - only the coins)
+        if (!G.demo && G.state !== "menu") {
+          calloutKeep("TROPHY!  " + T.name, "#ffd24d", 2.6); // (v2.3.26: kept - a stop clear's queue dropped it unseen)
+          sfx("tip");
+          addCoinsQuiet(10, true);
+        } else if (G.state === "menu") store.set("coins", fCoins() + 10); // (v2.3.42 review: the menu runs as a demo - paid there too, now the room checks; addCoinsQuiet refuses the demo)
+      }
+  } finally {
+    FC_STK = null;
+  }
   if (changed) store.set("trophies", got);
   const lv = bLevel();
   if (lv > (store.get("blvl", 1) | 0)) {
@@ -77019,6 +77081,7 @@ function playerTagsHud(g, s, sx, sy) {
   g.textAlign = "center";
   g.textBaseline = "middle";
   for (const p of PL) {
+    if (G.versus && p.alive === false) continue; // (v2.3.75: no tag over an empty tap - an out player isn't drawn)
     const r = barkeepBox(p, sx, sy),
       pc = p.id ? "#5fb0ff" : "#ff5fa8",
       fl = COMFORT.flav && !autoFlav(),
@@ -94279,7 +94342,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.73",
+const GAME_VERSION = "v2.3.75",
   GAME_DATE = "04.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -95285,14 +95348,21 @@ function drawHud(fps) {
           G.rejoinLeft > 0 &&
           (G.state === "play" || G.state === "clear")
         ) {
+          // (v2.3.75: clear of the score itself - "000000BACK IN 8" ran together on an upright phone)
+          const sEnd = pad + 46 * s + g.measureText(String(p.score).padStart(6, "0")).width + 10 * s;
           g.font = fB(11);
           g.globalAlpha = 1; // (bright, though the rest of an out player's line is faded)
           // (v2.3.52: pulled in clear of the corner buttons as the lives are - it sat under "Full screen" on a phone)
-          const bt = "BACK IN " + G.rejoinLeft,
-            bx = vEdge(y)
-              ? Math.min(pad + 170 * s, vEdge(y) - g.measureText(bt).width - 10 * s)
-              : pad + 170 * s;
-          g.fillText(bt, Math.max(pad + 120 * s, bx), y + 3 * s);
+          // (v2.3.75 review: measured as it's shown (T - Afrikaans is a fifth wider), and where the words don't fit between
+          //  the score and the corner buttons, just "⟳ 8" - the corner button always wins)
+          const x0 = Math.max(pad + 120 * s, sEnd),
+            lim = vEdge(y) ? vEdge(y) - 6 * s : Infinity,
+            long = "BACK IN " + G.rejoinLeft,
+            fits = x0 + g.measureText(T(long)).width <= lim,
+            bt = fits ? long : "⟳ " + G.rejoinLeft,
+            w = g.measureText(fits ? T(long) : bt).width,
+            bx = fits ? Math.max(x0, Math.min(pad + 170 * s, lim - w - 4 * s)) : Math.min(x0, lim - w);
+          g.fillText(bt, bx, y + 3 * s);
           g.font = fD(18);
         } else if (G.versus && vEdge(y) && pad + 170 * s + 6 * 9 * s + 22 * s > vEdge(y)) {
           // (v1.9.6) LIVES THAT FIT: on a narrow phone held upright the bars ran under the "Full screen" button - there,
@@ -95300,7 +95370,7 @@ function drawHud(fps) {
           g.font = fB(11);
           const lt = "x" + Math.max(0, p.lives),
             lx0 = Math.min(pad + 170 * s, vEdge(y) - g.measureText(lt).width - 10 * s);
-          g.fillRect(lx0, y + 4 * s, 6 * s, 12 * s);
+          if (p.lives > 0) g.fillRect(lx0, y + 4 * s, 6 * s, 12 * s); // (v2.3.75: no bar for "x0")
           g.fillText(lt, lx0 + 8 * s, y + 3 * s);
           g.font = fD(18);
         } else if (G.versus) {
@@ -101343,6 +101413,12 @@ function padIdle() {
     cu = on && st === "bonus";
   if (b.contains("tpMini") !== mi) b.toggle("tpMini", mi);
   if (b.contains("tpCups") !== cu) b.toggle("tpCups", cu);
+  // (v2.3.75: a versus player who's out has a dimmed pad - it stayed fully lit while they sat out)
+  for (const p of PL) {
+    const o = on && !!G.versus && p.alive === false && st === "play",
+      cl = "tpOut" + (p.id + 1);
+    if (b.contains(cl) !== o) b.toggle(cl, o);
+  }
   // (v2.3.69) THE CROSS AND HOLY WATER BUTTONS COME WITH THE DEVILS: they were only set when the panels were shown -
   //  nothing shows them between stop 1 and stop 2, so on a phone stop 2 said "PRESS CROSS OR HOLY" with neither button
   //  there until the first pause. Set here, every frame, only when they change
@@ -102853,6 +102929,24 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.75",
+    title: "HEAD TO HEAD",
+    items: [
+      "VERSUS: A POUR TAPPED WHILE YOU'RE OUT NO LONGER FIRES A SHAKE THE MOMENT YOU'RE BACK",
+      "AN OUT PLAYER'S TAG LEAVES THE EMPTY TAP AND THEIR TOUCH PAD DIMS UNTIL THEY'RE BACK",
+      "BACK IN N NO LONGER RUNS INTO THE SCORE, AND THE VIP'S BIG TIP SAYS WHAT IT PAID",
+    ],
+  },
+  {
+    ver: "v2.3.74",
+    title: "SMOOTH RUNNING",
+    items: [
+      "A LONG SESSION CHECKED: NO MEMORY LEAKS, AND NOTHING RUNS WHILE THE TAB IS HIDDEN",
+      "THE TROPHY CHECK AFTER EACH SERVE DOES LESS WORK",
+      "THE CROWD SHOWS' COLOUR CACHE HAS A CEILING",
+    ],
+  },
   {
     ver: "v2.3.73",
     title: "NO MOUSE NEEDED",

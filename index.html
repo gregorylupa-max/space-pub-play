@@ -377,6 +377,8 @@ h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 40px; 
 .table li { display: grid; grid-template-columns: 2.8em 4em 1fr auto; gap: 8px; white-space: nowrap; }
 body.retro .table { font-size: 10px; gap: 5px; }
 .table li.me { color: var(--amber); }
+/* (v2.3.68: the "…" between the top nine and your own row further down - menus.ts fillTable) */
+.table li.gap { display: block; padding-left: 1em; opacity: .6; }
 /* (v2.3.22) ON A NARROW SCREEN THE DETAIL GOES ON ITS OWN LINE: a row was 418-510 px wide in a 350-380 px panel on an
    upright phone, and the "LEVEL 12 EASY" part was cut off */
 @media (max-width: 600px) { .table li span:last-child:empty { display: none; } .table li span:last-child { grid-column: 2 / -1; white-space: normal; font-size: .85em; opacity: .85; margin-top: -2px; } .table li { grid-template-columns: 2.8em 4em 1fr; } }
@@ -3935,7 +3937,7 @@ const DICT_ROWS                             = [
   ["QUIT", "OPGEHOU", "PRZERWANO"], // (v1.9.6: a high score's line on tour 2+ - "TOUR 2  ·  LEVEL 5  ·  QUIT" - is translated piece by piece)
   ["BACK TO THE CUP ▶", "TERUG NA DIE BEKER ▶", "WRÓĆ DO TURNIEJU ▶"],
   ["RUN", "LOOP", "BIEG"], // (v1.9.9: af shorter - HARDLOOP ran over the touch button's edge)
-  ["BAR", "TOONBANK", "LADA"], // (v1.8.83: the touch arrows' other label - it stayed English)
+  ["BAR", "KROEG", "LADA"], // (v1.8.83: the touch arrows' other label - it stayed English) (v2.3.69: KROEG - TOONBANK ran over the button's edge at the biggest TEXT SIZE)
   ["FLAVOUR", "GEUR", "SMAK"],
   ["CROSS", "KRUIS", "KRZYŻ"],
   ["HOLY", "WY", "WODA"],
@@ -6143,6 +6145,7 @@ const DICT_ROWS                             = [
   ],
   ["WINS THE ASTRO CAFÉ CUP!", "WEN DIE ASTRO CAFÉ-BEKER!", "WYGRYWA PUCHAR ASTRO CAFÉ!"],
   ["CONQUERED THE GALAXY!", "HET DIE STERRESTELSEL VEROWER!", "PODBIŁ GALAKTYKĘ!"],
+  ["SERVED BOTH GALAXIES!", "HET ALBEI STERRESTELSELS BEDIEN!", "OBSŁUŻONO OBIE GALAKTYKI!"], // (v2.3.70: the share card)
   ["CAN YOU BEAT IT?", "KAN JY DIT KLOP?", "POBIJESZ TO?"],
   ["THE STARLIGHT DANCERS", "DIE STERLIG-DANSERS", "TANCERKI GWIEZDNEGO BLASKU"],
   ["THE NEBULETTES", "DIE NEWELETTES", "MGŁAWICZANKI"],
@@ -8669,6 +8672,62 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  // (v2.3.70) THE GRAND FINALE
+  ["THE GRAND FINALE", "DIE GROOT FINALE", "WIELKI FINAŁ"],
+  [
+    "THE QUEEN'S AND CHEF GRUMBLO'S LINES AT THE FESTIVAL ARE NO LONGER LOST IN THE CROWD OF NEWS",
+    "DIE KONINGIN EN SJEF GRUMBLO SE WOORDE BY DIE FEES RAAK NIE MEER IN DIE SKARE NUUS VERLORE NIE",
+    "SŁOWA KRÓLOWEJ I SZEFA GRUMBLO NA FESTIWALU NIE GINĄ JUŻ W NATŁOKU WIADOMOŚCI",
+  ],
+  [
+    "SHAKE FEVER ENDS WITH THE STOP - IT DOUBLED THE CLEAR SCREEN AND EVEN THE FINAL GALAXY PRIZE",
+    "SKUD-KOORS EINDIG SAAM MET DIE HALTE - DIT HET DIE KLAARSKERM EN SELFS DIE FINALE STERRESTELSELPRYS VERDUBBEL",
+    "GORĄCZKA KOKTAJLI KOŃCZY SIĘ Z PRZYSTANKIEM - PODWAJAŁA EKRAN UKOŃCZENIA, A NAWET KOŃCOWĄ NAGRODĘ GALAKTYKI",
+  ],
+  [
+    "THE FESTIVAL STAMPS LINE SHOWS, AND A WON TOUR'S RESULTS SAY YOU WON!",
+    "DIE FEESSTEMPELS SE REËL WYS, EN 'N GEWENDE TOER SE UITSLAE SÊ JY HET GEWEN!",
+    "WIDAĆ LINIJKĘ ZE STEMPLAMI FESTIWALU, A WYNIKI WYGRANEJ TRASY MÓWIĄ ZWYCIĘSTWO!",
+  ],
+  // (v2.3.69) FIRST STEPS
+  ["FIRST STEPS", "EERSTE TREE", "PIERWSZE KROKI"],
+  [
+    "ON A PHONE THE CROSS AND HOLY WATER BUTTONS SHOW AT STOP 2, WHEN THE DEVILS COME",
+    "OP 'N FOON WYS DIE KRUIS- EN WYWATERKNOPPIE BY HALTE 2, WANNEER DIE DUIWELS KOM",
+    "NA TELEFONIE PRZYCISKI KRZYŻA I WODY ŚWIĘCONEJ POJAWIAJĄ SIĘ NA PRZYSTANKU 2, GDY PRZYCHODZĄ DIABŁY",
+  ],
+  [
+    "A STOP'S CHALLENGE SHOWS WITH ITS SPECIAL, AND STOPS 2 AND 3 BRING ONE NEW THING AT A TIME",
+    "'N HALTE SE UITDAGING WYS SAAM MET SY SPESIALE, EN HALTES 2 EN 3 BRING EEN NUWE DING OP 'N SLAG",
+    "WYZWANIE PRZYSTANKU POJAWIA SIĘ RAZEM Z JEGO ATRAKCJĄ, A PRZYSTANKI 2 I 3 WPROWADZAJĄ JEDNĄ NOWOŚĆ NARAZ",
+  ],
+  [
+    "ON A SIDEWAYS PHONE THE UP AND DOWN BUTTONS SAY BAR",
+    "OP 'N DWARS FOON SÊ DIE OP- EN AF-KNOPPIE KROEG",
+    "NA TELEFONIE TRZYMANYM POZIOMO PRZYCISKI GÓRA I DÓŁ MAJĄ NAPIS LADA",
+  ],
+  // (v2.3.68) THE SCORE TABLE
+  ["THE SCORE TABLE", "DIE PUNTETABEL", "TABELA WYNIKÓW"],
+  [
+    "HOLDING ENTER OR POUR INTO GAME OVER NO LONGER SAVES OR WIPES YOUR INITIALS",
+    "AS JY ENTER OF SKINK VASHOU TOT BY SPEL VERBY, WORD JOU VOORLETTERS NIE MEER GESTOOR OF UITGEVEE NIE",
+    "PRZYTRZYMANY ENTER LUB NALEWANIE NA KOŃCU GRY NIE ZAPISUJE JUŻ ANI NIE KASUJE TWOICH INICJAŁÓW",
+  ],
+  [
+    "A CONTINUED GAME KEEPS ONE ROW IN THE HIGH SCORES, AND A SCORE BELOW THE TOP TEN SHOWS YOUR ROW",
+    "'N VOORTGESETTE SPEL HOU EEN RY IN DIE HOËTELLINGS, EN 'N TELLING ONDER DIE TOP TIEN WYS JOU RY",
+    "KONTYNUOWANA GRA ZAJMUJE JEDEN WIERSZ W REKORDACH, A WYNIK SPOZA PIERWSZEJ DZIESIĄTKI POKAZUJE TWÓJ WIERSZ",
+  ],
+  [
+    "A TWO-PLAYER TEAM SCORE NO LONGER BECOMES YOUR ONE-PLAYER HIGH SCORE",
+    "'N TWEESPELER-SPANTELLING WORD NIE MEER JOU EENSPELER-HOËTELLING NIE",
+    "WYNIK DRUŻYNY DWÓCH GRACZY NIE STAJE SIĘ JUŻ TWOIM REKORDEM DLA JEDNEGO GRACZA",
+  ],
+  [
+    "THE SHARE CARD SAYS CO-OP OR VERSUS WITH BOTH SCORES, AND DAILY CHALLENGE FOR THE DAILY",
+    "DIE DEELKAART SÊ SAAM OF TEEN MEKAAR MET ALBEI TELLINGS, EN DAAGLIKSE UITDAGING VIR DIE DAAGLIKSE",
+    "KARTA DO UDOSTĘPNIENIA PODAJE RAZEM LUB POJEDYNEK Z OBOMA WYNIKAMI, A DLA WYZWANIA DNIA - WYZWANIE DNIA",
   ],
   // (v2.3.67) HAPPY HOLIDAYS
   ["HAPPY HOLIDAYS", "GESEËNDE VAKANSIE", "WESOŁYCH ŚWIĄT"],
@@ -14378,6 +14437,13 @@ const DICT_ROWS                             = [
   ["PLAYER 1 WINS!", "SPELER 1 WEN!", "WYGRYWA GRACZ 1!"],
   ["PLAYER 2 WINS!", "SPELER 2 WEN!", "WYGRYWA GRACZ 2!"],
   ["Team score:", "Spantelling:", "Wynik drużyny:"],
+  // (v2.3.70: the won tour's results card)
+  ["YOU WON!", "JY HET GEWEN!", "ZWYCIĘSTWO!"],
+  [
+    "YOU SERVED THE SOLAR SYSTEM AND BOTH GALAXIES!",
+    "JY HET DIE SONNESTELSEL EN ALBEI STERRESTELSELS BEDIEN!",
+    "OBSŁUŻONO UKŁAD SŁONECZNY I OBIE GALAKTYKI!",
+  ],
   [
     "YOU CONQUERED THE SOLAR SYSTEM AND THE GALAXY!",
     "JY HET DIE SONNESTELSEL EN DIE STERRESTELSEL VEROWER!",
@@ -16205,6 +16271,7 @@ const DICT_PAT                             = [
   [/^CROSS READY IN (\d+)$/, "KRUIS GEREED OOR $1", "KRZYŻ GOTOWY ZA $1"],
   [/^MILESTONE: (\d+) STOPS DONE$/, "MYLPAAL: $1 HALTES KLAAR", "KAMIEŃ MILOWY: $1 PRZYSTANKÓW ZA TOBĄ"],
   [/^P([12]) LIVES (\d+)$/, "P$1 LEWENS $2", "P$1 ŻYCIA $2"],
+  [/^P([12]) (\d+)$/, "P$1 $2", "P$1 $2"], // (v2.3.68: the share card's two scores)
   [/^STREAK: 1 DAY$/, "REEKS: 1 DAG", "SERIA: 1 DZIEŃ"],
   [/^STREAK: (\d+) DAYS$/, "REEKS: $1 DAE", "SERIA: $1 DNI"],
   [
@@ -16850,7 +16917,7 @@ function resize() {
   // after turning the phone, the arrows changed bar while they still said RUN, until the next pause or stop
   if ($("tLeftL")) {
     $("tLeftL").textContent = $("tRightL").textContent = VERT ? "BAR" : "RUN";
-    $("tUpL").textContent = $("tDownL").textContent = VERT ? "RUN" : "";
+    $("tUpL").textContent = $("tDownL").textContent = VERT ? "RUN" : "BAR"; // (v2.3.69: as menus.ts)
   }
   if ($("turnHint") && typeof coarse !== "undefined") $("turnHint").hidden = !(coarse && cssH > cssW);
 }
@@ -19517,6 +19584,8 @@ function startGame() {
   CORNER.a = 1; // (v2.1.5: the corner's words start clear - not faded from the last game)
   CORNER.box = null;
   G.contN = 0;
+  G.contRow = ""; // (v2.3.68: a new run has no row in the table yet - see hiEnter; continueGame sets it after this)
+  G.contKey = 0;
   G.pourLock = [true, true];
   G.runPerf = G.runCombo = 0;
   G.runServed0 = null;
@@ -19585,12 +19654,13 @@ function quitScore(late = false) {
   if (!live || G.demo || CUP.match || G.free || !(G.score > 0)) return;
   const table = hiScores();
   // (and the HI score with it - the next GAME OVER called a smaller score a NEW HIGH SCORE)
-  if (G.score > (G.hi || 0)) {
+  // (v2.3.68: not a two-player game's - a team's sum took over the one-player HI; the table marks it CO-OP instead)
+  if (!twoP() && G.score > (G.hi || 0)) {
     G.hi = G.score;
     store.set("hi", G.hi);
   }
   if (table.length >= 20 && G.score <= table[table.length - 1].s) return;
-  table.push({
+  hiEnter({
     n: String(store.get("name", "GL")).slice(0, 3) || "GL",
     s: G.score,
     sec:
@@ -19602,9 +19672,33 @@ function quitScore(late = false) {
         (twoP() ? (G.versus ? "  ·  VERSUS" : "  ·  CO-OP") : "") +
         (G.state === "ending" && G.won ? "  ·  WON" : "  ·  QUIT"), // (v2.3.62: a won tour's ending isn't a quit)
   });
+}
+// (v2.3.68) ONE RUN, ONE ROW: every CONTINUE put the score in the table again - a run continued three times filled four
+//  rows with itself and pushed other players out. Each row now has an id; the row entered before a CONTINUE (G.contRow,
+//  kept in the "cont" save so a CONTINUE from the menu knows it too) is replaced by the run's new score. Hands back the
+//  table and the new row's place in it (so GAME OVER lights that row, not an older one with the same name and score)
+function hiEnter(entry) {
+  const table = hiScores(),
+    was = G.contRow;
+  if (G.contRow) {
+    const i = table.findIndex((x) => x.id === G.contRow);
+    if (i >= 0 && table[i].s <= entry.s) table.splice(i, 1);
+  }
+  entry.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  table.push(entry);
   table.sort((a, b) => b.s - a.s);
   table.length = Math.min(20, table.length);
   store.set("scores", table);
+  G.contRow = entry.id;
+  // (and the CONTINUE saved by this GAME OVER - contRemember marks it with G.contKey - remembers which row is the run's)
+  const cs = store.get("cont", null);
+  // (v2.3.68 review: or the save still pointing at the row just replaced - a QUIT in a continued run left it on a row
+  //  that was gone, and the next CONTINUE added a second row)
+  if (cs && ((G.contKey && cs.k === G.contKey) || (was && cs.row === was))) {
+    cs.row = entry.id;
+    store.set("cont", cs);
+  }
+  return { table, idx: table.indexOf(entry) };
 }
 function toMenu(quit ) {
   keepScore();
@@ -19773,6 +19867,14 @@ const pad2           = {
 window.addEventListener("keydown", (e) => {
   audio();
   if (e.target && (e.target          ).id === "nameIn") {
+    // (v2.3.68) A HELD KEY DOESN'T TYPE OR SAVE: Enter held from "you're fired" reached the box as it was focused and
+    //  saved the score under the old initials unasked; a held POUR (Space) wrote over the selected initials. Only a fresh
+    //  press works in the box now
+    //  (review: Enter and typed characters only - a held Backspace or arrow still works)
+    if (e.repeat && (e.code === "Enter" || e.code === "NumpadEnter" || e.key.length === 1)) {
+      e.preventDefault();
+      return;
+    }
     // (v2.3.39) OUT OF THE INITIALS BOX: Esc, the arrows and Tab did nothing there (for the first 20 games every GAME
     //  OVER has the box) - Esc now saves the score as it stands and goes to the menu; down saves and lights the buttons
     if (e.code === "Escape" && G.state === "over") {
@@ -24380,6 +24482,9 @@ function update(dt) {
     !(G.queenAt > 0)
   ) {
     G.state = "clear";
+    // (v2.3.70: SHAKE FEVER ends with the stop - it only ran down in play, so a fever going as the last customer left
+    //  doubled the clear screen, the cups round and, at stop 40, the whole galaxy prize)
+    G.fever = 0;
     G.clearEl = 0; // (v2.3.0: time on the clear screen - a POUR may end it after 2.5 s)
     // (v1.9.7) THE LIGHTS COME BACK FOR THE CELEBRATION: the twists don't run on the clear screen, so a stop ended in
     //  LIGHTS OUT, a flare, a sandstorm or fog kept it frozen over the stars, the fireworks and the map
@@ -27407,6 +27512,7 @@ const ENDING_LEN = 40;
 // TWO REWARDS: "mw" - the whole Milky Way served (a party, then on to Andromeda); "final" - both galaxies served:
 // BEST BARTENDER IN THE UNIVERSE, the credits - and then the tour starts again from Mercury, harder
 function startEnding(kind = "final") {
+  G.fever = 0; // (v2.3.70: never a doubled galaxy prize - see the stop clear, update.ts)
   if (kind === "mw") {
     // (v1.4.55) THE MILKY WAY DONE: no party and no stop here any more (Esc or the gamepad's B during that party used to
     // end the whole game) - just the galaxy bonus, a cheer, and straight on to the great jump to Andromeda. The big
@@ -27694,16 +27800,24 @@ function gameOver() {
   contRemember();
   const cupM = cupResult(); // (a cup match: the result goes into the bracket)
   G.overCup = !!cupM; // (v1.9.6: for SHARE - menus.ts)
-  say("GAME OVER", true);
+  say(G.won && !G.versus ? "YOU WON!" : "GAME OVER", true); // (v2.3.70 review: as the card's heading says)
   if (twoP()) G.score = G.versus ? Math.max(P1.score, P2.score) : P1.score + P2.score;
   // (v1.8.94: a cup match is a party game - it went into the high-score table, HI and YOUR RECORDS; leaving it out, as
   //  quitScore already did)
-  const best = !cupM && !G.free && G.score > G.hi; // (v2.3.26: nor RELAX - quitScore already left it out)
+  // (v2.3.26: nor RELAX - quitScore already left it out) (v2.3.68: nor two players - a team's sum was called NEW HIGH
+  //  SCORE against one-player games and became the HI to beat alone; the table still has it, marked CO-OP or VERSUS)
+  const best = !cupM && !G.free && !twoP() && G.score > G.hi;
   if (best) {
     G.hi = G.score;
     store.set("hi", G.hi);
   }
   $("overScore").textContent = "SCORE " + String(G.score).padStart(6, "0");
+  // (v2.3.70: a won tour's results aren't headed GAME OVER)
+  {
+    const h = $("over").querySelector        ("h2");
+    // (review: not in versus - its line says who won, and YOU read wrong over "PLAYER 2 WINS!")
+    if (h) h.textContent = G.won && !G.versus ? "YOU WON!" : "GAME OVER";
+  }
   // the headline: who won (two players), or the whole galaxy conquered - the numbers go in the table below
   // (v1.5.57) IN THE PLAYER'S LANGUAGE: each piece goes through the translation on its own (as one line, glued to the
   // scores, the page's translation never recognised it - two players always read "A draw!" / "Team score" in English)
@@ -27721,7 +27835,7 @@ function gameOver() {
         : T("Team score:") + " P1 " + P1.score + " + P2 " + P2.score + ".  "
       : "") +
     (G.won
-      ? T("YOU CONQUERED THE SOLAR SYSTEM AND THE GALAXY!") + " " + T("All " + LAST_LEVEL + " bars served.")
+      ? T("YOU SERVED THE SOLAR SYSTEM AND BOTH GALAXIES!") + " " + T("All " + LAST_LEVEL + " bars served.") // (v2.3.70: two galaxies, as the ending says)
       : "");
   {
     // THE RESULTS (v1.2.0: a little table instead of one long line) - and YOUR RECORDS (an idea from Paddle Wars'
@@ -27939,9 +28053,12 @@ function calloutGo(text, c, sec) {
     say(text);
   } else calloutKeep(text, c, sec);
 }
+// (v2.3.70 review: it hands back the line it queued, so a sub-line can wait for it - `with`)
 function calloutKeep(text, c, sec) {
-  if (text) G.callouts.push({ text, c, life: sec, max: sec, keep: true });
+  const hd      = text ? { text, c, life: sec, max: sec, keep: true } : null;
+  if (hd) G.callouts.push(hd);
   say(text);
+  return hd;
 }
 // (v1.5.39) NEWS THAT CAN'T WAIT: the big announcements take turns in the neon sign, so "A CUSTOMER GOT TO YOU!" used to
 // queue behind a fun fact and a trophy - by the time it showed, the next round had begun and you never saw why you'd
@@ -62095,6 +62212,9 @@ function hurrySpawn(c, demo) {
       life: 2.2,
       max: 2.2,
       sub: true,
+      // (v2.3.69: the rule's first showing at stops 2-3 isn't trimmed away unseen) (review: only the stop's first - a
+      //  kept line waits its turn, and later ones came after their customer had gone)
+      keep: G.level <= 3 && !laterTour() && !!G.sp && !G.sp.hurryKept && (G.sp.hurryKept = true),
     });
 }
 function hurryUpdate(dt, demo) {
@@ -75358,6 +75478,7 @@ function envoyLevelStart() {
       life: 3.4,
       max: 3.4,
       sub: true,
+      keep: true, // (v2.3.70: the score jumped and the line saying why was trimmed away among stop 40's arrival lines)
     });
   }
 }
@@ -75727,13 +75848,17 @@ function queenUpdate() {
   // quietest bar, a guest of her own (she doesn't count towards the stop)
   if (!(G.queenAt > 0)) {
     G.queenAt = G.time + 2.5;
-    callout("THE QUEEN OF ANDROMEDA HAS ARRIVED!", "#ffd24d", 3);
+    // (v2.3.70) THE FESTIVAL'S GUESTS ARE ALWAYS SEEN: stop 40 is the busiest stop - with four or more big lines waiting
+    //  the queue's trimming threw the Queen's and Chef Grumblo's lines away unseen, most games. They're kept now
+    const hd = calloutKeep("THE QUEEN OF ANDROMEDA HAS ARRIVED!", "#ffd24d", 3);
     G.callouts.push({
       text: COMFORT.flav ? "SHE WANTS A MINT SHAKE - SERVE HER!" : "SERVE HER THE BEST SHAKE OF YOUR LIFE!",
       c: "#fff3c0",
       life: 3.4,
       max: 3.4,
       sub: true,
+      with: hd, // (v2.3.70 review: under its own headline)
+      keep: true, // (v2.3.70)
     });
     sfx("fanfare", X0);
     return;
@@ -75791,7 +75916,8 @@ function queenServed(c, s, demo) {
   addCoins(recipe ? 30 : mint ? 20 : 10, "THE QUEEN");
   if (mint) fStat("queen");
   G.queenMint = mint; // (v2.3.66: only a mint shake made you guests of honour - see the ending, hud.ts)
-  callout(
+  const hd = calloutKeep(
+    // (v2.3.70: kept - see queenUpdate)
     (recipe
       ? "THE QUEEN'S OWN RECIPE!  +"
       : mint
@@ -75810,6 +75936,8 @@ function queenServed(c, s, demo) {
     life: 4.4,
     max: 4.4,
     sub: true,
+    with: hd, // (v2.3.70 review: under its own headline)
+    keep: true, // (v2.3.70)
   });
   sfx("fanfare", c.x);
   if (!COMFORT.calm) fireworks(recipe ? 8 : mint ? 5 : 2);
@@ -75828,13 +75956,15 @@ function grumbloUpdate() {
   if (customers.some((o) => o.grumblo && o.state !== "out")) return;
   if (!(G.grumbloAt > 0)) {
     G.grumbloAt = G.time + 2;
-    callout("LOOK WHO'S IN THE QUEUE: CHEF GRUMBLO!", "#c69bff", 2.8);
+    const hd = calloutKeep("LOOK WHO'S IN THE QUEUE: CHEF GRUMBLO!", "#c69bff", 2.8); // (v2.3.70: kept - see queenUpdate)
     G.callouts.push({
       text: "SERVE YOUR OLD RIVAL A SHAKE - BE NICE!",
       c: "#e2ccff",
       life: 3,
       max: 3,
       sub: true,
+      with: hd, // (v2.3.70 review: under its own headline)
+      keep: true, // (v2.3.70)
     });
     return;
   }
@@ -75869,13 +75999,15 @@ function grumbloServed(c, s, demo) {
   addScore(1000, c.x + 20, LY(s.lane, c.x) - 140);
   SCORER = null;
   addCoins(5, "CHEF GRUMBLO");
-  callout("THE RACE IS OVER - FRIENDS AT LAST!", "#c69bff", 2.6);
+  const hd = calloutKeep("THE RACE IS OVER - FRIENDS AT LAST!", "#c69bff", 2.6); // (v2.3.70: kept - see queenUpdate)
   G.callouts.push({
     text: "CHEF GRUMBLO: ...HMPF. IT'S THE BEST SHAKE I'VE EVER HAD.",
     c: "#e2ccff",
     life: 3.6,
     max: 3.6,
     sub: true,
+    with: hd, // (v2.3.70 review: under its own headline)
+    keep: true, // (v2.3.70)
   });
   sfx("cheer", c.x);
 }
@@ -77800,7 +77932,10 @@ function contRemember() {
     return;
   }
   // (v1.8.19: and the story's tallies - the festival stamps and the races won - so a continue doesn't lose them)
+  G.contKey = Date.now(); // (v2.3.68: this GAME OVER's save - hiEnter writes the table row's id into it)
   store.set("cont", {
+    k: G.contKey,
+    row: G.contRow || "", // (v2.3.68 review: the run's row so far, in case this score doesn't make the table)
     level: G.level,
     g: G.score,
     p1: P1.score || 0,
@@ -77841,6 +77976,8 @@ function continueGame() {
     store.set("diff2", up);
   }
   fromLevel = keep;
+  // (v2.3.68: the row this run already has in the high-score table - its next score replaces it; see hiEnter)
+  G.contRow = String((store.get("cont", null) || {}).row || "");
   G.score = c.g;
   P1.score = c.p1;
   P2.score = c.p2;
@@ -80295,12 +80432,20 @@ function specUpdate(dt) {
       S.held = true;
       return;
     }
+    // (v2.3.69) ONE NEW THING AT A TIME: on the first tour, stops 2-3 brought the twist's card and the special's 2 s apart
+    //  (then the devil's) - the special waits 8 s there
+    if (!S.held && S.relT === undefined && !laterTour() && (G.level === 2 || G.level === 3)) S.relT = 8;
     if (S.held && S.relT === undefined) S.relT = S.t + 14; // (v2.3.54: 14, not 6 - ten seconds after the twist's card, now 4 s after the first pour)
     if (S.t > 2.6 && (S.relT === undefined || S.t > S.relT)) {
       S.said = true;
+      // (v2.3.69 review: after stops 2-3's wait the first star / bell come soon - the wait cost CATCH 3 most of a star)
+      if (S.relT === 8) {
+        S.sT = Math.min(S.sT, 2);
+        S.beT = Math.min(S.beT, 3);
+      }
       specAnnounce();
     }
-    if (S.held && !S.said) return;
+    if (!S.said && (S.held || S.relT !== undefined)) return; // (v2.3.69: and while stops 2-3's card waits)
   }
   // a balloon floats over one bar until someone on that bar is served
   if (specHas("balloon")) {
@@ -80777,7 +80922,8 @@ function specHud(g, s, sx, sy) {
   if (G.ev && G.ev.mind > 0) wins.push(["MIND FREEZE", G.ev.mind, "#7fd8ff"]);
   if (G.ev && G.ev.ecl > 0) wins.push(["ECLIPSE TIPS ×2", G.ev.ecl, "#ffd24d"]); // (v2.1.0)
   // (v2.0.3) the stop challenge and how far it's got - and for a few seconds once it's done
-  if (S.ch && (!S.ch.done || G.time - S.ch.doneT < 4))
+  // (v2.3.69: not before the special's card - stop 1 showed "POP 3 BALLOONS 0/3" from GO, with no balloon for 20 s)
+  if (S.ch && (S.said || (!S.held && S.relT === undefined)) && (!S.ch.done || G.time - S.ch.doneT < 4))
     wins.unshift([
       "★ " + T(S.ch.t),
       S.ch.done
@@ -93965,7 +94111,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.67",
+const GAME_VERSION = "v2.3.70",
   GAME_DATE = "04.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -96239,7 +96385,8 @@ function drawEndingHud(g, s, fD, fB) {
     if (fin && et > 33 && !E.choose)
       small(
         "...AND THEN? A NEW TOUR, FASTER - IF YOU LIKE!", // (v2.3.28: it said the tour restarts, then asked)
-        cssH * 0.9,
+        // (v2.3.70: above the skip hint on a short screen) (review: with room for a line that wraps to two rows)
+        Math.min(cssH * 0.9, cssH - 46 * s - (11 * 0.5 + 16 * 1.25) * s * TXT() - 6 * s),
         "#5ff5c8",
         16,
         Math.min(1, (et - 33) * 2)
@@ -101028,6 +101175,19 @@ function padIdle() {
     cu = on && st === "bonus";
   if (b.contains("tpMini") !== mi) b.toggle("tpMini", mi);
   if (b.contains("tpCups") !== cu) b.toggle("tpCups", cu);
+  // (v2.3.69) THE CROSS AND HOLY WATER BUTTONS COME WITH THE DEVILS: they were only set when the panels were shown -
+  //  nothing shows them between stop 1 and stop 2, so on a phone stop 2 said "PRESS CROSS OR HOLY" with neither button
+  //  there until the first pause. Set here, every frame, only when they change
+  const nh = G.level < 2 || DF().kid,
+    nf = !COMFORT.flav || DF().kid;
+  for (const [id, h] of [
+    ["tHoly", nh],
+    ["tCross", nh],
+    ["tFlav", nf],
+  ]                       ) {
+    const el = $k(id);
+    if (el && el.hidden !== h) el.hidden = h;
+  }
 }
 function showPanels() {
   $("menu").hidden = G.state !== "menu" || ATTRACT.on || JB.open || CS.open || SB.open || WD.open || fpAny();
@@ -101058,13 +101218,11 @@ function showPanels() {
   document.body.classList.toggle("touch2p", twoP() && !G.demo); // (v1.6.8: a pad for each player - head.html)
   padIdle(); // (v2.2.11: the dimmed pad buttons - also every frame, main.ts frameWork)
   // (v2.3.36: and none in KID MODE - no devils come to send away, and the flavour is picked for you there)
-  $("tHoly").hidden = G.level < 2 || DF().kid;
-  $("tFlav").hidden = !COMFORT.flav || DF().kid;
-  $("tCross").hidden = G.level < 2 || DF().kid;
+  // (v2.3.69: the HOLY / CROSS / FLAVOUR buttons are set in padIdle now - see there)
   pourText();
   layoutText();
   $("tLeftL").textContent = $("tRightL").textContent = VERT ? "BAR" : "RUN";
-  $("tUpL").textContent = $("tDownL").textContent = VERT ? "RUN" : "";
+  $("tUpL").textContent = $("tDownL").textContent = VERT ? "RUN" : "BAR"; // (v2.3.69: sideways they change bar - say so)
   // (v1.4.98) ↻ START OVER IS ALWAYS THERE: the corner buttons stay up everywhere now - on the menu, in the demo, on
   // Castaway Island, behind every panel - not just during a game; PAUSE only shows while there's a game to pause
   $("topbtns").hidden = false;
@@ -101178,8 +101336,23 @@ diffText();
 function fillTable(ol, table, mine) {
   ol.innerHTML = "";
   if (ol.id === "hiTable" && $k("hiHead")) $k("hiHead").hidden = !table.length; // (v2.3.22 review: no heading over nothing)
-  table.slice(0, ol.id === "hiTable" ? 5 : 10).forEach((e, i) => {
-    const li = document.createElement("li");
+  // (v2.3.68) YOUR ROW IS ALWAYS SHOWN: a score 11th-20th asked for initials, then GAME OVER showed only the top 10 -
+  //  the row never appeared. Now it's the top 9, a "…" and your row
+  const top = ol.id === "hiTable" ? 5 : 10,
+    rows = table.map((e, i) => i).filter((i) => i < top);
+  if (mine >= top) {
+    rows.length = top - 1;
+    rows.push(-1, mine);
+  }
+  rows.forEach((i) => {
+    const e = table[i],
+      li = document.createElement("li");
+    if (i < 0) {
+      li.className = "gap";
+      li.innerHTML = "<span>…</span>";
+      ol.appendChild(li);
+      return;
+    }
     if (i === mine) li.className = "me";
     li.innerHTML =
       "<span>" +
@@ -101250,14 +101423,16 @@ function padName(act) {
 }
 $("nameForm").addEventListener("submit", (e) => {
   e.preventDefault();
-  const n =
-    ($("nameIn").value || "GL")
-      .toUpperCase()
-      .replace(/[^A-Z0-9]/g, "")
-      .slice(0, 3) || "GL";
+  // (v2.3.68: an emptied box keeps the saved initials - three spaces typed by a held POUR saved the run, and the
+  //  profile's name, as "GL")
+  const old = String(store.get("name", "GL")).slice(0, 3) || "GL",
+    n =
+      ($("nameIn").value || old)
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g, "")
+        .slice(0, 3) || old;
   store.set("name", n);
-  const table = hiScores();
-  table.push({
+  const got = hiEnter({
     n,
     s: G.score,
     // (v1.6.6: and a team's score says so - CO-OP or VERSUS - so it isn't taken for one player's)
@@ -101270,14 +101445,7 @@ $("nameForm").addEventListener("submit", (e) => {
         (twoP() ? (G.versus ? "  ·  VERSUS" : "  ·  CO-OP") : "") +
         (G.won ? "  ·  WON" : ""), // (v2.3.28: a won tour read as a loss at stop 40)
   });
-  table.sort((a, b) => b.s - a.s);
-  table.length = Math.min(20, table.length);
-  store.set("scores", table);
-  fillTable(
-    $("overTable"),
-    table,
-    table.findIndex((x) => x.n === n && x.s === G.score)
-  );
+  fillTable($("overTable"), got.table, got.idx); // (v2.3.68: the row just entered - see hiEnter)
   $("nameForm").hidden = true;
   sfx("power");
   overFocus(); // (v1.8.96: CONTINUE first, when there is one - endgame.ts)
@@ -102504,6 +102672,34 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.70",
+    title: "THE GRAND FINALE",
+    items: [
+      "THE QUEEN'S AND CHEF GRUMBLO'S LINES AT THE FESTIVAL ARE NO LONGER LOST IN THE CROWD OF NEWS",
+      "SHAKE FEVER ENDS WITH THE STOP - IT DOUBLED THE CLEAR SCREEN AND EVEN THE FINAL GALAXY PRIZE",
+      "THE FESTIVAL STAMPS LINE SHOWS, AND A WON TOUR'S RESULTS SAY YOU WON!",
+    ],
+  },
+  {
+    ver: "v2.3.69",
+    title: "FIRST STEPS",
+    items: [
+      "ON A PHONE THE CROSS AND HOLY WATER BUTTONS SHOW AT STOP 2, WHEN THE DEVILS COME",
+      "A STOP'S CHALLENGE SHOWS WITH ITS SPECIAL, AND STOPS 2 AND 3 BRING ONE NEW THING AT A TIME",
+      "ON A SIDEWAYS PHONE THE UP AND DOWN BUTTONS SAY BAR",
+    ],
+  },
+  {
+    ver: "v2.3.68",
+    title: "THE SCORE TABLE",
+    items: [
+      "HOLDING ENTER OR POUR INTO GAME OVER NO LONGER SAVES OR WIPES YOUR INITIALS",
+      "A CONTINUED GAME KEEPS ONE ROW IN THE HIGH SCORES, AND A SCORE BELOW THE TOP TEN SHOWS YOUR ROW",
+      "A TWO-PLAYER TEAM SCORE NO LONGER BECOMES YOUR ONE-PLAYER HIGH SCORE",
+      "THE SHARE CARD SAYS CO-OP OR VERSUS WITH BOTH SCORES, AND DAILY CHALLENGE FOR THE DAILY",
+    ],
+  },
   {
     ver: "v2.3.67",
     title: "HAPPY HOLIDAYS",
@@ -106782,7 +106978,14 @@ function shareCard(kind                ) {
     g.lineTo(cx + 58, top - 92);
     g.stroke();
   }
-  const who = profNow().name,
+  // (v2.3.68) WHO PLAYED: two players' card read as one player's score, with only the profile's name - it says CO-OP or
+  //  VERSUS and both scores now; and a fresh profile's "PLAYER 1" gives way to the initials in the table
+  const pn = profNow().name,
+    who = twoP()
+      ? (G.versus ? "VERSUS" : "CO-OP") + "  ·  P1 " + (P1.score || 0) + "  ·  P2 " + (P2.score || 0)
+      : /^PLAYER \d+$/.test(pn)
+        ? String(store.get("name", "")).slice(0, 3) || pn
+        : pn,
     // (v2.3.22: DD.MM.YYYY, as the game writes dates - it followed the browser's locale, 12/3/2026)
     date = ((d) =>
       String(d.getDate()).padStart(2, "0") +
@@ -106808,13 +107011,15 @@ function shareCard(kind                ) {
             : "BOSS RUSH: " + G.brush.i + " OF " + RUSH_LEVELS.length + " BOSSES BEATEN"
           : G.endless
             ? "ENDLESS: SERVED " + (G.endServed || 0) // (v2.3.60: the level means nothing in Endless)
-            : G.won
-              ? "CONQUERED THE GALAXY!"
-              : (G.loop ? "TOUR " + (G.loop + 1) + "  ·  " : "") +
-                "REACHED LEVEL " +
-                G.level +
-                "  ·  " +
-                here().name, // (v1.9.1: the tour too)
+            : G.daily
+              ? "DAILY CHALLENGE  ·  " + here().name // (v2.3.68: the table says DAILY CHALLENGE - the card said REACHED LEVEL)
+              : G.won
+                ? "SERVED BOTH GALAXIES!" // (v2.3.70: two galaxies, as the ending says)
+                : (G.loop ? "TOUR " + (G.loop + 1) + "  ·  " : "") +
+                  "REACHED LEVEL " +
+                  G.level +
+                  "  ·  " +
+                  here().name, // (v1.9.1: the tour too)
       780,
       34,
       "#fff3e2"

@@ -8704,6 +8704,46 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
+  // (v2.3.81) TAKE A BREAK
+  ["TAKE A BREAK", "VAT 'N BIETJIE RUS", "ZRÓB PRZERWĘ"],
+  [
+    "AFTER A PAUSE, READY? GO! NO LONGER EATS INTO SHAKE FEVER, YOUR COMBO OR THE TWINS' TIME",
+    "NA 'N POUSE VRETER GEREED? GAAN! NIE MEER AAN SKUDKOORS, JOU KOMBINASIE OF DIE TWEELING SE TYD NIE",
+    "PO PAUZIE GOTOWY? START! NIE ZJADA JUŻ GORĄCZKI SHAKE'ÓW, TWOJEGO COMBO ANI CZASU BLIŹNIĄT",
+  ],
+  [
+    "A RUN LEFT PAUSED WHEN THE APP IS CLOSED KEEPS ITS SCORE AND CAN BE CONTINUED",
+    "'N SPEL WAT GEPOUSEER IS WANNEER DIE TOEP TOEGEMAAK WORD, HOU SY TELLING EN KAN VOORTGESIT WORD",
+    "GRA ZOSTAWIONA NA PAUZIE PRZY ZAMKNIĘCIU APLIKACJI ZACHOWUJE WYNIK I MOŻNA JĄ KONTYNUOWAĆ",
+  ],
+  [
+    "A CONTROLLER UNPLUGGED BEFORE PLAY STARTS NOW PAUSES THE GAME AT GO",
+    "'N BEHEERDER WAT UITGEPROP WORD VOORDAT DIE SPEL BEGIN, POUSEER NOU DIE SPEL BY GAAN",
+    "KONTROLER ODŁĄCZONY PRZED STARTEM GRY TERAZ PAUZUJE GRĘ PRZY START",
+  ],
+  // (v2.3.80) EASY ON THE EYES
+  ["EASY ON THE EYES", "SAG OP DIE OË", "ŁAGODNIE DLA OCZU"],
+  [
+    "CALM MODE: THE STOP'S NEON NAME, THE CUPS ROUND'S NEON FACES AND SMALL WARNING SIGNS SHINE STEADY INSTEAD OF FLICKERING",
+    "RUSTIGE MODUS: DIE HALTE SE NEONNAAM, DIE BEKERRONDTE SE NEONGESIGTE EN KLEIN WAARSKUWINGS SKYN BESTENDIG IN PLAAS VAN OM TE FLIKKER",
+    "TRYB SPOKOJNY: NEONOWA NAZWA PRZYSTANKU, NEONOWE TWARZE W RUNDZIE KUBKÓW I MAŁE OSTRZEŻENIA ŚWIECĄ RÓWNO ZAMIAST MIGAĆ",
+  ],
+  [
+    "ONE-BUTTON MODE: THE STORK'S CARD SAYS HOLD TO FLY UP AND LET GO TO SINK",
+    "EEN KNOPPIE: DIE OOIEVAAR SE KAART SÊ HOU IN OM OP TE VLIEG EN LOS OM TE SAK",
+    "JEDEN PRZYCISK: KARTA BOCIANA MÓWI, BY TRZYMAĆ, ŻEBY LECIEĆ W GÓRĘ, I PUŚCIĆ, ŻEBY OPADAĆ",
+  ],
+  [
+    "TEXT SIZE NOW REACHES THE STICKER BOOK'S NAMES AND FACTS AND THE TITLE SCREEN'S SOUND PROMPT",
+    "TEKSGROOTTE BEREIK NOU DIE PLAKBOEK SE NAME EN FEITE EN DIE TITELSKERM SE KLANKBOODSKAP",
+    "ROZMIAR TEKSTU OBEJMUJE TERAZ NAZWY I CIEKAWOSTKI W ALBUMIE NAKLEJEK ORAZ PODPOWIEDŹ DŹWIĘKU NA EKRANIE TYTUŁOWYM",
+  ],
+  // (v2.3.80) the one-button stork card
+  [
+    "Hold the button to fly up, let go to sink. Collect the stars!",
+    "Hou die knoppie in om op te vlieg, los dit om te sak. Versamel die sterre!",
+    "Trzymaj przycisk, by lecieć w górę, puść, by opadać. Zbieraj gwiazdki!",
+  ],
   // (v2.3.79) SIDE ROADS
   ["SIDE ROADS", "SYPAAIE", "BOCZNE DROGI"],
   [
@@ -20341,6 +20381,8 @@ window.addEventListener("focus", () => (G.awayPause = false));
 // controller, now the only one, was read as player 2's, so player 1 steered the wrong bartender and lost lives
 window.addEventListener("gamepaddisconnected", (ev) => {
   if (["play", "lost", "clear", "bonus", "mini"].includes(G.state)) pause(true);
+  // (v2.3.81: and before play, as blur does - player 2's flat pad on the arrival card left their bartender standing at GO)
+  else if (["approach", "story", "jump"].includes(G.state)) G.awayPause = true;
   // (v1.9.4) AND THE CONTROLLER LEFT IS STILL ITS OWN PLAYER'S: with two players a lone controller was read as player
   //  2's - so when player 2's went, player 1's steered player 2 after RESUME. The one that's left keeps its player
   //  (controllers are paired by their order: the lower index is player 1's)
@@ -21527,7 +21569,13 @@ function update(dt) {
     const was = G.resumeT;
     G.resumeT = G.state === "play" ? G.resumeT - dt : 0;
     if (was > 0.45 && G.resumeT <= 0.45) sfx("go");
-    if (G.resumeT > 0) return;
+    if (G.resumeT > 0) {
+      // (v2.3.81) READY? GO! IS STILL THE PAUSE: the bar stands still for it, but the clock and SHAKE FEVER ran on above -
+      //  every pause cost 1.2 s of the fever, a combo's 1.2 s window (it was always lost) and a co-op twin's 4 seconds
+      G.time -= dt;
+      if (G.state === "play" && G.fever > 0) G.fever += dt;
+      return;
+    }
   }
   updateBell(dt);
   // (v1.4.31) BACK IN THE GAME: in VERSUS, a player who's out comes back after the other one serves 8 customers - with
@@ -42759,7 +42807,8 @@ function drawBanana(b) {
 function drawPeel(b, t) {
   const x = b.x,
     y = LY(b.lane, b.x) + 30,
-    a = b.age > 12 ? (Math.sin(t * 16) > 0 ? 1 : 0.35) : 1;
+    // (v2.3.80: calm mode - an old peel dims instead of blinking)
+    a = b.age > 12 ? (COMFORT.calm ? 0.6 : Math.sin(t * 16) > 0 ? 1 : 0.35) : 1;
   outlined(
     () => {
       push();
@@ -56097,7 +56146,7 @@ function bonusBackdrop(L, Wd, t, b) {
   for (const sg of [-1, 1]) {
     const nx = cx + sg * 290,
       ny = 150,
-      on = !(Math.sin(t * 23 + sg * 5) > 0.97),
+      on = COMFORT.calm || !(Math.sin(t * 23 + sg * 5) > 0.97), // (v2.3.80: steady in calm mode)
       nc = col(sg < 0 ? "#7dff9a" : "#ff9fe0"),
       nw = (cc) => withA(cc, on ? 0.95 : 0.25);
     R.setAdd(true);
@@ -60149,13 +60198,18 @@ function kidHud(g, s, t, fD, sx, sy) {
         g.fillText("?", cssW * 0.68, cssH * 0.45);
       }
       if (it.kind === "bar" && got) {
-        g.font = Math.round(14 * s) + "px " + FD;
+        g.font = Math.round(14 * s * Math.min(1.3, TXT())) + "px " + FD; // (v2.3.80: TEXT SIZE reaches the sticker book)
         g.fillStyle = "#ffd24d";
         g.fillText("STOP " + (it.idx + 1), x, y - 120 * u);
       }
-      const ty = it.kind === "space" && got ? cssH - 70 * s : y + 40 * s;
+      // (v2.3.80 review: kept above the tune's strip at the bottom - with HUGE text the hint sat on it)
+      const ty = Math.min(
+        it.kind === "space" && got ? cssH - 70 * s : y + 40 * s,
+        cssH - 34 * s - 34 * s * Math.min(1.3, TXT())
+      );
       let tx = it.kind === "space" && got ? cssW * 0.68 : x;
-      g.font = Math.round(18 * s) + "px " + FD;
+      const kT = Math.min(1.3, TXT()); // (v2.3.80: TEXT SIZE - the name and hint stayed the same size with HUGE)
+      g.font = Math.round(18 * s * kT) + "px " + FD;
       g.fillStyle = got ? "#ffc34d" : "#9a8aa8";
       g.shadowColor = "#ffc34d";
       g.shadowBlur = got ? 10 * s : 0;
@@ -60168,16 +60222,16 @@ function kidHud(g, s, t, fD, sx, sy) {
       {
         // (v1.5.76: the name and the line under it, clear of the sticker book's panel - see clearOfSide)
         const f0 = g.font;
-        g.font = "600 " + Math.round(13 * s) + "px " + FB;
-        const hx = clearOfSide(g, tx, ty + 26 * s, [hint]);
+        g.font = "600 " + Math.round(13 * s * kT) + "px " + FB;
+        const hx = clearOfSide(g, tx, ty + 26 * s * kT, [hint]);
         g.font = f0;
         tx = Math.max(hx, clearOfSide(g, tx, ty, [nm.length > 40 ? nm.slice(0, 38) + "…" : nm]));
       }
       g.fillText(nm.length > 40 ? nm.slice(0, 38) + "…" : nm, tx, ty);
       g.shadowBlur = 0;
-      g.font = "600 " + Math.round(13 * s) + "px " + FB;
+      g.font = "600 " + Math.round(13 * s * kT) + "px " + FB;
       g.fillStyle = "rgba(255,243,226,.8)";
-      g.fillText(hint, tx, ty + 26 * s);
+      g.fillText(hint, tx, ty + 26 * s * kT);
       if (got) drawStickerFact(g, s, it, tx, (VERT ? 58 : 46) * s); // (at the top, above the spotlight)
     }
   }
@@ -62276,15 +62330,24 @@ function stickerFact(it) {
 function drawStickerFact(g, s0, it, tx, ty) {
   const f = stickerFact(it);
   if (!f) return;
-  const s = Math.max(s0, 0.85); // (never too small to read on a phone)
-  const maxW = Math.min(VERT ? cssW * 0.9 : cssW * 0.46, 560 * s);
+  // (v2.3.80: and TEXT SIZE - the fact stayed the same size with HUGE)
+  const s = Math.max(s0, 0.85) * Math.min(1.3, TXT()); // (never too small to read on a phone)
+  // (v2.3.80 review) CLEAR OF THE PANEL: x0 was only kept off the screen's edge, and with HUGE text the fact's left
+  //  part went in under the sticker book's panel on a phone held sideways
+  const sp = document.querySelector(".panel.side:not([hidden])"),
+    pr = sp && sp.getBoundingClientRect(),
+    left = pr && ty < pr.bottom && pr.right < cssW * 0.7 ? pr.right + 8 * s : 8 * s;
+  const maxW = Math.max(
+    80 * s,
+    Math.min(VERT ? cssW * 0.9 : cssW * 0.46, 560 * s, cssW - left - 8 * s - 24 * s)
+  );
   g.font = "600 " + Math.round(13 * s) + "px " + FB;
   const lines = wrapLines(g, T(f), maxW).slice(0, 4),
     lh = 17 * s,
     w =
       Math.max(...lines.map((l) => g.measureText(l).width), g.measureText(T("DID YOU KNOW?")).width) + 24 * s,
     h = (lines.length + 1) * lh + 14 * s,
-    x0 = clamp(tx - w / 2, 8 * s, cssW - w - 8 * s),
+    x0 = Math.max(8 * s, Math.min(Math.max(tx - w / 2, left), cssW - w - 8 * s)),
     cx = x0 + w / 2;
   g.fillStyle = "rgba(10,6,20,.72)";
   g.beginPath();
@@ -74284,6 +74347,8 @@ const ONEBTN_MINI_HELP = {
   cherry: "The glass moves by itself - press to turn it round. Catch ONLY the cherries!",
   mixer:
     "The glass moves by itself - press to turn it round. Catch what the recipe needs - the rest bounces off!", // (v2.3.63)
+  // (v2.3.80) the stork flies up while the button is held and sinks when it's let go (miniOne) - its card said "up and down"
+  stork: "Hold the button to fly up, let go to sink. Collect the stars!",
 };
 const ING = {
   cherry: "#e0203a",
@@ -76625,7 +76690,7 @@ function funRobWarn(c, t) {
     c.robWarn &&
     c.x > X1 - 170 &&
     active().some((p) => petPower(p) === "robot" && (!G.versus || nearestTo(c.lane) === p)) && // (v1.9.7: your own bars)
-    Math.sin(t * 12) > 0
+    (COMFORT.calm || Math.sin(t * 12) > 0) // (v2.3.80: steady in calm mode)
   ) {
     const y = LY(c.lane, c.x) - 150;
     rect(c.x + 8, y, 6, 14, col("#ff3b4f"));
@@ -77245,9 +77310,10 @@ function playerTagsHud(g, s, sx, sy) {
     g.fill();
     g.lineWidth = 2 * s;
     g.strokeStyle =
-      down && coopOn() && Math.sin(G.time * 10) > 0
+      // (v2.3.80: calm mode - the mint of a co-op player who's down, and the amber of a wrong flavour, steady)
+      down && coopOn() && (COMFORT.calm || Math.sin(G.time * 10) > 0)
         ? "#7dffc8"
-        : wrong && Math.sin(G.time * 8) > 0
+        : wrong && (COMFORT.calm || Math.sin(G.time * 8) > 0)
           ? "#ffc34d"
           : pc; // (a wrong flavour blinks amber) (v2.1.8: a player who's down, mint)
     g.stroke();
@@ -77379,8 +77445,9 @@ function funHud(g, s, t, fD, sx, sy) {
             : // (v2.3.36: KID MODE's own short cards - the plain ones said "the second ends the round", which it doesn't there)
               // (v2.3.78: kidOn - RELAX bounces the wrong things too, and its card said the second ends the round; the
               //  stork's rocks bump in the real kid mode only)
-              ((M.kind === "stork" ? kidReal() : kidOn()) && KID_MINI_HELP[M.kind]) ||
-                (oneBtn() && ONEBTN_MINI_HELP[M.kind]) || // (v2.3.40)
+              // (v2.3.80: ONE-BUTTON first - a kid card said "fly up and down" to a one-button player, who holds instead)
+              (oneBtn() && ONEBTN_MINI_HELP[M.kind]) || // (v2.3.40)
+                ((M.kind === "stork" ? kidReal() : kidOn()) && KID_MINI_HELP[M.kind]) ||
                 MINI_HELP[M.kind]
         ),
         hw * 2
@@ -93956,7 +94023,9 @@ function drawAttract0(g, s, t) {
       g.save();
       g.textAlign = "center";
       g.textBaseline = "top";
-      g.font = "700 " + Math.round(13 * s) + "px " + FB;
+      // (v2.3.80: and TEXT SIZE - it stayed 13 px with HUGE)
+      const kT = Math.min(1.3, TXT());
+      g.font = "700 " + Math.round(13 * s * kT) + "px " + FB;
       const msg = quietNow
           ? "\u{1F50A}  TAP OR PRESS A KEY FOR SOUND"
           : lastDev === "pad"
@@ -93973,8 +94042,8 @@ function drawAttract0(g, s, t) {
         mw = g.measureText(msg).width + 18 * s;
       g.fillStyle = "rgba(10,4,20,.62)"; // (a soft dark backing, so it reads over anything)
       g.beginPath();
-      if (g.roundRect) g.roundRect(cssW / 2 - mw / 2, my - 4 * s, mw, 13 * s * 1.25 + 8 * s, 8 * s);
-      else g.rect(cssW / 2 - mw / 2, my - 4 * s, mw, 13 * s * 1.25 + 8 * s);
+      if (g.roundRect) g.roundRect(cssW / 2 - mw / 2, my - 4 * s, mw, 13 * s * kT * 1.25 + 8 * s, 8 * s);
+      else g.rect(cssW / 2 - mw / 2, my - 4 * s, mw, 13 * s * kT * 1.25 + 8 * s);
       g.fill();
       g.fillStyle = woke ? "#7dff9a" : "#ffe080";
       g.fillText(msg, cssW / 2, my);
@@ -94501,7 +94570,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.79",
+const GAME_VERSION = "v2.3.81",
   GAME_DATE = "04.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -94881,7 +94950,8 @@ function drawHud(fps) {
   }
   // the neon sign with the venue's name
   const V = LOOK(),
-    flick = Math.sin(t * 23) > 0.96 ? 0.4 : 1;
+    // (v2.3.80: steady in calm mode - the stop's name dipped about 4 times a second all through play)
+    flick = !COMFORT.calm && Math.sin(t * 23) > 0.96 ? 0.4 : 1;
   const neon =
     "rgb(" +
     V.neon
@@ -96521,7 +96591,8 @@ function drawSigns(g, s, t, sx, sy) {
       const [x, y] = projL(c.lane, c.x + 12, LY(c.lane, c.x) - 132, VSIDE.c),
         hurry = G.twin && G.twin.served1 !== undefined;
       g.font = Math.round(11 * s * TXT()) + "px " + FD;
-      g.fillStyle = hurry && Math.sin(t * 16) > 0 ? "#fff3e2" : "#ffd24d";
+      // (v2.3.80: calm mode - the HURRY twins' label steady white, not blinking)
+      g.fillStyle = hurry && (COMFORT.calm || Math.sin(t * 16) > 0) ? "#fff3e2" : "#ffd24d";
       g.strokeStyle = "rgba(10,6,20,.85)";
       g.lineWidth = 3 * s;
       g.strokeText("TWINS", sx(x), sgY(y, x));
@@ -103100,6 +103171,24 @@ profWire();
 // =====================================================================================
 const NEWS = [
   {
+    ver: "v2.3.81",
+    title: "TAKE A BREAK",
+    items: [
+      "AFTER A PAUSE, READY? GO! NO LONGER EATS INTO SHAKE FEVER, YOUR COMBO OR THE TWINS' TIME",
+      "A RUN LEFT PAUSED WHEN THE APP IS CLOSED KEEPS ITS SCORE AND CAN BE CONTINUED",
+      "A CONTROLLER UNPLUGGED BEFORE PLAY STARTS NOW PAUSES THE GAME AT GO",
+    ],
+  },
+  {
+    ver: "v2.3.80",
+    title: "EASY ON THE EYES",
+    items: [
+      "CALM MODE: THE STOP'S NEON NAME, THE CUPS ROUND'S NEON FACES AND SMALL WARNING SIGNS SHINE STEADY INSTEAD OF FLICKERING",
+      "ONE-BUTTON MODE: THE STORK'S CARD SAYS HOLD TO FLY UP AND LET GO TO SINK",
+      "TEXT SIZE NOW REACHES THE STICKER BOOK'S NAMES AND FACTS AND THE TITLE SCREEN'S SOUND PROMPT",
+    ],
+  },
+  {
     ver: "v2.3.79",
     title: "SIDE ROADS",
     items: [
@@ -107891,7 +107980,24 @@ window.addEventListener("pagehide", () => {
   try {
     keepScore();
   } catch (e) {}
+  // (v2.3.81) NOR A RUN LEFT PAUSED: switch apps (the game pauses) and the phone closes the tab, or it's swiped away -
+  //  the whole run was gone, no table row, no CONTINUE. It's kept now as QUIT TO MENU keeps it (contRemember skips the
+  //  modes that have no CONTINUE; quitScore and hiEnter keep one row a run if the page comes back and plays on)
+  keepRun();
 });
+// (v2.3.81 review) ON HIDING TOO: a phone that closes a backgrounded app sends no pagehide - hiding is the last word it
+//  gets. Only during a stop (play, a life lost, or paused there): from a clear, the cups, a mini-game or the warp the
+//  saved stop is already finished, and a CONTINUE would play it - and count its points - again. Not while resetting
+//  (START OVER / F8 reload the page on purpose)
+function keepRun() {
+  try {
+    const st = G.state === "paused" ? G.prev : G.state;
+    if (!RESETTING && !G.demo && ["play", "lost"].includes(st)) {
+      contRemember();
+      quitScore();
+    }
+  } catch (e) {}
+}
 document.addEventListener("visibilitychange", () => {
   // (v2.3.39 review: not while you're typing in the box - a quick tab switch on a PC saved "BO" for "BOB"; leaving the
   //  page for good (pagehide) still saves it)
@@ -107899,6 +108005,7 @@ document.addEventListener("visibilitychange", () => {
     try {
       keepScore();
     } catch (e) {}
+  if (document.hidden) keepRun(); // (v2.3.81 review)
 });
 // HARD RESET FROM THE CONTROLLER: hold START + SELECT (BACK / VIEW / SHARE - the two middle buttons) for 2 seconds.
 // It runs on its own little timer, so it still works even if the game itself has stopped drawing.

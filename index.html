@@ -93,7 +93,14 @@ body.calm .panel { animation: none; }
 @media (prefers-reduced-motion: reduce) { .panel { animation: none !important; } }
 .panel.side { left: 16px; transform: translateY(-50%); width: min(420px, 46vw); }
 .panel.side h2 { font-size: 34px; } /* (v1.4.77: the narrow side panels - so a title and its count fit on one line) */
+/* (v2.3.72) A BIG SCREEN, BIGGER SIDE PANELS: on a large tablet or monitor the trophy room was a 420 px strip of two
+   columns to scroll, with two thirds of the screen the bar behind it */
+@media (min-width: 1200px) and (min-height: 900px) { .panel.side { width: min(640px, 40vw); } }
 #sbList, #wdHats, #wdPets, #shItems, #shDecor, #trList { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* (v2.3.72 review: the columns after the two-column rule, or it won; the shop only from 1600 wide - under that its
+   names, with the price beside them, broke mid-word in three columns) */
+@media (min-width: 1200px) and (min-height: 900px) { #trList { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1600px) and (min-height: 900px) { #shItems, #shDecor { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 #trList { max-height: 52vh; overflow-y: auto; }
 #shItems button, #shDecor button, #trList button { text-align: left; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 8px 10px; min-height: 42px; font-size: 13px; }
 #shItems button small, #shDecor button small, #trList button small { font-size: 11px; color: var(--muted, #b9a8b8); letter-spacing: .03em; }
@@ -438,8 +445,8 @@ body.touch2p.tpMini #touch .tp button.holy, body.touch2p.tpCups #touch .tp butto
 #touch .tp2 .who { left: auto; right: 0; color: #5fb0ff; }
 @media (max-width: 480px), (max-height: 480px) { body.touch2p #touch .tp { grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(2, 50px); gap: 9px; } /* (v2.3.16: 9px, was 5 - HOLY was pressed by a thumb meant for the bar change beside it) */
 @media (max-width: 370px) { body.touch2p #touch .tp { gap: 6px 9px; } } /* (v2.3.16 review: narrow upright phones - 6px between the columns, or the two pads met in the middle) */
-#touch .tp.tfade { opacity: .55; } /* (v2.3.16 review: the two players' pads fade less - on some screens one is under a bartender most of the time) */
   body.touch2p #touch .tp button { width: 50px; height: 50px; font-size: 17px; } body.touch2p #touch .tp button.holy, body.touch2p #touch .tp button.pour { width: 50px; height: 50px; font-size: 10px; } }
+#touch .tp.tfade { opacity: .55; } /* (v2.3.16 review: the two players' pads fade less - on some screens one is under a bartender most of the time) (v2.3.72: moved out of the phone-only block above - on a tablet they faded to .35) */
 #touch .row2 { display: flex; gap: 6px; } #touch .row2 button.holy { width: 53px; flex-direction: column; gap: 0; font-size: 12px; }
 #touch button.cross { border-color: rgba(255, 210, 77, .85); background: rgba(90, 60, 10, .55); font-size: 18px !important; }
 @media (max-height: 420px) { #touch button { width: 72px; height: 72px; } #touch .col button { width: 64px; height: 52px; } #touch button.act { width: 94px; height: 94px; } #touch button.holy { width: 94px; height: 36px; } #touch .row2 button.holy { width: 44px; } }
@@ -484,6 +491,9 @@ body.touch2p.tpMini #touch .tp button.holy, body.touch2p.tpCups #touch .tp butto
    tap on MUSIC VOLUME scrolled under them pressed Full screen. Pause has its own FULL SCREEN and START OVER, and
    Settings closes to the menu's FULL SCREEN (body.panelUp - main.ts frameWork) */
 @media (max-width: 520px), (max-height: 460px) { body.panelUp #topbtns { display: none; } }
+/* (v2.3.72: and on a foldable, a netbook, a narrow window or an upright iPad Mini - they covered the panel's top-right
+   corner there too) */
+@media (max-width: 900px), (max-height: 700px) { body.panelUp #topbtns { display: none; } }
 /* (v2.3.46) a sideways phone: the pinned DONE and Pause's RESUME smaller, so more of the options show at once (with HUGE
    text only two rows of options were left between them) */
 @media (max-height: 420px) { .panel > button.primary:last-child, #pResume, #setBack, #moreBack { min-height: 36px; padding-top: 5px; padding-bottom: 5px; font-size: 15px; } }
@@ -494,15 +504,23 @@ body.touch2p.tpMini #touch .tp button.holy, body.touch2p.tpCups #touch .tp butto
   .buttons { gap: 8px; } button, .add { font-size: 12px; padding: 9px 6px; min-height: 42px; letter-spacing: .03em; } button.primary { font-size: 19px; } kbd { display: none; }
   .tag { font-size: 13px; } h2, .panel.side h2 { font-size: 30px; } .table li { gap: 5px; } }
 /* phones and tablets: the in-game card explains the touch controls, so the key list can go */
-@media (pointer: coarse) and (max-width: 900px) { .controls { display: none; } }
+/* (v2.3.72: any touch-only screen - a tablet wider than 900 px showed the keyboard keys in SETTINGS; a touch laptop with
+   a mouse (hover) keeps them) */
+@media (pointer: coarse) and (max-width: 900px), (pointer: coarse) and (hover: none) { .controls { display: none; } }
 /* held upright, the bartender picker sits along the bottom so the dancing bartender stays in view */
-@media (orientation: portrait) and (max-width: 900px) {
+/* (v2.3.72: by the same test as the stage - sky.ts stageX centres the bartender when the screen is taller than 1.05 x its
+   width; an upright iPad Pro, wider than 900 px, had the picker at the side over the bartender's arm) */
+@media (max-aspect-ratio: 1999/2100) { /* (v2.3.72 review: just under 20/21 - the JS test is strictly taller than 1.05) */
   .panel.side { left: 50%; top: auto; bottom: 10px; transform: translateX(-50%); width: calc(100% - 20px); max-height: 46%; }
   /* (v1.5.48: with bigger text the zoom made them taller than that, and the top went off the screen) */
   body.txt1 .panel.side { max-height: calc(46vh / 1.12); } body.txt2 .panel.side { max-height: calc(46vh / 1.25); }
   #csList { grid-template-columns: repeat(3, minmax(0, 1fr)); } #csList button small { display: none; }
   #sbList, #wdHats, #wdPets { grid-template-columns: repeat(3, minmax(0, 1fr)); } #sbList button small { display: none; }
 }
+/* (v2.3.72: a 1024x600 netbook - the menu's bottom row was below the fold, with nothing to say so) */
+@media (max-height: 640px) and (min-height: 521px) { #menu .tag { display: none; } #menu { gap: 9px; }
+  /* (v2.3.72 review: and the bottom fades there too, as on a short phone - in Polish the last row is still a scroll away) */
+  #menu { padding-bottom: 34px; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), transparent); } }
 @media (max-height: 520px) { .panel { top: 50%; gap: 9px; padding: 16px 20px; } .tag, .controls { display: none; } .logo { font-size: 40px; }
   /* (v1.8.74) but the map's star count, the bartender level and "You have N stars" stay - they're the only place those show */
   #gmTag, #trTag, #wdTag { display: block; font-size: 11px; }
@@ -707,7 +725,7 @@ body.touch2p.tpMini #touch .tp button.holy, body.touch2p.tpCups #touch .tp butto
   <p class="tag" id="profTag"></p>
   <div class="buttons" id="profList"></div>
   <div class="profRow" id="profNew"><input id="profNewName" maxlength="12" placeholder="NEW NAME" autocomplete="off" spellcheck="false"><button id="profAdd">+ ADD</button></div>
-  <div class="profRow"><input id="profName" maxlength="12" autocomplete="off" spellcheck="false"><button id="profRen">RENAME</button></div>
+  <div class="profRow"><input id="profName" maxlength="12" autocomplete="off" spellcheck="false" aria-label="Your name"><!-- (v2.3.73: a screen reader said only "edit text") --><button id="profRen">RENAME</button></div>
   <button id="profDel" class="wide">DELETE THIS PLAYER</button>
   <h3>MOVE MY PROGRESS TO ANOTHER DEVICE</h3>
   <textarea id="profCode" rows="3" placeholder="EXPORT makes a code here - or paste a code and press IMPORT" spellcheck="false"></textarea>
@@ -782,14 +800,14 @@ body.touch2p.tpMini #touch .tp button.holy, body.touch2p.tpCups #touch .tp butto
   <p class="tag" id="gmTag"></p>
   <!-- (v1.8.16) the chosen stop's gravity and house cocktail, on a screen held upright (gmPlayText, galaxy.ts) -->
   <p class="tag" id="gmInfo" hidden></p>
-  <canvas id="gmCanvas"></canvas>
+  <canvas id="gmCanvas" aria-hidden="true"></canvas><!-- (v2.3.73: pictures only - PLAY names the chosen stop) -->
   <div class="profRow"><button id="gmPlay" class="primary"></button><button id="gmBack">DONE <kbd>Esc</kbd></button></div>
 </section>
 
 <section id="cup" class="panel" hidden aria-label="Cup tournament">
   <h2 id="cupTitle">CUP TOURNAMENT</h2>
   <p class="tag" id="cupTag"></p>
-  <canvas id="cupCanvas"></canvas>
+  <canvas id="cupCanvas" aria-hidden="true"></canvas>
   <div class="buttons" id="cupList"></div>
   <button id="cupBack" class="primary">DONE <kbd>Esc</kbd></button>
 </section>
@@ -803,7 +821,7 @@ body.touch2p.tpMini #touch .tp button.holy, body.touch2p.tpCups #touch .tp butto
 <section id="jukebox" class="panel" hidden aria-label="Music box">
   <h2>MUSIC BOX</h2>
   <p class="tag">Every planet has its own tune. Pick one and listen. Arrows or D-pad to choose, Enter or A to play, Esc or B to go back.</p>
-  <canvas id="jbViz" width="640" height="64"></canvas>
+  <canvas id="jbViz" width="640" height="64" aria-hidden="true"></canvas>
   <div class="buttons" id="jbList"></div>
   <div class="buttons"><button id="jbShuffle">SHUFFLE ▶</button><button id="jbAllVolks">PLAY ALL VOLKSLIEDJIES ▶</button><button id="jbStop">STOP</button><button id="jbBack">BACK <kbd>Esc</kbd></button></div>
 </section>
@@ -8678,6 +8696,50 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
+  // (v2.3.73) NO MOUSE NEEDED
+  ["NO MOUSE NEEDED", "GEEN MUIS NODIG", "MYSZ NIEPOTRZEBNA"],
+  [
+    "ARROWS AND THE D-PAD SCROLL TO THE BOTTOM OF SETTINGS, HIGH SCORES INCLUDED",
+    "PYLTJIES EN DIE D-PAD ROL TOT ONDER IN INSTELLINGS, HOËTELLINGS INGESLUIT",
+    "STRZAŁKI I KRZYŻAK PRZEWIJAJĄ USTAWIENIA DO SAMEGO DOŁU, Z REKORDAMI WŁĄCZNIE",
+  ],
+  [
+    "ON THE GALAXY MAP UP AND DOWN MOVE BETWEEN PLAY AND DONE",
+    "OP DIE STERREKAART BEWEEG OP EN AF TUSSEN SPEEL EN KLAAR",
+    "NA MAPIE GALAKTYKI GÓRA I DÓŁ PRZECHODZĄ MIĘDZY GRAJ A GOTOWE",
+  ],
+  [
+    "ENTER AFTER CLOSING A PANEL WITH ESC STARTS THE GAME, NOT THE PANEL AGAIN",
+    "ENTER NADAT JY 'N PANEEL MET ESC TOEMAAK, BEGIN DIE SPEL, NIE WEER DIE PANEEL NIE",
+    "ENTER PO ZAMKNIĘCIU PANELU KLAWISZEM ESC ROZPOCZYNA GRĘ, A NIE OTWIERA PANELU PONOWNIE",
+  ],
+  [
+    "A SCREEN READER NAMES THE RENAME BOX AND SKIPS THE PICTURE-ONLY CANVASES",
+    "'N SKERMLESER NOEM DIE HERNOEM-BOKS EN SLAAN DIE PRENTJIE-DOEKE OOR",
+    "CZYTNIK EKRANU NAZYWA POLE ZMIANY IMIENIA I POMIJA SAME OBRAZKI",
+  ],
+  // (v2.3.72) EVERY SCREEN
+  ["EVERY SCREEN", "ELKE SKERM", "KAŻDY EKRAN"],
+  [
+    "ON A BIG UPRIGHT TABLET THE BARTENDER PICKER SITS BELOW THE BARTENDER, NOT OVER HIM",
+    "OP 'N GROOT REGOP TABLET SIT DIE KROEGMAN-KIESER ONDER DIE KROEGMAN, NIE OOR HOM NIE",
+    "NA DUŻYM TABLECIE TRZYMANYM PIONOWO WYBÓR BARMANA JEST POD BARMANEM, A NIE NA NIM",
+  ],
+  [
+    "TABLETS: NO KEYBOARD KEY LIST IN SETTINGS, AND THE TWO PLAYERS' PADS FADE GENTLY",
+    "TABLETTE: GEEN SLEUTELBORD-LYS IN INSTELLINGS NIE, EN DIE TWEE SPELERS SE KNOPPIES VERVAAG SAG",
+    "TABLETY: BEZ LISTY KLAWISZY W USTAWIENIACH, A PANELE DWÓCH GRACZY BLAKNĄ ŁAGODNIE",
+  ],
+  [
+    "THE CORNER BUTTONS NO LONGER COVER THE PANELS ON FOLDABLES, NETBOOKS AND NARROW WINDOWS",
+    "DIE HOEKKNOPPIES BEDEK NIE MEER DIE PANELE OP VOUFONE, NETBOEKE EN SMAL VENSTERS NIE",
+    "PRZYCISKI W ROGU NIE ZASŁANIAJĄ JUŻ PANELI NA SKŁADANYCH TELEFONACH, NETBOOKACH I WĄSKICH OKNACH",
+  ],
+  [
+    "BIG SCREENS GET WIDER TROPHY AND SHOP PANELS, AND A SHORT LAPTOP SHOWS THE WHOLE MENU",
+    "GROOT SKERMS KRY WYER TROFEE- EN WINKELPANELE, EN 'N LAE SKOOTREKENAAR WYS DIE HELE KIESLYS",
+    "DUŻE EKRANY MAJĄ SZERSZE PANELE TROFEÓW I SKLEPU, A NISKI LAPTOP POKAZUJE CAŁE MENU",
+  ],
   // (v2.3.71) TWISTS IN THE OPEN
   ["TWISTS IN THE OPEN", "DRAAIE IN DIE OOP", "ZWROTY NA WIDOKU"],
   [
@@ -9921,6 +9983,7 @@ const DICT_ROWS                             = [
   ],
   ["TWIST", "DRAAI", "ZWROT AKCJI"], // (v2.3.45: the stop's twist, on the map)
   // (v2.3.44) the buttons' and panels' names a screen reader speaks (aria-label)
+  ["Your name", "Jou naam", "Twoje imię"], // (v2.3.73: the rename box)
   ["Astro Café menu", "Astro Café-kieslys", "Menu Astro Café"],
   ["Change flavour", "Verander geur", "Zmień smak"],
   ["Choose your bartender", "Kies jou kroegman", "Wybierz barmana"],
@@ -20345,7 +20408,13 @@ function readPads() {
         nowMs = performance.now(),
         // (v1.5.50) ON THE GALAXY MAP, LEFT / RIGHT STEP ALONG THE ROUTE (like the arrow keys; A plays, B closes as DONE
         // does) - without this a controller could only ever play the stop the map opened on
-        padStep = (dx, dy) => (FP.map && dx && typeof gmStep === "function" ? gmStep(dx) : navDir(dx, dy));
+        // (v2.3.73: up / down on the map go between PLAY and DONE - galaxy.ts gmToggle)
+        padStep = (dx, dy) =>
+          FP.map && dx && typeof gmStep === "function"
+            ? gmStep(dx)
+            : FP.map && dy && typeof gmToggle === "function"
+              ? gmToggle()
+              : navDir(dx, dy);
       // (v2.3.33) A DIRECTION HELD INTO A NEW SCREEN WAITS: the D-pad held down while START paused raced the cursor off
       //  RESUME through the whole pause menu, and the A meant for RESUME pressed whatever it stopped on - now a direction
       //  already held when the screen changed counts only once it is let go
@@ -78222,7 +78291,12 @@ function closeFP(id) {
   const back = id === "howto" && FP.settings ? "bHow2" : FP_BTN[id];
   setTimeout(() => {
     const b = $k(back);
-    if (b) b.focus();
+    if (b) {
+      b.focus();
+      // (v2.3.73: the button the focus went back to counts as the one last clicked - after a mouse closed SETTINGS with
+      //  Esc, Enter opened it again instead of starting; see the menus.ts "clicked, then Enter" rule)
+      if (!document.body.classList.contains("padnav")) NAVT.clicked = b;
+    }
   }, 30);
 }
 // (a game starting from SETTINGS or PLAY MORE - a time attack, a stop on the map - leaves no screen open behind it)
@@ -90899,6 +90973,15 @@ window.addEventListener(
     if (!FP.map) return;
     // (v1.8.52: left / right step along the route; up / down move between PLAY and DONE, as on a controller)
     const d = e.code === "ArrowLeft" ? -1 : e.code === "ArrowRight" ? 1 : 0;
+    // (v2.3.73: and up / down really do now - PLAY and DONE share a row, so the arrows found no row to go to and DONE
+    //  was only reachable with Tab)
+    if (!d && (e.code === "ArrowUp" || e.code === "ArrowDown")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (e.repeat) return; // (v2.3.73 review: a held arrow flickered between the two)
+      gmToggle();
+      return;
+    }
     if (!d) return;
     e.preventDefault();
     e.stopImmediatePropagation();
@@ -90906,6 +90989,16 @@ window.addEventListener(
   },
   true
 );
+// (v2.3.73) PLAY <-> DONE on the map, for the arrow keys above and the D-pad (input.ts)
+function gmToggle() {
+  const a = document.activeElement,
+    n = $k(a && (a       ).id === "gmPlay" ? "gmBack" : "gmPlay");
+  if (!n) return;
+  document.body.classList.add("padnav"); // (v2.3.73 review: as navDir - or the mouse never cleared the lit frame)
+  n.focus();
+  if (typeof navMark === "function") navMark(n);
+  sfx("nav");
+}
 // (v1.5.50) ONE STEP ALONG THE ROUTE: shared by the arrow keys above and the controller's D-pad (input.ts), so both
 // move the map the same way - before, the D-pad only hopped between PLAY and DONE and couldn't pick a stop at all
 function gmStep(d) {
@@ -94186,7 +94279,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.71",
+const GAME_VERSION = "v2.3.73",
   GAME_DATE = "04.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -102249,7 +102342,20 @@ function navDir(dx, dy) {
       ahead0 = bs.filter((b) => b !== a && (ctr(b)[1] - cy) * dy > 4),
       ahead = ahead0.some((b) => !pinned(b)) ? ahead0.filter((b) => !pinned(b)) : ahead0,
       behind = bs.filter((b) => b !== a && (ctr(b)[1] - cy) * dy < -4),
-      pool = ahead.length ? ahead : behind;
+      pool0 = ahead.length ? ahead : behind;
+    // (v2.3.73) SCROLL BEFORE WRAPPING ROUND: past the last option SETTINGS wrapped back to SOUND (via the pinned DONE) -
+    //  the rest of the key list and the whole HIGH SCORES table below it could never be seen with arrows or a D-pad.
+    //  While the panel can still scroll that way, it scrolls; the next press at the end wraps
+    {
+      const p = visiblePanel(),
+        more = p && (dy > 0 ? p.scrollTop + p.clientHeight < p.scrollHeight - 4 : p.scrollTop > 4);
+      // (review: not between pinned buttons themselves - GAME OVER's sticky rows would scroll instead of moving)
+      if (more && (!ahead.length || (ahead.every(pinned) && !pinned(a)))) {
+        p.scrollBy({ top: dy * p.clientHeight * 0.6, behavior: COMFORT.calm ? "auto" : "smooth" });
+        return;
+      }
+    }
+    const pool = pool0;
     // (v1.8.67: no button that way - a long page with one button (HOW TO PLAY, WHAT'S NEW) scrolls instead; arrows and
     //  a controller could only ever read its first screen)
     if (!pool.length) {
@@ -102747,6 +102853,26 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.73",
+    title: "NO MOUSE NEEDED",
+    items: [
+      "ARROWS AND THE D-PAD SCROLL TO THE BOTTOM OF SETTINGS, HIGH SCORES INCLUDED",
+      "ON THE GALAXY MAP UP AND DOWN MOVE BETWEEN PLAY AND DONE",
+      "ENTER AFTER CLOSING A PANEL WITH ESC STARTS THE GAME, NOT THE PANEL AGAIN",
+      "A SCREEN READER NAMES THE RENAME BOX AND SKIPS THE PICTURE-ONLY CANVASES",
+    ],
+  },
+  {
+    ver: "v2.3.72",
+    title: "EVERY SCREEN",
+    items: [
+      "ON A BIG UPRIGHT TABLET THE BARTENDER PICKER SITS BELOW THE BARTENDER, NOT OVER HIM",
+      "TABLETS: NO KEYBOARD KEY LIST IN SETTINGS, AND THE TWO PLAYERS' PADS FADE GENTLY",
+      "THE CORNER BUTTONS NO LONGER COVER THE PANELS ON FOLDABLES, NETBOOKS AND NARROW WINDOWS",
+      "BIG SCREENS GET WIDER TROPHY AND SHOP PANELS, AND A SHORT LAPTOP SHOWS THE WHOLE MENU",
+    ],
+  },
   {
     ver: "v2.3.71",
     title: "TWISTS IN THE OPEN",

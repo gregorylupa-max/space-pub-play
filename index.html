@@ -146,6 +146,13 @@ body.txt1 .panel :is(button, h2, button span, button small, button b), body.txt2
   max-width: 100%; overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; } }
 /* (v2.3.62) a setting's VALUE breaks only between words where it can - "ORYGINALNA" split as ORYGINAL / NA */
 body.txt1 .panel button b, body.txt2 .panel button b { overflow-wrap: break-word; }
+/* (v2.3.85) BIG AND HUGE TEXT ON A NARROW PHONE: ONE BUTTON A ROW - two columns left about 120 px a button and single
+   words were cut in the middle ("BACKGRO / UND SOUNDS", "AFRI / KAANS", "GŁOŚNOŚ / Ć") */
+@media (max-width: 420px) { body.txt1 .panel .buttons, body.txt2 .panel .buttons { grid-template-columns: minmax(0, 1fr); }
+  /* (review: not GAME OVER's pinned MENU / SHARE row - stacked it covered more of the results - nor the short PLAYER 1 /
+     PLAYER 2 tabs) */
+  body.txt1 #over > .buttons, body.txt2 #over > .buttons, body.txt1 #csWho, body.txt2 #csWho, body.txt1 #wdWho,
+  body.txt2 #wdWho { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 #sbList button.on, #sbTabs button.on, #wdHats button.on, #wdPets button.on, #wdWho button.on { border-color: var(--amber, #ffc34d); box-shadow: 0 0 16px rgba(255,195,77,.4); }
 .wdH { margin: 0; font-family: var(--display); font-weight: 400; color: var(--amber, #ffc34d); letter-spacing: .05em; font-size: 18px; }
 #csList button { text-align: left; display: flex; flex-direction: column; gap: 3px; padding: 9px 12px; }
@@ -861,6 +868,9 @@ body.touch2p.tpOut1 #touch .tp1, body.touch2p.tpOut2 #touch .tp2 { opacity: 0.3;
     <button id="pLayout" class="opt"><span>LAYOUT</span><b id="vLayout2">AUTO</b><kbd>V</kbd></button>
     <button id="pCrt" class="opt"><span>SCREEN</span><b id="vCrt2"></b><kbd>C</kbd></button>
     <button id="pGfx" class="opt"><span>GRAPHICS</span><b id="vGfx2"></b><kbd>G</kbd></button>
+    <!-- (v2.3.85) the comfort settings in the pause too: needing calmer motion or bigger text mid-stop meant quitting the run -->
+    <button id="pTxt" class="opt"><span>TEXT SIZE</span><b id="vTxt2">NORMAL</b></button>
+    <button id="pCalm" class="opt"><span>CALM MODE</span><b id="vCalm2">OFF</b></button>
     <button id="pFull" class="wide">FULL SCREEN <kbd>F</kbd></button>
     <h3 class="sec">LEAVE THE GAME</h3>
     <button id="pQuit">QUIT TO MENU</button>
@@ -8711,6 +8721,94 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  // (v2.3.87) GOOD COMPANY
+  ["GOOD COMPANY", "GOEIE GESELSKAP", "DOBRE TOWARZYSTWO"],
+  [
+    "SERVING A SAMURAI OR PAN ZBYSZEK NO LONGER SENDS THE VIP OFF IN A HUFF",
+    "OM 'N SAMOERAI OF PAN ZBYSZEK TE BEDIEN STUUR NIE MEER DIE VIP VOL WROK WEG NIE",
+    "PODANIE SAMURAJOWI LUB PANU ZBYSZKOWI NIE WYGANIA JUŻ VIP-A W ZŁOŚCI",
+  ],
+  [
+    "A GUEST WHO PROMISED TO COME BACK AND THANK YOU ALWAYS DOES",
+    "'N GAS WAT BELOOF HET OM TERUG TE KOM EN DANKIE TE SÊ, DOEN DIT ALTYD",
+    "GOŚĆ, KTÓRY OBIECAŁ WRÓCIĆ I PODZIĘKOWAĆ, ZAWSZE WRACA",
+  ],
+  [
+    "THE PONTIFF, BLACKBEARD, ALI BABA AND THE DRAGON ARE NEVER IN A HURRY",
+    "DIE PONTIFEKS, SWARTBAARD, ALI BABA EN DIE DRAAK IS NOOIT HAASTIG NIE",
+    "PAPIEŻ, CZARNOBRODY, ALI BABA I SMOK NIGDY SIĘ NIE SPIESZĄ",
+  ],
+  [
+    "ONE SIGN PER HEAD - AND NO HUNGRY NINJA VANISHING MID-MEAL",
+    "EEN BORD PER KOP - EN GEEN HONGER NINJA WAT MIDDEL-IN DIE ETE VERDWYN NIE",
+    "JEDEN ZNAK NA GŁOWĘ - I ŻADEN GŁODNY NINJA NIE ZNIKA W POŁOWIE POSIŁKU",
+  ],
+  // (v2.3.86) FAIR WEATHER
+  ["FAIR WEATHER", "MOOI WEER", "PIĘKNA POGODA"],
+  [
+    "LIGHTS OUT, FOG AND A UFO NO LONGER STAY FROZEN OVER GAME OVER OR THE CLEAR SCREEN",
+    "LIGTE UIT, MIS EN 'N VVV BLY NIE MEER VASGEVRIES OOR SPEL VERBY OF DIE SKOONSKERM NIE",
+    "ZGASZONE ŚWIATŁA, MGŁA I UFO NIE ZOSTAJĄ JUŻ ZAMROŻONE NAD KOŃCEM GRY ANI EKRANEM UKOŃCZENIA",
+  ],
+  [
+    "THE HIGH NOON OUTLAW COMES ON A BAR WITH NOBODY IN FRONT OF HIM - A FAIR DRAW",
+    "DIE MIDDAG-BANDIET KOM OP 'N STAAF MET NIEMAND VOOR HOM NIE - 'N EERLIKE TREKSKOOT",
+    "BANDYTA W SAMO POŁUDNIE PRZYCHODZI NA BAR, GDZIE NIKT NIE STOI PRZED NIM - UCZCIWY POJEDYNEK",
+  ],
+  [
+    "IN TAP POUR MODE A FULL GLASS WAITS FOR THE BEAT ON ON THE BEAT'S STOPS",
+    "IN TIK-SKINK MODUS WAG 'N VOL GLAS VIR DIE MAAT OP OP DIE MAAT SE HALTES",
+    "W TRYBIE NALEWANIA STUKNIĘCIEM PEŁNA SZKLANKA CZEKA NA RYTM NA PRZYSTANKACH W RYTM",
+  ],
+  [
+    "BANANA PEELS GLOW IN A POWER CUT, AND CALM MODE SLOWS SAND, RAIN AND GUSTS",
+    "PIESANGSKILLE GLOEI IN 'N KRAGONDERBREKING, EN RUSTIGE MODUS VERTRAAG SAND, REËN EN WINDVLAAGTE",
+    "SKÓRKI OD BANANÓW ŚWIECĄ PRZY BRAKU PRĄDU, A TRYB SPOKOJNY SPOWALNIA PIASEK, DESZCZ I PODMUCHY",
+  ],
+  // (v2.3.85) SETTLED IN
+  ["SETTLED IN", "TUIS GEMAAK", "JAK U SIEBIE"],
+  [
+    "CALM MODE AND TEXT SIZE CAN BE CHANGED FROM THE PAUSE SCREEN",
+    "RUSTIGE MODUS EN TEKSGROOTTE KAN OP DIE POUSESKERM VERANDER WORD",
+    "TRYB SPOKOJNY I ROZMIAR TEKSTU MOŻNA ZMIENIĆ NA EKRANIE PAUZY",
+  ],
+  [
+    "WITH BIG TEXT ON A NARROW PHONE THE SETTINGS GO ONE A ROW - NO WORDS CUT IN HALF",
+    "MET GROOT TEKS OP 'N SMAL FOON STAAN DIE INSTELLINGS EEN PER RY - GEEN WOORDE IN DIE HELFTE GESNY NIE",
+    "PRZY DUŻYM TEKŚCIE NA WĄSKIM TELEFONIE USTAWIENIA SĄ PO JEDNYM W RZĘDZIE - ŻADNE SŁOWO NIE JEST PRZECIĘTE",
+  ],
+  [
+    "A RENAMED PLAYER'S NEW NAME SHOWS ON THE MENU AT ONCE",
+    "'N HERNOEMDE SPELER SE NUWE NAAM WYS DADELIK OP DIE KIESLYS",
+    "NOWE IMIĘ GRACZA POJAWIA SIĘ W MENU OD RAZU",
+  ],
+  [
+    "YOUR MUSIC SAYS THAT YOUR SONGS ARE ADDED AGAIN NEXT TIME",
+    "JOU MUSIEK SÊ DAT JOU LIEDJIES VOLGENDE KEER WEER BYGEVOEG WORD",
+    "TWOJA MUZYKA MÓWI, ŻE UTWORY TRZEBA DODAĆ PONOWNIE NASTĘPNYM RAZEM",
+  ],
+  // (v2.3.84) BIG ONES
+  ["BIG ONES", "DIE GROTES", "WIELCY GOŚCIE"],
+  [
+    "A BOSS'S PLACE IS KEPT AFTER A SLIP - THE STOP NO LONGER ASKS FOR EXTRA SERVES",
+    "'N BAAS SE PLEK WORD NA 'N GLIP GEHOU - DIE HALTE VRA NIE MEER EKSTRA BEDIENINGS NIE",
+    "MIEJSCE BOSSA ZOSTAJE PO POŚLIZGU - PRZYSTANEK NIE ŻĄDA JUŻ DODATKOWYCH PODAŃ",
+  ],
+  [
+    "LAST ONE! IS SAID ONLY WHEN IT REALLY IS THE LAST",
+    "DIE LAASTE EEN! WORD NET GESÊ AS DIT REGTIG DIE LAASTE IS",
+    "OSTATNI! PADA TYLKO, GDY TO NAPRAWDĘ OSTATNI",
+  ],
+  [
+    "BOSSES AND THE GLUTTON NO LONGER WALK IN ON TOP OF ANOTHER CUSTOMER",
+    "BASE EN DIE VRAAT STAP NIE MEER BO-OP 'N ANDER KLANT IN NIE",
+    "BOSSOWIE I OBŻARTUCH NIE WCHODZĄ JUŻ NA INNEGO KLIENTA",
+  ],
+  [
+    "THE BOSS'S SHAKE COUNT FOLLOWS HIM THROUGH HIS JUMP",
+    "DIE BAAS SE SKOMMEL-TELLING VOLG HOM DEUR SY SPRONG",
+    "LICZNIK SZEJKÓW BOSSA PODĄŻA ZA NIM PODCZAS SKOKU",
   ],
   // (v2.3.83) IN PLAIN SIGHT
   ["IN PLAIN SIGHT", "IN DUIDELIKE SIG", "NA WIDOKU"],
@@ -16663,9 +16761,10 @@ const DICT_PAT                             = [
   [/^HARD RESET IN ([\d.]+) s$/, "VOLLE HERSTEL OOR $1 s", "PEŁNY RESET ZA $1 s"],
   [/^Loading (\d+) songs?…$/, "Laai $1 liedjie(s)…", "Wczytywanie utworów: $1…"],
   [
-    /^(\d+) songs? of yours loaded\. They play shuffled, at a matched volume\.$/,
-    "$1 van jou liedjie(s) gelaai. Hulle speel deurmekaar, ewe hard.",
-    "Wczytano twoje utwory: $1. Grają w losowej kolejności, z wyrównaną głośnością.",
+    // (v2.3.85: and they aren't kept - the line says so)
+    /^(\d+) songs? of yours loaded\. They play shuffled, at a matched volume\. Add them again next time you open the game\.$/,
+    "$1 van jou liedjie(s) gelaai. Hulle speel deurmekaar, ewe hard. Voeg hulle weer by wanneer jy die speletjie weer oopmaak.",
+    "Wczytano twoje utwory: $1. Grają w losowej kolejności, z wyrównaną głośnością. Dodaj je ponownie przy następnym otwarciu gry.",
   ],
   // (v1.5.56) WHO'S PLAYING?'s messages about moving progress (a player's name stays as it is)
   [
@@ -22223,11 +22322,16 @@ function update(dt) {
             ); // (v2.1.7: whose)
         }
       }
-      if (P.autoPour && P.pour >= POUR_TIME && P.fullT > 0.06) P.autoPour = false; // TAP mode: full, so off it goes
+      // (v2.3.86: on ON THE BEAT's stops a full glass waits for the beat, up to one beat - TAP mode had no way to time it)
+      const beatWait = G.tw && G.tw.kind === "beat" && !onBeat() && P.fullT < BEAT + 0.06;
+      if (P.autoPour && P.pour >= POUR_TIME && P.fullT > 0.06 && !beatWait) P.autoPour = false; // TAP mode: full, so off it goes
+      // (review: the time it waited for the beat isn't "sitting full" - it kept its PERFECT)
+      if (P.autoPour && beatWait && P.pour >= POUR_TIME) P.beatHeld = Math.max(0, P.fullT - 0.06);
       if (Math.random() < dt * 30)
         foam(P.lane, TAPX + 14, LY(P.lane, TAPX) - 26 - 30 * Math.min(1, P.pour / POUR_TIME), P.flav ?? 0); // (bubbles rise out of the glass as it fills)
     } else if (P.pouring) {
-      const perfect = !P.autoPour && P.pour >= POUR_TIME && (P.fullT || 0) < 0.3; // PERFECT POUR: let go just as the glass fills (not after it's been sitting full)
+      const perfect = !P.autoPour && P.pour >= POUR_TIME && (P.fullT || 0) - (P.beatHeld || 0) < 0.3; // PERFECT POUR: let go just as the glass fills (not after it's been sitting full) (v2.3.86 review: less a TAP glass's wait for the beat)
+      P.beatHeld = 0;
       if (P.pour >= POUR_TIME * 0.85) {
         /* nearly full is full enough - a little forgiveness */ P.splat = (P.splat || []).slice(-13);
         if (Math.random() < 0.45)
@@ -22356,7 +22460,11 @@ function update(dt) {
   if (G.ta && !G.ta.endT && !customers.some((c) => c.state === "walk")) G.spawnT = Math.min(G.spawnT, 0.3);
   // (v2.0.4: a customer beamed up by a UFO is still to come - specials.ts G.ev.away)
   const remaining =
-    G.total - G.served - customers.filter((c) => c.state !== "out").length - (G.ev ? G.ev.away.length : 0);
+    G.total -
+    G.served -
+    customers.filter((c) => c.state !== "out").length -
+    bigOwed() -
+    (G.ev ? G.ev.away.length : 0);
   // (v1.5.11) A KNOCK AT THE DOOR: the next customer's bar is chosen a moment early, so that door can light up and
   // swing a little before they walk in (doorWarn, juice.ts) - you see where they'll come from instead of being surprised
   // (v1.5.38) NOBODY HIDDEN IN THE DOORWAY: a group arrives a quarter of a second apart, and the second could be sent to
@@ -22371,7 +22479,9 @@ function update(dt) {
       return P1.lane;
     const counts = [0, 0, 0, 0];
     for (const c of customers) counts[c.lane]++;
-    const open = [0, 1, 2, 3].filter((l) => l < LANES && !doorBusy(l)),
+    // (v2.3.86 review: and not the HIGH NOON outlaw's bar while he waits - a newcomer walked past him and took his shake)
+    const noonL = G.tw && G.tw.o && !G.tw.o.done ? G.tw.o.c.lane : -1,
+      open = [0, 1, 2, 3].filter((l) => l < LANES && !doorBusy(l) && l !== noonL),
       pool = open.length ? open : [0, 1, 2, 3].filter((l) => l < LANES);
     let l = pool[Math.floor(Math.random() * pool.length)];
     // (v2.3.7: the least crowded bar - a tie between bars picked at random; it always went to the lowest bar, so the top
@@ -22443,11 +22553,13 @@ function update(dt) {
     //  so the cured werewolf's thank-you never happened)
     const thankT = thank ? (thank.kind === "wolfman" ? wolfManType() : TYPE_OF[thank.kind]) : null;
     if (thank) type = thankT;
-    if (G.level >= 3 && !G.sesameSeen && Math.random() < 0.03) {
+    // (v2.3.87) A THANK-YOU VISIT ISN'T SWAPPED AWAY: Ali Baba, the dragon or the Pontiff took its place - the visit was
+    //  already taken off the list, so the promised "I'LL BE BACK!" and its gift never came
+    if (!thank && G.level >= 3 && !G.sesameSeen && Math.random() < 0.03) {
       type = TYPE_OF.alibaba;
       G.sesameSeen = true;
     }
-    if (G.level >= 7 && !G.dragonSeen && Math.random() < 0.035) {
+    if (!thank && G.level >= 7 && !G.dragonSeen && Math.random() < 0.035) {
       type = TYPE_OF.dragon;
       G.dragonSeen = true;
       G.nextSeed = Math.random();
@@ -22487,7 +22599,7 @@ function update(dt) {
         G.callouts.push({ text: "A SNAKE! QUICK AND SLITHERY", c: "#9fe070", life: 2, max: 2, sub: true });
       }
     }
-    if (G.level >= 3 && !G.pontiffSeen && Math.random() < 0.035) {
+    if (!thank && G.level >= 3 && !G.pontiffSeen && Math.random() < 0.035) {
       type = SPIRITS.pontiff;
       G.pontiffSeen = true;
       if (!demo) callout("THE SPACE PONTIFF HAS ARRIVED! SERVE HIM FOR A BLESSING", "#ffe070", 2.6);
@@ -22812,7 +22924,7 @@ function update(dt) {
       // (v1.8.48: not in KID MODE - no werewolf ever comes there, so the howl and the warning only frightened)
       if (!DF().kid) sfx("howl", X0);
       if (!demo && !DF().kid) callout("FULL MOON!  WEREWOLVES!  DON'T SERVE THEM", "#c8d8ff", 2.6);
-      const free = G.total - G.served - customers.filter((c) => c.state !== "out").length;
+      const free = G.total - G.served - customers.filter((c) => c.state !== "out").length - bigOwed();
       if (free >= 1 && !DF().kid && !customers.some((c) => c.type.wolf && c.state !== "out")) {
         const counts = [0, 0, 0, 0];
         for (const c of customers) counts[c.lane]++;
@@ -22856,7 +22968,7 @@ function update(dt) {
   // ---- TIME PORTAL (from level 5): a swirling hole in time opens at one bar's door and dinosaurs walk in ----
   if (G.level >= 5) {
     G.portalT -= dt;
-    const free = G.total - G.served - customers.filter((c) => c.state !== "out").length;
+    const free = G.total - G.served - customers.filter((c) => c.state !== "out").length - bigOwed();
     if (G.portalT <= 0 && !G.portal && !G.protest && !G.fans && free >= 3) {
       const counts = [0, 0, 0, 0];
       for (const c of customers) counts[c.lane]++;
@@ -22896,7 +23008,7 @@ function update(dt) {
   // ---- THE SPACE RACE (from level 3): an astronaut, a cosmonaut and a taikonaut walk in together, one on each of three bars ----
   if (G.level >= 3) {
     G.raceT = (G.raceT ?? rnd(50, 70)) - dt;
-    const free = G.total - G.served - customers.filter((c) => c.state !== "out").length;
+    const free = G.total - G.served - customers.filter((c) => c.state !== "out").length - bigOwed();
     // (v1.7.3: not on a stop where the Black Hole Bistro races you - one race at a time)
     if (G.raceT <= 0 && free >= 3 && !G.protest && !G.fans && !G.rival) {
       G.raceT = rnd(80, 110);
@@ -22931,7 +23043,7 @@ function update(dt) {
   // (v2.3.9: from stop 3, was 2 - the first stops teach the basics one thing at a time)
   if (G.level >= 3 || laterTour()) {
     G.packT = (G.packT ?? rnd(40, 60)) - dt;
-    const free = G.total - G.served - customers.filter((c) => c.state !== "out").length;
+    const free = G.total - G.served - customers.filter((c) => c.state !== "out").length - bigOwed();
     if (G.packT <= 0 && free >= 3 && !G.protest && !G.fans) {
       G.packT = rnd(90, 130);
       const lane = Math.floor(Math.random() * LANES);
@@ -23033,7 +23145,7 @@ function update(dt) {
   //      Double points each; serve the whole group for a FAN PARTY.
   G.fansT = (G.fansT ?? rnd(25, 40)) - dt;
   {
-    const free = G.total - G.served - customers.filter((c) => c.state !== "out").length;
+    const free = G.total - G.served - customers.filter((c) => c.state !== "out").length - bigOwed();
     // (v2.3.9: from stop 5, was 2 - four fans on one bar were the early stops' biggest spike; and they wait while the
     // walking queue is already near the bar's limit)
     const walking = customers.filter((c) => c.state === "walk").length;
@@ -23120,7 +23232,7 @@ function update(dt) {
     }
   }
   G.protestT = (G.protestT ?? rnd(18, 30)) - dt;
-  const leftN = G.total - G.served - customers.filter((c) => c.state !== "out").length;
+  const leftN = G.total - G.served - customers.filter((c) => c.state !== "out").length - bigOwed();
   // (v2.3.9: from stop 6, was 3 - one new thing at a time on the early stops)
   if ((G.level >= 6 || laterTour()) && G.protestT <= 0 && !G.protest && !G.fans && leftN >= 3) {
     const n = Math.min(leftN, 3 + (Math.random() < 0.4 ? 1 : 0)),
@@ -24239,7 +24351,9 @@ function update(dt) {
             o.lane === s.lane &&
             o.state === "walk" &&
             !o.type.glutton &&
-            !o.type.dragonB
+            !o.type.dragonB &&
+            !(o.vip > 0) && // (v2.3.87: not the VIP or the HIGH NOON outlaw - a push without a shake is a failed serve to
+            !o.outlaw //  them, so serving a samurai made the VIP "LEFT IN A HUFF")
           ) {
             o.state = "pushed";
             o.left = 90;
@@ -24400,7 +24514,9 @@ function update(dt) {
             !o.type.glutton &&
             !o.envoy &&
             !o.queen &&
-            !o.grumblo
+            !o.grumblo &&
+            !(o.vip > 0) && // (v2.3.87: nor the VIP or the outlaw - marched off unserved, they counted it as a failed serve)
+            !o.outlaw
           ) {
             o.state = "pushed";
             o.left = 9999;
@@ -24846,6 +24962,7 @@ function update(dt) {
     G.gf = null;
     G.monkey = G.geyser = null;
     G.peels = []; // (v2.3.71 review: and the banana peels, as the shakes and empties)
+    twistFxOff(); // (v2.3.86: and the UFO's saucer and the footprints - the lines above are kept as they were)
     levelClearMech(demo);
     G.clearT = demo ? 1.5 : 3.2;
     shakes = [];
@@ -24975,6 +25092,40 @@ function updateBananas(dt, demo) {
     if (p.age > 14) p.dead = true;
   }
   if (G.peels) G.peels = G.peels.filter((p) => !p.dead);
+}
+
+// (v2.3.84) A BOSS'S PLACE IS KEPT: a boss or the Galactic Glutton is counted in the stop's total when he first comes;
+//  a slip clears him away, and for the frame play went on his place looked free - the time portal, the full moon or
+//  the door filled it before he came back, so the stop asked for more serves than it said ("SERVED 48 / 47") and LAST
+//  ONE! came while two still waited. Every free-place count takes away the big one still to come back
+function bigOwed() {
+  let n = 0;
+  const bk = bossFor(G.level);
+  if (bk && G.boss && !G.bossDone && !customers.some((c) => c.type.kind === bk)) n++;
+  if (G.glutton && !G.gluttonDone && !customers.some((c) => c.type.kind === "glutton")) n++;
+  return n;
+}
+// (v2.3.84) A BIG ONE NEVER WALKS IN ON TOP OF SOMEONE: the boss and the Glutton took any bar at random, past the door's
+//  NOBODY HIDDEN IN THE DOORWAY rule (v1.5.38) - a small customer just walking in was drawn behind him, and the first
+//  shake went to whichever was further up. They take a bar whose doorway is clear, when there is one
+function bigLane() {
+  const open = [];
+  for (let l = 0; l < LANES; l++)
+    if (!customers.some((c) => c.lane === l && c.state === "walk" && c.x < X0 + 14)) open.push(l);
+  return open.length ? open[Math.floor(Math.random() * open.length)] : Math.floor(Math.random() * LANES);
+}
+// (v2.3.86) THE TWISTS STOP WHEN THE PLAY DOES: a stop lost in LIGHTS OUT or fog stayed dark through the whole "fired"
+//  scene and GAME OVER, and a UFO visit's saucer hung frozen over the clear screen and the map. The stop clear's reset
+//  (v1.9.7, v2.3.71) is here now, with the saucer and the mystery stop's footprints, for every way play ends
+function twistFxOff() {
+  G.flare = G.dark = G.sand = G.warp = G.fog = G.hwave = 0;
+  G.ls = null;
+  G.rain = G.wind = G.lowg = G.roll = 0;
+  G.gf = null;
+  G.monkey = G.geyser = null;
+  G.peels = [];
+  G.ufo = null;
+  if (G.case) G.case.prints = [];
 }
 // =====================================================================================
 //  TWISTS: from level 9 every stop changes the rules a little, so the far levels never feel the same
@@ -25669,8 +25820,14 @@ function updateTwist(dt, demo) {
   }
   // ---- HIGH NOON: an outlaw, the bell, DRAW! ----
   if (kind === "noon") {
+    // (v2.3.86) A FAIR DRAW: the outlaw took any bar, and a customer walking between him and you took the shake first -
+    //  TOO SLOW, PARTNER every time. He takes a bar with nobody in front of him (and waits a moment if there's none)
+    const clear = [];
+    for (let l = 0; l < LANES; l++)
+      if (!customers.some((c) => c.lane === l && c.state !== "out" && c.x > X0 + 90)) clear.push(l);
+    if (W.next <= 0 && !W.o && !G.protest && !G.fans && !clear.length) W.next = 1.5;
     if (W.next <= 0 && !W.o && !G.protest && !G.fans) {
-      const lane = Math.floor(Math.random() * LANES),
+      const lane = clear[Math.floor(Math.random() * clear.length)],
         c = {
           lane,
           x: X0 + 90,
@@ -26100,7 +26257,7 @@ function updateTwist(dt, demo) {
   if (W.kind === "core" && G.glutton !== true && !G.gluttonDone && G.total - G.served <= 6) {
     if (!G.glutton) G.total++;
     G.glutton = true;
-    const lane = Math.floor(Math.random() * LANES);
+    const lane = bigLane(); // (v2.3.84: a bar whose doorway is clear)
     customers.push({
       lane,
       x: X0 - 40,
@@ -26879,7 +27036,9 @@ function dragonFire(d, s, demo) {
       !c.type.glutton &&
       !c.envoy &&
       !c.queen &&
-      !c.grumblo
+      !c.grumblo &&
+      !(c.vip > 0) && // (v2.3.87: nor the VIP or the outlaw - "LEFT IN A HUFF" / "TOO SLOW" for the dragon fire's push)
+      !c.outlaw
     ) {
       if (c.type.evil) {
         P = PL[s.owner || 0];
@@ -27622,6 +27781,7 @@ function afterLoss() {
         empties = [];
         tips = [];
         resetPowers();
+        twistFxOff(); // (v2.3.86: no twist frozen over the results)
         gameOver();
       } else startFired();
       return;
@@ -27744,6 +27904,7 @@ function startFired() {
   empties = [];
   tips = [];
   resetPowers();
+  twistFxOff(); // (v2.3.86: no LIGHTS OUT, fog or saucer frozen over the manager's scene and GAME OVER - update.ts)
   G.showT = 0;
   for (const c of customers) {
     c.moving = false;
@@ -48680,9 +48841,10 @@ function drawTwistFx(t) {
   if (G.sand > 0) {
     const k = G.sand;
     rect(L, T, w, h, withA(col("#b08040"), 0.2 * k)); // (v1.4.49: lighter, for visibility)
-    for (let i = 0; i < 90; i++) {
+    // (v2.3.86: fewer and slower in calm mode, as the time warp's)
+    for (let i = 0; i < (COMFORT.calm ? 45 : 90); i++) {
       const y = T + hash(i * 1.7) * h,
-        sp = 500 + hash(i) * 700,
+        sp = (500 + hash(i) * 700) * (COMFORT.calm ? 0.2 : 1),
         x = L + ((((hash(i * 5.1) * w + t * sp) % w) + w) % w);
       streak(x + 18 + hash(i * 2) * 20, y + 3, x, y, 1.9, withA(col("#e8c890"), 0.35 * k));
     }
@@ -48707,9 +48869,10 @@ function drawTwistFx(t) {
     const k = G.rain,
       c = col(G.rainC || "#9fd0ff");
     R.setAdd(true);
-    for (let i = 0; i < 140; i++) {
+    // (v2.3.86: fewer and slower in calm mode)
+    for (let i = 0; i < (COMFORT.calm ? 70 : 140); i++) {
       const x = L + ((hash(i * 1.7) * w + t * 60) % w),
-        y = T + ((hash(i * 5.3) * h + t * (520 + hash(i) * 260)) % h);
+        y = T + ((hash(i * 5.3) * h + t * (520 + hash(i) * 260) * (COMFORT.calm ? 0.3 : 1)) % h);
       streak(x - 6, y + 18, x, y, 1.8, withA(c, 0.3 * k)); // (v1.4.49: lighter)
     }
     R.setAdd(false);
@@ -48718,9 +48881,10 @@ function drawTwistFx(t) {
     const k = Math.abs(G.wind),
       dir = Math.sign(G.wind);
     R.setAdd(true);
-    for (let i = 0; i < 40; i++) {
+    // (v2.3.86: fewer and slower in calm mode)
+    for (let i = 0; i < (COMFORT.calm ? 20 : 40); i++) {
       const y = T + hash(i * 2.3) * h,
-        sp = 900 + hash(i) * 600,
+        sp = (900 + hash(i) * 600) * (COMFORT.calm ? 0.2 : 1),
         x = L + ((((hash(i * 5.1) * w - dir * t * sp) % w) + w) % w);
       streak(x + dir * (50 + hash(i * 3) * 60), y + 2, x, y, 1.9, withA(C.white, 0.3 * k));
     }
@@ -48797,6 +48961,11 @@ function drawTwistFx(t) {
     for (const tp of tips) {
       const [lx, ly] = projL(tp.lane, tp.x, LY(tp.lane, tp.x) - 8, 0);
       lights.push([lx, ly, 40]);
+    }
+    // (v2.3.86: and the banana peels - one in the dark was a slip you couldn't see coming)
+    for (const b of G.peels || []) {
+      const [lx, ly] = projL(b.lane, b.x, LY(b.lane, b.x) - 4, 0);
+      lights.push([lx, ly, 45]);
     }
     const cs = 48,
       nx = Math.ceil(w / cs) + 1,
@@ -59347,7 +59516,7 @@ function kidUpdate(dt, demo) {
       const B0 = TYPE_OF[bk],
         dk = { kid: 0, easy: 1, normal: 2, hard: 3 }[difficulty] ?? 1,
         lp = Math.min(3, G.loop || 0),
-        lane = Math.floor(Math.random() * LANES),
+        lane = bigLane(),
         // (v1.5.14) AND TOUGHER THE FURTHER YOU GET: each boss further along the tour wants more shakes (up to 4 more by
         // the last ones), comes on a little quicker (up to a quarter faster) and is shoved back a little less - the first
         // bosses stay as they were (not in kid mode)
@@ -62611,6 +62780,15 @@ function hurrySpawn(c, demo) {
   if (!c || c.type.evil || c.type.glutton || c.type.boss || c.type.flyer || c.fan || c.protest || c.extra)
     return;
   if (G.level < 2 || G.ta || G.brush || G.free || customers.some((d) => d.hurry)) return; // (one at a time; never in relax mode)
+  // (v2.3.87) NOT A ONCE-A-GAME GUEST: the Pontiff, Blackbeard, Ali Baba, the snake or a thank-you visitor who got "TOO
+  //  SLOW - BYE!" took their blessing, treasure or gift with them for the rest of the game
+  if (
+    c.thankful ||
+    c.type.dragonB ||
+    c.type.sesame ||
+    ["pontiff", "blackbeard", "alibaba", "dragon"].includes(c.type.kind)
+  )
+    return;
   if (Math.random() >= (demo ? 0.05 : 0.08)) return;
   const max = (DF().kid ? 15 : 10) + Math.random() * 2;
   c.hurry = { t: max, max };
@@ -73297,7 +73475,7 @@ function funServe(c, s, demo) {
     //  counts from its own start (G.endStop0, set in funLevelStart)
     if (G.endLast !== G.level && G.endServed - (G.endStop0 || 0) >= 36) {
       G.endLast = G.level;
-      G.total = G.served + customers.filter((q) => q.state !== "out" && !q.extra).length; // (v1.8.46: extras never count as served)
+      G.total = G.served + customers.filter((q) => q.state !== "out" && !q.extra).length + bigOwed(); // (v1.8.46: extras never count as served) (v2.3.84: and a boss still to come back keeps his place)
       callout("LAST ORDERS!  THEN THE CAFE MOVES ON", "#ffd24d", 2.4);
     }
   }
@@ -73596,7 +73774,11 @@ function ckPickConnoisseur() {
       !o.queen &&
       !o.grumblo &&
       !o.thief &&
-      !o.gold
+      !o.gold &&
+      !o.spk && // (v2.3.87: nor a stop special's guest, a returnee, someone in a hurry or a protester - two signs on one head)
+      !o.returnee &&
+      !o.hurry &&
+      !o.protest
   );
   if (!ok.length) return;
   const c = ok[Math.floor(Math.random() * ok.length)];
@@ -78504,6 +78686,9 @@ function funMenuText() {
   if ($k("vShapes")) $k("vShapes").textContent = COMFORT.shapes ? "ON" : "OFF";
   if ($k("vFlav")) $k("vFlav").textContent = COMFORT.flav ? "ON" : "OFF";
   if ($k("vTxt")) $k("vTxt").textContent = TXT_NAMES[COMFORT.txt];
+  // (v2.3.85: and their twins on the pause screen)
+  if ($k("vCalm2")) $k("vCalm2").textContent = COMFORT.calm ? "ON" : "OFF";
+  if ($k("vTxt2")) $k("vTxt2").textContent = TXT_NAMES[COMFORT.txt];
   if ($k("vLefty")) $k("vLefty").textContent = COMFORT.lefty ? "ON" : "OFF";
   if ($k("vBuzz")) {
     $k("vBuzz").textContent = COMFORT.buzz ? "ON" : "OFF";
@@ -78935,6 +79120,9 @@ function funPanelsInit() {
     funMenuText();
     sfx("click");
   };
+  // (v2.3.85) CALM MODE AND TEXT SIZE FROM THE PAUSE: the same as the menu's buttons (comfortBody applies them at once)
+  if ($k("pCalm")) $k("pCalm").onclick = () => $k("bCalm").onclick(null);
+  if ($k("pTxt")) $k("pTxt").onclick = () => $k("bTxt").onclick(null);
   $k("bLefty").onclick = () => {
     COMFORT.lefty = !COMFORT.lefty;
     store.set("lefty", COMFORT.lefty);
@@ -80068,6 +80256,11 @@ function funMystery(dt) {
           !c.grumblo &&
           !c.fan &&
           !c.extra &&
+          !c.spk && // (v2.3.87: nor a special's guest, a returnee, someone in a hurry, a protester or a sleeper)
+          !c.returnee &&
+          !c.hurry &&
+          !c.protest &&
+          !(c.napT > 0) &&
           c.x < X1 - 240
       );
       if (cand.length) {
@@ -81000,7 +81193,8 @@ function specUpdate(dt) {
   const pick = (k, keyT, lo, hi, setup) => {
     if (!specHas(k)) return;
     if ((S[keyT] -= dt) > 0) return;
-    const cand = customers.filter(specPickable);
+    // (v2.3.87: no ninja for BIG APPETITE - he vanishes in a puff after his shake, and "MORE, PLEASE!" was said to the air)
+    const cand = customers.filter((c) => specPickable(c) && !(k === "big" && c.type.ninja));
     if (!cand.length) {
       S[keyT] = 1; // (nobody to pick right now - another look in a second, not a whole wait)
       return;
@@ -81219,7 +81413,16 @@ function specServed(c, s, demo) {
     c.spk = null;
     specScore(300, who, c.lane, c.x);
     for (const o of customers)
-      if (o !== c && o.lane === c.lane && o.state === "walk" && !o.type.boss && !o.type.glutton) {
+      // (v2.3.87: not the VIP or a hurrying customer - their clocks kept running while they stood still, as v2.3.20's comet)
+      if (
+        o !== c &&
+        o.lane === c.lane &&
+        o.state === "walk" &&
+        !o.type.boss &&
+        !o.type.glutton &&
+        !(o.vip > 0) &&
+        !o.hurry
+      ) {
         o.napT = Math.max(o.napT || 0, 2.5);
         o.moving = false;
       }
@@ -94655,7 +94858,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.83",
+const GAME_VERSION = "v2.3.87",
   GAME_DATE = "06.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -96639,7 +96842,13 @@ function drawSigns(g, s, t, sx, sy) {
     HUD_OBS.owner = c;
     // the outlaw's challenge, and a VIP's patience running out
     if (c.type.glutton && c.state !== "out") {
-      const [x, y] = projL(c.lane, c.x + 12, LY(c.lane, c.x) - 190, VSIDE.c);
+      // (v2.3.84: with the boss through his jump to the next bar - the sign jumped at once while he took 0.4 s to cross)
+      const [x, y] = projL(
+        c.lane,
+        c.x + 12,
+        LY(c.lane, c.x) - 190 - (c.type.boss ? bossHopUp(c) : 0),
+        VSIDE.c
+      );
       // (v1.4.70: on a dark rounded pill with a pink edge, a little bigger - it was hard to read over the stage show)
       const lbl =
         (c.type.boss ? "BOSS  ·  " : "") + (c.fed || 0) + " / " + (c.type.need || GLUTTON_FED) + " SHAKES";
@@ -101657,7 +101866,7 @@ $("musicFiles").addEventListener("change", async (e) => {
   $("musicInfo").textContent = ok
     ? MY.songs.length +
       (MY.songs.length === 1 ? " song" : " songs") +
-      " of yours loaded. They play shuffled, at a matched volume."
+      " of yours loaded. They play shuffled, at a matched volume. Add them again next time you open the game."
     : "Those files couldn't be played. Try MP3, M4A, OGG or WAV.";
   if (ok) {
     MY.order = [];
@@ -103174,6 +103383,8 @@ function profRename() {
   store.set("profiles", L);
   sfx("click");
   buildProf();
+  // (v2.3.85) THE MENU KNOWS THE NEW NAME: PLAYING AS still showed the old one until the page was loaded again
+  if ($k("vProf")) $k("vProf").textContent = nm;
 }
 function profDelete() {
   const me = profNow();
@@ -103284,6 +103495,46 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.87",
+    title: "GOOD COMPANY",
+    items: [
+      "SERVING A SAMURAI OR PAN ZBYSZEK NO LONGER SENDS THE VIP OFF IN A HUFF",
+      "A GUEST WHO PROMISED TO COME BACK AND THANK YOU ALWAYS DOES",
+      "THE PONTIFF, BLACKBEARD, ALI BABA AND THE DRAGON ARE NEVER IN A HURRY",
+      "ONE SIGN PER HEAD - AND NO HUNGRY NINJA VANISHING MID-MEAL",
+    ],
+  },
+  {
+    ver: "v2.3.86",
+    title: "FAIR WEATHER",
+    items: [
+      "LIGHTS OUT, FOG AND A UFO NO LONGER STAY FROZEN OVER GAME OVER OR THE CLEAR SCREEN",
+      "THE HIGH NOON OUTLAW COMES ON A BAR WITH NOBODY IN FRONT OF HIM - A FAIR DRAW",
+      "IN TAP POUR MODE A FULL GLASS WAITS FOR THE BEAT ON ON THE BEAT'S STOPS",
+      "BANANA PEELS GLOW IN A POWER CUT, AND CALM MODE SLOWS SAND, RAIN AND GUSTS",
+    ],
+  },
+  {
+    ver: "v2.3.85",
+    title: "SETTLED IN",
+    items: [
+      "CALM MODE AND TEXT SIZE CAN BE CHANGED FROM THE PAUSE SCREEN",
+      "WITH BIG TEXT ON A NARROW PHONE THE SETTINGS GO ONE A ROW - NO WORDS CUT IN HALF",
+      "A RENAMED PLAYER'S NEW NAME SHOWS ON THE MENU AT ONCE",
+      "YOUR MUSIC SAYS THAT YOUR SONGS ARE ADDED AGAIN NEXT TIME",
+    ],
+  },
+  {
+    ver: "v2.3.84",
+    title: "BIG ONES",
+    items: [
+      "A BOSS'S PLACE IS KEPT AFTER A SLIP - THE STOP NO LONGER ASKS FOR EXTRA SERVES",
+      "LAST ONE! IS SAID ONLY WHEN IT REALLY IS THE LAST",
+      "BOSSES AND THE GLUTTON NO LONGER WALK IN ON TOP OF ANOTHER CUSTOMER",
+      "THE BOSS'S SHAKE COUNT FOLLOWS HIM THROUGH HIS JUMP",
+    ],
+  },
   {
     ver: "v2.3.83",
     title: "IN PLAIN SIGHT",

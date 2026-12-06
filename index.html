@@ -342,6 +342,14 @@ body.lefty #touch #tFlav { order: -1; }
 #galmap, #cup { width: min(1000px, 96vw); max-height: 96vh; overflow-y: auto; box-sizing: border-box; }
 #gmCanvas { width: 100%; aspect-ratio: 16 / 8; display: block; border-radius: 12px; margin: 6px 0 12px; touch-action: none; }
 @media (max-aspect-ratio: 9/10) { #gmCanvas { aspect-ratio: 3 / 4; } }
+/* (v2.3.82) AND NOT UNDER THE BUTTONS: on a 360x640 phone the 3:4 map ran down under the sticky PLAY / DONE row (the
+   Andromeda galaxy's name hidden), and a drag on the map can't scroll the panel - capped to the room above the row */
+@media (max-aspect-ratio: 9/10) {
+  #gmCanvas { max-height: max(200px, calc(100vh - 345px)); }
+  /* (v2.3.82 review: the panel is zoomed with TEXT SIZE, so its room is divided by the zoom - as the short-screen rules) */
+  body.txt1 #gmCanvas { max-height: max(180px, calc(100vh / 1.12 - 355px)); }
+  body.txt2 #gmCanvas { max-height: max(160px, calc(100vh / 1.25 - 365px)); }
+}
 /* (v1.5.43) A PHONE HELD SIDEWAYS: the map was as tall as the screen, so the panel opened scrolled past its title and the
    PLAY / DONE row sat over the bottom of the map (and the chosen stop's label) - now the map fits the room under the title,
    and in the cup the eight name boxes are a little slimmer, so START THE CUP isn't half hidden behind DONE */
@@ -8703,6 +8711,45 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  // (v2.3.83) IN PLAIN SIGHT
+  ["IN PLAIN SIGHT", "IN DUIDELIKE SIG", "NA WIDOKU"],
+  [
+    "ON A PHONE THE COMBO STEPS BELOW THE POWER-UP TIMERS INSTEAD OF COVERING THEM",
+    "OP 'N FOON SKUIF DIE KOMBINASIE ONDER DIE KRAGTE SE TYDHOUERS IN PLAAS VAN OM HULLE TE BEDEK",
+    "NA TELEFONIE COMBO PRZESUWA SIĘ POD LICZNIKI WZMOCNIEŃ, ZAMIAST JE ZASŁANIAĆ",
+  ],
+  [
+    "THE STOP'S COUNT SHOWS BESIDE ITS BAR WHILE THE LINE UNDER THE SIGN IS BUSY",
+    "DIE HALTE SE TELLING WYS LANGS SY STAAF TERWYL DIE REËL ONDER DIE BORD BESIG IS",
+    "LICZNIK PRZYSTANKU POKAZUJE SIĘ OBOK JEGO PASKA, GDY LINIA POD SZYLDEM JEST ZAJĘTA",
+  ],
+  [
+    "WARNINGS AND EXTRA LIVES ARE NO LONGER DROPPED UNSEEN WHEN MANY ANNOUNCEMENTS COME AT ONCE",
+    "WAARSKUWINGS EN EKSTRA LEWENS WORD NIE MEER ONGESIEN LATEN VAL WANNEER BAIE AANKONDIGINGS GELYK KOM NIE",
+    "OSTRZEŻENIA I DODATKOWE ŻYCIA NIE ZNIKAJĄ JUŻ NIEZAUWAŻONE, GDY PRZYCHODZI WIELE KOMUNIKATÓW NARAZ",
+  ],
+  [
+    "ON A PHONE THE STAGE'S LIVE CAPTION NO LONGER COVERS SHAKE FEVER",
+    "OP 'N FOON BEDEK DIE VERHOOG SE LEWENDE ONDERSKRIF NIE MEER SKUDKOORS NIE",
+    "NA TELEFONIE PODPIS SCENY NA ŻYWO NIE ZASŁANIA JUŻ GORĄCZKI SHAKE'ÓW",
+  ],
+  // (v2.3.82) MAP READING
+  ["MAP READING", "KAARTLEES", "CZYTANIE MAPY"],
+  [
+    "ON A PHONE HELD SIDEWAYS THE CHOSEN STOP'S NAME ON THE GALAXY MAP STAYS ABOVE THE INFO BAND",
+    "OP 'N FOON WAT DWARS GEHOU WORD, BLY DIE GEKOSE HALTE SE NAAM OP DIE STERRESTELSELKAART BO DIE INLIGTINGSBAND",
+    "NA TELEFONIE TRZYMANYM POZIOMO NAZWA WYBRANEGO PRZYSTANKU NA MAPIE GALAKTYKI ZOSTAJE NAD PASKIEM INFORMACJI",
+  ],
+  [
+    "ON AN UPRIGHT PHONE THE MAP ENDS ABOVE THE PLAY AND DONE BUTTONS",
+    "OP 'N REGOP FOON EINDIG DIE KAART BO DIE SPEEL- EN KLAAR-KNOPPIES",
+    "NA PIONOWYM TELEFONIE MAPA KOŃCZY SIĘ NAD PRZYCISKAMI GRAJ I GOTOWE",
+  ],
+  [
+    "AFTER A STOP ON A SIDEWAYS PHONE, THE SAVING-UP LINE NO LONGER HIDES UNDER THE MAP",
+    "NA 'N HALTE OP 'N DWARS FOON STEEK DIE SPAARREËL NIE MEER ONDER DIE KAART WEG NIE",
+    "PO PRZYSTANKU NA TELEFONIE POZIOMO LINIA OSZCZĘDZANIA NIE CHOWA SIĘ JUŻ POD MAPĄ",
   ],
   // (v2.3.81) TAKE A BREAK
   ["TAKE A BREAK", "VAT 'N BIETJIE RUS", "ZRÓB PRZERWĘ"],
@@ -21637,7 +21684,18 @@ function update(dt) {
     // the big announcements take turns (one at a time, the next one waiting its go - hurried along if others are queued);
     // the little ones over people's heads just float up and fade
     const big = G.callouts.filter((c) => !c.world && !c.sub);
-    if (big.length > 3) for (const c of big.slice(1, big.length - 2)) if (!c.keep) c.life = 0; // (v2.0.2: "keep" - a stop special's news waits its turn)
+    // (v2.3.83) THE SCORE-KEEPING GOES FIRST: the trim dropped whichever lines were in the middle - "FULL MOON!
+    //  WEREWOLVES!", "DON'T SERVE DEVILS!", "EXTRA LIFE!" went unseen while a later "10 IN A ROW!" stayed. Counts,
+    //  points and stamps give way now, and only then the others, oldest first
+    if (big.length > 3) {
+      const mid = big.slice(1, big.length - 2).filter((c) => !c.keep),
+        low = (c) => /IN A ROW|FESTIVAL STAMP|COMBO|^\+\d|\+\d+$/.test(String(c.text || ""));
+      let excess = big.length - 3;
+      // (review: every waiting line, the newest too - the trim runs as the 4th arrives, when the middle is one line)
+      for (const c of big.slice(1)) if (excess > 0 && !c.keep && low(c)) ((c.life = 0), excess--);
+      for (const c of mid) if (excess > 0 && c.life > 0) ((c.life = 0), excess--);
+    }
+    // (v2.0.2: "keep" - a stop special's news waits its turn)
     const head = big.find((c) => c.life > 0);
     // (v1.4.83) THE SMALL ONES TAKE TURNS TOO: at the start of a level "NEW STICKER", the region's name and the fun fact
     // all arrived at once, and only the newest one was shown - the others ran out unseen. Now they wait in line like the
@@ -74181,7 +74239,9 @@ function giftHud(g, s, t, fD) {
       g.fillText(G0.small, cx, ty + 18 * s, cssW - 24 * s); // (v2.3.50 review: never off the screen)
     }
     // and what you're saving up for
-    if (goal && u > 1.8) {
+    // (v2.3.82) NOT UNDER THE MAP: on a phone held sideways the line and its bar sat wholly under
+    //  the galaxy map's window (gmClearHud, from 60% of the screen) - left out when it would reach it
+    if (goal && u > 1.8 && !(ty + (G0.small ? 36 : 22) * s + 16 * s > cssH * 0.6 && gmClearShown())) {
       const a2 = Math.min(1, (u - 1.8) * 3),
         w = Math.min(260 * s, cssW * 0.6),
         by = ty + (G0.small ? 36 : 22) * s;
@@ -85645,7 +85705,10 @@ function stageHud(g, s, t, fD, sx, sy) {
       const b = orderBubbleBox(c, sxScr, syScr);
       return Math.abs(b.x - cx) < b.hw + nw / 2 && Math.abs(b.y - ny) < b.h / 2 + 7 * s;
     });
-  if (!onOrder) {
+  // (v2.3.83) AND NOT ON THE METERS: when the HUD reaches further down than the caption may step (a two-line
+  //  announcement and a small line on an upright phone), it was drawn right on "SHAKE FEVER x2" - it steps out then
+  const capped = HUD_TOP.low > ny0 - 9 * s && HUD_TOP.low + 9 * s > ny0 + (VERT ? 40 : 21) * s;
+  if (!onOrder && !capped) {
     g.fillStyle = "rgba(20,8,24,.85)";
     g.fillRect(cx - nw / 2, ny - 7 * s, nw, 14 * s);
     g.fillStyle = "#ffe8a0";
@@ -91036,11 +91099,14 @@ function drawGalaxyMap(
       [x, y] = P[i],
       txt = "STOP " + (i + 1) + ": " + VENUES[i].name,
       stars = st[i] ? "  " + "★".repeat(st[i]) + "☆".repeat(3 - st[i]) : "";
+    // (v2.3.82: kept above the info band in the map panel - over the stop when there's no room under it)
+    const lim = h - (opts.panel ? gmBandH(g, w) : 0) - 4;
     g.font = "700 " + Math.round(Math.max(10, rN * 2)) + "px " + FB;
     const tw = g.measureText(txt + stars).width,
       bh = Math.max(16, rN * 3.6),
       bx = clamp(x - tw / 2 - 8, 4, w - tw - 20),
-      by = clamp(y + rN * 2.6, 4, h - bh - 4);
+      by0 = y + rN * 2.6 + bh > lim ? y - rN * 2.6 - bh : y + rN * 2.6,
+      by = clamp(by0, 4, Math.max(4, lim - bh));
     g.fillStyle = "rgba(10,6,20,.88)";
     rbox(g, bx, by, tw + 16, bh, bh / 2); // (v1.4.65: a rounded label)
     g.fill();
@@ -91158,6 +91224,33 @@ function drawMapPanel() {
 }
 // (v1.8.16) WHAT'S THERE: the chosen stop's gravity and its house cocktail (its name only once you've served it), along
 // the bottom of the map - drawn on the map itself, so it fits on every screen (as a line under it, a phone hid it)
+// (v2.3.82) THE BAND'S SIZE, worked out on its own - the stop's name label keeps above it (on a sideways phone the
+//  band covered half of "STOP 7: SATURN RING STATION"). Leaves g.font set for the band's rows
+function gmBand(g, w, a, b) {
+  let px = Math.max(10, Math.min(13, w / 50));
+  g.font = "700 " + px + "px " + FB;
+  const sep = "   ·   ",
+    one = g.measureText(a + sep + b).width,
+    rows = one > w - 24 ? [a, b] : [a + sep + b];
+  if (rows.length === 2) {
+    const mw = Math.max(g.measureText(a).width, g.measureText(b).width);
+    if (mw > w - 20) px = Math.max(8, (px * (w - 20)) / mw);
+  }
+  g.font = "700 " + px + "px " + FB;
+  const lh = px * 1.35;
+  return { rows, lh, bh: rows.length * lh + 10 };
+}
+// the band's height for the map panel's label (0 on a screen held upright - the line sits over the map there)
+function gmBandH(g, w) {
+  if (gmTall()) return 0;
+  const k = GMV.sel,
+    gv = GRAV[k] ?? 1,
+    ck = HOUSE_CK[k],
+    known = !!store.get("cocktails", {})[k],
+    a = T("GRAVITY " + (gv < 0.1 ? gv.toFixed(2) : gv.toFixed(gv < 1 ? 2 : 1)) + " g") + gmTwist(k),
+    b = T("HOUSE COCKTAIL") + ": " + (ck && known ? T(ck.n) : "???") + gmSpecIcons(k);
+  return gmBand(g, w, a, b).bh;
+}
 function gmInfoLine(g, w, h) {
   const k = GMV.sel,
     gv = GRAV[k] ?? 1,
@@ -91175,18 +91268,7 @@ function gmInfoLine(g, w, h) {
   // (on a screen held upright the band would cover the Andromeda galaxy's name - a line over the map says it there,
   //  set when the stop is chosen: gmPlayText)
   if (tall) return;
-  let px = Math.max(10, Math.min(13, w / 50));
-  g.font = "700 " + px + "px " + FB;
-  const sep = "   ·   ",
-    one = g.measureText(a + sep + b).width,
-    rows = tall || one > w - 24 ? [a, b] : [a + sep + b];
-  if (rows.length === 2) {
-    const mw = Math.max(g.measureText(a).width, g.measureText(b).width);
-    if (mw > w - 20) px = Math.max(8, (px * (w - 20)) / mw);
-  }
-  g.font = "700 " + px + "px " + FB;
-  const lh = px * 1.35,
-    bh = rows.length * lh + 10;
+  const { rows, lh, bh } = gmBand(g, w, a, b);
   g.fillStyle = "rgba(6,4,16,.7)";
   g.fillRect(0, h - bh, w, bh);
   g.textAlign = "center";
@@ -91293,8 +91375,11 @@ function gmStep(d) {
   if (GMV.sel !== was) sfx("tick");
 }
 // ---- after a level: the map slides in under the stars, and the ship hops on to the next stop ----
+// (v2.3.82 review) WHEN THE MAP WINDOW SHOWS on the clear screen - the present's saving-up line steps out only then
+//  (Endless has a present but no map: G.starsT stays -1 there)
+const gmClearShown = () => G.state === "clear" && !G.demo && G.starsT >= 0 && !G.versus;
 function gmClearHud(g, s) {
-  if (G.state !== "clear" || G.demo || !(G.starsT >= 0) || G.versus) return;
+  if (!gmClearShown()) return;
   const k = clamp((G.starsT - 1.7) / 0.4, 0, 1);
   if (k <= 0) return;
   const w = Math.min(cssW * 0.9, 900 * s),
@@ -94570,8 +94655,8 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.81",
-  GAME_DATE = "04.12.2026",
+const GAME_VERSION = "v2.3.83",
+  GAME_DATE = "06.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
 let FD = '"Bungee", "Impact", sans-serif';
@@ -95485,6 +95570,23 @@ function drawHud(fps) {
     rb(bx, by, bw, 4 * s, "rgba(255,255,255,.15)");
     rb(bx, by, Math.max(4 * s, bw * sk), 4 * s, "#5ff5c8");
     rb(bx + 2 * s, by + 0.5 * s, Math.max(0, bw * sk - 4 * s), 1.2 * s, "rgba(255,255,255,.45)");
+    // (v2.3.83) HOW MANY LEFT, ALWAYS: "SERVED n / total" is on the level line, which gives way to the small lines under
+    //  the sign - up 70-95% of the time - so the stop's count beside the bar was all but never seen. It's there now
+    //  while the line is hidden (not in the modes with no "of how many")
+    if (subNow.length && !G.ta && !G.endless && !G.free && G.total > 0) {
+      const ct = Math.min(G.served, G.total) + "/" + G.total;
+      g.font = fD(9);
+      const cw = g.measureText(ct).width;
+      if (bx + bw + 5 * s + cw < cssW - 4 * s) {
+        g.textAlign = "left";
+        g.textBaseline = "middle";
+        g.fillStyle = "rgba(8,5,20,.6)";
+        g.fillRect(bx + bw + 3 * s, by - 3 * s, cw + 4 * s, 10 * s);
+        g.fillStyle = "#5ff5c8";
+        g.fillText(ct, bx + bw + 5 * s, by + 2 * s);
+        g.textAlign = "center";
+      }
+    }
     rb(bx, fy, bw, 3 * s, "rgba(255,255,255,.1)");
     if (fk > 0) {
       rb(
@@ -95907,6 +96009,18 @@ function drawHud(fps) {
             for (let k = 0; k < 4 && busy(cyc); k++) cyc += ch + 4 * s;
           }
         }
+      }
+      // (v2.3.83) ON A PHONE, OFF THE POWER-UP TIMERS: below the meters' plate is where their rows are too - "COMBO X5"
+      //  covered the MAGNET row and the SPEED FORCE bar. It steps down past them (they're drawn earlier this frame)
+      if (cssW < 700) {
+        const busyCur = (y) =>
+          HUD_OBS.cur.some(
+            (o) =>
+              o !== COMBO_BOX.last &&
+              Math.abs(o.x - (cxc + cw / 2)) < o.hw + cw / 2 &&
+              Math.abs(o.y - (y - 8 * s + ch / 2)) < (o.h + ch) / 2
+          );
+        for (let k = 0; k < 6 && busyCur(cyc); k++) cyc += 10 * s;
       }
       {
         // (v1.5.80) AND OFF THE STAGE'S "LIVE:" CAPTION: on a phone held upright, with big letters, the combo's place under
@@ -103170,6 +103284,25 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.83",
+    title: "IN PLAIN SIGHT",
+    items: [
+      "ON A PHONE THE COMBO STEPS BELOW THE POWER-UP TIMERS INSTEAD OF COVERING THEM",
+      "THE STOP'S COUNT SHOWS BESIDE ITS BAR WHILE THE LINE UNDER THE SIGN IS BUSY",
+      "WARNINGS AND EXTRA LIVES ARE NO LONGER DROPPED UNSEEN WHEN MANY ANNOUNCEMENTS COME AT ONCE",
+      "ON A PHONE THE STAGE'S LIVE CAPTION NO LONGER COVERS SHAKE FEVER",
+    ],
+  },
+  {
+    ver: "v2.3.82",
+    title: "MAP READING",
+    items: [
+      "ON A PHONE HELD SIDEWAYS THE CHOSEN STOP'S NAME ON THE GALAXY MAP STAYS ABOVE THE INFO BAND",
+      "ON AN UPRIGHT PHONE THE MAP ENDS ABOVE THE PLAY AND DONE BUTTONS",
+      "AFTER A STOP ON A SIDEWAYS PHONE, THE SAVING-UP LINE NO LONGER HIDES UNDER THE MAP",
+    ],
+  },
   {
     ver: "v2.3.81",
     title: "TAKE A BREAK",

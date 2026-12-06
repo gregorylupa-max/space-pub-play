@@ -546,6 +546,10 @@ body.touch2p.tpOut1 #touch .tp1, body.touch2p.tpOut2 #touch .tp2 { opacity: 0.3;
 @media (max-height: 520px) { .panel { top: 50%; gap: 9px; padding: 16px 20px; } .tag, .controls { display: none; } .logo { font-size: 40px; }
   /* (v1.8.74) but the map's star count, the bartender level and "You have N stars" stay - they're the only place those show */
   #gmTag, #trTag, #wdTag { display: block; font-size: 11px; }
+  /* (v2.3.89) and the cup's "A (PLAYER 1) vs B (PLAYER 2)" - nothing else says who takes which controls; the bracket
+     leaves room for PLAY above DONE */
+  #cupTag { display: block; font-size: 11px; }
+  #cupCanvas { max-height: calc(100vh - 200px); }
   /* (v2.3.47: and the shop's rule - one life, one charm, one pair of shoes a game - or players stacked items expecting
      them all to be used) */
   #shop .tag.lim { display: block; font-size: 11px; } }
@@ -670,8 +674,10 @@ body.touch2p.tpOut1 #touch .tp1, body.touch2p.tpOut2 #touch .tp2 { opacity: 0.3;
       <dt>MOUSE</dt><dd>press and hold up your bar to run there · hold at the taps to pour · click a bar to jump to it · right-click (or click FLAVOUR) to change flavour · click the HOLY bottles or the ✝ (top left)</dd>
       <dt>Space · Enter · X · Ctrl</dt><dd>pour - HOLD mode: hold, let go to slide · TAP mode: one press (T switches)</dd>
       <dt>H · Q</dt><dd>send holy water · show the cross (devils, demons, vampires flee)</dd>
+      <!-- (v2.3.92) THE FLAVOUR KEYS: E and R were missing from every key list -->
+      <dt>E · R</dt><dd>change flavour (R goes the other way round)</dd>
       <dt>P or Esc</dt><dd>pause · F, F11 or Alt+Enter full screen</dd>
-      <dt>2 players</dt><dd>P1: W A S D + Space, H holy, Q cross · P2: arrows + Enter, . holy, , cross (or a controller each)</dd>
+      <dt>2 players</dt><dd>P1: W A S D + Space, H holy, Q cross, E flavour · P2: arrows + Enter, . holy, , cross, ' flavour (or a controller each)</dd>
       <dt>F · M · N · G · L · C · J · B · V</dt><dd>full screen · sound · music · graphics · look · CRT screen · music box · bartender · wide/tall layout</dd>
       <dt>Menus</dt><dd>arrows / D-pad to move, Enter / A to choose, Esc / B back</dd>
     </dl></div>
@@ -680,12 +686,13 @@ body.touch2p.tpOut1 #touch .tp1, body.touch2p.tpOut2 #touch .tp2 { opacity: 0.3;
       <dt>D-pad / stick ← →</dt><dd>run along the counter</dd>
       <dt>A (✕) · X (□) · LT · RT</dt><dd>pour (it rumbles when you catch, lose or power up)</dd>
       <dt>Y (△) · B (○)</dt><dd>holy water · show the cross</dd>
+      <dt>SELECT · stick click</dt><dd>change flavour</dd>
       <dt>Start</dt><dd>start / pause</dd>
     </dl>
     <h3>TOUCH</h3><dl class="keys">
       <dt>Tap a counter · swipe ↑ ↓</dt><dd>change counter</dd>
       <dt>POUR or your own counter</dt><dd>pour (one tap fills and slides it - HOLD mode in SETTINGS)</dd>
-      <dt>◀ ▶ · drag sideways</dt><dd>run</dd>
+      <dt>◀ ▶ · drag sideways</dt><dd>run (on an upright phone: ▲ ▼ or drag up / down run, ◀ ▶ or swipe sideways change bar)</dd>
       <dt>✝ CROSS · HOLY</dt><dd>show the cross · send holy water (from level 2)</dd>
     </dl></div>
   </div>
@@ -780,13 +787,13 @@ body.touch2p.tpOut1 #touch .tp1, body.touch2p.tpOut2 #touch .tp2 { opacity: 0.3;
     <h3>WITH A CONTROLLER</h3>
     <p data-tr>With a controller: A, X or a trigger pours, the D-pad or stick runs and changes bar (the bumpers hop a bar too), SELECT changes flavour, B shows the cross, Y sends holy water and START pauses.</p>
     <h3>FLAVOURS</h3>
-    <p data-tr>Some customers show the flavour they'd like in a bubble over their head - strawberry, chocolate or mint. Switch your flavour (<b>E</b>, a <b>right-click</b>, SELECT on a controller, or the FLAVOUR words / button) and serve the one they asked for: <b>+250</b>. The wrong flavour is still fine - just no bonus. Don't want to bother? Turn <b>FLAVOUR ORDERS</b> off in SETTINGS: then nobody asks, and there's just one flavour to pour.</p>
+    <p data-tr>Some customers show the flavour they'd like in a bubble over their head - strawberry, chocolate or mint. Switch your flavour (<b>E</b> or <b>R</b> - player 2 <b>'</b> - a <b>right-click</b>, SELECT on a controller, or the FLAVOUR words / button) and serve the one they asked for: <b>+250</b>. The wrong flavour is still fine - just no bonus. Don't want to bother? Turn <b>FLAVOUR ORDERS</b> off in SETTINGS: then nobody asks, and there's just one flavour to pour.</p>
     <h3>SPECIAL GUESTS</h3>
-    <p data-tr>Don't serve <b>devils, demons or vampires</b>: run up the bar and show them the door, or send HOLY WATER (H) / show the CROSS (Q). <b>Angels</b> are worth triple points. Customers with a <b>stopwatch</b> are in a hurry - serve them fast for a bonus. A <b>protest</b> calms down when you serve the marchers.</p>
+    <p data-tr>Don't serve <b>devils, demons or vampires</b>: run up the bar and show them the door, or send HOLY WATER (H) / show the CROSS (Q) - serving one costs 300 points and your combo. <b>Angels</b> are worth triple points. Customers with a <b>stopwatch</b> are in a hurry - serve them fast for a bonus. A <b>protest</b> calms down when you serve the marchers.</p>
     <!-- (v1.6.9) TWO PLAYERS: how to play together, and what co-op has in it (all of it was only in the news) -->
     <h3>TWO PLAYERS</h3>
     <p data-tr>Choose <b>2 · CO-OP</b> (or VERSUS) on the menu. Player 1 plays on W A S D + Space, player 2 on the arrow keys + Enter - or a controller each, or a pad each on a touch screen. A friend can <b>join a game already going</b>: START on a second controller, or + PLAYER 2 JOINS in the pause menu.</p>
-    <p data-tr>In co-op you share the lives and play as a team. Serve at the same moment for a <b>HIGH FIVE</b>; serve the <b>TWINS</b> on two bars together; run to a partner who slips for a <b>HELPING HAND</b>. Every stop has a <b>TEAM GOAL</b> (in the corner) - meet it stop after stop for a goal streak. Whoever is three serves ahead wears the <b>CROWN</b>, and the mini-games are played together: a cherry duel, a stork race and a team mixer.</p>
+    <p data-tr>In co-op you share the lives and play as a team. Serve at the same moment for a <b>HIGH FIVE</b>; serve the <b>TWINS</b> on two bars together; run to a partner who slips for a <b>HELPING HAND</b>. Every stop has a <b>TEAM GOAL</b> (in the corner) - meet it stop after stop for a goal streak. Whoever is three serves ahead wears the <b>CROWN</b>, and the mini-games are played together: a cherry duel, a stork team flight and a team mixer.</p>
     <!-- (v1.8.12) GRAVITY and HOUSE COCKTAILS: the two new things of the cocktails/gravity run, explained -->
     <h3>GRAVITY</h3>
     <p data-tr>Every stop has its own gravity - the arrival screen shows how strong it is. On a <b>light</b> world everyone floats, and a shake sends customers sailing further back - but they drift back in quicker. On a <b>heavy</b> world they plod in slowly - but a shake barely pushes them. In the mini-games things fall slowly or fast to match.</p>
@@ -799,7 +806,10 @@ body.touch2p.tpOut1 #touch .tp1, body.touch2p.tpOut2 #touch .tp2 { opacity: 0.3;
     <h3>SPACE EVENTS</h3>
     <p data-tr>From stop 3 on, things happen out there too - every stop has its own event (the arrival screen says which), and others may come. A <b>UFO</b> may try to <b>abduct</b> a customer - serve them before the beam takes them (or they come back later, from space, with a big tip). Your <b>telepathy</b> turns every order to the flavour you're holding, a <b>comet</b> makes everyone stop and look, the <b>space whale</b> sings and the customers slow down to listen, a <b>hypno-wave</b> sends a bar's customers back a few steps, a <b>meteor shower</b> drops stars to catch, a tiny <b>black hole</b> swallows the empty glasses on its bar, a <b>satellite</b> drops a crate with a power-up, a <b>wormhole</b> moves a customer to another bar, a group of <b>alien tourists</b> wants serving together (a big bonus for the whole group), a <b>pulsar surge</b> makes the taps pour twice as fast, a <b>mind freeze</b> holds the customers still while you pour (not the bosses), a <b>mind swap</b> makes two customers swap bars, an <b>eclipse</b> doubles every tip for a while, and the little green visitors' saucer drops by.</p>
     <h3>POWER-UPS, STARS AND COINS</h3>
-    <p data-tr>Grab the <b>power-ups</b> that appear on the bar when it's quiet - all but the sleepy <b>DECAF</b> cup, which slows you down. Each level gives up to three <b>stars</b>, and you earn <b>coins</b> to spend in the COIN SHOP (PLAY MORE). RELAX MODE has no losing and no hurry.</p>
+    <p data-tr>A <b>power-up</b> beams onto a bar every 15-20 seconds and stays for 12 - run over it to grab it: SPEED FORCE, FREEZE RAY, TRIPLE SHOT, MAGNET, SLOW-MO, SHIELD or an EXTRA LIFE. Leave the sleepy <b>DECAF</b> cup alone - it slows you down. Each level gives up to three <b>stars</b>, and you earn <b>coins</b> to spend in the COIN SHOP (PLAY MORE). RELAX MODE has no losing and no hurry.</p>
+    <!-- (v2.3.92) SCORING: the fever, the score lives and FLAWLESS were never explained here -->
+    <h3>SCORING</h3>
+    <p data-tr>About <b>24 serves and catches in a row</b> without a slip (a PERFECT pour counts extra) start <b>SHAKE FEVER</b>: double points and instant pours for a few seconds. Points earn <b>extra lives</b>: the first at 25,000, then every 40,000 on NORMAL and HARD (on EASY each one needs a much bigger score than the last). Clear a stop without losing a life and your <b>FLAWLESS</b> bonus grows by ×0.1, up to ×2 - lose a life and it starts again.</p>
   </div>
   <button id="howBack" class="primary">DONE <kbd>Esc</kbd></button>
 </section>
@@ -3853,6 +3863,21 @@ const DICT_ROWS                             = [
   ], // (v2.3.22: TAP is the default everywhere since v1.4.55)
   ["◀ ▶ · drag sideways", "◀ ▶ · sleep sywaarts", "◀ ▶ · przeciągnij w bok"],
   ["run", "hardloop", "biegnij"],
+  // (v2.3.92) THE KEY LISTS: the flavour keys, and the upright phone's own run buttons
+  ["E · R", "E · R", "E · R"],
+  ["FLAVOUR:  P1 E  ·  P2 '", "GEUR:  P1 E  ·  P2 '", "SMAK:  P1 E  ·  P2 '"],
+  [
+    "change flavour (R goes the other way round)",
+    "verander geur (R gaan andersom)",
+    "zmień smak (R w drugą stronę)",
+  ],
+  ["SELECT · stick click", "SELECT · stokkie-klik", "SELECT · kliknięcie gałki"],
+  ["change flavour", "verander geur", "zmień smak"],
+  [
+    "run (on an upright phone: ▲ ▼ or drag up / down run, ◀ ▶ or swipe sideways change bar)",
+    "hardloop (op 'n regop foon: ▲ ▼ of sleep op / af hardloop, ◀ ▶ of swiep sywaarts verander toonbank)",
+    "biegnij (na telefonie trzymanym pionowo: ▲ ▼ albo przeciągnięcie w górę / w dół to bieg, ◀ ▶ albo przesunięcie w bok zmienia bar)",
+  ],
   [
     "show the cross · send holy water (from level 2)",
     "wys die kruis · stuur wywater (vanaf vlak 2)",
@@ -4166,6 +4191,7 @@ const DICT_ROWS                             = [
   ["POUR 6 PERFECT SHAKES", "SKINK 6 PERFEKTE MELKSKOMMELS", "NALEJ 6 IDEALNYCH KOKTAJLI"],
   ["GET A COMBO OF 5", "KRY 'N KOMBO VAN 5", "ZRÓB KOMBO 5"],
   ["GET A COMBO OF 4", "KRY 'N KOMBO VAN 4", "ZRÓB KOMBO 4"], // (v2.3.29: the daily on stops 1-3)
+  ["GET A COMBO OF 3", "KRY 'N KOMBO VAN 3", "ZRÓB KOMBO 3"], // (v2.3.89: the daily on stops 1-2)
   [
     "ALREADY DONE TODAY - PLAYING FOR FUN",
     "VANDAG AL KLAAR - SPEEL NET VIR DIE PRET",
@@ -7169,6 +7195,12 @@ const DICT_ROWS                             = [
   // (v2.0.0) THE STOP SPECIALS - something new at every stop (specials.ts)
   ["TONIGHT", "VANAAND", "DZIŚ WIECZOREM"],
   ["BALLOON POP", "BALLONBARS", "PĘKAJĄCE BALONY"],
+  // (v2.3.88: the hint says what pops it - a serve nearer the taps never did)
+  [
+    "SLIDE A SHAKE UNDER THE BALLOON TO POP IT",
+    "STUUR 'N SKOMMEL ONDER DIE BALLON DEUR OM HOM TE LAAT BARS",
+    "PUŚĆ SZEJKA POD BALONEM, ŻEBY GO PRZEBIĆ",
+  ],
   [
     "SERVE SOMEONE ON THE BALLOON'S BAR TO POP IT",
     "BEDIEN IEMAND BY DIE BALLON SE TOONBANK OM HOM TE LAAT BARS",
@@ -7509,9 +7541,9 @@ const DICT_ROWS                             = [
     "Biegaj wzdłuż lady (lewo/prawo - na telefonie trzymanym pionowo przyciskami ▲ ▼ BIEG). Szybko obsłużeni klienci często zostawiają na ladzie <b>NAPIWEK</b> - podbiegnij i złap go po dodatkowe punkty. Naciśnij kierunek dwa razy - albo kliknij / stuknij dwukrotnie przed sobą na swojej ladzie - a pobiegniesz w trybie <b>TURBO</b>. Zmieniaj ladę strzałkami góra/dół (pionowo: przyciskami ◀ ▶ LADA), klawiszami 1-4 albo stuknięciem/kliknięciem.",
   ],
   [
-    "Some customers show the flavour they'd like in a bubble over their head - strawberry, chocolate or mint. Switch your flavour (<b>E</b>, a <b>right-click</b>, SELECT on a controller, or the FLAVOUR words / button) and serve the one they asked for: <b>+250</b>. The wrong flavour is still fine - just no bonus. Don't want to bother? Turn <b>FLAVOUR ORDERS</b> off in SETTINGS: then nobody asks, and there's just one flavour to pour.",
-    "Party klante wys die geur wat hulle wil hê in 'n borrel bo hul kop - aarbei, sjokolade of kruisement. Wissel jou geur (<b>E</b>, 'n <b>regsklik</b>, SELECT op 'n beheerder, of die GEUR-woorde / -knoppie) en bedien die een waarvoor hulle gevra het: <b>+250</b>. Die verkeerde geur is ook reg - net geen bonus nie. Wil jy nie pla nie? Skakel <b>GEURBESTELLINGS</b> af in INSTELLINGS: dan vra niemand nie, en daar is net een geur om te skink.",
-    "Niektórzy klienci pokazują w dymku nad głową smak, na który mają ochotę - truskawkowy, czekoladowy albo miętowy. Zmień smak (<b>E</b>, <b>prawy przycisk myszy</b>, SELECT na kontrolerze albo napis / przycisk SMAK) i podaj ten, o który prosili: <b>+250</b>. Zły smak też jest w porządku - tylko bez premii. Nie chcesz się tym przejmować? Wyłącz <b>ZAMÓWIENIA SMAKÓW</b> w USTAWIENIACH: wtedy nikt nie prosi i jest tylko jeden smak do nalewania.",
+    "Some customers show the flavour they'd like in a bubble over their head - strawberry, chocolate or mint. Switch your flavour (<b>E</b> or <b>R</b> - player 2 <b>'</b> - a <b>right-click</b>, SELECT on a controller, or the FLAVOUR words / button) and serve the one they asked for: <b>+250</b>. The wrong flavour is still fine - just no bonus. Don't want to bother? Turn <b>FLAVOUR ORDERS</b> off in SETTINGS: then nobody asks, and there's just one flavour to pour.",
+    "Party klante wys die geur wat hulle wil hê in 'n borrel bo hul kop - aarbei, sjokolade of kruisement. Wissel jou geur (<b>E</b> of <b>R</b> - speler 2 <b>'</b> - 'n <b>regsklik</b>, SELECT op 'n beheerder, of die GEUR-woorde / -knoppie) en bedien die een waarvoor hulle gevra het: <b>+250</b>. Die verkeerde geur is ook reg - net geen bonus nie. Wil jy nie pla nie? Skakel <b>GEURBESTELLINGS</b> af in INSTELLINGS: dan vra niemand nie, en daar is net een geur om te skink.",
+    "Niektórzy klienci pokazują w dymku nad głową smak, na który mają ochotę - truskawkowy, czekoladowy albo miętowy. Zmień smak (<b>E</b> albo <b>R</b> - gracz 2 <b>'</b> - <b>prawy przycisk myszy</b>, SELECT na kontrolerze albo napis / przycisk SMAK) i podaj ten, o który prosili: <b>+250</b>. Zły smak też jest w porządku - tylko bez premii. Nie chcesz się tym przejmować? Wyłącz <b>ZAMÓWIENIA SMAKÓW</b> w USTAWIENIACH: wtedy nikt nie prosi i jest tylko jeden smak do nalewania.",
   ],
   ["TWO PLAYERS", "TWEE SPELERS", "DWÓCH GRACZY"], // (v1.6.9: HOW TO PLAY)
   [
@@ -7520,19 +7552,25 @@ const DICT_ROWS                             = [
     "Wybierz <b>2 · RAZEM</b> (albo POJEDYNEK) w menu. Gracz 1 gra na W A S D + Spacja, gracz 2 na strzałkach + Enter - albo każdy na swoim kontrolerze, albo każdy na swoim panelu na ekranie dotykowym. Przyjaciel może <b>dołączyć do trwającej gry</b>: START na drugim kontrolerze albo + GRACZ 2 DOŁĄCZA w menu pauzy.",
   ],
   [
-    "In co-op you share the lives and play as a team. Serve at the same moment for a <b>HIGH FIVE</b>; serve the <b>TWINS</b> on two bars together; run to a partner who slips for a <b>HELPING HAND</b>. Every stop has a <b>TEAM GOAL</b> (in the corner) - meet it stop after stop for a goal streak. Whoever is three serves ahead wears the <b>CROWN</b>, and the mini-games are played together: a cherry duel, a stork race and a team mixer.",
-    "In saamspeel deel julle die lewes en speel as 'n span. Bedien op dieselfde oomblik vir 'n <b>HOË VYF</b>; bedien die <b>TWEELINGE</b> op twee toonbanke saam; hardloop na 'n maat wat gly vir 'n <b>HELPENDE HAND</b>. Elke stop het 'n <b>SPANDOEL</b> (in die hoek) - bereik dit stop na stop vir 'n doelreeks. Wie drie bedienings voor is, dra die <b>KROON</b>, en die mini-speletjies word saam gespeel: 'n kersie-tweegeveg, 'n ooievaar-wedren en 'n spanmenger.",
-    "W kooperacji dzielicie życia i gracie jako drużyna. Obsłużcie w tej samej chwili, by przybić <b>PIĄTKĘ</b>; obsłużcie razem <b>BLIŹNIAKI</b> przy dwóch ladach; podbiegnij do partnera, który się poślizgnie, by podać <b>POMOCNĄ DŁOŃ</b>. Każdy przystanek ma <b>CEL DRUŻYNY</b> (w rogu) - osiągajcie je przystanek po przystanku, by zbudować serię. Kto wyprzedzi o trzy obsłużenia, nosi <b>KORONĘ</b>, a w minigry gracie razem: wiśniowy pojedynek, wyścig bocianów i mikser drużyny.",
+    "In co-op you share the lives and play as a team. Serve at the same moment for a <b>HIGH FIVE</b>; serve the <b>TWINS</b> on two bars together; run to a partner who slips for a <b>HELPING HAND</b>. Every stop has a <b>TEAM GOAL</b> (in the corner) - meet it stop after stop for a goal streak. Whoever is three serves ahead wears the <b>CROWN</b>, and the mini-games are played together: a cherry duel, a stork team flight and a team mixer.",
+    "In saamspeel deel julle die lewes en speel as 'n span. Bedien op dieselfde oomblik vir 'n <b>HOË VYF</b>; bedien die <b>TWEELINGE</b> op twee toonbanke saam; hardloop na 'n maat wat gly vir 'n <b>HELPENDE HAND</b>. Elke stop het 'n <b>SPANDOEL</b> (in die hoek) - bereik dit stop na stop vir 'n doelreeks. Wie drie bedienings voor is, dra die <b>KROON</b>, en die mini-speletjies word saam gespeel: 'n kersie-tweegeveg, 'n ooievaar-spanvlug en 'n spanmenger.",
+    "W kooperacji dzielicie życia i gracie jako drużyna. Obsłużcie w tej samej chwili, by przybić <b>PIĄTKĘ</b>; obsłużcie razem <b>BLIŹNIAKI</b> przy dwóch ladach; podbiegnij do partnera, który się poślizgnie, by podać <b>POMOCNĄ DŁOŃ</b>. Każdy przystanek ma <b>CEL DRUŻYNY</b> (w rogu) - osiągajcie je przystanek po przystanku, by zbudować serię. Kto wyprzedzi o trzy obsłużenia, nosi <b>KORONĘ</b>, a w minigry gracie razem: wiśniowy pojedynek, wspólny lot bocianów i mikser drużyny.",
   ],
   [
-    "Don't serve <b>devils, demons or vampires</b>: run up the bar and show them the door, or send HOLY WATER (H) / show the CROSS (Q). <b>Angels</b> are worth triple points. Customers with a <b>stopwatch</b> are in a hurry - serve them fast for a bonus. A <b>protest</b> calms down when you serve the marchers.",
-    "Moenie <b>duiwels, demone of vampiere</b> bedien nie: hardloop op met die toonbank en wys hulle die deur, of stuur WYWATER (H) / wys die KRUIS (Q). <b>Engele</b> is drie keer soveel punte werd. Klante met 'n <b>stophorlosie</b> is haastig - bedien hulle vinnig vir 'n bonus. 'n <b>Betoging</b> bedaar as jy die optoggangers bedien.",
-    "Nie obsługuj <b>diabłów, demonów ani wampirów</b>: podbiegnij wzdłuż lady i wskaż im drzwi albo wyślij WODĘ ŚWIĘCONĄ (H) / pokaż KRZYŻ (Q). <b>Anioły</b> są warte potrójne punkty. Klienci ze <b>stoperem</b> się spieszą - obsłuż ich szybko, a dostaniesz premię. <b>Protest</b> ucicha, gdy obsłużysz demonstrantów.",
+    "Don't serve <b>devils, demons or vampires</b>: run up the bar and show them the door, or send HOLY WATER (H) / show the CROSS (Q) - serving one costs 300 points and your combo. <b>Angels</b> are worth triple points. Customers with a <b>stopwatch</b> are in a hurry - serve them fast for a bonus. A <b>protest</b> calms down when you serve the marchers.",
+    "Moenie <b>duiwels, demone of vampiere</b> bedien nie: hardloop op met die toonbank en wys hulle die deur, of stuur WYWATER (H) / wys die KRUIS (Q) - om een te bedien kos 300 punte en jou kombo. <b>Engele</b> is drie keer soveel punte werd. Klante met 'n <b>stophorlosie</b> is haastig - bedien hulle vinnig vir 'n bonus. 'n <b>Betoging</b> bedaar as jy die optoggangers bedien.",
+    "Nie obsługuj <b>diabłów, demonów ani wampirów</b>: podbiegnij wzdłuż lady i wskaż im drzwi albo wyślij WODĘ ŚWIĘCONĄ (H) / pokaż KRZYŻ (Q) - obsłużenie takiego kosztuje 300 punktów i twoje kombo. <b>Anioły</b> są warte potrójne punkty. Klienci ze <b>stoperem</b> się spieszą - obsłuż ich szybko, a dostaniesz premię. <b>Protest</b> ucicha, gdy obsłużysz demonstrantów.",
   ],
   [
-    "Grab the <b>power-ups</b> that appear on the bar when it's quiet - all but the sleepy <b>DECAF</b> cup, which slows you down. Each level gives up to three <b>stars</b>, and you earn <b>coins</b> to spend in the COIN SHOP (PLAY MORE). RELAX MODE has no losing and no hurry.",
-    "Gryp die <b>kragte</b> wat op die toonbank verskyn as dit stil is - almal behalwe die slaperige <b>KAFEÏENVRY</b>-koppie, wat jou stadiger maak. Elke vlak gee tot drie <b>sterre</b>, en jy verdien <b>munte</b> om in die MUNTWINKEL (SPEEL MEER) te spandeer. In ONTSPAN kan jy nie verloor nie en is daar geen haaste nie.",
-    "Łap <b>bonusy</b>, które pojawiają się na ladzie, gdy jest spokojnie - wszystkie oprócz sennego kubka <b>BEZKOFEINOWEJ</b>, który cię spowalnia. Każdy poziom daje do trzech <b>gwiazdek</b>, a do tego zarabiasz <b>monety</b> do wydania w SKLEPIE (WIĘCEJ GRANIA). W TRYBIE RELAKSU nie da się przegrać i nie ma pośpiechu.",
+    "A <b>power-up</b> beams onto a bar every 15-20 seconds and stays for 12 - run over it to grab it: SPEED FORCE, FREEZE RAY, TRIPLE SHOT, MAGNET, SLOW-MO, SHIELD or an EXTRA LIFE. Leave the sleepy <b>DECAF</b> cup alone - it slows you down. Each level gives up to three <b>stars</b>, and you earn <b>coins</b> to spend in the COIN SHOP (PLAY MORE). RELAX MODE has no losing and no hurry.",
+    "Elke 15-20 sekondes verskyn 'n <b>krag</b> op 'n toonbank en bly 12 sekondes - hardloop daaroor om dit te gryp: SPOEDKRAG, VRIESSTRAAL, DRIEDUBBELE SKOOT, MAGNEET, STADIG, SKILD of 'n EKSTRA LEWE. Los die slaperige <b>KAFEÏENVRY</b>-koppie - dit maak jou stadiger. Elke vlak gee tot drie <b>sterre</b>, en jy verdien <b>munte</b> om in die MUNTWINKEL (SPEEL MEER) te spandeer. In ONTSPAN kan jy nie verloor nie en is daar geen haaste nie.",
+    "Co 15-20 sekund na ladzie pojawia się <b>bonus</b> i zostaje przez 12 sekund - przebiegnij po nim, by go złapać: MOC PRĘDKOŚCI, PROMIEŃ ZAMRAŻAJĄCY, POTRÓJNY STRZAŁ, MAGNES, SPOWOLNIENIE, TARCZA albo DODATKOWE ŻYCIE. Zostaw senny kubek <b>BEZKOFEINOWEJ</b> - spowalnia cię. Każdy poziom daje do trzech <b>gwiazdek</b>, a do tego zarabiasz <b>monety</b> do wydania w SKLEPIE (WIĘCEJ GRANIA). W TRYBIE RELAKSU nie da się przegrać i nie ma pośpiechu.",
+  ],
+  ["SCORING", "PUNTE", "PUNKTY"], // (v2.3.92: HOW TO PLAY)
+  [
+    "About <b>24 serves and catches in a row</b> without a slip (a PERFECT pour counts extra) start <b>SHAKE FEVER</b>: double points and instant pours for a few seconds. Points earn <b>extra lives</b>: the first at 25,000, then every 40,000 on NORMAL and HARD (on EASY each one needs a much bigger score than the last). Clear a stop without losing a life and your <b>FLAWLESS</b> bonus grows by ×0.1, up to ×2 - lose a life and it starts again.",
+    "Omtrent <b>24 bedienings en vangste agtermekaar</b> sonder 'n glips ('n PERFEKTE skink tel ekstra) laat <b>SKOMMELKOORS</b> begin: dubbele punte en blitsvinnige skink vir 'n paar sekondes. Punte verdien <b>ekstra lewes</b>: die eerste by 25 000, dan elke 40 000 op NORMAAL en MOEILIK (op MAKLIK vra elkeen 'n heelwat groter telling as die vorige). Voltooi 'n stop sonder om 'n lewe te verloor en jou <b>FOUTLOOS</b>-bonus groei met ×0.1, tot ×2 - verloor 'n lewe en dit begin weer.",
+    "Około <b>24 obsłużeń i złapań z rzędu</b> bez wpadki (PERFEKCYJNE nalanie liczy się podwójnie) rozpoczyna <b>GORĄCZKĘ KOKTAJLI</b>: podwójne punkty i błyskawiczne nalewanie przez kilka sekund. Punkty dają <b>dodatkowe życia</b>: pierwsze przy 25 000, potem co 40 000 na NORMALNYM i TRUDNYM (na ŁATWYM każde wymaga dużo większego wyniku niż poprzednie). Zalicz przystanek bez utraty życia, a twoja premia <b>BEZBŁĘDNIE</b> rośnie o ×0,1, aż do ×2 - strać życie, a liczy się od nowa.",
   ],
   ["Drawing on:", "Teken met:", "Rysuje:"],
   ["the processor", "die verwerker", "procesor"],
@@ -7558,9 +7596,9 @@ const DICT_ROWS                             = [
     "Aplikacja Windows: ten wybór zostanie użyty także przy następnym uruchomieniu gry.",
   ],
   [
-    "P1: W A S D + Space, H holy, Q cross · P2: arrows + Enter, . holy, , cross (or a controller each)",
-    "P1: W A S D + Spasie, H wywater, Q kruis · P2: pyltjies + Enter, . wywater, , kruis (of elk 'n beheerder)",
-    "P1: W A S D + Spacja, H woda święcona, Q krzyż · P2: strzałki + Enter, . woda święcona, , krzyż (albo każdy z kontrolerem)",
+    "P1: W A S D + Space, H holy, Q cross, E flavour · P2: arrows + Enter, . holy, , cross, ' flavour (or a controller each)",
+    "P1: W A S D + Spasie, H wywater, Q kruis, E geur · P2: pyltjies + Enter, . wywater, , kruis, ' geur (of elk 'n beheerder)",
+    "P1: W A S D + Spacja, H woda święcona, Q krzyż, E smak · P2: strzałki + Enter, . woda święcona, , krzyż, ' smak (albo każdy z kontrolerem)",
   ],
   [
     "Keyboard: ↑ ↓ or 1-4 bars · ← → run · Space pour · T pour mode · P resume. Controller: D-pad or LB/RB · A pour · Start resume. Touch: tap or swipe the bars, POUR button.",
@@ -8721,6 +8759,119 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  // (v2.3.92) PLAIN WORDS
+  ["PLAIN WORDS", "GEWONE WOORDE", "PROSTE SŁOWA"],
+  [
+    "THE KEY LISTS SHOW THE FLAVOUR KEYS: E AND R, AND ' FOR PLAYER 2",
+    "DIE SLEUTELLYSTE WYS DIE GEURSLEUTELS: E EN R, EN ' VIR SPELER 2",
+    "LISTY KLAWISZY POKAZUJĄ KLAWISZE SMAKU: E I R, A ' DLA GRACZA 2",
+  ],
+  [
+    "HOW TO PLAY EXPLAINS SCORING: SHAKE FEVER, EXTRA LIVES AND FLAWLESS",
+    "HOE OM TE SPEEL VERDUIDELIK PUNTE: SKOMMELKOORS, EKSTRA LEWES EN FOUTLOOS",
+    "JAK GRAĆ WYJAŚNIA PUNKTY: GORĄCZKĘ KOKTAJLI, DODATKOWE ŻYCIA I BEZBŁĘDNOŚĆ",
+  ],
+  [
+    "HOW TO PLAY SAYS WHEN POWER-UPS COME AND WHAT A DEVIL COSTS",
+    "HOE OM TE SPEEL SÊ WANNEER KRAGTE KOM EN WAT 'N DUIWEL KOS",
+    "JAK GRAĆ MÓWI, KIEDY POJAWIAJĄ SIĘ BONUSY I ILE KOSZTUJE DIABEŁ",
+  ],
+  [
+    "THE CO-OP STORK IS A TEAM FLIGHT, AS IT SAYS NOW",
+    "DIE SAAMSPEEL-OOIEVAAR IS 'N SPANVLUG, SOOS DIT NOU SÊ",
+    "BOCIAN W KOOPERACJI TO WSPÓLNY LOT - TERAZ TAK TO OPISANO",
+  ],
+  // (v2.3.91) SHARP EYES
+  ["SHARP EYES", "SKERP OË", "BYSTRE OCZY"],
+  [
+    "THE FLAVOUR SHAPES ON ORDERS, TICKETS AND TAPS ARE BIGGER",
+    "DIE GEURVORMS OP BESTELLINGS, KAARTJIES EN KRANE IS GROTER",
+    "KSZTAŁTY SMAKÓW NA ZAMÓWIENIACH, BILECIKACH I KRANACH SĄ WIĘKSZE",
+  ],
+  [
+    "THE COMEDIAN'S JOKE NO LONGER COVERS THE LINE UNDER THE SIGN",
+    "DIE KOMIKUS SE GRAP BEDEK NIE MEER DIE REËL ONDER DIE BORD NIE",
+    "DOWCIP KOMIKA NIE ZASŁANIA JUŻ LINII POD SZYLDEM",
+  ],
+  [
+    "THE DECAF ROW IS EASIER TO READ",
+    "DIE DEKAF-RY IS MAKLIKER OM TE LEES",
+    "WIERSZ BEZKOFEINOWEJ JEST CZYTELNIEJSZY",
+  ],
+  // (v2.3.90) HEAD TO HEAD
+  ["HEAD TO HEAD", "KOP AAN KOP", "ŁEB W ŁEB"],
+  [
+    "IN VERSUS FAN PARTY, PROTEST OVER, THE VISITORS' THANKS AND CRYSTAL HARMONY PAY WHOEVER SERVED THEM",
+    "IN TEEN MEKAAR BETAAL AANHANGERSPARTYTJIE, BETOGING VERBY, DIE BESOEKERS SE DANK EN KRISTALHARMONIE WIE HULLE BEDIEN HET",
+    "W POJEDYNKU IMPREZA KIBICÓW, KONIEC PROTESTU, PODZIĘKOWANIE GOŚCI I KRYSZTAŁOWA HARMONIA PŁACĄ TEMU, KTO ICH OBSŁUŻYŁ",
+  ],
+  [
+    "IN VERSUS EACH PLAYER IS PAID FOR THEIR OWN FESTIVAL STAMPS",
+    "IN TEEN MEKAAR WORD ELKE SPELER VIR SY EIE FEESSTEMPELS BETAAL",
+    "W POJEDYNKU KAŻDY GRACZ DOSTAJE ZAPŁATĘ ZA WŁASNE PIECZĄTKI FESTIWALOWE",
+  ],
+  [
+    "PLAYER 2'S FLAVOUR KEY IS ' ON THEIR OWN SIDE OF THE KEYBOARD",
+    "SPELER 2 SE GEURSLEUTEL IS ' AAN HUL EIE KANT VAN DIE SLEUTELBORD",
+    "KLAWISZ SMAKU GRACZA 2 TO ' PO JEGO STRONIE KLAWIATURY",
+  ],
+  [
+    "IN THE VERSUS CUPS ROUND NOBODY CAN PICK FOR THE OTHER PLAYER",
+    "IN DIE TEEN MEKAAR KOPPIE-RONDTE KAN NIEMAND VIR DIE ANDER SPELER KIES NIE",
+    "W RUNDZIE KUBKÓW W POJEDYNKU NIKT NIE MOŻE WYBRAĆ ZA DRUGIEGO GRACZA",
+  ],
+  // (v2.3.89) FAIR PLAY
+  ["FAIR PLAY", "REGVERDIGE SPEL", "GRA FAIR"],
+  [
+    "THE DAILY'S IN-A-ROW GOAL SHOWS YOUR BEST RUN ON THE GAME-OVER CARD",
+    "DIE DAAGLIKSE IN-'N-RY-DOEL WYS JOU BESTE REEKS OP DIE SPEL-VERBY-KAART",
+    "CEL DNIA „Z RZĘDU” POKAZUJE TWOJĄ NAJLEPSZĄ SERIĘ NA KARCIE KOŃCA GRY",
+  ],
+  [
+    "THE DAILY'S COMBO GOAL IS 3 ON THE FIRST TWO STOPS",
+    "DIE DAAGLIKSE KOMBO-DOEL IS 3 OP DIE EERSTE TWEE HALTES",
+    "CEL DNIA Z KOMBO TO 3 NA PIERWSZYCH DWÓCH PRZYSTANKACH",
+  ],
+  [
+    "CUP SCORES NO LONGER PRINT OVER THE NAMES, AND A TIE SAYS HOW IT WAS DECIDED",
+    "BEKERTELLINGS DRUK NIE MEER OOR DIE NAME NIE, EN 'N GELYKOP SÊ HOE DIT BESLIS IS",
+    "WYNIKI PUCHARU NIE NACHODZĄ JUŻ NA IMIONA, A REMIS MÓWI, JAK GO ROZSTRZYGNIĘTO",
+  ],
+  [
+    "ON A SIDEWAYS PHONE THE CUP SHOWS WHO IS PLAYER 1 AND PLAYER 2",
+    "OP 'N DWARS FOON WYS DIE BEKER WIE SPELER 1 EN SPELER 2 IS",
+    "NA POZIOMYM TELEFONIE PUCHAR POKAZUJE, KTO JEST GRACZEM 1, A KTO GRACZEM 2",
+  ],
+  ["MORE LIVES LEFT", "MEER LEWENS OOR", "WIĘCEJ ŻYĆ"], // (v2.3.89: how a cup tie was decided)
+  ["NO SLIP AT THE END", "GEEN GLIP AAN DIE EINDE NIE", "BEZ POŚLIZGU NA KOŃCU"],
+  ["FIRST PLAYER GOES THROUGH", "EERSTE SPELER GAAN DEUR", "PRZECHODZI PIERWSZY GRACZ"],
+  // (v2.3.88) SKY SHOW
+  ["SKY SHOW", "LUGVERTONING", "POKAZ NA NIEBIE"],
+  [
+    "NO SPACE EVENT OR TIMED SPECIAL STARTS IN A STOP'S LAST SECONDS",
+    "GEEN RUIMTEGEBEURTENIS OF GETYDE SPESIALE BEGIN IN 'N HALTE SE LAASTE SEKONDES NIE",
+    "ŻADNE ZDARZENIE KOSMICZNE ANI CZASOWA ATRAKCJA NIE ZACZYNA SIĘ W OSTATNICH SEKUNDACH PRZYSTANKU",
+  ],
+  [
+    "A FLYER IS NEVER PICKED FOR BIG APPETITE, AND THE WORMHOLE SPARES THE OUTLAW'S BAR",
+    "'N VLIEËR WORD NOOIT VIR GROOT EETLUS GEKIES NIE, EN DIE WURMGAT LOS DIE BANDIET SE STAAF UIT",
+    "LATAJĄCY KLIENT NIGDY NIE DOSTAJE WIELKIEGO APETYTU, A TUNEL CZASOPRZESTRZENNY OMIJA BAR BANDYTY",
+  ],
+  [
+    "IN ONE-BUTTON MODE YOUR BARTENDER RUNS OUT FOR STARS, PARCELS, DONUTS AND CRATES",
+    "IN EENKNOPMODUS HARDLOOP JOU KROEGMAN UIT VIR STERRE, PAKKIES, DONUTS EN KRATTE",
+    "W TRYBIE JEDNEGO PRZYCISKU TWÓJ BARMAN BIEGNIE PO GWIAZDY, PACZKI, PĄCZKI I SKRZYNKI",
+  ],
+  [
+    "THE BALLOON'S HINT SAYS WHAT POPS IT",
+    "DIE BALLON SE WENK SÊ WAT HOM LAAT BARS",
+    "PODPOWIEDŹ BALONU MÓWI, CO GO PRZEBIJA",
+  ],
+  [
+    "IN KID MODE EVERY STOP'S SPACE EVENT REALLY HAPPENS",
+    "IN KINDERMODUS GEBEUR ELKE HALTE SE RUIMTEGEBEURTENIS REGTIG",
+    "W TRYBIE DZIECIĘCYM ZDARZENIE KOSMICZNE KAŻDEGO PRZYSTANKU NAPRAWDĘ SIĘ DZIEJE",
   ],
   // (v2.3.87) GOOD COMPANY
   ["GOOD COMPANY", "GOEIE GESELSKAP", "DOBRE TOWARZYSTWO"],
@@ -16537,6 +16688,7 @@ const DICT_PAT                             = [
   [/^(\d) PLAYERS$/, "$1 SPELERS", "$1 GRACZY"],
   [/^★ (\d+) OF (\d+) STARS(.*)$/, "★ $1 VAN $2 STERRE$3", "★ $1 Z $2 GWIAZDEK$3"],
   [/^(.+) WINS THE MATCH!(.*)$/, "$1 WEN DIE WEDSTRYD!$2", "$1 WYGRYWA MECZ!$2"],
+  [/^A TIE - (.+)$/, "GELYKOP - $1", "REMIS - $1"], // (v2.3.89: how a cup tie was decided)
   [/^(.+) WINS THE ASTRO CAFÉ CUP!$/, "$1 WEN DIE ASTRO CAFÉ-BEKER!", "$1 WYGRYWA PUCHAR ASTRO CAFÉ!"],
   // (v1.9.6: the words sent with a shared card)
   [/^(.+) won the Astro Café Cup!$/, "$1 het die Astro Café-beker gewen!", "$1 wygrywa Puchar Astro Café!"],
@@ -16987,7 +17139,10 @@ const KM
 // the mini-games and the bonus round could not be paused from the keyboard at all)
 // (v1.9.0: and Tab, Backspace and K - moving between buttons, and skipping a mini-game)
 // (v2.3.63: K no longer skips a mini-game, but it stays here - it's a built-in POUR key)
+// (v2.3.90 review: and ' / numpad + - player 2's flavour with two players)
 const KM_RESERVED = [
+  "Quote",
+  "NumpadAdd",
   "Tab",
   "Backspace",
   "KeyK",
@@ -20475,6 +20630,16 @@ window.addEventListener("keydown", (e) => {
       pause(true);
       return;
     }
+    // (v2.3.90) ONE SPOTLIGHT IN VERSUS, ONE PLAYER'S KEYS: with a player out, either side's keys moved and picked - the
+    //  one who was out could pick a wrong cup at once and cost the other the prize. Only the player still in chooses
+    //  (review: and peeks - the one who was out could use up the round's only peek)
+    const vk = G.versus && active().length === 1 ? active()[0].id : -1;
+    if (
+      vk === 0 &&
+      ["ArrowLeft", "ArrowRight", "ArrowUp", "Enter", "NumpadEnter", "ControlRight", "ShiftRight"].includes(k)
+    )
+      return;
+    if (vk === 1 && ["KeyA", "KeyD", "KeyW", "KeyE", "Space", "KeyX", "ControlLeft"].includes(k)) return;
     if (k === "ArrowUp" || k === "KeyW" || k === "KeyE") {
       bonusPeek(bonus.duo ? (k === "ArrowUp" ? 1 : 0) : -1); // (v2.2.4: with two spotlights, a peek each)
     }
@@ -20485,7 +20650,8 @@ window.addEventListener("keydown", (e) => {
       if (k === "KeyD") bonusStepP(0, 1);
       if (k === "ArrowLeft") bonusStepP(1, -1);
       if (k === "ArrowRight") bonusStepP(1, 1);
-      if (["Space", "KeyF", "ShiftLeft", "ControlLeft", "KeyX", "KeyK"].includes(k)) pickDomeP(0, bonus.sel);
+      // (v2.3.90: not X or K - K is on player 2's side of the keyboard, and locked player 1's spotlight)
+      if (["Space", "KeyF", "ShiftLeft", "ControlLeft"].includes(k)) pickDomeP(0, bonus.sel);
       if (["Enter", "NumpadEnter", "ControlRight", "ShiftRight", "Numpad0", "Slash"].includes(k))
         pickDomeP(1, bonus.sel2);
       return;
@@ -20854,10 +21020,14 @@ function readPads() {
     return;
   }
   if (G.state === "bonus" && bonus && bonus.phase === "pick") {
-    if (pad.up && !pad.upW) {
+    // (v2.3.90 review: in versus with a player out, only the controller of the player still in peeks)
+    const vOut = G.versus && active().length === 1 ? active()[0].id : -1;
+    if (pad.up && !pad.upW && vOut !== 1) {
       bonusPeek(bonus.duo ? 0 : -1);
     }
-    if (bonus.duo && pad2.up && !pad2.upW) bonusPeek(1); // (v2.2.4: player 2's controller peeks under their own cup)
+    if (bonus.duo && pad2.up && !pad2.upW)
+      bonusPeek(1); // (v2.2.4: player 2's controller peeks under their own cup)
+    else if (vOut === 1 && pad2.up && !pad2.upW) bonusPeek(-1);
     // (v1.8.33: player 2's controller moves the spotlight too - in co-op player 2 could only pick wherever player 1
     //  had left it, even on "PLAYER 2: PICK ANOTHER CUP")
     // (v2.1.6: with two spotlights, each controller moves and picks with its own player's)
@@ -20871,13 +21041,17 @@ function readPads() {
       if (pad.pour || pad.up || pad.down) audio();
       return;
     }
-    if ((pad.left && !pad.leftW) || (pad2.left && !pad2.leftW)) {
+    // (v2.3.90: and only the controller of the player still in, in versus - as the keys above)
+    const vOnly = G.versus && active().length === 1 ? active()[0].id : -1,
+      pa      = vOnly === 1 ? {} : pad,
+      pb      = vOnly === 0 ? {} : pad2;
+    if ((pa.left && !pa.leftW) || (pb.left && !pb.leftW)) {
       bonusStep(-1);
     }
-    if ((pad.right && !pad.rightW) || (pad2.right && !pad2.rightW)) {
+    if ((pa.right && !pa.rightW) || (pb.right && !pb.rightW)) {
       bonusStep(1);
     }
-    if ((pad.pour || pad2.pour) && !pourW) pickDome(bonus.sel);
+    if ((pa.pour || pb.pour) && !pourW) pickDome(bonus.sel);
   }
   if (pad.pour || pad.up || pad.down) audio();
 }
@@ -21470,6 +21644,25 @@ function demoInput(dt) {
           !powerups.some((q) => POWERS[q.type].bad && q.lane === P.lane && q.x > u.x && q.x < P.x)
       );
       if (tp) P.wander = { x: tp.x - 6 };
+      // (v2.3.88) ONE-BUTTON MODE CATCHES THE SPECIALS TOO: the helper only walked out for tips, so a stop's STAR, PARCEL
+      //  or DONUT challenge (and the satellite's crate) could only be met by chance. On his own bar, the nearest one.
+      //  The demo has none of these (specOn), so it plays as before
+      else if (G.sp) {
+        const S = G.sp,
+          got = [
+            ...(S.stars || []).filter((u) => u.t > 0.7),
+            ...(S.parcels || []),
+            ...(S.donuts || []),
+            ...(G.ev && G.ev.crate ? [G.ev.crate] : []),
+          ].filter(
+            (u) =>
+              u.lane === P.lane &&
+              u.x > X0 + 60 &&
+              u.x < P.x &&
+              !powerups.some((q) => POWERS[q.type].bad && q.lane === P.lane && q.x > u.x && q.x < P.x)
+          );
+        if (got.length) P.wander = { x: Math.max(...got.map((u) => u.x)) - 6 };
+      }
       P.demoIdle = 0;
     }
   }
@@ -21510,7 +21703,9 @@ const POWERS = {
   slow: { name: "SLOW-MO", c: "#c08aff", dur: 7, w: 2 },
   shield: { name: "SHIELD", c: "#5ff5c8", dur: 25, w: 2 },
   life: { name: "EXTRA LIFE", c: "#ff3b4f", dur: 0, w: 0.6 },
-  decaf: { name: "DECAF! SO... TIRED...", c: "#8a7a6a", dur: 0, w: 1.4, bad: true }, // don't pick this one up: a sleepy, slow bartender for 7 seconds
+  // (v2.3.91: its HUD row in a lighter "hud" colour - the one harmful power-up's row was the hardest to read, 4.6:1 at
+  //  9 px; the capsule on the bar keeps its dull brown, so it still looks like the bad one)
+  decaf: { name: "DECAF! SO... TIRED...", c: "#8a7a6a", hud: "#c0b09c", dur: 0, w: 1.4, bad: true }, // don't pick this one up: a sleepy, slow bartender for 7 seconds
 };
 let powerups = [];
 const hasPw = (k) => G.pw && G.pw[k] > 0;
@@ -23221,7 +23416,7 @@ function update(dt) {
       if (!F.group.some((c) => c.state === "walk" || c.state === "drink")) {
         // all served (or gone)
         if (!demo && F.group.every((c) => c.served)) {
-          fairBonus(1000); // (v1.5.99: shared, with two players - twists.ts)
+          splitBonus(1000, servedCounts(F.group)); // (v1.5.99: shared, with two players - twists.ts) (v2.3.90: by who served them, in versus)
           callout("FAN PARTY!  +1000", "#5ff5c8", 2.4);
           G.showT = 3.6;
           sfx("tip");
@@ -23311,7 +23506,7 @@ function update(dt) {
     if (!angry.length) {
       // everybody's calmed down (or gone): the protest is over
       if (!demo && pr.group.every((c) => c.protest.calm)) {
-        fairBonus(1000); // (v1.5.99: shared, with two players - twists.ts)
+        splitBonus(1000, servedCounts(pr.group)); // (v1.5.99: shared, with two players - twists.ts) (v2.3.90: by who calmed them, in versus)
         callout("PROTEST OVER!  +1000", "#5ff5c8", 2.2);
         sfx("tip");
         for (let i = 0; i < 20; i++) confetti(PW / 2 + rnd(-200, 200), 60, 1);
@@ -25655,7 +25850,7 @@ function ufoVisit(dt, demo) {
   if (!U.go && (done || U.t > UFO_WAIT)) {
     U.go = U.t;
     if (U.served === UFO_DROP.length && !demo) {
-      fairBonus(1000, undefined, U.x, LY(U.lane, U.x) - 200); // (v1.5.99: shared, with two players)
+      splitBonus(1000, servedCounts(U.vis), U.x, LY(U.lane, U.x) - 200); // (v1.5.99: shared, with two players) (v2.3.90: by who served them, in versus)
       coins(U.lane, U.x + 30, LY(U.lane, U.x) - 60, 20);
       sfx("tip", U.x);
       callout("THE VISITORS SAY THANK YOU!  +1000", "#9fffd0", 2.2);
@@ -26318,7 +26513,10 @@ function twistServed(c, s, demo) {
   if (!W || demo) return;
   if (W.kind === "harmony") {
     W.seq.push(c.lane);
+    // (v2.3.90: and who served each bar of the run - versus splits the 1500 by it)
+    (W.seqBy = W.seqBy || []).push(s.owner ? 1 : 0);
     if (W.seq.length > 4) W.seq.shift();
+    if (W.seqBy.length > 4) W.seqBy.shift();
     const q = W.seq,
       up = q.length === 4 && q.every((l, i) => l === i),
       down = q.length === 4 && q.every((l, i) => l === 3 - i);
@@ -26340,10 +26538,18 @@ function twistServed(c, s, demo) {
     sfx("chime", c.x, c.lane);
     if (up || down) {
       W.seq = [];
+      const by0 = W.seqBy; // (v2.3.90: kept for the split below, then a new run)
+      W.seqBy = [];
       // (v1.9.7: in versus the run is built from both players' serves - shared, as the other shared bonuses are; the
       //  whole 1500 went to whoever served the last bar)
       let got;
-      if (G.versus) got = fairBonus(1500) || 1500;
+      // (v2.3.90: by who served the run's bars)
+      if (G.versus)
+        got =
+          splitBonus(
+            1500,
+            [0, 1].map((i) => (by0 || []).filter((o) => o === i).length)
+          ) || 1500;
       else {
         SCORER = PL[s.owner || 0];
         got = addScore(1500) || 1500; // (v1.8.78: what was really added)
@@ -26881,6 +27087,32 @@ function fairBonus(pts, who , x , y ) {
     SCORER = null;
   });
   return got;
+}
+// (v2.3.90) A GROUP'S BONUS IN VERSUS GOES BY WHO SERVED IT: FAN PARTY, PROTEST OVER, the visitors' thanks and CRYSTAL
+//  HARMONY were split half and half - a player who never touched a key took 8,500 in a test. Now each player gets
+//  the share of the group they served themselves (counts = serves by player 1 and player 2); shared as before when
+//  nobody's serves are known, and outside versus
+function splitBonus(pts, counts, x , y ) {
+  const [a, b] = counts || [0, 0];
+  if (!G.versus || a + b <= 0) return fairBonus(pts, undefined, x, y);
+  let got = 0;
+  [a, b].forEach((n, i) => {
+    if (n <= 0) return;
+    SCORER = PL[i];
+    got += addScore(Math.round((pts * n) / (a + b)), x, y) || 0;
+    SCORER = null;
+  });
+  return got;
+}
+// the serves by each player among a group of customers (refused ones aren't serves)
+function servedCounts(group) {
+  const n = [0, 0];
+  // (review: or calmed by them - a peacemaker, UBUNTU or RAZEM calms a whole protest without serving each one)
+  for (const c of group || []) {
+    const w = c.servedBy ?? c.pushBy;
+    if ((w === 0 || w === 1) && !c.refused) n[w]++;
+  }
+  return n;
 }
 // (v1.5.98) WHO FED IT: the big bonus for filling a boss or the Galactic Glutton always went to player 1 - even when
 // player 2 did all the feeding. Now, with two players, it goes by the shakes each of you served it: in co-op it's
@@ -28285,6 +28517,7 @@ function newTour() {
   G.mwDone = false;
   G.level = 0;
   G.stamps = 0; // (v1.7.2: a new tour, a new stamp card - the last one was paid out at the festival)
+  G.stampsBy = [0, 0]; // (v2.3.90 review: and whose they were - tour 1's were paid again at tour 2's festival)
   G.rivalWins = 0; // (v1.7.7: the races won count again from nothing on a new tour)
   G.stampsPaid = false; // (v1.8.19)
   // (v2.3.28: within EASY's cap - PLAY ON took a co-op EASY team to 12)
@@ -28486,6 +28719,7 @@ function gameOver() {
   if (cupM) {
     $("oCont").hidden = true;
     $("overStats").innerHTML = ""; // (a cup match: just the match result)
+    // (v2.3.89: and, after a tie, how it was decided)
     $("overInfo").textContent =
       cupM.w +
       " WINS THE MATCH!   " +
@@ -28496,6 +28730,7 @@ function gameOver() {
       cupM.b +
       " " +
       (cupM.sb ?? 0) +
+      (cupM.tb ? "   ·   " + "A TIE - " + cupM.tb : "") +
       (CUP.s && CUP.s.champ ? "   ·   " + CUP.s.champ + " IS THE CHAMPION!" : "");
   }
   NAME.pos = 0;
@@ -29025,6 +29260,12 @@ function pickDome(i) {
   if ((b.age || 0) - (b.pickAt ?? -9) < 0.3) return;
   // (v2.1.6: with two spotlights, a tap on a cup is the choice of whoever hasn't chosen yet - player 1 first)
   if (b.duo) {
+    // (v2.3.90: in versus a click is only ever player 1's choice - a second click locked player 2 onto a cup they never
+    //  chose, and player 1 won as "the faster player")
+    if (G.versus) {
+      if (!b.lk[0]) pickDomeP(0, i);
+      return;
+    }
     pickDomeP(b.lk[0] ? 1 : 0, i);
     return;
   }
@@ -59274,7 +59515,13 @@ function dailyToday() {
   const g0 = DAILY_GOALS[h % DAILY_GOALS.length],
     lv = 1 + ((h >>> 8) % 8);
   // (v2.3.29: a combo of 4 on stops 1-3 - so few come in at once there that serving well peaked at 2-4)
-  const goal = g0.id === "combo" && lv <= 3 ? { ...g0, n: 4, text: "GET A COMBO OF 4" } : g0;
+  // (v2.3.89: and 3 on stops 1-2 - a bot playing well peaked at 1-3 there, and on KID/EASY never more than 2)
+  const goal =
+    g0.id === "combo" && lv <= 2
+      ? { ...g0, n: 3, text: "GET A COMBO OF 3" }
+      : g0.id === "combo" && lv <= 3
+        ? { ...g0, n: 4, text: "GET A COMBO OF 4" }
+        : g0;
   return { date: d, goal, level: lv };
 }
 function dailyInfo() {
@@ -59338,7 +59585,7 @@ function dailyAdd(id, v, set ) {
     );
     sfx("tip");
     fireworks(5);
-    for (let i = 0; i < 50; i++) confetti(rnd(0, PW), -10, 1);
+    for (let i = 0; i < (COMFORT.calm ? 12 : 50); i++) confetti(rnd(0, PW), -10, 1); // (v2.3.89: fewer in calm mode)
   }
 }
 // ---- BOSSES at the end of each world ----
@@ -59426,7 +59673,9 @@ function kidTip(demo) {
   if (!demo) dailyAdd("tips", 1);
 }
 function kidLose() {
-  if (G.daily && !G.daily.done && G.daily.goal.id === "serve") G.daily.prog = 0;
+  // (v2.3.89: the best run is kept - the last life's slip reset it before GAME OVER, so the card always read 0 / 15)
+  if (G.daily && !G.daily.done && G.daily.goal.id === "serve")
+    ((G.daily.best = Math.max(G.daily.best || 0, G.daily.prog)), (G.daily.prog = 0));
 }
 function kidSpawn(c, demo) {
   hurrySpawn(c, demo);
@@ -73290,6 +73539,7 @@ function funGameStart() {
   G.hiFivesAll = G.twinsAll = 0; // (v1.5.86: co-op's whole-game counts start again)
   G.tgStreak = 0; // (v1.6.2: the team's goal streak)
   G.stamps = 0; // (v1.7.1: festival stamps - a new tour, a new card)
+  G.stampsBy = [0, 0]; // (v2.3.90: and whose they were)
   G.padP1 = false; // (v1.6.4: a single controller is player 2's again in a new two-player game)
   G.vsLead = undefined; // (v1.6.7: nobody leads a new versus game yet)
   G.coopG = { served: [0, 0], caught: [0, 0], helps: [0, 0], crowns: [0, 0] }; // (v1.5.93: for the team awards)
@@ -74476,12 +74726,18 @@ function funGameOver() {
   // (v1.7.1) the festival stamps collected on the tour
   if ((G.stamps || 0) > 0 && !G.endless) add("FESTIVAL STAMPS: " + G.stamps);
   // (v2.3.60) THE DAILY CHALLENGE ON THE GAME-OVER CARD: done, or how far it got (the card said nothing about it)
+  // (v2.3.89: "IN A ROW" shows the best run of the game - the slip that ended it reset the count)
   const D = G.daily;
   if (D && D.goal && !D.done0)
     add(
       D.done
         ? "DAILY CHALLENGE DONE!"
-        : "DAILY: " + D.goal.text + "   " + Math.min(D.prog, D.goal.n) + " / " + D.goal.n
+        : "DAILY: " +
+            D.goal.text +
+            "   " +
+            Math.min(Math.max(D.prog, D.goal.id === "serve" ? D.best || 0 : 0), D.goal.n) +
+            " / " +
+            D.goal.n
     );
   if ((G.rivalWins || 0) > 0 && !G.endless) add("RACES WON: " + G.rivalWins); // (v1.8.14: and the Bistro races won)
   if (G.endless) {
@@ -76090,13 +76346,21 @@ function envoyLevelStart() {
     // (v1.8.20: in versus shared between BOTH players - a player still out after a knock-out used to lose their half)
     const who = G.versus ? PL : active();
     let got = 0;
+    // (v2.3.90) IN VERSUS EACH PLAYER'S OWN STAMPS: half of every stamp went to the other player, who may have served
+    //  no envoy at all. Stamps whose server isn't known (a CONTINUE'd game) are still shared
+    const by = G.stampsBy || [0, 0],
+      un = Math.max(0, G.stamps - by[0] - by[1]);
     for (const p of who) {
+      const amt = G.versus
+        ? Math.round(1000 * (by[p.id] || 0) + (1000 * un) / who.length)
+        : Math.round((1000 * G.stamps) / who.length);
+      if (amt <= 0) continue; // (no "+0" over a player who served no envoy)
       SCORER = p;
-      got = addScore(Math.round((1000 * G.stamps) / who.length)) || 0;
+      got += addScore(amt) || 0;
       SCORER = null;
     }
     G.callouts.push({
-      text: "FESTIVAL STAMPS: " + G.stamps + "  ·  +" + got * who.length,
+      text: "FESTIVAL STAMPS: " + G.stamps + "  ·  +" + got,
       c: "#9fe8ff",
       life: 3.4,
       max: 3.4,
@@ -76137,6 +76401,8 @@ function envoyServed(c, demo) {
   if (demo || !c.envoy) return;
   c.envoy = false;
   G.stamps = (G.stamps || 0) + 1;
+  // (v2.3.90: whose stamp - in versus each player is paid for their own at the festival)
+  if (c.servedBy === 0 || c.servedBy === 1) (G.stampsBy = G.stampsBy || [0, 0])[c.servedBy]++;
   fStat("stamps");
   addCoins(5, "ENVOY");
   sfx("tip", c.x);
@@ -76846,7 +77112,8 @@ function funOrderBubble(c, t) {
   // (v1.8.42) THE ORDER NOT BY COLOUR ALONE: the bubble always carries the flavour's shape (a heart, a square or a leaf)
   //  - strawberry pink and mint green are a pair many colour-blind players can't tell apart, and FLAVOUR SHAPES is off
   //  by default (with it on, drawGlass has drawn the shape already)
-  if (!COMFORT.shapes) flavorMark(0, -15, c.want, 1.35);
+  // (v2.3.91: bigger - about 4 px on a phone, a heart and a leaf ring blurred into one)
+  if (!COMFORT.shapes) flavorMark(0, -15, c.want, 2.1);
   pop();
 }
 // ORDERS: the flavour the front customer on a bar wants (the one your next shake will reach first)
@@ -76872,7 +77139,8 @@ function drawOrderTicket(lane, t) {
   drawGlass(0, 0, o, 1, 0);
   // (v1.8.97) THE TICKET NOT BY COLOUR ALONE: like the order bubble (v1.8.42), the flavour's shape is always on it -
   //  under red-green colour blindness the strawberry and mint glasses on the little ticket looked the same
-  if (!COMFORT.shapes) flavorMark(0, -15, o, 1.35);
+  // (v2.3.91: bigger, as the bubble's - 2-3 px on a phone's ticket)
+  if (!COMFORT.shapes) flavorMark(0, -15, o, 2.4);
   pop();
   // (and a tick when your tap is set right - the green and amber rings are close to one colour for those players too)
   if (ok) {
@@ -76904,7 +77172,8 @@ function funTapLight(lane, t) {
       R.setAdd(true);
       glow(x, y, 16, withA(col(FLAV_HEX[f]), 0.4 + 0.15 * Math.sin(t * 5)));
       R.setAdd(false);
-      flavorMark(x, y, f, 0.6); // (v1.8.42: FLAVOUR SHAPES on the tap's light too) (v1.8.97: always - the dot's colour alone wasn't enough for colour-blind players)
+      // (v2.3.91: 0.8, was 0.6 - 2 px on a phone)
+      flavorMark(x, y, f, 0.8); // (v1.8.42: FLAVOUR SHAPES on the tap's light too) (v1.8.97: always - the dot's colour alone wasn't enough for colour-blind players)
     }
 }
 function funLaneDraw(lane, t) {
@@ -78434,7 +78703,7 @@ function funHud(g, s, t, fD, sx, sy) {
       const ft2 = twoP()
         ? "P2 FLAVOUR: " +
           FLAV_NAMES[P2.flav ?? 0] +
-          (autoFlav() ? "  (AUTO)" : lastDev === "pad" ? "  (SELECT)" : "  (R)")
+          (autoFlav() ? "  (AUTO)" : lastDev === "pad" ? "  (SELECT)" : "  (')") // (v2.3.90: was R)
         : "";
       if (twoP()) {
         const room = (tbs && p1y > tbs.r - 4 * s ? tbs.rx : cssW) - 32 * s,
@@ -78451,7 +78720,7 @@ function funHud(g, s, t, fD, sx, sy) {
       hudObs(16 * s + g.measureText(ft).width / 2, p1y, g.measureText(ft).width + 12 * s, 20 * s); // (v1.5.39: the floating words keep clear of it)
       cornerAdd(16 * s + g.measureText(ft).width / 2, p1y, g.measureText(ft).width + 12 * s, 20 * s); // (v2.1.5: and the corner's box, for the fade)
       // (v1.6.3) PLAYER 2'S FLAVOUR TOO: with two players only player 1's was shown, so player 2 poured blind. Their own
-      // line, just above, in their flavour's colour - with their key (R) or SELECT on their controller
+      // line, just above, in their flavour's colour - with their key (R) or SELECT on their controller (v2.3.90: ' now, not R)
       if (twoP()) {
         const f2 = P2.flav ?? 0,
           fy2 = p1y, // (v2.1.5: under player 1's now) (v2.1.6: beside it, on the same row)
@@ -79188,7 +79457,10 @@ function funPanelsInit() {
   window.addEventListener("keydown", (e) => {
     if (G.state === "play" && !G.demo && !(e.target && (e.target          ).tagName === "INPUT")) {
       if (e.code === "KeyE") funCycleFlav(P1, 1);
-      if (e.code === "KeyR") funCycleFlav(twoP() ? P2 : P1, twoP() ? 1 : -1);
+      // (v2.3.90) PLAYER 2'S FLAVOUR ON THEIR OWN SIDE: R sits among player 1's keys, who could change player 2's flavour
+      //  (and spoil their orders); with two players it's ' (or numpad +) now, and R is player 1's other way round
+      if (e.code === "KeyR") funCycleFlav(P1, -1);
+      if (twoP() && (e.code === "Quote" || e.code === "NumpadAdd")) funCycleFlav(P2, 1);
     }
     if (G.state === "story" && G.story && ["Escape", "Enter", "Space"].includes(e.code) && G.story.t > 0.5) {
       if (e.code === "Escape") G.story.skip = true;
@@ -80785,7 +81057,7 @@ function drawRock(x, y, r, rot, seed, lit = 1) {
 //  (The tour and RELAX only - not the demo, TIME ATTACK, BOSS RUSH or ENDLESS, which keep fair records)
 // =====================================================================================
 const SPECIALS = {
-  balloon: { n: "BALLOON POP", hint: "SERVE SOMEONE ON THE BALLOON'S BAR TO POP IT", c: "#ff8fd0", e: "🎈" },
+  balloon: { n: "BALLOON POP", hint: "SLIDE A SHAKE UNDER THE BALLOON TO POP IT", c: "#ff8fd0", e: "🎈" },
   star: {
     n: "SHOOTING STARS",
     hint: "A STAR LANDS ON THE BAR - RUN OVER IT TO CATCH IT",
@@ -81194,7 +81466,11 @@ function specUpdate(dt) {
     if (!specHas(k)) return;
     if ((S[keyT] -= dt) > 0) return;
     // (v2.3.87: no ninja for BIG APPETITE - he vanishes in a puff after his shake, and "MORE, PLEASE!" was said to the air)
-    const cand = customers.filter((c) => specPickable(c) && !(k === "big" && c.type.ninja));
+    // (v2.3.88: nor a flyer - the first push sent him up and away, and a second shake brought him walking back up the
+    //  bar to grab you; nor Ali Baba - OPEN SESAME paid twice)
+    const cand = customers.filter(
+      (c) => specPickable(c) && !(k === "big" && (c.type.ninja || c.type.flyer || c.type.sesame))
+    );
     if (!cand.length) {
       S[keyT] = 1; // (nobody to pick right now - another look in a second, not a whole wait)
       return;
@@ -81209,7 +81485,7 @@ function specUpdate(dt) {
   pick("big", "bigT", 9, 14, () => {});
   pick("birthday", "bdayT", 35, 50, (c) => worldText("IT'S MY BIRTHDAY!", c, SPECIALS.birthday.c));
   // (v2.0.1) the golden shake: now and then the taps glow gold - the next serve is worth a fortune
-  if (specHas("golden") && !S.gold && (S.goldT -= dt) <= 0) {
+  if (specHas("golden") && !S.gold && (S.goldT -= dt) <= 0 && !specLate()) {
     S.gold = true;
     specCall("THE TAPS GLOW GOLD!  YOUR NEXT SERVE IS GOLDEN", SPECIALS.golden.c, 2.2);
     sfx("power", TAPX);
@@ -81255,7 +81531,7 @@ function specUpdate(dt) {
     if (S.lucky) {
       S.lucky.t -= dt;
       if (S.lucky.t <= 0) S.lucky = null;
-    } else if ((S.lkT -= dt) <= 0) {
+    } else if ((S.lkT -= dt) <= 0 && !specLate()) {
       S.lucky = { lane: Math.floor(Math.random() * LANES), t: 10 };
       S.lkT = rnd(20, 28);
       specCall("A LUCKY TAP IS SPARKLING!", SPECIALS.luckytap.c, 2);
@@ -81265,7 +81541,7 @@ function specUpdate(dt) {
   // tip rain and happy hour: a few seconds at a time
   if (specHas("tiprain")) {
     if (S.rain > 0) S.rain -= dt;
-    else if ((S.rainT -= dt) <= 0) {
+    else if ((S.rainT -= dt) <= 0 && !specLate()) {
       S.rain = 8;
       S.rainT = rnd(22, 30);
       specCall("TIP RAIN!  EVERY SERVE LEAVES A TIP", SPECIALS.tiprain.c, 2);
@@ -81274,7 +81550,7 @@ function specUpdate(dt) {
   }
   if (specHas("happy")) {
     if (S.happy > 0) S.happy -= dt;
-    else if ((S.happyT -= dt) <= 0) {
+    else if ((S.happyT -= dt) <= 0 && !specLate()) {
       S.happy = 10;
       S.happyT = rnd(24, 32);
       specCall("HAPPY HOUR!  EVERY SERVE SCORES EXTRA", SPECIALS.happy.c, 2);
@@ -81789,6 +82065,19 @@ function tipWorth(t) {
 function evSig(i, loop = G.loop || 0) {
   if (i < 2) return null;
   const k = EV_AT[2 + ((i - 2 + 13 * loop) % 38)];
+  // (v2.3.88) KID MODE'S OWN EVENTS: kid customers walk so slowly they're served in the doorway - the UFO, the
+  //  wormhole, the mind swap, the hypno-wave and the tourists all need someone well into the bar, and 13 stops of 40
+  //  never got the event their arrival card and the map promised. There, one that needs nobody (RELAX and free play
+  //  too - the same slow customers)
+  const kidK = {
+    abduct: "satellite",
+    tourists: "meteors",
+    hypno: "whale",
+    wormhole: "blackhole",
+    swap: "eclipse",
+  }[k];
+  // (the chosen difficulty, not DF(): the map is drawn over the menu's demo, which plays at NORMAL)
+  if (DIFFS[G.free ? "kid" : difficulty].kid && kidK) return kidK;
   // (v2.3.15: and a flavour you choose yourself - autoFlav)
   return k === "telepathy" && (!COMFORT.flav || autoFlav()) ? "comet" : k; // (telepathy needs FLAVOUR ORDERS on)
 }
@@ -81959,8 +82248,11 @@ function evStart(k) {
       }
       return null;
     };
+    // (v2.3.88: never onto the HIGH NOON outlaw's bar while he waits - the traveller landed in front of him and took the
+    //  DRAW shake, as v2.3.86 keeps the door's newcomers off it)
+    const noonL = G.tw && G.tw.o && !G.tw.o.done ? G.tw.o.c.lane : -1;
     const to = [...Array(LANES).keys()]
-      .filter((l) => l !== c.lane)
+      .filter((l) => l !== c.lane && l !== noonL)
       .map((l) => [l, spot(l)])
       .filter((p) => p[1] !== null);
     if (!to.length) return false;
@@ -82030,7 +82322,7 @@ function evUpdate(dt) {
   const E = G.ev;
   if (!E || !E.on || !specOn()) return;
   // the next event, now and then (each one at most once a stop)
-  if ((E.t -= dt) <= 0) {
+  if ((E.t -= dt) <= 0 && !specLate()) {
     const left = EVENT_KINDS.filter((k) => !E.done.includes(k));
     if (left.length) {
       // (v2.0.8: the stop's own event first)
@@ -82544,6 +82836,12 @@ function evHud(g, s, sx, sy, icon, bob, headIcon) {
     sw(H.from, H.x, Math.max(0, Math.min(1, H.t * 3, (1.4 - H.t) * 3)));
     sw(H.to, H.x2, Math.max(0, Math.min(1, (H.t - 0.6) * 3, (1.9 - H.t) * 3)));
   }
+}
+// (v2.3.88) NOT IN THE LAST SECONDS: an event or a timed special starting with one customer left was over before it
+//  began - "THE SPACE WHALE SINGS!" to an empty bar, "THE TAPS GLOW GOLD!" half a second before the clear - and its
+//  lines queued ahead of the clear screen's rewards. None starts while fewer than three are still to be served
+function specLate() {
+  return G.total - G.served < 3;
 }
 // =====================================================================================
 //  HOLIDAYS (v2026.10.03q): CHRISTMAS, HALLOWEEN and the Polish ALL SAINTS' DAY dress up the whole pub.
@@ -85925,8 +86223,17 @@ function stageHud(g, s, t, fD, sx, sy) {
   // (v1.5.63) AND IN THE WIDE VIEW, OFF THE METERS: on a phone held sideways the comedian's joke bubble could sit right
   // on the progress and SHAKE FEVER meters, hiding "SHAKE FEVER x2". When the words would land on the meters' plate,
   // they go just below it instead (and stay where they always were when they don't)
-  const offPlate = (y) =>
-    HUD_TOP.plate && y + 12 * s > HUD_TOP.plate && y - 12 * s < HUD_TOP.low ? HUD_TOP.low + 13 * s : y;
+  // (v2.3.91: and off the line under the sign - with a two-line headline it came down onto the bubble's spot, and
+  //  "THE ENVOY SAYS: ..." lost its middle under the joke)
+  const offPlate = (y0) => {
+    const y =
+      HUD_TOP.plate && y0 + 12 * s > HUD_TOP.plate && y0 - 12 * s < HUD_TOP.low ? HUD_TOP.low + 13 * s : y0;
+    // (review: tested against the strip's real top, and landing below the meters' plate too - just under the line it
+    //  sat right on the plate, which starts there)
+    return HUD_TOP.sub && y - 10 * s < HUD_TOP.sub && y + 10 * s > HUD_TOP.subTop
+      ? Math.max(HUD_TOP.sub, HUD_TOP.low) + 13 * s
+      : y;
+  };
   const wy = (d) =>
     VERT ? Math.max(sy(STAGE.top + d), ny + 20 * s + (d - 44) * s) : offPlate(sy(STAGE.top + d));
   if (S.kind === "shaolin") {
@@ -91690,7 +91997,7 @@ function gmRoadLine(g, s, w, h) {
 //  The bracket fills in round by round until one name lifts the trophy. It's remembered, so you can stop and carry on.
 // =====================================================================================
 const CUP_LEVELS = 3;
-                                                                               
+                                                                                             // (v2.3.89: tb - how a tie was decided)
                                                                           
 // (v1.8.71) A DAMAGED BRACKET IS FORGOTTEN, not opened: one without its rounds broke the CUP panel every time it opened,
 // before NEW CUP could be reached
@@ -91929,6 +92236,15 @@ function cupResult() {
           : G.loser === P1
             ? m.b
             : m.a;
+  // (v2.3.89) A TIE SAYS HOW IT WAS DECIDED: 100 - 100 and "STAR WINS THE MATCH!" with no reason given
+  m.tb =
+    P1.score !== P2.score
+      ? ""
+      : P1.lives !== P2.lives
+        ? "MORE LIVES LEFT"
+        : G.loser === P1 || G.loser === P2
+          ? "NO SLIP AT THE END"
+          : "FIRST PLAYER GOES THROUGH";
   cupAdvance();
   cupSave();
   CUP.back = true;
@@ -92010,17 +92326,21 @@ function drawCupPanel() {
         g.font = "700 " + Math.round(fs) + "px " + FB;
         g.fillStyle = lost ? "rgba(255,243,226,.35)" : won ? "#ffd24d" : "#fff3e2";
         const sc = which ? m.sb : m.sa;
+        // (v2.3.89) THE SCORE MEASURED, NOT GUESSED: room for two digits was kept, and a real 65450 printed over the name
+        //  ("CHRISTOPHE23450"); in a narrow box the score is shortened (65k)
+        const scT = sc === undefined ? "" : bw < 110 && sc >= 1000 ? Math.round(sc / 1000) + "k" : String(sc);
+        g.font = "600 " + Math.round(fs * 0.8) + "px " + FB;
+        // (review: and none at all in a box too narrow for both - an upright phone's 8-player bracket left the name 12 px;
+        //  the gold box shows who won, and the match card has the scores)
+        const sw0 = scT ? g.measureText(scT).width + 10 : 0,
+          sw = bw - 14 - sw0 < 40 ? 0 : sw0;
+        g.font = "700 " + Math.round(fs) + "px " + FB;
         // (v1.9.6: a long name kept inside its box, clear of the score - it ran over the lines and the score)
-        g.fillText(
-          nm || (r0 === 0 ? "— bye —" : "?"),
-          x + 8,
-          y,
-          Math.max(10, bw - 14 - (sc !== undefined ? fs * 2 : 0))
-        );
-        if (sc !== undefined) {
+        g.fillText(nm || (r0 === 0 ? "— bye —" : "?"), x + 8, y, Math.max(10, bw - 14 - sw));
+        if (scT && sw) {
           g.textAlign = "right";
           g.font = "600 " + Math.round(fs * 0.8) + "px " + FB;
-          g.fillText(String(sc), x + bw - 6, y);
+          g.fillText(scT, x + bw - 6, y);
           g.textAlign = "left";
         }
       }
@@ -94858,7 +95178,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.87",
+const GAME_VERSION = "v2.3.92",
   GAME_DATE = "06.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -94878,7 +95198,7 @@ const HUDHIT
   peek: null, // (v1.5.42: the bonus round's MAGNIFYING GLASS line, where it's drawn - kids.ts)
 };
 // (v1.4.78) the bottom of the HUD's top band this frame, and the floating words already placed this frame
-const HUD_TOP = { low: 0, plate: 0 }, // (v1.5.63: "plate" - where the meters' plate starts, see stageHud)
+const HUD_TOP = { low: 0, plate: 0, sub: 0, subTop: 0 }, // (v1.5.63: "plate" - where the meters' plate starts, see stageHud)
   WBOX                                                    = [];
 // (v1.4.78) OTHER WORDS ON THE SCREEN THE FLOATING WORDS STEER AROUND: name tags, the coach's tip bubble, the stage's
 // "LIVE:" caption, a sign over a customer. Each puts its box in here as it's drawn (hudObs), and the floating words keep
@@ -95080,6 +95400,8 @@ function drawHud(fps) {
   HUDHIT.holy = HUDHIT.cross = HUDHIT.flav = null; // (filled in again as they are drawn)
   HUD_TOP.low = 0; // (v1.4.78: set again below if the level line and meters are drawn this frame)
   HUD_TOP.plate = 0;
+  HUD_TOP.sub = 0; // (v2.3.91)
+  HUD_TOP.subTop = 0;
   HUD_OBS.prev = HUD_OBS.cur;
   HUD_OBS.cur = [];
   const g = hg;
@@ -95678,6 +96000,9 @@ function drawHud(fps) {
     if (lw > room) g.font = fB((fpx * room) / lw, 700);
     const lh = 15 * s;
     subLines = lines.length;
+    // (v2.3.91: where it ends - the comedian's joke bubble steps below it, see stageHud)
+    HUD_TOP.sub = lineY + (subLines - 0.5) * lh + 4 * s;
+    HUD_TOP.subTop = lineY - 10 * s; // (review: and where its strip starts)
     // (v1.8.76: all the dark strips first, then the words - each line's strip is taller than the line spacing, and the
     //  second line's strip was drawn over the bottom of the first line's letters)
     lines.forEach((l, i) => backing(l, cx, lineY + i * lh, al));
@@ -96133,12 +96458,12 @@ function drawHud(fps) {
           (modesTxt() ? (ghostDiff() !== null ? 36 : 20) * s : dailyTopL() ? 20 * s : 0) +
           (G.time - (HUDB.flawDown ?? -9) < 0.5 ? 16 * s : 0) +
           row * 22 * s;
-        g.fillStyle = POWERS.decaf.c;
+        g.fillStyle = POWERS.decaf.hud || POWERS.decaf.c; // (v2.3.91: the lighter row colour)
         g.font = fD(10);
         g.fillText(POWERS.decaf.name, pad, y);
         g.fillStyle = "rgba(255,255,255,.15)";
         g.fillRect(pad, y + 13 * s, 110 * s, 4 * s);
-        g.fillStyle = POWERS.decaf.c;
+        g.fillStyle = POWERS.decaf.hud || POWERS.decaf.c; // (v2.3.91: the lighter row colour)
         g.fillRect(pad, y + 13 * s, 110 * s * Math.min(1, P1.tired / 7), 4 * s);
         const nw = Math.max(110 * s, g.measureText(T(POWERS.decaf.name)).width) + 14 * s;
         hudObs(pad + nw / 2 - 7 * s, y + 9 * s, nw, 24 * s);
@@ -96622,6 +96947,8 @@ function helpLines() {
       "P2:  ↑ ↓ bars  ·  ← → run  ·  ENTER pour   (or a controller each)",
       tap ? "TAP POUR: the shake fills and slides by itself" : "HOLD POUR to fill  ·  LET GO to slide",
       "HOLY WATER:  P1 H  ·  P2 .     CROSS:  P1 Q  ·  P2 ,", // (v2.1.9: they were only in the devils' first callout)
+      // (v2.3.92) THE FLAVOUR KEYS TOO: P2's moved to ' in v2.3.90, and neither was on the card
+      ...(COMFORT.flav ? ["FLAVOUR:  P1 E  ·  P2 '"] : []),
     ];
   if (lastDev === "pad")
     return [
@@ -103495,6 +103822,56 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.92",
+    title: "PLAIN WORDS",
+    items: [
+      "THE KEY LISTS SHOW THE FLAVOUR KEYS: E AND R, AND ' FOR PLAYER 2",
+      "HOW TO PLAY EXPLAINS SCORING: SHAKE FEVER, EXTRA LIVES AND FLAWLESS",
+      "HOW TO PLAY SAYS WHEN POWER-UPS COME AND WHAT A DEVIL COSTS",
+      "THE CO-OP STORK IS A TEAM FLIGHT, AS IT SAYS NOW",
+    ],
+  },
+  {
+    ver: "v2.3.91",
+    title: "SHARP EYES",
+    items: [
+      "THE FLAVOUR SHAPES ON ORDERS, TICKETS AND TAPS ARE BIGGER",
+      "THE COMEDIAN'S JOKE NO LONGER COVERS THE LINE UNDER THE SIGN",
+      "THE DECAF ROW IS EASIER TO READ",
+    ],
+  },
+  {
+    ver: "v2.3.90",
+    title: "HEAD TO HEAD",
+    items: [
+      "IN VERSUS FAN PARTY, PROTEST OVER, THE VISITORS' THANKS AND CRYSTAL HARMONY PAY WHOEVER SERVED THEM",
+      "IN VERSUS EACH PLAYER IS PAID FOR THEIR OWN FESTIVAL STAMPS",
+      "PLAYER 2'S FLAVOUR KEY IS ' ON THEIR OWN SIDE OF THE KEYBOARD",
+      "IN THE VERSUS CUPS ROUND NOBODY CAN PICK FOR THE OTHER PLAYER",
+    ],
+  },
+  {
+    ver: "v2.3.89",
+    title: "FAIR PLAY",
+    items: [
+      "THE DAILY'S IN-A-ROW GOAL SHOWS YOUR BEST RUN ON THE GAME-OVER CARD",
+      "THE DAILY'S COMBO GOAL IS 3 ON THE FIRST TWO STOPS",
+      "CUP SCORES NO LONGER PRINT OVER THE NAMES, AND A TIE SAYS HOW IT WAS DECIDED",
+      "ON A SIDEWAYS PHONE THE CUP SHOWS WHO IS PLAYER 1 AND PLAYER 2",
+    ],
+  },
+  {
+    ver: "v2.3.88",
+    title: "SKY SHOW",
+    items: [
+      "NO SPACE EVENT OR TIMED SPECIAL STARTS IN A STOP'S LAST SECONDS",
+      "A FLYER IS NEVER PICKED FOR BIG APPETITE, AND THE WORMHOLE SPARES THE OUTLAW'S BAR",
+      "IN ONE-BUTTON MODE YOUR BARTENDER RUNS OUT FOR STARS, PARCELS, DONUTS AND CRATES",
+      "THE BALLOON'S HINT SAYS WHAT POPS IT",
+      "IN KID MODE EVERY STOP'S SPACE EVENT REALLY HAPPENS",
+    ],
+  },
   {
     ver: "v2.3.87",
     title: "GOOD COMPANY",

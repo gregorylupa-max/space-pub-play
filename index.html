@@ -980,6 +980,7 @@ const $ = (id        )         => document.getElementById(id)          ; // (a p
 // high-score table are shared. The first profile ("main") keeps the save from before profiles, so nothing is lost.
 const PROFILE_KEYS = new Set([
   "coins",
+  "pwSeen", // (v2.3.136: which power-ups have had their one-time explanation)
   "ruleSeen", // (v2.3.115: how often each rule line was told - endgame.ts ruleOnce)
   "coopHow", // (v2.3.26: the two-player key card's showings - "five times per profile", it was per device)
   "coopTips", // (v2.3.26: and the team tips')
@@ -6819,6 +6820,7 @@ const DICT_ROWS                             = [
   ["POLISH CONSTITUTION DAY", "POLE SE GRONDWETDAG", "ŚWIĘTO KONSTYTUCJI 3 MAJA"],
   ["ROCKET SHOES!  SUPER SPEED", "VUURPYL-SKOENE!  SUPERSPOED", "RAKIETOWE BUTY!  SUPERSZYBKOŚĆ"],
   ["LEVEL CLEAR", "VLAK KLAAR", "POZIOM UKOŃCZONY"],
+  ["THIS STOP", "HIERDIE HALTE", "TEN PRZYSTANEK"],
   ["CHERRY CATCH", "KERSIEVANG", "ŁAPANIE WIŚNI"],
   ["BOGDAN'S SPACE DELIVERY", "BOGDAN SE RUIMTE-AFLEWERING", "KOSMICZNA DOSTAWA BOGDANA"],
   ["BONUS ROUND", "BONUSRONDTE", "RUNDA BONUSOWA"],
@@ -8888,6 +8890,91 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  // (v2.3.136) POWER EXPLAINED
+  ["POWER EXPLAINED", "KRAG VERDUIDELIK", "MOC WYJAŚNIONA"],
+  [
+    "THE FIRST TIME YOU PICK UP EACH POWER-UP, IT SAYS WHAT IT DOES",
+    "DIE EERSTE KEER WAT JY ELKE KRAG OPTEL, SÊ DIT WAT DIT DOEN",
+    "GDY PIERWSZY RAZ PODNIESIESZ KAŻDY BONUS, POWIE, CO ROBI",
+  ],
+  [
+    "A POWER-UP'S NAME SHOWS THE MOMENT YOU GRAB IT",
+    "'N KRAG SE NAAM WYS DIE OOMBLIK WAT JY DIT GRYP",
+    "NAZWA BONUSU POJAWIA SIĘ, GDY TYLKO GO CHWYCISZ",
+  ],
+  [
+    "NO POWER-UPS BEAM IN FOR THE LAST TWO CUSTOMERS OF A STOP",
+    "GEEN KRAGTE STRAAL IN VIR DIE LAASTE TWEE KLANTE VAN 'N HALTE NIE",
+    "ŻADNE BONUSY NIE POJAWIAJĄ SIĘ PRZY DWÓCH OSTATNICH KLIENTACH PRZYSTANKU",
+  ],
+  [
+    "PETS DON'T SAVE LIVES IN TIME ATTACK, BOSS RUSH OR ENDLESS - FAIR RECORDS",
+    "TROETELDIERE RED NIE LEWES IN TYDJAG, BAAS-STORMLOOP OF EINDLOSE SPEL NIE - REGVERDIGE REKORDS",
+    "ZWIERZAKI NIE RATUJĄ ŻYĆ W TRYBACH NA CZAS, SZTURM NA BOSSÓW ANI BEZ KOŃCA - UCZCIWE REKORDY",
+  ],
+  ["YOU RUN AND POUR MUCH FASTER", "JY HARDLOOP EN SKINK BAIE VINNIGER", "BIEGASZ I NALEWASZ DUŻO SZYBCIEJ"],
+  ["THE CUSTOMERS STAND STILL", "DIE KLANTE STAAN STIL", "KLIENCI STOJĄ W MIEJSCU"],
+  ["EVERY POUR SENDS THREE SHAKES", "ELKE SKINK STUUR DRIE SKOMMELS", "KAŻDE NALANIE WYSYŁA TRZY KOKTAJLE"],
+  [
+    "EMPTY GLASSES FLY BACK AND CATCH THEMSELVES",
+    "LEË GLASE VLIEG TERUG EN VANG HULSELF",
+    "PUSTE SZKLANKI WRACAJĄ I ŁAPIĄ SIĘ SAME",
+  ],
+  [
+    "CUSTOMERS AND EMPTY GLASSES SLOW DOWN",
+    "KLANTE EN LEË GLASE STADIGER",
+    "KLIENCI I PUSTE SZKLANKI ZWALNIAJĄ",
+  ],
+  ["ONE MISTAKE WON'T COST A LIFE", "EEN FOUT KOS NIE 'N LEWE NIE", "JEDEN BŁĄD NIE KOSZTUJE ŻYCIA"],
+  [
+    "THE BROWN ONE MAKES YOU SLEEPY - LEAVE IT",
+    "DIE BRUIN EEN MAAK JOU VAAK - LOS DIT",
+    "BRĄZOWY USYPIA - ZOSTAW GO",
+  ],
+  // (v2.3.135) ALL CLEAR
+  ["ALL CLEAR", "ALLES KLAAR", "WSZYSTKO GOTOWE"],
+  [
+    "THE CLEAR SCREEN OPENS WITH LEVEL CLEAR, NOT LINES LEFT OVER FROM PLAY",
+    "DIE SKOONSKERM BEGIN MET VLAK KLAAR, NIE MET REËLS WAT VAN DIE SPEL OORBLY NIE",
+    "EKRAN UKOŃCZENIA ZACZYNA SIĘ OD POZIOM UKOŃCZONY, NIE OD RESZTEK Z GRY",
+  ],
+  [
+    "POUR SKIPS ON ONLY AFTER EACH REWARD HAS HAD A SECOND",
+    "SKINK SLAAN EERS OOR NADAT ELKE BELONING 'N SEKONDE GEHAD HET",
+    "NALEJ POMIJA DOPIERO GDY KAŻDA NAGRODA BYŁA WIDOCZNA SEKUNDĘ",
+  ],
+  [
+    "THE COINS, STAR OF THE STOP AND NEW PERK LINES CAN BE READ",
+    "DIE MUNTE-, STER VAN DIE STOP- EN NUWE VOORDEEL-REËLS KAN GELEES WORD",
+    "LINIE Z MONETAMI, GWIAZDĄ PRZYSTANKU I NOWYM ATUTEM DA SIĘ PRZECZYTAĆ",
+  ],
+  [
+    "FLAWLESS COUNTS FROM THE NEXT STOP, AS IT SAYS",
+    "FOUTLOOS TEL VANAF DIE VOLGENDE HALTE, SOOS DIT SÊ",
+    "BEZBŁĘDNIE LICZY SIĘ OD NASTĘPNEGO PRZYSTANKU, JAK MÓWI",
+  ],
+  // (v2.3.134) EASY DOES IT
+  ["EASY DOES IT", "STADIG OOR DIE KLIPPE", "SPOKOJNIE"],
+  [
+    "STOP 1 OF YOUR FIRST TOUR IS QUIETER: HOUSE COCKTAILS START AT STOP 2",
+    "HALTE 1 VAN JOU EERSTE TOER IS STILLER: HUISKELKIES BEGIN BY HALTE 2",
+    "PRZYSTANEK 1 PIERWSZEJ TRASY JEST SPOKOJNIEJSZY: KOKTAJLE DOMU OD PRZYSTANKU 2",
+  ],
+  [
+    "THE FIRST POWER-UP WAITS FOR YOUR FIRST SERVE",
+    "DIE EERSTE KRAG WAG VIR JOU EERSTE BEDIENING",
+    "PIERWSZY BONUS CZEKA NA TWOJE PIERWSZE PODANIE",
+  ],
+  [
+    "DECAF NO LONGER TURNS UP MORE OFTEN ON EASY FROM THE START",
+    "KAFEÏENVRY KOM NIE MEER VAN DIE BEGIN AF MEER DIKWELS OP MAKLIK NIE",
+    "BEZKOFEINOWY NIE POJAWIA SIĘ JUŻ CZĘŚCIEJ NA ŁATWYM OD POCZĄTKU",
+  ],
+  [
+    "THE ORDER LINE STAYS READABLE ON A SMALL PHONE",
+    "DIE BESTELLINGREËL BLY LEESBAAR OP 'N KLEIN FOON",
+    "LINIA ZAMÓWIENIA JEST CZYTELNA NA MAŁYM TELEFONIE",
   ],
   // (v2.3.133) SETTINGS IN PLAY
   ["SETTINGS IN PLAY", "INSTELLINGS IN DIE SPEL", "USTAWIENIA W GRZE"],
@@ -17677,7 +17764,8 @@ const DICT_PAT                             = [
   ],
   [/^FLAVOUR: (\w+)(.*)$/, "GEUR: $1$2", "SMAK: $1$2"],
   [/^P(\d) FLAVOUR: (\w+)(.*)$/, "P$1 GEUR: $2$3", "P$1 SMAK: $2$3"], // (v1.6.3: each player's, with two)
-  [/^✔ ORDER ON THIS BAR: (\w+)$/, "✔ BESTELLING HIER: $1", "✔ ZAMÓWIENIE TU: $1"], // (v2.3.95: af/pl shorter - on an upright phone they shrank to 5 px)
+  [/^✔ ORDER ON THIS BAR: (\w+)$/, "✔ BESTELLING HIER: $1", "✔ ZAMÓWIENIE TU: $1"],
+  [/^ORDER ON THIS BAR: (\w+)$/, "BESTELLING HIER: $1", "ZAMÓWIENIE TU: $1"], // (v2.3.134: short, on a small phone) // (v2.3.95: af/pl shorter - on an upright phone they shrank to 5 px)
   // (v2.3.54: the FLAVOUR button by its word)
   [
     /^ORDER ON THIS BAR: (\w+) - SWITCH WITH FLAVOUR$/,
@@ -22935,6 +23023,16 @@ const POWERS = {
   decaf: { name: "DECAF! SO... TIRED...", c: "#8a7a6a", hud: "#c0b09c", dur: 0, w: 1.4, bad: true }, // don't pick this one up: a sleepy, slow bartender for 7 seconds
 };
 let powerups = [];
+// (v2.3.136) WHAT EACH POWER-UP DOES: said under its name the first time a profile picks one up
+const PW_WHAT = {
+  speed: "YOU RUN AND POUR MUCH FASTER",
+  freeze: "THE CUSTOMERS STAND STILL",
+  triple: "EVERY POUR SENDS THREE SHAKES",
+  magnet: "EMPTY GLASSES FLY BACK AND CATCH THEMSELVES",
+  slow: "CUSTOMERS AND EMPTY GLASSES SLOW DOWN",
+  shield: "ONE MISTAKE WON'T COST A LIFE",
+  decaf: "THE BROWN ONE MAKES YOU SLEEPY - LEAVE IT",
+};
 const hasPw = (k) => G.pw && G.pw[k] > 0;
 const hasPwBatch = (s) => !!(G.caught && G.caught.has(s.batch)); // one of its triple-shot siblings was caught
 function resetPowers() {
@@ -22948,7 +23046,8 @@ function spawnPower() {
   // fair weighting: when you're down to your last life the helpful ones come more often (shield, extra life, slow-mo);
   // when you're cruising (Shake Fever, lots of lives) the decaf turns up a bit more
   const low = !G.versus && G.lives <= 1,
-    cruising = G.fever > 0 || (!G.versus && G.lives >= 5);
+    // (v2.3.134: more lives than you started with - EASY starts with 5, so DECAF came half as often again from the start)
+    cruising = G.fever > 0 || (!G.versus && G.lives >= (DF().lives || 3) + (twoP() ? 2 : 0) + 2); // (review: co-op starts +2)
   // (v1.4.57: on EASY the extra-life power-up turns up half as often - lives piled up into the dozens)
   const wt = (k) =>
     POWERS[k].w *
@@ -22987,7 +23086,18 @@ function spawnPower() {
 function updatePowers(dt, demo) {
   if (!G.pw) resetPowers();
   for (const k in G.pw) G.pw[k] = Math.max(0, G.pw[k] - dt);
-  G.pwT -= dt;
+  // (v2.3.134: not before a new player's first serve on stop 1 - a capsule beamed in before they had poured once)
+  if (!(newbieHold() && !laterTour())) G.pwT -= dt;
+  // (v2.3.136: none with two customers or fewer left - a SHIELD or an EXTRA LIFE beamed in for the last customer, and
+  //  the stop cleared with it still lying on the bar)
+  if (
+    G.pwT <= 0 &&
+    powerups.length < 2 &&
+    G.total < 1e8 &&
+    G.total - G.served <= 2 &&
+    !customers.some((c) => c.state !== "out" && (c.type.boss || c.type.glutton))
+  )
+    G.pwT = 2; // (v2.3.136 review: but a boss or the Glutton's long fight still gets them - Boss Rush is all that)
   if (G.pwT <= 0 && powerups.length < 2) {
     spawnPower();
     G.pwT = rnd(13, 21);
@@ -23017,7 +23127,26 @@ function updatePowers(dt, demo) {
       // (v1.5.61) the power-up's name is translated before its "!" goes on - "DECAF! SO... TIRED..." has its own
       // "!" and dots inside, so the general "WORD!" pattern never caught it and it stayed in English
       // (v2.2.0: with two players, who picked it up - "P2 · MAGNET!"; the parts either side of " · " translate apart)
-      if (!demo) callout((twoP() ? "P" + (by.id + 1) + "  ·  " : "") + T(P0.name) + "!", P0.c, 1.8);
+      // (v2.3.136: at once - it waited behind the queue for up to 3 s of a 5 s FREEZE RAY, or was trimmed away - and the
+      //  first of each kind says what it does, once per profile: nothing ever told what a MAGNET or SLOW-MO was for)
+      if (!demo) {
+        calloutNow((twoP() ? "P" + (by.id + 1) + "  ·  " : "") + T(P0.name) + "!", P0.c, 1.8);
+        const seen = store.get("pwSeen", {});
+        if (PW_WHAT[u.type] && !seen[u.type]) {
+          seen[u.type] = 1;
+          store.set("pwSeen", seen);
+          G.callouts[0].life = G.callouts[0].max = 2.6;
+          G.callouts.push({
+            text: PW_WHAT[u.type],
+            c: P0.hud || P0.c,
+            life: 3.2,
+            max: 3.2,
+            sub: true,
+            keep: true,
+            with: G.callouts[0],
+          });
+        }
+      }
       sfx("power", u.x);
       buzz("power");
       sfx(u.type === "freeze" ? "freeze" : u.type === "shield" ? "shieldup" : "click", u.x);
@@ -23312,9 +23441,14 @@ function update(dt) {
         bigLeft = G.callouts.filter((c) => !c.world && !c.sub && c.life > 0).length;
       // (v2.3.14: and once the rewards have been seen - STOP SPECIALS, FLAWLESS, the Bistro race won (`clearKey`) each
       //  shown a second at least)
-      const keyLeft = G.callouts.some((c) => c.clearKey && c.life > 0 && (c.shown || 0) < 1);
-      if (cp && !G.clearHeld && G.clearEl > 2.5 && giftDone && bigLeft <= 1 && !keyLeft)
+      // (v2.3.135: and the kept big lines - LEVEL CLEAR itself could be skipped 0.13 s after it came up)
+      const keyLeft = G.callouts.some(
+        (c) => (c.clearKey || (c.keep && !c.sub && !c.world)) && c.life > 0 && (c.shown || 0) < 1
+      );
+      if (cp && !G.clearHeld && G.clearEl > 2.5 && giftDone && bigLeft <= 1 && !keyLeft) {
         G.clearT = Math.min(G.clearT, 0);
+        G.clearSkip = true; // (v2.3.135 review: the player moved on - the coins line below doesn't hold the screen)
+      }
       if (!cp) G.clearHeld = false;
     }
     // (v1.4.42) a jetpack flyer or the propeller postman who was just taking off keeps flying away while the level-
@@ -23335,6 +23469,16 @@ function update(dt) {
       !G.demo &&
       (G.clearEl || 0) < 12 &&
       G.callouts.some((c) => !c.world && !c.sub && c.keep && c.life > 0 && (c.shown || 0) < 1)
+    )
+      G.clearT = 0.05;
+    // (v2.3.135 review) THE STOP'S COINS GET THEIR SECOND: they wait behind the reward lines, and a busy stop's rewards
+    //  filled the whole screen - it stays up for them (9 s at most) unless the player has already moved on with POUR
+    if (
+      G.clearT <= 0 &&
+      !G.demo &&
+      !G.clearSkip &&
+      (G.clearEl || 0) < 9 &&
+      G.callouts.some((c) => c.coinClr && c.life > 0 && (c.shown || 0) < 0.8)
     )
       G.clearT = 0.05;
     if (G.clearT <= 0) {
@@ -26088,6 +26232,7 @@ function update(dt) {
       }
       if (catcher.type.whistle && !demo) {
         G.pw.freeze = Math.max(G.pw.freeze || 0, 3);
+        (G.pwMax || (G.pwMax = {})).freeze = Math.max(G.pw.freeze, 3); // (v2.3.136: its HUD bar starts full)
         sfx("whistle", catcher.x);
         callout("RANGER'S WHISTLE!  EVERYBODY FREEZE", "#c8b070", 1.8);
       }
@@ -26452,6 +26597,12 @@ function update(dt) {
     !(G.queenAt > 0)
   ) {
     G.state = "clear";
+    // (v2.3.135) A CLEAN SLATE FOR THE CLEAR SCREEN: lines left over from play (HOUSE SPECIAL READY!, 25 IN A ROW!, even
+    //  "SHAKE FEVER! DOUBLE POINTS" just after the fever ended) showed first, and LEVEL CLEAR came last for a second -
+    //  only the kept ones (rules, trophies) stay
+    // (v2.3.135 review: and coin lines - "+20 COINS · STOP CHALLENGE" from the last serve was dropped unseen)
+    G.clearSkip = false;
+    if (!demo) G.callouts = G.callouts.filter((c) => c.keep || c.world || / COINS {2}· /.test(c.text || ""));
     // (v2.3.70: SHAKE FEVER ends with the stop - it only ran down in play, so a fever going as the last customer left
     //  doubled the clear screen, the cups round and, at stop 40, the whole galaxy prize)
     G.fever = 0;
@@ -26467,7 +26618,8 @@ function update(dt) {
     G.monkey = G.geyser = null;
     G.peels = []; // (v2.3.71 review: and the banana peels, as the shakes and empties)
     twistFxOff(); // (v2.3.86: and the UFO's saucer and the footprints - the lines above are kept as they were)
-    levelClearMech(demo);
+    // (v2.3.135: levelClearMech moved below the stop's bonus - FLAWLESS went up first, so "x1.1 FROM NOW ON" already
+    //  multiplied this stop's own bonus and the race prize; it returns at once in the demo)
     G.clearT = demo ? 1.5 : 3.2;
     shakes = [];
     empties = [];
@@ -26504,15 +26656,24 @@ function update(dt) {
         if (vsPerf.includes(p)) vsPerfGot = addScore(2000) || 0;
       }
       SCORER = null;
+      levelClearMech(demo); // (v2.3.135: after this stop's bonus - see above)
       sfx("clear");
       // (v2.3.14 review: kept - a busy clear (co-op, the Bistro won, UNLOCKED, a trophy) dropped it unseen)
-      calloutKeep(
+      const clr = calloutKeep(
         (G.endless ? "ON TO THE NEXT BAR!   +" : "LEVEL " + G.level + " CLEAR!   +") +
           (gotPts || bonusPts) +
           (G.perfect ? "   PERFECT SERVICE!" : ""),
         "#5ff5c8",
         3
       );
+      // (v2.3.135: the stop's own headline goes first - UNLOCKED, TROPHY and BARTENDER LEVEL queued ahead of it)
+      if (clr && G.callouts.includes(clr)) {
+        G.callouts.splice(G.callouts.indexOf(clr), 1);
+        // (v2.3.135 review: at the very front and counted as a reward line - calloutReward puts later rewards after
+        //  the clearKey block, and a headline outside it sent FLAWLESS and the Bistro ahead of the coins and UNLOCKED)
+        clr.clearKey = true;
+        G.callouts.unshift(clr);
+      }
       if (vsPerf.length === 1)
         calloutReward({
           text: "PLAYER " + (vsPerf[0].id + 1) + ": PERFECT SERVICE!  +" + vsPerfGot,
@@ -28186,8 +28347,9 @@ function coopLevelClear(demo) {
   //  and the stop-clear screen was over before STAR OF THE STOP came. Now the report and the missed goal are shorter,
   //  the star comes before the missed goal, both the report and the star are kept in the queue, and the co-op
   //  stop-clear screen lasts a little longer (update.ts)
+  // (v2.3.135: both as reward lines - the screen's skip and its end didn't wait for them: 0.27 s, or dropped)
   if (sa !== sb && sa + sb >= 4)
-    G.callouts.push({
+    calloutReward({
       text: "STAR OF THE STOP: " + (sa > sb ? na : nb),
       c: "#ffd24d",
       life: 1.8,
@@ -28198,7 +28360,7 @@ function coopLevelClear(demo) {
   // (v1.5.91) a team goal not reached: how close you came
   if (G.tg && !G.tg.done) G.tgStreak = 0; // (v1.6.2: and the goal streak starts again)
   if (G.tg && !G.tg.done && !DF().kid)
-    G.callouts.push({
+    calloutReward({
       text: "TEAM GOAL MISSED: " + Math.min(tgProg(G.tg), G.tg.n) + " / " + G.tg.n,
       c: "#ffb08a",
       life: 1.8,
@@ -74726,9 +74888,23 @@ function addCoins(n, why , keep = false) {
   store.set("coins", fCoins() + n);
   fStat("coinsEarned", n);
   // (v2.3.125: in kid mode the coins come with their jingle and no line to read - a once-ever prize (keep) still says so)
-  if (why && (!kidReal() || keep))
-    G.callouts.push({ text: "+" + n + " COINS  ·  " + why, c: "#ffd24d", life: 1.6, max: 1.6, sub: true });
-  else if (why) sfx("tip");
+  if (why && (!kidReal() || keep)) {
+    const ln = { text: "+" + n + " COINS  ·  " + why, c: "#ffd24d", life: 1.6, max: 1.6, sub: true };
+    // (v2.3.135: on the clear screen with the rewards - the LEVEL CLEAR coins were never seen, the reward lines went first)
+    // (v2.3.135 review: kept, but after the reward block and not a reward line itself - a busy clear screen had more
+    //  small lines than time, and an unseen coin line held POUR for the whole screen)
+    //  (and one line for them all: "+25 COINS · THIS STOP" - three coin lines were still waiting when the screen ended)
+    const wait = G.state === "clear" && G.callouts.find((c) => c.coinClr && !(c.shown > 0) && c.life > 0);
+    if (wait) {
+      wait.coinClr += n;
+      wait.text = "+" + wait.coinClr + " COINS  ·  THIS STOP";
+    } else if (G.state === "clear") {
+      (ln       ).keep = true;
+      (ln       ).coinClr = n;
+      const i = G.callouts.findIndex((c) => !c.clearKey);
+      G.callouts.splice(i < 0 ? G.callouts.length : i, 0, ln);
+    } else G.callouts.push(ln);
+  } else if (why) sfx("tip");
 }
 let FSTATS = null;
 // (v2.3.74: the sticker count for one fCheck - it rebuilt the whole sticker catalogue twice on every fStat, ~80 a minute)
@@ -74880,8 +75056,8 @@ function fCheck() {
       calloutKeep("BARTENDER LEVEL " + lv + "!  " + bTitle(lv), "#5ff5c8", 2.8); // (v2.3.26: kept, as the trophies)
       sfx("chime", undefined, 3);
       const pk = PERKS.find((p) => p.lv === lv);
-      if (pk)
-        keepQueue().push({
+      if (pk) {
+        const ln = {
           // (v2.3.117: after a mini-game - endgame.ts keepQueue)
           text: "NEW: " + pk.name,
           c: "#5ff5c8",
@@ -74889,7 +75065,11 @@ function fCheck() {
           max: 2.4,
           sub: true,
           keep: true,
-        });
+        };
+        // (v2.3.135: on the clear screen as a reward line - it was up for 0.1 s)
+        if (G.state === "clear" && keepQueue() === G.callouts) calloutReward(ln);
+        else keepQueue().push(ln);
+      }
     }
   }
 }
@@ -75540,9 +75720,17 @@ function ckGameStart() {
   G.ckTold = 0; // (v2.3.0: how many times the full announcement was made this game - see ckCount)
   G.connTold = false; // (v2.3.9: the first connoisseur's line is kept in the queue - see ckConnTick)
 }
+// (v2.3.134 review) NO HOUSE SPECIAL HERE: the first tour's stop 1 for one player, until the first cocktail is on the
+//  menu (a brand-new player) - one test for the count, the arrival card and the pause screen, so they can't drift; a
+//  player with cocktails gets stop 1's back (COCKTAIL KING needs it - the mixer never makes it)
+const ckOffHere = () =>
+  G.level === 1 && !laterTour() && !twoP() && !G.daily && !Object.keys(store.get("cocktails", {})).length;
 // (counted on each serve: the special gets ready)
 function ckCount(demo, id = 0) {
   if (demo || G.ta || G.brush) return; // (v1.8.21: no house specials in TIME ATTACK or BOSS RUSH - fair to old records)
+  // (v2.3.134) NOT ON THE FIRST TOUR'S STOP 1: it brought about eight new things in 30 s - the house cocktail and its
+  //  connoisseur begin at stop 2 (a two-player game and the daily keep them)
+  if (ckOffHere()) return;
   if (!Array.isArray(G.ckN)) G.ckN = [0, 0];
   // (v1.8.18: while one player's special waits the other keeps counting - up to one short of their own - and only the
   //  player whose special it is starts again; in versus one player's special used to wipe the other's count)
@@ -75886,6 +76074,9 @@ function funCycleFlav(P0, d = 1) {
 // PETS WITH POWERS (and the shop's lucky charm): something going wrong can be saved
 function funSave(why, lane, x) {
   if (G.demo) return false;
+  // (v2.3.136: not in the record modes - shop items are off there (recRun) to be fair to the old records, but a pet's
+  //  save came back every stop: fourteen free lives in a Boss Rush)
+  if (G.ta || G.brush || G.endless) return false;
   // (v1.8.32: the pet of the player losing the life (LOSER), each player's pet with its own saves - in versus the
   //  other player's pet made the save, and used it up for both)
   const P0 =
@@ -76007,7 +76198,8 @@ function funUpdate(dt, demo) {
           addCoins(5, "PUPPY FETCHED A TIP");
           // (v1.8.59: a fetched tip is not a rescue - BEST FRIENDS is "your pet saves you 5 times"; it counted every tip)
         }
-    if (pet === "alien" && !used.a) {
+    const recPet = !!(G.ta || G.brush || G.endless); // (v2.3.136: the record modes - see funSave)
+    if (pet === "alien" && !used.a && !recPet) {
       // (v1.9.7: in versus only a customer who'd cost YOUR life (nearestTo) - it froze the opponent's; and never one
       //  already frozen - a second alien in co-op spent its freeze on the same customer)
       const c = customers.find(
@@ -76028,7 +76220,7 @@ function funUpdate(dt, demo) {
         P0.petJoy = 1.5;
       }
     }
-    if (pet === "dragon" && !used.d) {
+    if (pet === "dragon" && !used.d && !recPet) {
       const c = customers.find(
         (c) => c.lane === P0.lane && c.state === "walk" && c.x > X1 - 90 && !c.type.glutton
       );
@@ -80249,7 +80441,8 @@ function funHud(g, s, t, fD, sx, sy) {
       );
     }
     // (v1.8.7) ON THE MENU: this stop's house cocktail, in its own colour (put together from its translated pieces)
-    if (!(G.ta || G.brush)) {
+    // (v2.3.134: not on the first tour's stop 1 for one player - no house specials there now, see ckCount)
+    if (!(G.ta || G.brush) && !ckOffHere()) {
       const ck = HOUSE_CK[tourStop()];
       if (ck)
         fitText(
@@ -80443,7 +80636,7 @@ function funHud(g, s, t, fD, sx, sy) {
           // (v1.6.10: not when the flavour is picked for you - with two on a touch screen it asked for a hidden button)
           const ok = o === f;
           g.font = fD(11);
-          const ot = ok
+          let ot = ok
             ? "✔ ORDER ON THIS BAR: " + FLAV_NAMES[o]
             : "ORDER ON THIS BAR: " +
               FLAV_NAMES[o] +
@@ -80461,7 +80654,13 @@ function funHud(g, s, t, fD, sx, sy) {
             //  upright it shrank to 7 pixels for nothing; as the coach's line does)
             const room = (fy > tbs.r - 4 * s ? tbs.rx : cssW) - 16 * s - 8 * s,
               ow = g.measureText(ot).width;
-            if (room > 40 && ow > room) g.font = fD(Math.max(7, (11 * room) / ow));
+            // (v2.3.134) NEVER BELOW 9 PX: it shrank to 6-8 px on an upright phone, on the tops of the buttons - the
+            //  "SWITCH WITH ..." part goes first (the FLAVOUR line just above says what you pour)
+            if (room > 40 && ow > room && (11 * room) / ow < 9) {
+              ot = ot.replace(/ - SWITCH WITH .*$/, "");
+              const ow2 = g.measureText(ot).width;
+              if (ow2 > room) g.font = fD(Math.max(9, (11 * room) / ow2));
+            } else if (room > 40 && ow > room) g.font = fD(Math.max(7, (11 * room) / ow));
           }
           // (v1.5.39) a dark edge round these letters too, like the FLAVOUR line above - over the front of a bright bar
           // the orange words were hard to make out
@@ -97111,7 +97310,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.133",
+const GAME_VERSION = "v2.3.136",
   GAME_DATE = "07.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -104523,7 +104722,7 @@ function pauseWhere() {
     return;
   }
   line("GRAVITY " + (gv < 0.1 ? gv.toFixed(2) : gv.toFixed(gv < 1 ? 2 : 1)) + " g  ·  " + gravWord(gv));
-  if (ck) line(T("HOUSE COCKTAIL") + ": " + T(ck.n), ckText(ck));
+  if (ck && !ckOffHere()) line(T("HOUSE COCKTAIL") + ": " + T(ck.n), ckText(ck)); // (v2.3.134 review: as the arrival card)
   el.hidden = false;
 }
 // (v2.3.111) LEAVING FULL SCREEN PAUSES: in a browser's full screen the first Esc only leaves full screen - the page
@@ -105993,6 +106192,36 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.136",
+    title: "POWER EXPLAINED",
+    items: [
+      "THE FIRST TIME YOU PICK UP EACH POWER-UP, IT SAYS WHAT IT DOES",
+      "A POWER-UP'S NAME SHOWS THE MOMENT YOU GRAB IT",
+      "NO POWER-UPS BEAM IN FOR THE LAST TWO CUSTOMERS OF A STOP",
+      "PETS DON'T SAVE LIVES IN TIME ATTACK, BOSS RUSH OR ENDLESS - FAIR RECORDS",
+    ],
+  },
+  {
+    ver: "v2.3.135",
+    title: "ALL CLEAR",
+    items: [
+      "THE CLEAR SCREEN OPENS WITH LEVEL CLEAR, NOT LINES LEFT OVER FROM PLAY",
+      "POUR SKIPS ON ONLY AFTER EACH REWARD HAS HAD A SECOND",
+      "THE COINS, STAR OF THE STOP AND NEW PERK LINES CAN BE READ",
+      "FLAWLESS COUNTS FROM THE NEXT STOP, AS IT SAYS",
+    ],
+  },
+  {
+    ver: "v2.3.134",
+    title: "EASY DOES IT",
+    items: [
+      "STOP 1 OF YOUR FIRST TOUR IS QUIETER: HOUSE COCKTAILS START AT STOP 2",
+      "THE FIRST POWER-UP WAITS FOR YOUR FIRST SERVE",
+      "DECAF NO LONGER TURNS UP MORE OFTEN ON EASY FROM THE START",
+      "THE ORDER LINE STAYS READABLE ON A SMALL PHONE",
+    ],
+  },
   {
     ver: "v2.3.133",
     title: "SETTINGS IN PLAY",

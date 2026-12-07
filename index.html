@@ -388,6 +388,15 @@ body.lefty #touch #tFlav { order: -1; }
 #galmap, #cup { width: min(1000px, 96vw); max-height: 96vh; overflow-y: auto; box-sizing: border-box; }
 #gmCanvas { width: 100%; aspect-ratio: 16 / 8; display: block; border-radius: 12px; margin: 6px 0 12px; touch-action: none; }
 @media (max-aspect-ratio: 9/10) { #gmCanvas { aspect-ratio: 3 / 4; } }
+/* (v2.3.146) THE MAP PANEL WITHOUT A SCROLL on a 1280x720 screen: the 16:8 map made the panel 39 px taller than its
+   96vh (66 px in Polish, whose line under the title wraps), so PLAY / DONE sat over the map's bottom row - the map
+   is capped to the room left under the title and the lines (the upright and short-screen rules below set their own) */
+/* (v2.3.146 review: not on short screens - their rule sets a height, which this cap cut to 200 px at 1024x500) */
+@media (min-height: 521px) {
+  #gmCanvas { max-height: max(200px, calc(96vh - 285px)); }
+  body.txt1 #gmCanvas { max-height: max(180px, calc(96vh / 1.12 - 295px)); }
+  body.txt2 #gmCanvas { max-height: max(160px, calc(96vh / 1.25 - 305px)); }
+}
 /* (v2.3.82) AND NOT UNDER THE BUTTONS: on a 360x640 phone the 3:4 map ran down under the sticky PLAY / DONE row (the
    Andromeda galaxy's name hidden), and a drag on the map can't scroll the panel - capped to the room above the row */
 @media (max-aspect-ratio: 9/10) {
@@ -8928,6 +8937,17 @@ const DICT_ROWS                             = [
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
   // (v2.3.144) FAIR WARNING
+  ["THE WHOLE MAP", "DIE HELE KAART", "CAŁA MAPA"],
+  [
+    "THE GALAXY MAP FITS A LAPTOP SCREEN WITHOUT SCROLLING",
+    "DIE STERRESTELSELKAART PAS OP 'N SKOOTREKENAAR SONDER OM TE ROL",
+    "MAPA GALAKTYKI MIEŚCI SIĘ NA EKRANIE LAPTOPA BEZ PRZEWIJANIA",
+  ],
+  [
+    "PLAY AND DONE NO LONGER SIT OVER THE MAP'S BOTTOM ROW",
+    "SPEEL EN KLAAR SIT NIE MEER OOR DIE KAART SE ONDERSTE RY NIE",
+    "GRAJ I GOTOWE NIE ZASŁANIAJĄ JUŻ DOLNEGO RZĘDU MAPY",
+  ],
   ["TROPHY CASE", "TROFEEKAS", "GABLOTA TROFEÓW"],
   [
     "STICKER MASTER SHOWS HOW MANY STICKERS YOU HAVE",
@@ -97699,7 +97719,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.145",
+const GAME_VERSION = "v2.3.146",
   GAME_DATE = "07.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -106597,6 +106617,14 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.146",
+    title: "THE WHOLE MAP",
+    items: [
+      "THE GALAXY MAP FITS A LAPTOP SCREEN WITHOUT SCROLLING",
+      "PLAY AND DONE NO LONGER SIT OVER THE MAP'S BOTTOM ROW",
+    ],
+  },
   {
     ver: "v2.3.145",
     title: "TROPHY CASE",

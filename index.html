@@ -249,6 +249,15 @@ body.txt1 .panel button b, body.txt2 .panel button b { overflow-wrap: break-word
   #over > .buttons button.primary { flex: 2.6 1 0; min-height: 40px; font-size: 14px; }
   #over > .buttons button:not(.primary) { flex: 1 0 auto; } /* (never narrower than its word - Polish UDOSTĘPNIJ spilled out) */
 }
+/* (v2.3.142) BIG AND HUGE TEXT ON A SHORT SCREEN: the pinned button row grew to half the panel and covered the initials
+   box (SAVE under MENU) and the results - there it scrolls with the panel instead, after the results */
+@media (max-height: 700px) {
+  body.txt1 #over > .buttons, body.txt2 #over > .buttons { position: static; margin-bottom: 0; background: none; }
+}
+/* (review: and any text size on the smallest upright phones - at 320x568 PLAY AGAIN covered the initials box too) */
+@media (max-width: 360px) and (max-height: 600px) {
+  #over > .buttons { position: static; margin-bottom: 0; background: none; }
+}
 /* (v1.4.84) GAME OVER: what took the last life, and a tip for next time */
 #overTip { display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(255, 195, 77, .45);
   background: rgba(255, 195, 77, .08); }
@@ -4300,6 +4309,7 @@ const DICT_ROWS                             = [
   ["GET A COMBO OF 5", "KRY 'N KOMBO VAN 5", "ZRÓB KOMBO 5"],
   ["GET A COMBO OF 4", "KRY 'N KOMBO VAN 4", "ZRÓB KOMBO 4"], // (v2.3.29: the daily on stops 1-3)
   ["GET A COMBO OF 3", "KRY 'N KOMBO VAN 3", "ZRÓB KOMBO 3"], // (v2.3.89: the daily on stops 1-2)
+  ["GET A COMBO OF 2", "KRY 'N KOMBO VAN 2", "ZRÓB KOMBO 2"], // (v2.3.140: the daily on stops 1-3, KID and EASY)
   [
     "ALREADY DONE TODAY - PLAYING FOR FUN",
     "VANDAG AL KLAAR - SPEEL NET VIR DIE PRET",
@@ -5333,7 +5343,7 @@ const DICT_ROWS                             = [
   ["CROWN OF STARS", "KROON VAN STERRE", "KORONA Z GWIAZD"],
   ["BOSS BEATEN", "BAAS VERSLAAN", "BOSS POKONANY"],
   ["DAILY CHALLENGE", "DAAGLIKSE UITDAGING", "WYZWANIE DNIA"],
-  ["DAILY CHALLENGE DONE!", "DAAGLIKSE UITDAGING KLAAR!", "WYZWANIE DNIA UKOŃCZONE!"], // (v2.3.60)
+  ["DAILY CHALLENGE DONE!", "DAAGLIKSE UITDAGING KLAAR!", "WYZWANIE DNIA ZALICZONE!"], // (v2.3.60)
   ["NEW ENDLESS BEST!", "NUWE EINDLOSE REKORD!", "NOWY REKORD TRYBU BEZ KOŃCA!"], // (v2.3.41)
   ["EASTER EGG", "PAASEIER", "PISANKA"],
   ["PUPPY FETCHED A TIP", "HONDJIE HET 'N FOOI GAAN HAAL", "SZCZENIAK PRZYNIÓSŁ NAPIWEK"],
@@ -8893,13 +8903,78 @@ const DICT_ROWS                             = [
   [
     "DAILY CHALLENGE DONE!  +2 STARS",
     "DAAGLIKSE UITDAGING KLAAR!  +2 STERRE",
-    "WYZWANIE DNIA UKOŃCZONE!  +2 GWIAZDKI",
+    "WYZWANIE DNIA ZALICZONE!  +2 GWIAZDKI",
   ],
   // (v2.3.9) the coach's devil tip
   [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  // (v2.3.143) CLEAR VOICE
+  ["CLEAR VOICE", "DUIDELIKE STEM", "WYRAŹNY GŁOS"],
+  [
+    "THE VOICE READS LEVEL CLEAR, NOT AN OLD LINE FROM PLAY",
+    "DIE STEM LEES VLAK KLAAR, NIE 'N OU REËL UIT DIE SPEL NIE",
+    "GŁOS CZYTA POZIOM UKOŃCZONY, A NIE STARĄ LINIĘ Z GRY",
+  ],
+  [
+    "POINTS AND SHAKE FEVER GIVE WAY TO THE RULES WHEN THE VOICE IS BUSY",
+    "PUNTE EN SKOMMELKOORS GEE PAD VIR DIE REËLS AS DIE STEM BESIG IS",
+    "PUNKTY I GORĄCZKA KOKTAJLI USTĘPUJĄ ZASADOM, GDY GŁOS JEST ZAJĘTY",
+  ],
+  [
+    "THE COACH SAYS EACH TIP ONCE A STOP, NOT ON EVERY BAR CHANGE",
+    "DIE AFRIGTER SÊ ELKE WENK EENKEER PER HALTE, NIE BY ELKE TOONBANK-WISSEL NIE",
+    "TRENER MÓWI KAŻDĄ PORADĘ RAZ NA PRZYSTANEK, NIE PRZY KAŻDEJ ZMIANIE LADY",
+  ],
+  // (v2.3.142) SMALL SCREENS
+  ["SMALL SCREENS", "KLEIN SKERMS", "MAŁE EKRANY"],
+  [
+    "ON A SMALL PHONE THE SCORE SHRINKS TO STAY CLEAR OF THE CORNER BUTTONS",
+    "OP 'N KLEIN FOON KRIMP DIE TELLING OM WEG TE BLY VAN DIE HOEKKNOPPIES",
+    "NA MAŁYM TELEFONIE WYNIK ZMNIEJSZA SIĘ, BY NIE WCHODZIĆ POD PRZYCISKI W ROGU",
+  ],
+  [
+    "GAME OVER WITH BIG TEXT ON A SHORT SCREEN: THE BUTTONS NO LONGER COVER THE INITIALS BOX",
+    "SPEL VERBY MET GROOT TEKS OP 'N KORT SKERM: DIE KNOPPIES BEDEK NIE MEER DIE VOORLETTERS-BLOKKIE NIE",
+    "KONIEC GRY Z DUŻYM TEKSTEM NA NISKIM EKRANIE: PRZYCISKI NIE ZASŁANIAJĄ JUŻ POLA NA INICJAŁY",
+  ],
+  [
+    "THE STOP CHALLENGE NO LONGER SITS ON THE GL IN THE CORNER",
+    "DIE HALTE-UITDAGING SIT NIE MEER OP DIE GL IN DIE HOEK NIE",
+    "WYZWANIE PRZYSTANKU NIE NACHODZI JUŻ NA GL W ROGU",
+  ],
+  // (v2.3.141) LITTLE ONES
+  ["LITTLE ONES", "KLEINTJIES", "MALUCHY"],
+  [
+    "KID MODE: THE CUPS ROUND TAKES THE LIT CUP AFTER 20 SECONDS - IT NEVER WAITS FOREVER",
+    "KINDERMODUS: DIE KOPPIE-RONDTE NEEM DIE VERLIGTE KOPPIE NA 20 SEKONDES - DIT WAG NOOIT VIR ALTYD NIE",
+    "TRYB DZIECIĘCY: RUNDA KUBKÓW BIERZE PODŚWIETLONY KUBEK PO 20 SEKUNDACH - NIGDY NIE CZEKA W NIESKOŃCZONOŚĆ",
+  ],
+  [
+    "KID MODE: NO SKIP LINE UNDER THE CUPS, AND NO LONG FACTS IN PLAY",
+    "KINDERMODUS: GEEN OORSLAAN-REËL ONDER DIE KOPPIES NIE, EN GEEN LANG FEITE IN DIE SPEL NIE",
+    "TRYB DZIECIĘCY: BEZ LINII POMIJANIA POD KUBKAMI I BEZ DŁUGICH CIEKAWOSTEK W GRZE",
+  ],
+  [
+    "KID MODE: A FANCY GUEST WANTS THE SPECIAL - EASIER WORDS",
+    "KINDERMODUS: 'N DEFTIGE GAS WIL DIE SPESIALE HÊ - MAKLIKER WOORDE",
+    "TRYB DZIECIĘCY: ELEGANCKI GOŚĆ CHCE SPECJAŁ - ŁATWIEJSZE SŁOWA",
+  ],
+  ["A FANCY GUEST WANTS THE SPECIAL!", "'N DEFTIGE GAS WIL DIE SPESIALE HÊ!", "ELEGANCKI GOŚĆ CHCE SPECJAŁ!"],
+  ["THE FANCY GUEST LOVES IT!", "DIE DEFTIGE GAS IS MAL OOR DIT!", "ELEGANCKI GOŚĆ JEST ZACHWYCONY!"],
+  // (v2.3.140) DAILY DONE
+  ["DAILY DONE", "DAAGLIKS KLAAR", "DZIENNE ZALICZONE"],
+  [
+    "THE DAILY CHALLENGE DONE LINE COMES AT ONCE AND STAYS ITS FULL TIME",
+    "DIE DAAGLIKSE UITDAGING KLAAR-REËL KOM DADELIK EN BLY SY VOLLE TYD",
+    "LINIA WYZWANIE DNIA ZALICZONE POJAWIA SIĘ OD RAZU I ZOSTAJE CAŁY CZAS",
+  ],
+  [
+    "A DAILY COMBO ON THE FIRST STOPS ASKS FOR 2 ON KID AND EASY",
+    "'N DAAGLIKSE KOMBO OP DIE EERSTE HALTES VRA 2 OP KIND EN MAKLIK",
+    "DZIENNE KOMBO NA PIERWSZYCH PRZYSTANKACH WYMAGA 2 W TRYBIE DZIECIĘCYM I ŁATWYM",
   ],
   // (v2.3.139) THE OPEN ROAD
   ["THE OPEN ROAD", "DIE OOP PAD", "OTWARTA DROGA"],
@@ -20838,6 +20913,7 @@ function cycleDiff() {
   difficulty = { kid: "easy", easy: "normal", normal: "hard", hard: "kid" }[difficulty];
   store.set("diff2", difficulty);
   diffText();
+  if (typeof kidMenuText === "function") kidMenuText(); // (v2.3.140 review: the Daily button's goal follows the difficulty)
   sfx("click");
 }
 function diffText() {
@@ -21335,6 +21411,7 @@ function startLevel() {
   }
   G.fever = 0;
   G.streak = G.streak || 0;
+  G.saidTips = null; // (v2.3.143 review: the coach's tips are said again at every stop's start - a new game at the same stop too)
   for (const p of PL) {
     p.lane = twoP() ? (p.id ? 2 : 1) : 1;
     p.x = TAPX;
@@ -21390,7 +21467,8 @@ function startLevel() {
         );
     }
     G.callouts.push({ text: here().region, c: "#9fd0ff", life: 3, max: 3, sub: true, arr: true });
-    if (here().fact)
+    // (v2.3.141: not in KID MODE play - a 90-letter fact among the rules; the arrival card's fact box still has it)
+    if (here().fact && !kidReal())
       G.callouts.push({
         text: "DID YOU KNOW?  " + here().fact,
         c: "#fff3e2",
@@ -23462,7 +23540,17 @@ function update(dt) {
       const kidPlay = DF().kid && G.state === "play",
         // (v2.3.130: not on the LOST card - the reason for the lost life was hurried off in 1.4 s by lines waiting
         //  behind it, and NEW FACE filled the rest of the card)
-        bigK = G.state === "lost" ? 1 : kidPlay ? (big.length > 2 ? 1.4 : 1) : big.length > 1 ? 1.8 : 1,
+        // (v2.3.140: nor a line marked noHurry - the DAILY CHALLENGE DONE moment, kids.ts)
+        bigK =
+          G.state === "lost" || c.noHurry
+            ? 1
+            : kidPlay
+              ? big.length > 2
+                ? 1.4
+                : 1
+              : big.length > 1
+                ? 1.8
+                : 1,
         subK = kidPlay ? (subs.length > 2 ? 1.2 : 1) : subs.length > 1 ? 1.4 : 1;
       // (v2.3.54: a headline stays up while its own rule is being read - the rule ran on under the next headline)
       const holdH = c === head && subHead && subHead.with === head && c.life < c.max * 0.34;
@@ -26708,6 +26796,12 @@ function update(dt) {
     //  only the kept ones (rules, trophies) stay
     // (v2.3.135 review: and coin lines - "+20 COINS · STOP CHALLENGE" from the last serve was dropped unseen)
     G.clearSkip = false;
+    // (v2.3.143: the voice's waiting lines go too - a SHAKE FEVER rule was read on the clear screen after the fever had
+    //  ended, and LEVEL CLEAR itself was dropped from the full queue)
+    if (!demo && typeof VOICE !== "undefined") {
+      VOICE.q.length = 0;
+      VOICE.urg.clear();
+    }
     if (!demo) G.callouts = G.callouts.filter((c) => c.keep || c.world || / COINS {2}· /.test(c.text || ""));
     // (v2.3.70: SHAKE FEVER ends with the stop - it only ran down in play, so a fever going as the last customer left
     //  doubled the clear screen, the cups round and, at stop 40, the whole galaxy prize)
@@ -30698,6 +30792,10 @@ function updateBonus(dt) {
       bonusStep(1);
     }
   }
+  // (v2.3.141) KID MODE NEVER WAITS FOREVER: a young child who didn't know the keys left the cups round waiting - after
+  //  20 s the lit cup is taken as the choice (one player; with two, the 8-second rule above already does it)
+  if (b.phase === "pick" && kidReal() && !b.duo && !G.demo && (b.age || 0) - (b.pickAt ?? 0) > 20)
+    pickDome(b.sel);
   if (b.phase === "show") {
     if (b.t < 0.5) b.lift = Math.max(0, b.t / 0.5);
     if (b.t <= 0) {
@@ -61306,12 +61404,19 @@ function dailyToday() {
     lv = 1 + ((h >>> 8) % 8);
   // (v2.3.29: a combo of 4 on stops 1-3 - so few come in at once there that serving well peaked at 2-4)
   // (v2.3.89: and 3 on stops 1-2 - a bot playing well peaked at 1-3 there, and on KID/EASY never more than 2)
+  // (v2.3.140: and 2 on stops 1-3 on KID and EASY - a bot playing well peaked at 1-2 there, so the first stop of the
+  //  day's challenge couldn't be done; the date still picks the same goal and stop for everyone)
+  // (review: the player's own difficulty - DF() is NORMAL behind the menu, where the demo plays)
+  const df0 = DIFFS[difficulty] || DIFFS.normal,
+    soft = df0.kid || df0.easy;
   const goal =
-    g0.id === "combo" && lv <= 2
-      ? { ...g0, n: 3, text: "GET A COMBO OF 3" }
-      : g0.id === "combo" && lv <= 3
-        ? { ...g0, n: 4, text: "GET A COMBO OF 4" }
-        : g0;
+    g0.id === "combo" && lv <= 3 && soft
+      ? { ...g0, n: 2, text: "GET A COMBO OF 2" }
+      : g0.id === "combo" && lv <= 2
+        ? { ...g0, n: 3, text: "GET A COMBO OF 3" }
+        : g0.id === "combo" && lv <= 3
+          ? { ...g0, n: 4, text: "GET A COMBO OF 4" }
+          : g0;
   return { date: d, goal, level: lv };
 }
 function dailyInfo() {
@@ -61369,11 +61474,19 @@ function dailyAdd(id, v, set ) {
     store.set("dailyStars", (store.get("dailyStars", 0) | 0) + 2);
     funDaily();
     // (v2.3.60: kept - in a busy moment the queue trimming dropped it unseen)
-    calloutKeep(
+    const dl = calloutKeep(
       "DAILY CHALLENGE DONE!  +2 STARS  ·  STREAK: " + streak + (streak === 1 ? " DAY" : " DAYS"),
       "#ff9fe0",
       3.6
     );
+    // (v2.3.140: the day's reward moment - next in line and not hurried: it waited behind stickers and facts, then was
+    //  hurried off in 2 s by the UNLOCKED line after it)
+    if (dl && G.callouts.includes(dl)) {
+      dl.noHurry = true;
+      G.callouts.splice(G.callouts.indexOf(dl), 1);
+      const hd = G.callouts.findIndex((c) => !c.world && !c.sub && c.life > 0);
+      G.callouts.splice(hd < 0 ? G.callouts.length : hd + 1, 0, dl);
+    }
     // (v2.3.109) A DAILY'S STARS SAY WHAT THEY UNLOCKED too (after the stars' own line - review): a hat or pet unlocked by them came without a word
     {
       const after = totalStars(),
@@ -75965,7 +76078,7 @@ function ckPickConnoisseur() {
   const first = !G.connTold;
   G.connTold = true;
   G.callouts.push({
-    text: "A CONNOISSEUR WANTS THE HOUSE COCKTAIL!",
+    text: kidReal() ? "A FANCY GUEST WANTS THE SPECIAL!" : "A CONNOISSEUR WANTS THE HOUSE COCKTAIL!", // (v2.3.141: kid words)
     keep: first, // (v2.3.9: the first one a game waits its turn - it was dropped more often than shown)
     c: "#ffd24d",
     life: 2.6,
@@ -75995,7 +76108,7 @@ function ckServed(c, s, demo) {
     addCoinsQuiet(3);
     fStat("connoisseurs");
     G.callouts.push({
-      text: "THE CONNOISSEUR IS DELIGHTED!  DOUBLE TIP",
+      text: kidReal() ? "THE FANCY GUEST LOVES IT!" : "THE CONNOISSEUR IS DELIGHTED!  DOUBLE TIP", // (v2.3.141: kid words)
       c: "#ffd24d",
       life: 2.6,
       max: 2.6,
@@ -79896,7 +80009,8 @@ function funHud(g, s, t, fD, sx, sy) {
     g.fillText(tx, cssW / 2, cssH * 0.42);
     g.restore();
   }
-  if (G.state === "bonus" && bonus && bonus.phase !== "reveal") {
+  // (v2.3.141: not in KID MODE - "PRESS ESC TO SKIP" sat under the real instruction the whole round)
+  if (G.state === "bonus" && bonus && bonus.phase !== "reveal" && !kidReal()) {
     g.save();
     g.font = "600 " + Math.round(12 * s * TXT()) + "px " + FB;
     g.fillStyle = "rgba(255,243,226,.6)";
@@ -84120,11 +84234,17 @@ function specHud(g, s, sx, sy) {
       g.fillText(txt, xr, y);
       const w = g.measureText(txt).width;
       hudObs(xr - w / 2, y, w + 8 * s, 16 * s);
+      // (v2.3.142: the column's box, for the GL in the corner - hud.ts steps it aside)
+      const B = SPEC_COL;
+      if (B.t !== G.time) ((B.t = G.time), (B.x = xr - w), (B.y0 = y - 9 * s), (B.y1 = y + 9 * s));
+      else ((B.x = Math.min(B.x, xr - w)), (B.y1 = y + 9 * s));
       y += 18 * s;
     }
   }
   g.restore();
 }
+// (v2.3.142) WHERE THE CHALLENGE COLUMN WAS DRAWN this frame (t = G.time), so the corner GL can keep off it
+const SPEC_COL = { t: -1, x: 0, y0: 0, y1: 0 };
 // the display font at a size, with TEXT SIZE (the HUD's own fD isn't in reach here)
 const fDs = (s, n) => "700 " + Math.round(n * s * TXT()) + "px " + FD;
 // =====================================================================================
@@ -93218,8 +93338,13 @@ function coachHud(g, s, t, fD, sx, sy) {
   }
   if (!tip) return;
   // (read out for the youngest players, when VOICE is on) (v1.8.50: once a stop - it was read again every six seconds)
-  if (G.saidTip !== G.level + "|" + tip.text) {
-    G.saidTip = G.level + "|" + tip.text;
+  // (v2.3.143: each tip once a stop - with only the last one kept, walking between bars switched between "RUN ◀ TO GRAB
+  //  IT" and "GO TO THAT BAR" and both were said again on every switch, 14 times in half a minute)
+  const tk = G.level + "|" + tip.text;
+  if (!G.saidTips || G.saidTips.lv !== G.level) G.saidTips = { lv: G.level, s: {} };
+  if (!G.saidTips.s[tk]) {
+    G.saidTips.s[tk] = 1;
+    G.saidTip = tk;
     say(tip.text);
   }
   const [x, y] = at(tip.lane, tip.x, tip.y),
@@ -97452,7 +97577,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.139",
+const GAME_VERSION = "v2.3.143",
   GAME_DATE = "07.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -98596,9 +98721,18 @@ function drawHud(fps) {
       hudObs(pad + bw / 2, pad + 38 * s, bw + 8 * s, 80 * s);
     } else {
       const sv = hudRoll(2, G.score);
+      // (v2.3.142) THE SCORE STAYS CLEAR OF THE CORNER BUTTONS: on a 320-wide phone with HUGE text the score and the
+      //  HI ran under "Full screen" (the HI lost its last digits) - both shrink to the room left of the buttons
+      const roomL = HUDB.l > pad && !$("topbtns").hidden ? HUDB.l - 6 * s - pad : 1e9,
+        sw0 = g.measureText("000000").width;
+      if (sw0 > roomL) g.font = fD(22 * Math.max(0.6, roomL / sw0));
       hudBounce(g, pad, pad, HUDJ.b[2], (x2, y2) => g.fillText(String(sv).padStart(6, "0"), x2, y2));
       g.shadowBlur = 0;
       g.font = fB(13, 700);
+      {
+        const hw = g.measureText("HI " + String(Math.max(G.hi, sv)).padStart(6, "0")).width;
+        if (hw > roomL) g.font = fB(13 * Math.max(0.6, roomL / hw), 700); // (v2.3.142: as the score above)
+      }
       g.lineWidth = 3 * s;
       g.strokeStyle = "rgba(4,2,12,.8)";
       g.strokeText("HI " + String(Math.max(G.hi, sv)).padStart(6, "0"), pad, pad + 30 * s);
@@ -99215,8 +99349,15 @@ function drawHud(fps) {
   g.textAlign = "right";
   g.font = fD(20);
   g.fillStyle = "hsl(" + Math.round((t * 25) % 360) + " 90% 65%)";
-  g.fillText("GL", cssW - 12, cssH - 8 - lift);
   const glW = g.measureText("GL").width;
+  // (v2.3.142: not under the stop challenge's column - "★ SERVE 2 LUCKY GIFTS 0/2" sat on top of it on small phones)
+  {
+    const C = typeof SPEC_COL !== "undefined" ? SPEC_COL : null,
+      gy1 = cssH - 8 - lift,
+      gy0 = gy1 - 20 * s * TXT();
+    const hit = C && Math.abs(C.t - G.time) < 0.2 && C.x < cssW - 12 && C.y1 > gy0 && C.y0 < gy1;
+    if (!hit) g.fillText("GL", cssW - 12, cssH - 8 - lift);
+  }
   g.font = fB(12, 500);
   g.fillStyle = "rgba(185,168,184,.85)";
   // (v1.4.83) the version and date only where they're any use - on the menu, the pause screen and the final score - not
@@ -106335,6 +106476,41 @@ profWire();
 // =====================================================================================
 const NEWS = [
   {
+    ver: "v2.3.143",
+    title: "CLEAR VOICE",
+    items: [
+      "THE VOICE READS LEVEL CLEAR, NOT AN OLD LINE FROM PLAY",
+      "POINTS AND SHAKE FEVER GIVE WAY TO THE RULES WHEN THE VOICE IS BUSY",
+      "THE COACH SAYS EACH TIP ONCE A STOP, NOT ON EVERY BAR CHANGE",
+    ],
+  },
+  {
+    ver: "v2.3.142",
+    title: "SMALL SCREENS",
+    items: [
+      "ON A SMALL PHONE THE SCORE SHRINKS TO STAY CLEAR OF THE CORNER BUTTONS",
+      "GAME OVER WITH BIG TEXT ON A SHORT SCREEN: THE BUTTONS NO LONGER COVER THE INITIALS BOX",
+      "THE STOP CHALLENGE NO LONGER SITS ON THE GL IN THE CORNER",
+    ],
+  },
+  {
+    ver: "v2.3.141",
+    title: "LITTLE ONES",
+    items: [
+      "KID MODE: THE CUPS ROUND TAKES THE LIT CUP AFTER 20 SECONDS - IT NEVER WAITS FOREVER",
+      "KID MODE: NO SKIP LINE UNDER THE CUPS, AND NO LONG FACTS IN PLAY",
+      "KID MODE: A FANCY GUEST WANTS THE SPECIAL - EASIER WORDS",
+    ],
+  },
+  {
+    ver: "v2.3.140",
+    title: "DAILY DONE",
+    items: [
+      "THE DAILY CHALLENGE DONE LINE COMES AT ONCE AND STAYS ITS FULL TIME",
+      "A DAILY COMBO ON THE FIRST STOPS ASKS FOR 2 ON KID AND EASY",
+    ],
+  },
+  {
     ver: "v2.3.139",
     title: "THE OPEN ROAD",
     items: [
@@ -111504,13 +111680,24 @@ function say(text, important = false, front = false) {
       //  mid-sentence
       // (v2.3.113: and the rewards that come again and again - they took the voice's time from the rules)
       const low = (x) =>
-        /IN A ROW|TROPHY|FESTIVAL STAMP|THANK-YOU GIFT|SHAKE FEVER!$|TIP RAIN!$|HAPPY HOUR!$|THE TAPS GLOW GOLD!$|FEVER OVER|EXTRA LIFE|LOVES IT/.test(
+        // (v2.3.143: SHAKE FEVER in Afrikaans and Polish too - the fever line comes here translated; the name alone, as
+        //  before - its first two showings carry the rule, which a new player needs - review)
+        /IN A ROW|TROPHY|FESTIVAL STAMP|THANK-YOU GIFT|SHAKE FEVER!$|SKOMMELKOORS!$|GORĄCZKA KOKTAJLI!$|TIP RAIN!$|HAPPY HOUR!$|THE TAPS GLOW GOLD!$|FEVER OVER|EXTRA LIFE|LOVES IT/.test(
           String(x)
         );
       // (v2.3.97) WHAT A LINE IS WORTH: the score-keeping 0, a bare headline ("AN OWL!", "A RHINO!") 1, a line that
       //  says what to do 2 - a full queue gives up its least worth, never a rule for a headline (the bell's rule was
       //  dropped while "AN OWL!" waited; an urgent line took the vampire's warning's place)
-      const worth = (x) => (low(x) ? 0 : String(x).trim().split(/\s+/).length <= 3 ? 1 : 2);
+      // (v2.3.143: the points don't count as words - "HANDSHAKE IN SPACE! +380" was worth a rule and kept LEVEL CLEAR out)
+      const worth = (x) =>
+        low(x)
+          ? 0
+          : String(x)
+                .replace(/\s*\+\d[\d,]*/g, "")
+                .trim()
+                .split(/\s+/).length <= 3
+            ? 1
+            : 2;
       const cheapest = () => {
         let j = -1;
         for (let i = 0; i < VOICE.q.length; i++)

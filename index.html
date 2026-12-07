@@ -27,7 +27,7 @@ button, .panel { touch-action: manipulation; }
 .panel {
   position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(640px, calc(100% - 32px));
   max-height: calc(100% - 32px); overflow-y: auto; box-sizing: border-box;
-  display: flex; flex-direction: column; gap: 14px; padding: 26px 26px 22px;
+  display: flex; flex-direction: column; gap: 14px; padding: 26px 26px 22px; --pb: 22px; /* (v2.3.108: --pb = the bottom padding, for high contrast's pinned DONE row) */
   background: var(--panel); border: 1px solid var(--line); border-radius: 22px; /* (v1.4.71: rounder - was 14px) */
   box-shadow: 0 0 40px rgba(95, 245, 200, .12), inset 0 0 30px rgba(255, 95, 168, .06);
   backdrop-filter: blur(6px) saturate(1.2); -webkit-backdrop-filter: blur(6px) saturate(1.2); /* (v1.4.10: see-through - the game shows softly through the menus) */
@@ -61,6 +61,20 @@ button {
   display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center;
 }
 button:focus { outline: none; }
+/* (v2.3.108) A KEYBOARD FOCUS IS ALWAYS SEEN: the game's own highlight (navsel) only shows once the arrows were used - the
+   first Tab after the demo, and the goodbye screen's button, had no ring at all */
+button:focus-visible:not(.navsel) { outline: 3px solid #fff; outline-offset: 2px; }
+/* (v2.3.108 review: not once the mouse is in use - moving it hands the highlight back to the mouse, as before) */
+body.mouseon button:focus-visible { outline: none; }
+/* (v2.3.108) WINDOWS HIGH CONTRAST: the panels get a solid back (the scene showed through, under DONE too), and the
+   chosen item (language, song, bartender) a thick frame - it looked like all the others */
+@media (forced-colors: active) {
+  .panel { background: Canvas; }
+  .panel > button.primary:last-child, .panel > .profRow:last-child:has(button.primary), .panel > .profRow:last-child button { background: Canvas; }
+  /* (the pinned row reaches the panel's bottom edge - the shadow that hid rows scrolling under it is off here) */
+  .panel > .profRow:last-child:has(button.primary) { bottom: calc(-1 * var(--pb, 22px)); padding-bottom: var(--pb, 22px); margin-bottom: calc(-1 * var(--pb, 22px)); }
+  button.on { border: 3px solid Highlight; }
+}
 body:not(.padnav) button:hover { border-color: var(--cyan); box-shadow: 0 0 14px rgba(95, 245, 200, .35); }
 /* keyboard / controller: exactly ONE option is lit - the selected one (white frame, pink glow, a little bigger) */
 #padReset { position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 60; padding: 18px 26px; border-radius: 14px; background: rgba(40, 6, 16, .92); border: 2px solid #ff3b4f; color: #fff; font: 700 18px/1.3 var(--body); letter-spacing: .06em; text-align: center; box-shadow: 0 0 30px rgba(255, 59, 79, .6); pointer-events: none; }
@@ -441,6 +455,10 @@ body.txt1 #topbtns button { font-size: 13px; } body.txt2 #topbtns button { font-
 @media (max-width: 480px) { body.txt1 #topbtns button, body.txt2 #topbtns button { font-size: 12px; } }
 /* (a narrow phone held upright: they stay small - bigger, "Full screen" ran over the score) */
 @media (max-width: 400px) { body.txt1 #topbtns button, body.txt2 #topbtns button { font-size: 11px; } }
+/* (v2.3.107) the new-version button stands out in mint, like the menu's START */
+#topbtns #tUpd { color: #5ef0c0; border-color: rgba(94, 240, 192, 0.6); white-space: nowrap; }
+/* (v2.3.107 review: on a narrow upright phone it takes Full screen's place, as Skip does - three buttons ran over the logo) */
+@media (max-width: 420px) { #topbtns.withUpd #tFull { display: none; } }
 /* (v2.3.50 review: every sideways phone - at 844 wide with Skip showing, the row reached past the middle, over the
    centred titles) */
 @media (max-height: 460px) and (max-width: 960px) { body.txt1 #topbtns button, body.txt2 #topbtns button { font-size: 12px; } }
@@ -529,7 +547,7 @@ body.touch2p.tpOut1 #touch .tp1, body.touch2p.tpOut2 #touch .tp2 { opacity: 0.3;
 /* (v2.3.46: a long Polish or Afrikaans value in a narrow option breaks at a hyphen where the browser knows the language) */
 .panel button.opt b { hyphens: auto; }
 @media (max-width: 620px) { .controls { grid-template-columns: 1fr; } }
-@media (max-width: 520px) { .panel { padding: 16px 14px 14px; gap: 10px; width: calc(100% - 20px); max-height: calc(100% - 20px); } .keys { font-size: 12px; }
+@media (max-width: 520px) { .panel { padding: 16px 14px 14px; --pb: 14px; gap: 10px; width: calc(100% - 20px); max-height: calc(100% - 20px); } .keys { font-size: 12px; }
   .buttons { gap: 8px; } button, .add { font-size: 12px; padding: 9px 6px; min-height: 42px; letter-spacing: .03em; } button.primary { font-size: 19px; } kbd { display: none; }
   .tag { font-size: 13px; } h2, .panel.side h2 { font-size: 30px; } .table li { gap: 5px; } }
 /* phones and tablets: the in-game card explains the touch controls, so the key list can go */
@@ -555,7 +573,7 @@ body.touch2p.tpOut1 #touch .tp1, body.touch2p.tpOut2 #touch .tp2 { opacity: 0.3;
 @media (max-height: 640px) and (min-height: 521px) { #menu .tag { display: none; } #menu { gap: 9px; }
   /* (v2.3.72 review: and the bottom fades there too, as on a short phone - in Polish the last row is still a scroll away) */
   #menu { padding-bottom: 34px; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), transparent); } }
-@media (max-height: 520px) { .panel { top: 50%; gap: 9px; padding: 16px 20px; } .tag, .controls { display: none; } .logo { font-size: 40px; }
+@media (max-height: 520px) { .panel { top: 50%; gap: 9px; padding: 16px 20px; --pb: 16px; } .tag, .controls { display: none; } .logo { font-size: 40px; }
   /* (v1.8.74) but the map's star count, the bartender level and "You have N stars" stay - they're the only place those show */
   #gmTag, #trTag, #wdTag { display: block; font-size: 11px; }
   /* (v2.3.89) and the cup's "A (PLAYER 1) vs B (PLAYER 2)" - nothing else says who takes which controls; the bracket
@@ -583,6 +601,7 @@ body.touch2p.tpOut1 #touch .tp1, body.touch2p.tpOut2 #touch .tp2 { opacity: 0.3;
 <div id="stage"><canvas id="hud"></canvas></div>
 
 <div id="topbtns" hidden>
+  <button id="tUpd" hidden title="A new version of the game is ready - press to load it">New version ↻</button>
   <button id="tFull">Full screen</button>
   <button id="tSkip" hidden title="Skip the mini-game (Esc, or B on a controller)">Skip ▶▶</button>
   <button id="tPause">Pause</button>
@@ -2821,7 +2840,16 @@ const RM_Q = (() => {
   // (v1.8.52: MOTION itself is as before - it also slows the scenery and the customers' little movements, which kid
   //  mode should keep; the kid cap goes on the screen's shake (draw.ts) and on the flashes)
   MOTION = () => (COMFORT.calm ? 0.15 : RM_Q && RM_Q.matches ? 0.35 : 1),
-  FLASH = () => Math.min(COMFORT.calm ? 0.25 : 1, KIDK()); // CALM MODE (in the settings): flashes a quarter as bright, almost no shaking
+  FLASH = () => Math.min(COMFORT.calm || attractOn() ? 0.25 : 1, KIDK()); // CALM MODE (in the settings): flashes a quarter as bright, almost no shaking
+// (v2.3.108) THE DEMO'S FLASHES ARE ALWAYS SOFT: it starts by itself at boot (the supernova's white flash, the pulsar's
+//  pulse) before a player could reach CALM MODE. (try: ATTRACT is made later in the page - attract.ts)
+function attractOn() {
+  try {
+    return !!ATTRACT.on;
+  } catch (e) {
+    return false;
+  }
+}
 // can this device buzz or rumble? (a phone or tablet, or a controller)
 const canBuzz = () => {
   try {
@@ -2859,9 +2887,19 @@ const stage = $("stage"),
   hud = $("hud"),
   hg = hud.getContext("2d");
 function createRenderer(mode) {
+  // (v2.3.106) THE OLD VIDEO-CARD CONTEXT IS LET GO at once: each TOGGLE LOOK / TV / graphics change made a new one and
+  //  left the old one's full-screen textures for the garbage collector (its context-lost handler ignores this - cv !== mine)
+  try {
+    const og = cv && (cv.getContext("webgl2") || cv.getContext("webgl"));
+    if (og) {
+      const lc = og.getExtension("WEBGL_lose_context");
+      if (lc) lc.loseContext();
+    }
+  } catch (e) {}
   if (cv) cv.remove();
   cv = document.createElement("canvas");
   cv.setAttribute("aria-label", "Astro Café");
+  cv.setAttribute("role", "img"); // (v2.3.108: screen readers read a canvas's label only with a role)
   stage.insertBefore(cv, hud);
   R = null;
   gfxNote = "";
@@ -2877,6 +2915,8 @@ function createRenderer(mode) {
       gfxNote = "The video card couldn't be used here, so the game switched to CPU drawing.";
       cv.remove();
       cv = document.createElement("canvas");
+      cv.setAttribute("aria-label", "Astro Café"); // (v2.3.108: the processor's canvas is named too)
+      cv.setAttribute("role", "img");
       stage.insertBefore(cv, hud);
     } else {
       // the video card can be reset by the browser or the driver (the screen would go black while the music plays on).
@@ -2982,6 +3022,12 @@ const LANG_NAMES = { en: "ENGLISH", af: "AFRIKAANS", pl: "POLSKI" };
 const DICT_ROWS                             = [
   // ---- the corner buttons and the menu ----
   ["Full screen", "Volskerm", "Pełny ekran"],
+  ["New version ↻", "Nuwe weergawe ↻", "Nowa wersja ↻"], // (v2.3.107)
+  [
+    "A new version of the game is ready - press to load it",
+    "'n Nuwe weergawe van die spel is gereed - druk om dit te laai",
+    "Nowa wersja gry jest gotowa - naciśnij, by ją wczytać",
+  ],
   ["Pause", "Pouse", "Pauza"],
   ["↻ Reset", "↻ Herbegin", "↻ Reset"],
   ["↻ Start over", "↻ Herbegin", "↻ Od nowa"], // (v1.8.63: shorter - on an upright phone it squeezed the stop's name)
@@ -8780,6 +8826,67 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  // (v2.3.108) EASY ON THE EYES
+  ["EASY ON THE EYES", "MAKLIK OP DIE OË", "PRZYJAZNE DLA OCZU"],
+  [
+    "THE DEMO'S FLASHES ARE ALWAYS SOFT",
+    "DIE DEMO SE FLITSE IS ALTYD SAG",
+    "BŁYSKI W DEMO SĄ ZAWSZE ŁAGODNE",
+  ],
+  [
+    "THE TAB KEY ALWAYS SHOWS WHICH BUTTON IS PICKED",
+    "DIE TAB-SLEUTEL WYS ALTYD WATTER KNOPPIE GEKIES IS",
+    "KLAWISZ TAB ZAWSZE POKAZUJE, KTÓRY PRZYCISK JEST WYBRANY",
+  ],
+  [
+    "WINDOWS HIGH CONTRAST: SOLID PANELS AND A FRAME ON YOUR CHOICE",
+    "WINDOWS HOË KONTRAS: SOLIEDE PANELE EN 'N RAAM OM JOU KEUSE",
+    "WYSOKI KONTRAST W WINDOWS: PEŁNE PANELE I RAMKA WOKÓŁ WYBORU",
+  ],
+  // (v2.3.107) FRESH COPY
+  ["FRESH COPY", "VARS KOPIE", "ŚWIEŻA KOPIA"],
+  [
+    "THE INSTALLED APP TELLS YOU WHEN A NEW VERSION IS READY",
+    "DIE GEÏNSTALLEERDE TOEP SÊ VIR JOU WANNEER 'N NUWE WEERGAWE GEREED IS",
+    "ZAINSTALOWANA APLIKACJA MÓWI, KIEDY NOWA WERSJA JEST GOTOWA",
+  ],
+  [
+    "A RELOAD BUTTON SHOWS IN THE CORNER, ON THE MENU ONLY",
+    "'N HERLAAI-KNOPPIE WYS IN DIE HOEK, NET OP DIE SPYSKAART",
+    "PRZYCISK ODŚWIEŻANIA POJAWIA SIĘ W ROGU, TYLKO W MENU",
+  ],
+  [
+    "A HICCUP ON THE WEBSITE NO LONGER HIDES YOUR SAVED GAME",
+    "'N HAPERING OP DIE WEBWERF VERSTEEK NIE MEER JOU GESTOORDE SPEL NIE",
+    "CHWILOWY PROBLEM ZE STRONĄ NIE UKRYWA JUŻ ZAPISANEJ GRY",
+  ],
+  // (v2.3.106) SAFE KEEPING
+  ["SAFE KEEPING", "VEILIG BEWAAR", "W BEZPIECZNYM MIEJSCU"],
+  [
+    "A DAMAGED CUP SAVE CAN NO LONGER STOP THE GAME STARTING",
+    "'N BESKADIGDE BEKERSTOORLÊER KAN NIE MEER DIE SPEL KEER OM TE BEGIN NIE",
+    "USZKODZONY ZAPIS PUCHARU NIE ZATRZYMA JUŻ STARTU GRY",
+  ],
+  [
+    "PLAYER NAMES AND SAVED KEYS ARE ALWAYS SHOWN AS PLAIN TEXT",
+    "SPELERNAME EN GESTOORDE SLEUTELS WORD ALTYD AS GEWONE TEKS GEWYS",
+    "IMIONA GRACZY I ZAPISANE KLAWISZE ZAWSZE WIDAĆ JAKO ZWYKŁY TEKST",
+  ],
+  [
+    "VERY BIG MUSIC FILES ARE SKIPPED SO A PHONE DOESN'T RUN OUT OF MEMORY",
+    "BAIE GROOT MUSIEKLÊERS WORD OORGESLAAN SODAT 'N FOON NIE SY GEHEUE OPGEBRUIK NIE",
+    "BARDZO DUŻE PLIKI MUZYCZNE SĄ POMIJANE, BY TELEFONOWI NIE ZABRAKŁO PAMIĘCI",
+  ],
+  [
+    "There's no room for more songs. Reload the game to start a new list.",
+    "Daar is nie plek vir meer liedjies nie. Laai die spel weer om 'n nuwe lys te begin.",
+    "Nie ma miejsca na więcej piosenek. Wczytaj grę ponownie, by zacząć nową listę.",
+  ],
+  [
+    "Those files are too big to play here.",
+    "Daardie lêers is te groot om hier te speel.",
+    "Te pliki są za duże, by je tu odtworzyć.",
   ],
   // (v2.3.105) TURN AROUND
   ["TURN AROUND", "DRAAI OM", "OBRÓĆ SIĘ"],
@@ -17462,8 +17569,10 @@ function kmBuild() {
   // (v2.3.96) A SAVED KEY THE GAME NOW KEEPS FOR ITSELF IS DROPPED: ' and numpad + (v2.3.90) or Alt (v2.3.96) chosen
   //  before showed on CONTROLS as working but did nothing - and the swap still counted them as taken
   let gone = false;
+  // (v2.3.106) A SAVED KEY THAT ISN'T A KEY CODE IS DROPPED too: a number broke the CONTROLS panel, and HTML in one
+  //  was put into the page there
   for (const id in KM.bind)
-    if (KM_RESERVED.includes(KM.bind[id])) {
+    if (typeof KM.bind[id] !== "string" || !/^\w+$/.test(KM.bind[id]) || KM_RESERVED.includes(KM.bind[id])) {
       delete KM.bind[id];
       gone = true;
     }
@@ -17631,8 +17740,10 @@ function buildKeys() {
           ? KM.no
             ? "THAT KEY IS THE GAME'S OWN - PRESS ANOTHER" // (v1.8.99)
             : "PRESS A KEY... (Esc: cancel)"
-          : keyName(mine || KM_DEFAULT[p][a]) +
-            (mine && mine !== KM_DEFAULT[p][a] ? "  ·  (USUAL: " + keyName(KM_DEFAULT[p][a]) + ")" : "")) +
+          : escapeHtml(keyName(mine || KM_DEFAULT[p][a])) + // (v2.3.106: as text)
+            (mine && mine !== KM_DEFAULT[p][a]
+              ? "  ·  (USUAL: " + escapeHtml(keyName(KM_DEFAULT[p][a])) + ")"
+              : "")) +
         "</small>";
       if (KM.wait === id) b.className = "on";
       b.dataset.km = id;
@@ -73803,7 +73914,8 @@ function funEvent() {
   try {
     o = new URLSearchParams(location.search).get("event") || store.get("eventTest", "");
   } catch (e) {}
-  if (o) return o;
+  // (v2.3.106: only a holiday the game knows - "constructor" found a function in EVENT_NAMES and showed it as a callout)
+  if (o && Object.prototype.hasOwnProperty.call(EVENT_NAMES, o)) return o;
   const pk = store.get("eventPick", "auto");
   if (pk === "none") return "";
   if (pk !== "auto" && HOLIDAY_NAMES[pk]) return pk; // (picked on the menu)
@@ -79619,7 +79731,7 @@ function buildShop0() {
       it.price +
       "</span><small>" +
       it.line +
-      (I[it.id] ? "  ·  YOU HAVE " + I[it.id] : "") +
+      (I[it.id] ? "  ·  YOU HAVE " + (Math.floor(+I[it.id]) || 0) : "") + // (v2.3.106: a number, never stored HTML)
       "</small>";
     el.onclick = () => {
       if (fCoins() < it.price) {
@@ -92496,6 +92608,7 @@ function cupLoad() {
   const c = store.get("cup", null);
   return c &&
     Array.isArray(c.names) &&
+    c.names.every((n) => typeof n === "string") && // (v2.3.106: a name that isn't text stopped the game starting)
     Array.isArray(c.rounds) &&
     c.rounds.length &&
     c.rounds.every((r) => Array.isArray(r) && r.every((m) => m && typeof m === "object"))
@@ -92512,8 +92625,12 @@ const CUP
   match: null,
   back: false,
 };
+// (v2.3.106: cupCut turns anything into text first - a damaged name (null) threw at boot and nothing after cup.ts started)
 // (v1.8.94) the players' names, kept out of the translation (lang.ts T_KEEP) - in full and as the score bar shows them
-const cupCut = (nm        ) => Array.from(nm).slice(0, 6).join(""); // (v1.9.6: whole letters - an emoji was cut in half)
+const cupCut = (nm        ) =>
+  Array.from(String(nm ?? ""))
+    .slice(0, 6)
+    .join(""); // (v1.9.6: whole letters - an emoji was cut in half)
 function cupKeep() {
   T_KEEP = new Set();
   for (const nm of (CUP.s && CUP.s.names) || []) {
@@ -95670,7 +95787,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.105",
+const GAME_VERSION = "v2.3.108",
   GAME_DATE = "07.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -102685,7 +102802,12 @@ $("musicFiles").addEventListener("change", async (e) => {
   if (!files.length || !AC) return;
   $("musicInfo").hidden = false;
   $("musicInfo").textContent = "Loading " + files.length + (files.length === 1 ? " song…" : " songs…");
-  let ok = 0;
+  let ok = 0,
+    big = 0,
+    full = 0;
+  // (v2.3.106) A HUGE FILE IS SKIPPED, and the songs stop at about 700 MB of sound: the whole file was read in and every
+  //  decoded song kept, so a big folder could run a phone out of memory
+  let room = 700e6 - MY.songs.reduce((t, m) => t + m.buf.length * m.buf.numberOfChannels * 4, 0);
   for (const f of files) {
     // (v2.3.94) A SONG PICKED AGAIN IS NOT LOADED TWICE: every pick added to the list, so picking the same folder again
     //  played each song twice as often - and kept a second decoded copy (40-85 MB a song) that could run a phone out of memory
@@ -102694,8 +102816,14 @@ $("musicFiles").addEventListener("change", async (e) => {
       ok++;
       continue;
     }
+    if (f.size > 80e6 || room <= 0) {
+      if (f.size > 80e6) big++;
+      else full++; // (v2.3.106: a small song past the 700 MB isn't "too big")
+      continue;
+    }
     try {
       const buf = await AC.decodeAudioData(await f.arrayBuffer());
+      room -= buf.length * buf.numberOfChannels * 4;
       const ch = buf.getChannelData(0);
       let sum = 0,
         n = 0;
@@ -102714,7 +102842,11 @@ $("musicFiles").addEventListener("change", async (e) => {
     ? MY.songs.length +
       (MY.songs.length === 1 ? " song" : " songs") +
       " of yours loaded. They play shuffled, at a matched volume. Add them again next time you open the game."
-    : "Those files couldn't be played. Try MP3, M4A, OGG or WAV.";
+    : full
+      ? "There's no room for more songs. Reload the game to start a new list." // (v2.3.106)
+      : big
+        ? "Those files are too big to play here." // (v2.3.106)
+        : "Those files couldn't be played. Try MP3, M4A, OGG or WAV.";
   if (ok) {
     MY.order = [];
     setMusicMode("mine");
@@ -103363,6 +103495,8 @@ $("tSkip").onclick = (e) => {
 window.addEventListener(
   "keydown",
   (e) => {
+    // (v2.3.108 review: Tab or an arrow brings the keyboard's focus ring back after the mouse - other keys (hotkeys) don't)
+    if (e.code === "Tab" || e.code.startsWith("Arrow")) document.body.classList.remove("mouseon");
     // (v2.3.78) A HELD Esc LEAVES THE PAUSE MENU ONLY: its first press resumed the mini-game and the key's auto-repeat
     //  then skipped the round (and its coins) - the cups round too
     if (e.repeat && ["Escape", "Backspace"].includes(e.code) && ["mini", "bonus"].includes(G.state)) {
@@ -103955,6 +104089,8 @@ document.addEventListener("focusin", (e) => {
   }
 });
 window.addEventListener("mousemove", (e) => {
+  // (v2.3.108 review: the mouse in use - the keyboard's white focus ring (head.html) stays off until Tab or an arrow)
+  if (e.movementX || e.movementY) document.body.classList.add("mouseon");
   if ((e.movementX || e.movementY) && document.body.classList.contains("padnav")) {
     document.body.classList.remove("padnav");
     navMark(null);
@@ -104174,7 +104310,8 @@ const profList = ()            => {
   // (v1.8.71: only whole entries - a damaged one (null) stopped the game starting)
   const L = (store.get("profiles", [])             )
     .filter((p) => p && typeof p.id === "string")
-    .map((p) => ({ id: p.id, name: String(p.name || "PLAYER") }));
+    .map((p) => ({ id: p.id, name: profClean(String(p.name || "PLAYER")) || "PLAYER" }));
+  // (v2.3.106: the stored name is cleaned like a typed one - the list puts it in as HTML)
   return L.length ? L : [{ id: "main", name: "PLAYER 1" }];
 };
 const profNow = () => profList().find((p) => p.id === PROFILE) || profList()[0];
@@ -104219,7 +104356,7 @@ function buildProf() {
     b.className = p.id === me.id ? "on" : "";
     b.innerHTML =
       (p.id === me.id ? "▶ " : "") +
-      p.name +
+      escapeHtml(p.name) + // (v2.3.106: never as HTML)
       "<small>★ " +
       profStars(p.id) +
       "  ·  ● " +
@@ -104388,6 +104525,33 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.108",
+    title: "EASY ON THE EYES",
+    items: [
+      "THE DEMO'S FLASHES ARE ALWAYS SOFT",
+      "THE TAB KEY ALWAYS SHOWS WHICH BUTTON IS PICKED",
+      "WINDOWS HIGH CONTRAST: SOLID PANELS AND A FRAME ON YOUR CHOICE",
+    ],
+  },
+  {
+    ver: "v2.3.107",
+    title: "FRESH COPY",
+    items: [
+      "THE INSTALLED APP TELLS YOU WHEN A NEW VERSION IS READY",
+      "A RELOAD BUTTON SHOWS IN THE CORNER, ON THE MENU ONLY",
+      "A HICCUP ON THE WEBSITE NO LONGER HIDES YOUR SAVED GAME",
+    ],
+  },
+  {
+    ver: "v2.3.106",
+    title: "SAFE KEEPING",
+    items: [
+      "A DAMAGED CUP SAVE CAN NO LONGER STOP THE GAME STARTING",
+      "PLAYER NAMES AND SAVED KEYS ARE ALWAYS SHOWN AS PLAIN TEXT",
+      "VERY BIG MUSIC FILES ARE SKIPPED SO A PHONE DOESN'T RUN OUT OF MEMORY",
+    ],
+  },
   {
     ver: "v2.3.105",
     title: "TURN AROUND",
@@ -109838,6 +110002,75 @@ requestAnimationFrame(() =>
     setTimeout(() => b.remove(), 600);
   })
 );
+
+// (v2.3.107) A NEW VERSION IS NOTICED: the installed web app (and an open tab) stayed on the old version until it was
+//  loaded again by hand - an app only brought back from the background never was - and nothing said a new one was out.
+//  Every 30 minutes (and on coming back after 5) the service worker is asked to check; when it has saved a newer
+//  version (its cache is named after it - site/sw.template.js), a small "New version - reload" button shows in the
+//  corner, on the menu only (never during a run, so a reload can't lose one). Nothing reloads by itself.
+//  No service worker (the Windows app, a file, the claude.ai page): nothing happens.
+const UPD = { ready: false, at: 0 };
+const updNewer = (a, b) => {
+  const x = (String(a).match(/\d+/g) || []).map(Number),
+    y = (String(b).match(/\d+/g) || []).map(Number);
+  for (let i = 0; i < Math.max(x.length, y.length); i++)
+    if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+  return false;
+};
+function updSeen() {
+  try {
+    if (!window.caches) return;
+    caches
+      .keys()
+      .then((ks) => {
+        for (const k of ks) {
+          const m = /^astro-cafe-(v\d+\.\d+\.\d+)$/.exec(k);
+          if (m && updNewer(m[1], GAME_VERSION)) UPD.ready = true;
+        }
+      })
+      .catch(() => {});
+  } catch (e) {}
+}
+function updCheck() {
+  try {
+    if (!("serviceWorker" in navigator) || !/^https?:/.test(location.protocol)) return;
+    if (Date.now() - UPD.at < 30 * 60e3) return;
+    UPD.at = Date.now();
+    navigator.serviceWorker
+      .getRegistration()
+      .then((reg) => reg && reg.update())
+      .catch(() => {})
+      .then(() => setTimeout(updSeen, 15000)); // (the new version is saved a little after the check)
+  } catch (e) {}
+}
+try {
+  if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
+    navigator.serviceWorker.addEventListener("controllerchange", updSeen);
+    UPD.at = Date.now() - 30 * 60e3 + 20000; // (the first check 20 s after the start - the page registers it on load)
+    updSeen();
+  }
+} catch (e) {}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && Date.now() - UPD.at > 5 * 60e3) UPD.at = 0;
+});
+setInterval(() => {
+  updCheck();
+  const b = $("tUpd"),
+    hide = !(UPD.ready && G.state === "menu" && !$("menu").hidden);
+  if (b && b.hidden !== hide) {
+    b.hidden = hide;
+    $("topbtns").classList.toggle("withUpd", !hide); // (v2.3.107 review: Full screen steps aside on a narrow phone)
+    HUDB.t = -9; // (the corner row changed - the HUD's room under it is measured again)
+  }
+}, 1000);
+$("tUpd").onclick = () => {
+  // (v2.3.107 review: only from the menu - the button is re-checked once a second and could still be up just after START)
+  if (!(G.state === "menu" && !$("menu").hidden)) return;
+  try {
+    keepScore();
+  } catch (e) {}
+  location.reload();
+};
 // =====================================================================================
 //  AFRIKAANSE VOLKSLIEDJIES (v2026.10.04ak): 56 Afrikaans folk songs for the music box, from the four-part songbook
 //  "Afrikaanse Volksliedjies". Only the tunes are used - the bare melody with its chords, never the book's piano

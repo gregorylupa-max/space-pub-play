@@ -1,6 +1,6 @@
 // ASTRO CAFÉ - the offline helper. The first visit keeps a copy of the game; after that it starts even with no internet.
 // The page itself is always fetched fresh when there IS internet, so every new version arrives straight away.
-const CACHE = "astro-cafe-v2.3.105";
+const CACHE = "astro-cafe-v2.3.108";
 // (v1.8.57) THE MUSIC KEEPS ITS OWN SHELF: the songs (up to ~48 MB) were saved in the versioned cache and thrown away with
 // every update - an offline player lost them until each was played online again. They live in a cache of their own now
 const MUSIC = "astro-cafe-music";
@@ -66,15 +66,28 @@ self.addEventListener("fetch", (e) => {
     //  blank screen while 4 MB crawl in - the fresh one is still saved for next time)
     const fresh = fetch(req.url, { cache: "no-cache" }).then((r) => {
       // (v1.8.57: only a good page is kept - a 404 or a server error used to replace the offline copy)
+      // (v2.3.107: not when a newer version's cache is there - the old one it had cleared away came back as a 4 MB
+      //  leftover; review: but still when this version's own cache went missing, so the page saves itself again)
       if (r && r.ok) {
         const copy = r.clone();
-        caches.open(CACHE).then((c) => c.put("./index.html", copy));
+        const vn = (k) => (k.match(/\d+/g) || []).map(Number),
+          newer = (a, b) => {
+            for (let i = 0; i < 3; i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0);
+            return false;
+          };
+        caches
+          .keys()
+          .then((ks) => ks.some((k) => /^astro-cafe-v\d/.test(k) && newer(vn(k), vn(CACHE))))
+          .then((stale) => stale || caches.open(CACHE).then((c) => c.put("./index.html", copy)));
       }
       return r;
     });
     e.respondWith(
       Promise.race([
-        fresh.catch(() => caches.match("./index.html")),
+        // (v2.3.107: an error page from the server (a 404 or 5xx while the site updates) gives way to the saved game)
+        fresh
+          .then((r) => (r && r.ok ? r : caches.match("./index.html").then((h) => h || r)))
+          .catch(() => caches.match("./index.html")),
         new Promise((res) => setTimeout(() => caches.match("./index.html").then((hit) => hit && res(hit)), 4000)),
       ])
     );

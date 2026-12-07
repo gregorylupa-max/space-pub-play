@@ -543,6 +543,11 @@ body.touch2p.tpOut1 #touch .tp1, body.touch2p.tpOut2 #touch .tp2 { opacity: 0.3;
   .panel.side { left: 50%; top: auto; bottom: 10px; transform: translateX(-50%); width: calc(100% - 20px); max-height: 46%; }
   /* (v1.5.48: with bigger text the zoom made them taller than that, and the top went off the screen) */
   body.txt1 .panel.side { max-height: calc(46vh / 1.12); } body.txt2 .panel.side { max-height: calc(46vh / 1.25); }
+  /* (v2.3.103: the shop and the trophies have no dancing bartender to keep in view - on an upright tablet they used only
+     the bottom 46% of the screen, four or five rows to scroll. (review: not #prof - it already has its own 92vh)) */
+  #shop.panel.side, #trophies.panel.side { max-height: 80%; }
+  body.txt1 #shop.panel.side, body.txt1 #trophies.panel.side { max-height: calc(80vh / 1.12); }
+  body.txt2 #shop.panel.side, body.txt2 #trophies.panel.side { max-height: calc(80vh / 1.25); }
   #csList { grid-template-columns: repeat(3, minmax(0, 1fr)); } #csList button small { display: none; }
   #sbList, #wdHats, #wdPets { grid-template-columns: repeat(3, minmax(0, 1fr)); } #sbList button small { display: none; }
 }
@@ -8775,6 +8780,40 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  // (v2.3.104) SAFE SAVES
+  ["SAFE SAVES", "VEILIGE STOORLÊERS", "BEZPIECZNE ZAPISY"],
+  [
+    "CONTINUE GOES ON WITH THE SAME PLAYERS - A TWO-PLAYER RUN NO LONGER LOSES HALF ITS SCORE",
+    "GAAN VOORT HOU DIESELFDE SPELERS - 'N TWEESPELER-RONDTE VERLOOR NIE MEER DIE HELFTE VAN SY TELLING NIE",
+    "DALEJ GRAJĄ CI SAMI GRACZE - GRA WE DWÓJKĘ NIE TRACI JUŻ POŁOWY WYNIKU",
+  ],
+  [
+    "QUIT TO MENU KEEPS A CONTINUE FROM WHERE YOU ARE, NOT AN OLD ONE",
+    "TERUG NA KIESLYS BEWAAR 'N GAAN VOORT VAN WAAR JY NOU IS, NIE 'N OUE NIE",
+    "WYJŚCIE DO MENU ZAPISUJE KONTYNUACJĘ Z MIEJSCA, W KTÓRYM JESTEŚ, A NIE STARĄ",
+  ],
+  [
+    "A DAMAGED SAVE CAN NO LONGER STOP THE GAME FROM LOADING",
+    "'N BESKADIGDE STOORLÊER KAN NIE MEER KEER DAT DIE SPELETJIE LAAI NIE",
+    "USZKODZONY ZAPIS NIE MOŻE JUŻ ZABLOKOWAĆ WCZYTANIA GRY",
+  ],
+  // (v2.3.103) TABLET TIME
+  ["TABLET TIME", "TABLETTYD", "CZAS NA TABLET"],
+  [
+    "THE TUNE'S NAME NO LONGER SITS ON THE TOUCH BUTTONS OR THE FILLING MACHINES",
+    "DIE LIEDJIE SE NAAM SIT NIE MEER OP DIE RAAKKNOPPIES OF DIE VULMASJIENE NIE",
+    "NAZWA MELODII NIE ZASŁANIA JUŻ PRZYCISKÓW DOTYKOWYCH ANI NALEWAKÓW",
+  ],
+  [
+    "ON AN UPRIGHT TABLET THE SHOP AND THE TROPHIES USE MORE OF THE SCREEN",
+    "OP 'N REGOP TABLET GEBRUIK DIE WINKEL EN DIE TROFEË MEER VAN DIE SKERM",
+    "NA PIONOWYM TABLECIE SKLEP I TROFEA ZAJMUJĄ WIĘCEJ EKRANU",
+  ],
+  [
+    "THE BARTENDER PICKER'S STAGE FILLS A SIDEWAYS TABLET TO THE EDGE",
+    "DIE KROEGMAN-KIESER SE VERHOOG VUL 'N DWARS TABLET TOT AAN DIE RAND",
+    "SCENA WYBORU BARMANA WYPEŁNIA POZIOMY TABLET AŻ DO KRAWĘDZI",
   ],
   // (v2.3.102) SHAPES AND COLOURS
   ["SHAPES AND COLOURS", "VORMS EN KLEURE", "KSZTAŁTY I KOLORY"],
@@ -20537,6 +20576,21 @@ function toMenu(quit ) {
   keepScore();
   // (v1.8.77: a game left half-way keeps its score too - see quitScore; only from QUIT TO MENU, not a crash recovery)
   //  (v2.3.62: the crash screen's START OVER keeps it now, through hardReset; its MENU button still doesn't)
+  // (v2.3.104) QUIT KEEPS A CONTINUE, AS CLOSING THE APP DOES: quitting from the pause screen left whatever CONTINUE an
+  //  earlier GAME OVER (or a quick switch to another app) had saved - "LEVEL 5 · SCORE 7600" for a run at 97,000 - and
+  //  continuing that gave the run a second row. Quit during a stop, it's saved where you are now; quit between stops
+  //  (the clear screen, the cups, a mini-game), an old save of this same run is cleared
+  if (quit === true && !G.demo) {
+    const st = G.state === "paused" ? G.prev : G.state;
+    // (review: not a run at the first stop of the first tour, or with no score yet - a quick quit there swapped a good
+    //  CONTINUE for "LEVEL 1 · SCORE 0")
+    if (["play", "lost"].includes(st)) {
+      if ((G.level > 1 || G.loop) && G.score > 0) contRemember();
+    } else {
+      const cs = store.get("cont", null);
+      if (cs && G.contRow && String(cs.row || "") === String(G.contRow)) store.set("cont", null);
+    }
+  }
   if (quit === true) quitScore();
   G.mini = null; // (v1.8.62: quit from a paused mini-game, it stayed set - and kept the cosmic weather away next game)
   if (CUP.match) {
@@ -33912,8 +33966,10 @@ const PV         = {
 };
 const stageX = () => (cssH > cssW * 1.05 ? 492 : PW * 0.7); // held upright: centre stage, the picker sits below
 function drawCharStage(V, t) {
+  // (v2.3.103: the right edge is W - ox - with the touch slide's ox the old PW + ox stopped short, and a sideways
+  //  tablet showed a flat empty band down the right of the picker's stage)
   const L = -ox - 16,
-    Rr = PW + ox + 16,
+    Rr = W - ox + 16,
     T = -oy - 16,
     fl = PH * 0.8,
     bot = PH + oy + 16;
@@ -79225,7 +79281,12 @@ const contOn = () => store.get("contOn", true),
     if (!(c && c.level >= 1 && c.level <= VENUES.length)) return null;
     // (v1.8.71: the numbers as numbers - a score saved as text was added to as text, "500" + 50 = "50050")
     for (const k of ["level", "g", "p1", "p2", "n", "st", "rw", "lp"]) c[k] = +c[k] || 0;
-    c.lp = Math.max(0, Math.floor(c.lp)); // (v2.3.26: never a tour below the first - a damaged save gave tour -4)
+    // (v2.3.104) A DAMAGED SAVE CAN'T STOP THE PAGE: a stop of 3.5 passed the test above, and the menu's CONTINUE line
+    //  read VENUES[2.5] - the page broke on every load until the browser's storage was cleared. A whole stop only, and
+    //  scores never below 0 or past a billion (a huge one kept the extra-life marks' catch-up loop going for minutes)
+    if (!Number.isInteger(c.level)) return null;
+    for (const k of ["g", "p1", "p2"]) c[k] = clamp(c[k], 0, 1e9);
+    c.lp = clamp(Math.floor(c.lp), 0, 99); // (v2.3.26: never a tour below the first - a damaged save gave tour -4) (v2.3.104: nor past 100)
     return c;
   };
 function contRemember() {
@@ -79256,6 +79317,7 @@ function contRemember() {
     gd: !!G.grumbloDone,
     qm: !!G.queenMint, // (review: whether she got her mint - the ending's line names it)
     df: difficulty, // (v1.9.9: the difficulty it was played on - see continueGame)
+    pm: G.players > 1 ? (G.versus ? 2 : 1) : 0, // (v2.3.104: one player, co-op or versus - see continueGame)
   });
 }
 function continueGame() {
@@ -79269,10 +79331,21 @@ function continueGame() {
   //  (startGame applied the earned step). It's set aside here, and kept for the next new game
   const up = DIFF_UP;
   DIFF_UP = null;
-  if (c.df && DIFFS[c.df] && c.df !== difficulty) {
+  // (v2.3.104: only a real difficulty - "toString" in a damaged save is on every object, and the lives became NaN)
+  if (c.df && Object.prototype.hasOwnProperty.call(DIFFS, c.df) && c.df !== difficulty) {
     difficulty = c.df;
     store.set("diff2", difficulty);
     diffText();
+  }
+  // (v2.3.104) A CONTINUE GOES ON WITH ITS OWN PLAYERS: a co-op save continued with the menu on 1 PLAYER kept only
+  //  player 1's half of the team's score at the first serve (and the run got a second, lower row in the table); a
+  //  versus save continued as co-op added the loser's points to the winner's. Played on as it was saved, like the
+  //  difficulty (an older save without it goes on with the menu's choice)
+  if ([0, 1, 2].includes(c.pm) && c.pm !== playMode) {
+    playMode = c.pm;
+    store.set("players", playMode);
+    if ($("vPlayers")) $("vPlayers").textContent = MODES[playMode];
+    if (typeof charsText === "function") charsText(); // (review: and the bartenders' line - "& player 2")
   }
   fromLevel = c.level;
   G.introShown = true;
@@ -95569,7 +95642,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.102",
+const GAME_VERSION = "v2.3.104",
   GAME_DATE = "07.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -97248,7 +97321,8 @@ function drawHud(fps) {
   }
   // which renderer and how fast; the author's initials and the version
   // (v1.5.41: lifted to just above the touch buttons on that side, measured - it was a fixed 120 pixels, under them)
-  const tbs = G.state === "play" || G.state === "mini" ? touchTops() : null, // (v1.8.97: in the mini-games too - under P2's pad)
+  // (v2.3.103: and in the cups round - with two players the tune's name and GL sat across player 2's pad row)
+  const tbs = ["play", "mini", "bonus"].includes(G.state) ? touchTops() : null, // (v1.8.97: in the mini-games too - under P2's pad)
     lift = tbs ? Math.max(0, cssH - tbs.r + 4, TOUCHB.help ? cssH - TOUCHB.help + 4 : 0) : 0;
   g.font = fB(12, 500);
   g.textAlign = "left";
@@ -97299,7 +97373,9 @@ function drawHud(fps) {
   const showVer = !inGame || ["paused", "over"].includes(G.state),
     verW = showVer ? g.measureText(VERSION_TEXT).width + 16 : 0;
   if (showVer) g.fillText(VERSION_TEXT, cssW - 20 - glW, cssH - 11 - lift);
-  if (songTxt && songW < cssW * 0.45) {
+  // (v2.3.103: not while playing with the touch buttons - lifted above them, it sat across the 4th filling machine
+  //  on a tablet and beside the bars on a phone; the tune's name is there when you pause)
+  if (songTxt && songW < cssW * 0.45 && !(lift > 0 && G.state === "play")) {
     g.fillStyle = "rgba(255,195,77,.85)";
     g.fillText(songTxt, cssW - 20 - glW - verW, cssH - 11 - lift);
   }
@@ -98204,7 +98280,8 @@ function nowPlayingHud(g, s) {
   //  the GL instead of running under it: "♪ OUT TH" + GL)
   const core = G.state === "jump" && G.jump && G.jump.core,
     scene = G.state === "castaway" || ["approach", "story", "mini"].includes(G.state) || core;
-  if (scene && MY.mode !== "off" && curTrack >= 0 && TRACKS[curTrack]) {
+  // (v2.3.103: not over the touch buttons - in a two-player mini-game it sat on player 2's pad)
+  if (scene && MY.mode !== "off" && curTrack >= 0 && TRACKS[curTrack] && !touchTops()) {
     g.save();
     g.font = "500 " + Math.round(12 * Math.max(s, 0.8)) + "px " + FB;
     g.textAlign = "right";
@@ -104269,6 +104346,24 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.104",
+    title: "SAFE SAVES",
+    items: [
+      "CONTINUE GOES ON WITH THE SAME PLAYERS - A TWO-PLAYER RUN NO LONGER LOSES HALF ITS SCORE",
+      "QUIT TO MENU KEEPS A CONTINUE FROM WHERE YOU ARE, NOT AN OLD ONE",
+      "A DAMAGED SAVE CAN NO LONGER STOP THE GAME FROM LOADING",
+    ],
+  },
+  {
+    ver: "v2.3.103",
+    title: "TABLET TIME",
+    items: [
+      "THE TUNE'S NAME NO LONGER SITS ON THE TOUCH BUTTONS OR THE FILLING MACHINES",
+      "ON AN UPRIGHT TABLET THE SHOP AND THE TROPHIES USE MORE OF THE SCREEN",
+      "THE BARTENDER PICKER'S STAGE FILLS A SIDEWAYS TABLET TO THE EDGE",
+    ],
+  },
   {
     ver: "v2.3.102",
     title: "SHAPES AND COLOURS",

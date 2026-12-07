@@ -7964,6 +7964,20 @@ const DICT_ROWS                             = [
     "Hou al vier kroeë dop - bedien eerste die een waar iemand die naaste aan jou is.",
     "Pilnuj wszystkich czterech barów - najpierw obsłuż ten, na którym ktoś jest najbliżej ciebie.",
   ],
+  // (v2.3.130) the dark guests' tip
+  [
+    "A DARK GUEST REACHED YOUR END OF THE BAR",
+    "'N DONKER GAS HET JOU KANT VAN DIE KROEG BEREIK",
+    "MROCZNY GOŚĆ DOSZEDŁ DO TWOJEGO KOŃCA BARU",
+  ],
+  [
+    "Don't pour for devils and other dark guests - hold up the CROSS or throw HOLY WATER to send them back.",
+    "Moenie vir duiwels en ander donker gaste skink nie - hou die KRUIS op of gooi WYWATER om hulle terug te stuur.",
+    "Nie nalewaj diabłom i innym mrocznym gościom - podnieś KRZYŻ albo rzuć WODĘ ŚWIĘCONĄ, by ich odesłać.",
+  ],
+  // (v2.3.130) kid mode's gentle reasons
+  ["OOPS! THE GLASS FELL!", "OEPS! DIE GLAS HET GEVAL!", "UPS! SZKLANKA SPADŁA!"],
+  ["OOPS! A CUSTOMER REACHED YOU!", "OEPS! 'N KLANT HET BY JOU UITGEKOM!", "UPS! KLIENT DOTARŁ DO CIEBIE!"],
   [
     "A SHAKE SLID OFF THE END - NOBODY WAS THERE TO CATCH IT",
     "'N SKOMMEL HET VAN DIE PUNT AFGEGLY - NIEMAND WAS DAAR OM DIT TE VANG NIE",
@@ -8869,6 +8883,45 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  // (v2.3.130) WHAT HAPPENED
+  ["WHAT HAPPENED", "WAT HET GEBEUR", "CO SIĘ STAŁO"],
+  [
+    "THE REASON FOR A LOST LIFE STAYS UP FOR THE WHOLE PAUSE",
+    "DIE REDE VIR 'N VERLORE LEWE BLY VIR DIE HELE POUSE STAAN",
+    "POWÓD UTRATY ŻYCIA WIDAĆ PRZEZ CAŁĄ PRZERWĘ",
+  ],
+  [
+    "A SHIELD OR PET SAVE NO LONGER TALKS OVER A REAL SLIP",
+    "'N SKILD- OF TROETELDIER-REDDING PRAAT NIE MEER OOR 'N REGTE GLIP NIE",
+    "OCALENIE PRZEZ TARCZĘ LUB ZWIERZAKA NIE ZAGŁUSZA JUŻ PRAWDZIWEJ WPADKI",
+  ],
+  [
+    "GAME OVER AFTER A DEVIL SAYS TO USE THE CROSS OR HOLY WATER",
+    "SPEL VERBY NA 'N DUIWEL SÊ GEBRUIK DIE KRUIS OF WYWATER",
+    "KONIEC GRY PO DIABLE RADZI UŻYĆ KRZYŻA ALBO WODY ŚWIĘCONEJ",
+  ],
+  [
+    "KID MODE SAYS GENTLY WHAT HAPPENED, CO-OP SAYS TEAM LIVES LEFT",
+    "KINDERMODUS SÊ SAGGIES WAT GEBEUR HET, SAAMSPEEL SÊ SPANLEWENS OOR",
+    "TRYB DZIECIĘCY ŁAGODNIE MÓWI, CO SIĘ STAŁO, A KOOPERACJA - ŻYCIA DRUŻYNY",
+  ],
+  // (v2.3.129) RECORD RUNS
+  ["RECORD RUNS", "REKORDLOPIE", "BIEGI PO REKORD"],
+  [
+    "A FINISHED TIME ATTACK OR BOSS RUSH SAYS WELL DONE!, NOT GAME OVER",
+    "'N VOLTOOIDE TYDJAG OF BAAS-STORMLOOP SÊ MOOI SO!, NIE SPEL VERBY NIE",
+    "UKOŃCZONA GRA NA CZAS LUB SZTURM NA BOSSÓW MÓWI BRAWO!, A NIE KONIEC GRY",
+  ],
+  [
+    "THE BOSS'S SHAKE COUNT STAYS ON THE SCREEN ON A SIDEWAYS PHONE",
+    "DIE BAAS SE SKUDTELLING BLY OP DIE SKERM OP 'N FOON WAT DWARS GEHOU WORD",
+    "LICZNIK KOKTAJLI BOSSA ZOSTAJE NA EKRANIE NA TELEFONIE TRZYMANYM POZIOMO",
+  ],
+  [
+    "THE DAILY GOAL IS NEVER TOO SMALL TO READ ON A SIDEWAYS PHONE",
+    "DIE DAGLIKSE DOEL IS NOOIT TE KLEIN OM OP 'N DWARS FOON TE LEES NIE",
+    "CEL DNIA NIGDY NIE JEST ZA MAŁY DO CZYTANIA NA TELEFONIE TRZYMANYM POZIOMO",
   ],
   // (v2.3.128) YOUR OWN STREAK
   ["YOUR OWN STREAK", "JOU EIE REEKS", "TWOJA WŁASNA SERIA"],
@@ -16941,6 +16994,7 @@ const DICT_PAT                             = [
   [/^HOLO-SHOW\s+(\d+)$/, "HOLO-VERTONING  $1", "HOLO-SHOW  $1"],
   // (v1.5.41) the lives left, between stops
   [/^LIVES LEFT: (\d+)$/, "LEWENS OOR: $1", "POZOSTAŁE ŻYCIA: $1"],
+  [/^TEAM LIVES LEFT: (\d+)$/, "SPANLEWENS OOR: $1", "POZOSTAŁE ŻYCIA DRUŻYNY: $1"], // (v2.3.130: co-op)
   // (v1.5.42) the endings' counts and credits, the trip to Andromeda, arriving at a stop
   [
     /^SOLAR SYSTEM STOPS SERVED: (\d+) \/ 12$/,
@@ -23091,7 +23145,9 @@ function update(dt) {
       // (v2.3.17 review: no hurry at all dropped more lines unseen and left LEVEL CLEAR unread on the clear screen - so a
       //  mild hurry when three or more wait, and the usual one off the play screen)
       const kidPlay = DF().kid && G.state === "play",
-        bigK = kidPlay ? (big.length > 2 ? 1.4 : 1) : big.length > 1 ? 1.8 : 1,
+        // (v2.3.130: not on the LOST card - the reason for the lost life was hurried off in 1.4 s by lines waiting
+        //  behind it, and NEW FACE filled the rest of the card)
+        bigK = G.state === "lost" ? 1 : kidPlay ? (big.length > 2 ? 1.4 : 1) : big.length > 1 ? 1.8 : 1,
         subK = kidPlay ? (subs.length > 2 ? 1.2 : 1) : subs.length > 1 ? 1.4 : 1;
       // (v2.3.54: a headline stays up while its own rule is being read - the rule ran on under the next headline)
       const holdH = c === head && subHead && subHead.with === head && c.life < c.max * 0.34;
@@ -29103,6 +29159,8 @@ function lose(why, lane, x) {
     G.pw.shield = 0;
     LOSER = null;
     calloutNow("SHIELD SAVED YOU!", "#5ff5c8", 1.8); // (v1.5.39: straight away, not after the queue)
+    // (v2.3.130: a real loss soon after clears it - it took over the LOST card from "YOU MISSED THE EMPTY!")
+    G.callouts[0].freeSave = true;
     sfx("shieldpop", x);
     buzz("shield");
     if (why === "grab")
@@ -29127,6 +29185,7 @@ function lose(why, lane, x) {
   }
   // (v2.3.54: no "PHEW! A FREE SAVE" over a real loss - nor the saved slip's reason; shown or not, review)
   G.callouts = G.callouts.filter((c) => !c.freeSave);
+  G.lostLine = null; // (v2.3.130 review: set only by a reason line below)
   const who = LOSER || P1;
   LOSER = null;
   G.loser = who;
@@ -29189,13 +29248,19 @@ function lose(why, lane, x) {
             ? "NOBODY CAUGHT IT!"
             : "YOU MISSED THE EMPTY!",
         twoP() && !G.demo && who.id ? "#5fb0ff" : "#ff5fa8",
-        2
+        G.lostT + 0.3 // (v2.3.130: the whole LOST card - it was 2 s, and the sign went blank for its end)
       );
+    // (v2.3.130) KID MODE IS TOLD TOO, GENTLY: only "OOPS! NO PROBLEM" showed, and a star was lost without a word why
+    else calloutNow("OOPS! THE GLASS FELL!", "#5ff5c8", G.lostT + 0.3);
+    G.lostLine = G.callouts[0]; // (v2.3.130: the reason - afterLoss takes it down as LIVES LEFT goes up)
   } else if (DF().kid) {
     // (v1.8.65) KID MODE: A STUMBLE, NOT A THROW - the bartender was still flung spinning down the bar
     P.slipT = 1.3;
     P.slipDir = 1;
     sfx("boing", P.x);
+    // (v2.3.130 review: the gentle reason belongs here - kid mode's grab never reached the throw below)
+    calloutNow("OOPS! A CUSTOMER REACHED YOU!", "#5ff5c8", G.lostT + 0.3);
+    G.lostLine = G.callouts[0];
   } else {
     P.throwT = 1.6;
     P.lane = lane;
@@ -29210,12 +29275,20 @@ function lose(why, lane, x) {
         (gc && gc.type.evil ? "A " + gc.type.kind.toUpperCase() + " GOT TO " : "A CUSTOMER GOT TO ") +
           (twoP() && !G.demo ? "PLAYER " + (P.id + 1) + "!" : "YOU!"), // (v2.1.6: with two, which of you)
         twoP() && !G.demo && P.id ? "#5fb0ff" : "#ff5fa8",
-        2
-      ); // (v1.8.48: not in kid mode - see above)
+        G.lostT + 0.3 // (v2.3.130: the whole LOST card)
+      );
+    // (v1.8.48: not in kid mode - see above)
+    G.lostLine = G.callouts[0]; // (v2.3.130 review: only the line just pushed - never someone else's)
+    // (v2.3.130: what got to you - the GAME OVER tip told you to serve a devil first)
+    if (G.lost) G.lost.evil = !!(gc && gc.type.evil);
     for (const c of customers) if (c.lane === lane && c.x > X1 - 40) c.angry = true;
   }
 }
 function afterLoss() {
+  // (v2.3.130: the reason is held for the whole card now - its last moment came back under "LIVES LEFT")
+  // (v2.3.130 review: first of all - on the last life it ran on into the YOU'RE FIRED scene)
+  G.callouts = G.callouts.filter((c) => c !== G.lostLine);
+  G.lostLine = null;
   P = P1;
   rivalSlip(); // (v1.7.3: a slip lets the Black Hole Bistro shoot ahead)
   // (v1.9.7) A SERVED CUSTOMER STAYS SERVED: one already sliding out of the door when you slipped on another bar was
@@ -29359,7 +29432,7 @@ function afterLoss() {
       ? "P1 LIVES " + P1.lives + "   ·   P2 LIVES " + P2.lives
       : DF().kid
         ? "YOU CAN DO IT!"
-        : "LIVES LEFT: " + G.lives,
+        : (coopOn() ? "TEAM LIVES LEFT: " : "LIVES LEFT: ") + G.lives, // (v2.3.130: TEAM, as the HUD says in co-op)
     "#5ff5c8",
     1.6
   );
@@ -29796,6 +29869,11 @@ const OVER_TIPS = {
     "AN EMPTY GLASS SMASHED AT YOUR END",
     "After a customer drinks, the glass slides back to you - run along the bar to catch it.",
   ],
+  // (v2.3.130) A DEVIL, DEMON, VAMPIRE OR WEREWOLF: the grab tip said to serve the closest one first - the wrong thing
+  evil: [
+    "A DARK GUEST REACHED YOUR END OF THE BAR",
+    "Don't pour for devils and other dark guests - hold up the CROSS or throw HOLY WATER to send them back.",
+  ],
 };
 // (v1.8.96) where the GAME OVER screen's focus goes: CONTINUE when there is one (also after saving initials - PLAY AGAIN
 // there started over at stop 1 with CONTINUE FROM STAGE 6 on the screen), else PLAY AGAIN; after a cup match, back
@@ -29809,7 +29887,11 @@ function gameOver() {
   contRemember(true); // (v2.3.118: a GAME OVER - a fresh set of lives on CONTINUE)
   const cupM = cupResult(); // (a cup match: the result goes into the bracket)
   G.overCup = !!cupM; // (v1.9.6: for SHARE - menus.ts)
-  say(G.won && !G.versus ? "YOU WON!" : "GAME OVER", true); // (v2.3.70 review: as the card's heading says)
+  // (v2.3.129) A FINISHED TIME ATTACK OR BOSS RUSH IS "WELL DONE!": all 50 served, or every boss beaten, was headed and
+  //  read out GAME OVER over the fanfare
+  const doneRun = !G.won && ((G.ta && G.ta.served >= TA_GOAL) || (G.brush && G.brush.done));
+  const head = G.won && !G.versus ? "YOU WON!" : doneRun ? "WELL DONE!" : "GAME OVER";
+  say(head, true); // (v2.3.70 review: as the card's heading says)
   if (twoP()) G.score = G.versus ? Math.max(P1.score, P2.score) : P1.score + P2.score;
   // (v1.8.94: a cup match is a party game - it went into the high-score table, HI and YOUR RECORDS; leaving it out, as
   //  quitScore already did)
@@ -29828,7 +29910,7 @@ function gameOver() {
   {
     const h = $("over").querySelector        ("h2");
     // (review: not in versus - its line says who won, and YOU read wrong over "PLAYER 2 WINS!")
-    if (h) h.textContent = G.won && !G.versus ? "YOU WON!" : "GAME OVER";
+    if (h) h.textContent = head;
   }
   // the headline: who won (two players), or the whole galaxy conquered - the numbers go in the table below
   // (v1.5.57) IN THE PLAYER'S LANGUAGE: each piece goes through the translation on its own (as one line, glued to the
@@ -29926,7 +30008,7 @@ function gameOver() {
   // so a new player learns the rule they just broke (not after a cup match, or a game that was won)
   {
     const why = G.lost && G.lost.why,
-      tip = OVER_TIPS[why];
+      tip = OVER_TIPS[G.lost && G.lost.evil && why === "grab" ? "evil" : why];
     $("overTip").hidden = !tip || G.won || !!cupM;
     if (tip) {
       $("overWhy").textContent = tip[0];
@@ -60787,8 +60869,16 @@ function stickerCount() {
 //  score, and the power-up timers (hud.ts) step down below it as they do for Endless's line
 // (v2.3.79: by the screen's shape - cssH is the game's own scaled height, 552 on a 640x360 phone, so the line stayed
 //  across bar 2 there)
+// (v2.3.129 review: not in the tall view - up there the centred stop line runs almost the whole width, and below it
+//  are the doors; on an upright phone the line stays centred above the buttons)
 const dailyTopL = () =>
   !!G.daily && G.state === "play" && !G.demo && !!touchTops() && !VERT && (cssH < 520 || cssH / cssW < 0.6);
+// (v2.3.129) HOW MANY LINES THE DAILY TAKES UP TOP: kidHud wraps a long goal there (it shrank to 5-7 px on a sideways
+//  phone) - hud.ts steps the power-up timers down by this
+// (v2.3.129 review: and its line step - unscaled px)
+let DAILY_LINES = 1,
+  DAILY_STEP = 13;
+const dailyTopH = () => (dailyTopL() ? 20 + DAILY_STEP * (DAILY_LINES - 1) : 0);
 // ---- the DAILY CHALLENGE ----
 const DAILY_GOALS = [
   { id: "serve", n: 15, text: "SERVE 15 IN A ROW WITHOUT A BREAK" },
@@ -61857,7 +61947,8 @@ function kidHud(g, s, t, fD, sx, sy) {
         : "DAILY: " + D.goal.text + "   " + Math.min(D.prog, D.goal.n) + " / " + D.goal.n,
       tbd = touchTops(),
       dy = tbd ? Math.min(cssH - 40 * s, Math.min(tbd.l, tbd.r) - 50 * s) : cssH - 40 * s, // (v2.3.60: 50, clear of the tune's name)
-      dw = g.measureText(dt0).width,
+      // (v2.3.129: measured in the player's language - lang.ts's measureText hook already does that; T() kept to say so)
+      dw = g.measureText(T(dt0)).width,
       // (v2.3.41) ON A PHONE HELD SIDEWAYS IT GOES UP TOP: above the buttons it ran across bar 3 and the bartender - it
       //  sits in the top left under the score there, where Endless writes its line (modesHud)
       topL = dailyTopL();
@@ -61866,13 +61957,47 @@ function kidHud(g, s, t, fD, sx, sy) {
       g.textAlign = "left";
       g.textBaseline = "top";
       const mw = cssW * 0.3; // (v2.3.41 review: 0.3, not 0.42 - clear of the callouts and sticker toasts up top)
-      if (dw > mw) g.font = fD((11 * mw) / dw);
+      // (v2.3.129) NEVER BELOW 9 PX: a long goal was squeezed to 5-7 px on a sideways phone - now the bracketed hint
+      //  goes, and what still doesn't fit wraps onto a second (or third) line
+      let lines = [dt0];
+      if (dw > mw) {
+        // (v2.3.129 probe: translated first - the page translates each drawn line whole, and a wrapped English piece
+        //  matched no row and showed in English)
+        // (v2.3.129 review: the count "3 / 8" is one piece - joined with no-break spaces so the wrap can't split it)
+        const t1 = T(dt0)
+            .replace(/\s*\([^)]*\)/, "")
+            .replace(/(\d+) \/ (\d+)\s*$/, "$1\u00a0/\u00a0$2"),
+          w1 = g.measureText(t1).width;
+        // (v2.3.129 review: 9 px wins - min(11) after max(9) gave 7.7 px on a phone with a small scale)
+        g.font = fD(Math.max(9 / s / TXT(), Math.min(11, (11 * mw) / w1)));
+        lines = [t1];
+        if (g.measureText(t1).width > mw) {
+          lines = [];
+          let cur = "";
+          for (const w of t1.split(/ +/)) {
+            const tr = cur ? cur + " " + w : w;
+            if (cur && g.measureText(tr).width > mw && lines.length < 2) {
+              lines.push(cur);
+              cur = w;
+            } else cur = tr;
+          }
+          if (cur) lines.push(cur);
+        }
+      }
+      DAILY_LINES = lines.length;
       g.lineJoin = "round";
       g.lineWidth = 3 * s;
       g.strokeStyle = "rgba(8,4,16,.85)";
-      const ty = 14 * s + (twoP() ? 96 : 66) * s;
-      g.strokeText(dt0, 14 * s, ty);
-      g.fillText(dt0, 14 * s, ty);
+      const ty = 14 * s + (twoP() ? 96 : 66) * s,
+        step = Math.max(13 * s, 10.5); // (v2.3.129 review: a 9 px floor needs room between lines too)
+      DAILY_STEP = step / s;
+      let lw = 0;
+      lines.forEach((l, i) => {
+        g.strokeText(l, 14 * s, ty + i * step);
+        g.fillText(l, 14 * s, ty + i * step);
+        lw = Math.max(lw, g.measureText(l).width);
+      });
+      hudObs(14 * s + lw / 2, ty + (lines.length * step) / 2, lw, lines.length * step); // (floating words keep off it)
       g.restore();
     } else {
       if (dw > cssW - 24) g.font = fD((11 * (cssW - 24)) / dw);
@@ -75678,6 +75803,7 @@ function funSave(why, lane, x) {
   if (!by) return false;
   if (!by.startsWith("YOUR")) fStat("petSaves");
   calloutNow(by, "#ff9fe0", 2); // (v2.3.13: at once, like the shield's - the queue could drop it: a life kept, never told why)
+  G.callouts[0].freeSave = true; // (v2.3.130: cleared by a real loss soon after - see the shield's in lose())
   sfx("shieldpop", x);
   if (P0) P0.petJoy = 1.5;
   if (why === "grab")
@@ -96860,7 +96986,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.128",
+const GAME_VERSION = "v2.3.130",
   GAME_DATE = "07.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -97464,7 +97590,11 @@ function drawHud(fps) {
       leftBot =
         14 * s +
         (twoP() ? 96 : 66) * s +
-        (modesTxt() ? (ghostDiff() !== null || endBestOn() ? 36 : 20) * s : dailyTopL() ? 20 * s : 0),
+        (modesTxt()
+          ? (ghostDiff() !== null || endBestOn() ? 36 : 20) * s
+          : dailyTopL()
+            ? dailyTopH() * s
+            : 0),
       y0 =
         plate && sgY && cx - wNow < Math.max(HUDB.scoreW, G.level >= 2 ? HUDB.holyR : 0)
           ? Math.max(y00, leftBot + 5 * s + ((lines.length - 1) / 2) * lh)
@@ -98138,7 +98268,11 @@ function drawHud(fps) {
             pad +
             (twoP() ? 104 : 72) * s +
             (holyOn ? 20 * s : 0) +
-            (modesTxt() ? (ghostDiff() !== null || endBestOn() ? 36 : 20) * s : dailyTopL() ? 20 * s : 0) +
+            (modesTxt()
+              ? (ghostDiff() !== null || endBestOn() ? 36 : 20) * s
+              : dailyTopL()
+                ? dailyTopH() * s
+                : 0) +
             (G.time - (HUDB.flawDown ?? -9) < 0.5 ? 16 * s : 0) + // (v1.9.0: under FLAWLESS when it moved down - coach.ts)
             row * 22 * s;
         // (v1.9.7: in versus a power-up that's one player's own is drawn in their colour - whose SHIELD was running?)
@@ -98180,7 +98314,11 @@ function drawHud(fps) {
           pad +
           72 * s +
           (holyOn ? 20 * s : 0) +
-          (modesTxt() ? (ghostDiff() !== null || endBestOn() ? 36 : 20) * s : dailyTopL() ? 20 * s : 0) +
+          (modesTxt()
+            ? (ghostDiff() !== null || endBestOn() ? 36 : 20) * s
+            : dailyTopL()
+              ? dailyTopH() * s
+              : 0) +
           (G.time - (HUDB.flawDown ?? -9) < 0.5 ? 16 * s : 0) +
           row * 22 * s;
         g.fillStyle = POWERS.decaf.hud || POWERS.decaf.c; // (v2.3.91: the lighter row colour)
@@ -98943,15 +99081,18 @@ function drawSigns(g, s, t, sx, sy) {
       g.font = Math.round(12 * s * TXT()) + "px " + FD; // (v2.3.24: TEXT SIZE)
       const lw = g.measureText(lbl).width + 16 * s,
         lh = 20 * s;
+      // (v2.3.129) KEPT ON THE SCREEN: centred on a boss walking in by the door, "BOSS ·" was off the left edge of a
+      //  sideways phone (by up to 46 px at 568x320)
+      const bx = Math.max(lw / 2 + 4 * s, Math.min(cssW - lw / 2 - 4 * s, sx(x)));
       g.fillStyle = "rgba(14,6,24,.82)";
-      rbox(g, sx(x) - lw / 2, sgY(y, x, lw / 2, lh / 2) - lh / 2, lw, lh, lh / 2);
+      rbox(g, bx - lw / 2, sgY(y, x, lw / 2, lh / 2) - lh / 2, lw, lh, lh / 2);
       g.fill();
       g.strokeStyle = "rgba(255,95,216,.7)";
       g.lineWidth = 1.5 * s;
       g.stroke();
       g.fillStyle = "#ff8ae6";
-      g.fillText(lbl, sx(x), sgY(y, x, lw / 2, lh / 2) + 1);
-      hudObs(sx(x), sgY(y, x, lw / 2, lh / 2), lw, lh);
+      g.fillText(lbl, bx, sgY(y, x, lw / 2, lh / 2) + 1);
+      hudObs(bx, sgY(y, x, lw / 2, lh / 2), lw, lh);
     } // how hungry is he still?
     // (v1.7.1) an envoy from Andromeda: a light-blue ENVOY sign over their head (fun.ts envoySpawn)
     if (c.envoy && c.state === "walk") {
@@ -105716,6 +105857,25 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.130",
+    title: "WHAT HAPPENED",
+    items: [
+      "THE REASON FOR A LOST LIFE STAYS UP FOR THE WHOLE PAUSE",
+      "A SHIELD OR PET SAVE NO LONGER TALKS OVER A REAL SLIP",
+      "GAME OVER AFTER A DEVIL SAYS TO USE THE CROSS OR HOLY WATER",
+      "KID MODE SAYS GENTLY WHAT HAPPENED, CO-OP SAYS TEAM LIVES LEFT",
+    ],
+  },
+  {
+    ver: "v2.3.129",
+    title: "RECORD RUNS",
+    items: [
+      "A FINISHED TIME ATTACK OR BOSS RUSH SAYS WELL DONE!, NOT GAME OVER",
+      "THE BOSS'S SHAKE COUNT STAYS ON THE SCREEN ON A SIDEWAYS PHONE",
+      "THE DAILY GOAL IS NEVER TOO SMALL TO READ ON A SIDEWAYS PHONE",
+    ],
+  },
   {
     ver: "v2.3.128",
     title: "YOUR OWN STREAK",

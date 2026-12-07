@@ -927,6 +927,9 @@ body.touch2p.tpOut1 #touch .tp1, body.touch2p.tpOut2 #touch .tp2 { opacity: 0.3;
     <!-- (v2.3.85) the comfort settings in the pause too: needing calmer motion or bigger text mid-stop meant quitting the run -->
     <button id="pTxt" class="opt"><span>TEXT SIZE</span><b id="vTxt2">NORMAL</b></button>
     <button id="pCalm" class="opt"><span>CALM MODE</span><b id="vCalm2">OFF</b></button>
+    <!-- (v2.3.133) and two more: pads on the wrong side, or a flavour told apart by colour alone, meant quitting the run -->
+    <button id="pLefty" class="opt"><span>LEFT-HANDED</span><b id="vLefty2">OFF</b></button>
+    <button id="pShapes" class="opt"><span>FLAVOUR SHAPES</span><b id="vShapes2">OFF</b></button>
     <button id="pFull" class="wide">FULL SCREEN <kbd>F</kbd></button>
     <h3 class="sec">LEAVE THE GAME</h3>
     <button id="pQuit">QUIT TO MENU</button>
@@ -4701,6 +4704,8 @@ const DICT_ROWS                             = [
   ["SANDSTORMS", "SANDSTORMS", "BURZE PIASKOWE"],
   ["TIME WARP", "TYDSKEUR", "ZAKRZYWIENIE CZASU"],
   ["VIP AMBASSADORS", "VIP-AMBASSADEURS", "AMBASADOROWIE VIP"],
+  ["VIP AMBASSADOR", "VIP-AMBASSADEUR", "AMBASADOR VIP"], // (v2.3.132: the VIP's name tag)
+  ["THE TOUR GROUP LEFT", "DIE TOERGROEP HET GELOOP", "WYCIECZKA ODESZŁA"], // (v2.3.132)
   ["THE CASE OF THE SHAKE THIEF", "DIE SAAK VAN DIE SKOMMELDIEF", "SPRAWA ZŁODZIEJA KOKTAJLI"],
   ["EVERYTHING AT ONCE", "ALLES GELYK", "WSZYSTKO NARAZ"],
   ["HEAT WAVES", "HITTEGOLWE", "FALE UPAŁU"],
@@ -8883,6 +8888,72 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  // (v2.3.133) SETTINGS IN PLAY
+  ["SETTINGS IN PLAY", "INSTELLINGS IN DIE SPEL", "USTAWIENIA W GRZE"],
+  [
+    "ONE PLAYER: A STRAY T, G, L, C OR V NO LONGER CHANGES A SETTING MID-STOP",
+    "EEN SPELER: 'N VERDWAALDE T, G, L, C OF V VERANDER NIE MEER 'N INSTELLING MIDDEL IN 'N HALTE NIE",
+    "JEDEN GRACZ: PRZYPADKOWE T, G, L, C LUB V NIE ZMIENIA JUŻ USTAWIEŃ W TRAKCIE PRZYSTANKU",
+  ],
+  [
+    "A SHAKE ALREADY FILLING FINISHES WHEN YOU SWITCH TAP AND HOLD",
+    "'N SKOMMEL WAT REEDS VOL LOOP, WORD KLAAR AS JY TUSSEN TIK EN HOU VAS WISSEL",
+    "KOKTAJL, KTÓRY JUŻ SIĘ NALEWA, KOŃCZY SIĘ PO PRZEŁĄCZENIU STUKNIJ I PRZYTRZYMAJ",
+  ],
+  [
+    "LEFT-HANDED AND FLAVOUR SHAPES ARE IN THE PAUSE MENU TOO",
+    "LINKSHANDIG EN GEURVORMS IS OOK IN DIE POUSEKIESLYS",
+    "TRYB LEWORĘCZNY I KSZTAŁTY SMAKÓW SĄ TEŻ W MENU PAUZY",
+  ],
+  [
+    "EFFECTS VOLUME AT ZERO ALSO STOPS THE VOICE",
+    "EFFEKTE-VOLUME OP NUL STOP OOK DIE STEM",
+    "GŁOŚNOŚĆ EFEKTÓW NA ZERO WYCISZA TEŻ GŁOS",
+  ],
+  // (v2.3.132) SPECIAL GUESTS
+  ["SPECIAL GUESTS", "SPESIALE GASTE", "SPECJALNI GOŚCIE"],
+  [
+    "RESCUING A CUSTOMER FROM THE UFO NOW PAYS MORE THAN LETTING THEM GO",
+    "OM 'N KLANT VAN DIE VVV TE RED BETAAL NOU MEER AS OM HOM TE LAAT GAAN",
+    "URATOWANIE KLIENTA PRZED UFO DAJE TERAZ WIĘCEJ NIŻ ODDANIE GO",
+  ],
+  [
+    "THE VIP'S SIGN IS EASIER TO READ, AND ITS NAME TAG SAYS VIP AMBASSADOR",
+    "DIE VIP SE BORD IS MAKLIKER OM TE LEES, EN SY NAAMPLAATJIE SÊ VIP-AMBASSADEUR",
+    "ZNAK VIP JEST CZYTELNIEJSZY, A PLAKIETKA MÓWI AMBASADOR VIP",
+  ],
+  [
+    "CO-OP TWINS ARE NEVER A CUSTOMER WHO IS ALREADY IN A HURRY",
+    "SAAMSPEEL-TWEELINGE IS NOOIT 'N KLANT WAT REEDS HAASTIG IS NIE",
+    "BLIŹNIAKI W KOOPERACJI NIGDY NIE SĄ KLIENTEM, KTÓRY JUŻ SIĘ SPIESZY",
+  ],
+  [
+    "YOU'RE TOLD WHEN AN ALIEN TOUR GROUP LEAVES",
+    "JY WORD VERTEL WANNEER 'N RUIMTEWESE-TOERGROEP LOOP",
+    "DOWIESZ SIĘ, GDY WYCIECZKA KOSMITÓW ODCHODZI",
+  ],
+  // (v2.3.131) RIGHT WHERE YOU LEFT IT
+  ["RIGHT WHERE YOU LEFT IT", "NET WAAR JY DIT GELOS HET", "TAM, GDZIE SKOŃCZYŁEŚ"],
+  [
+    "A CONTROLLER'S START PRESSES THE LIT MENU BUTTON, AND ONLY WAKES THE DEMO",
+    "'N BEHEERDER SE START DRUK DIE VERLIGTE KNOPPIE, EN WEK NET DIE DEMO",
+    "START NA KONTROLERZE NACISKA PODŚWIETLONY PRZYCISK I TYLKO BUDZI DEMO",
+  ],
+  [
+    "SWITCHING APPS AS A NEW GAME STARTS KEEPS YOUR CONTINUE",
+    "AS JY VAN TOEPASSING WISSEL TERWYL 'N NUWE SPEL BEGIN, BLY JOU GAAN VOORT",
+    "PRZEŁĄCZENIE APLIKACJI NA POCZĄTKU NOWEJ GRY ZACHOWUJE KONTYNUACJĘ",
+  ],
+  [
+    "THE CONTINUE LINE NOW SHOWS AFTER THE ARRIVAL CARD",
+    "DIE GAAN VOORT-REËL WYS NOU NA DIE AANKOMSKAART",
+    "LINIA KONTYNUACJI POJAWIA SIĘ TERAZ PO KARCIE PRZYBYCIA",
+  ],
+  [
+    "A STOP'S NEW RULE WAITS FOR GO! WITH ITS HEADLINE",
+    "'N HALTE SE NUWE REËL WAG VIR TRAP! SAAM MET SY OPSKRIF",
+    "NOWA ZASADA PRZYSTANKU CZEKA NA START! RAZEM Z NAGŁÓWKIEM",
   ],
   // (v2.3.130) WHAT HAPPENED
   ["WHAT HAPPENED", "WAT HET GEBEUR", "CO SIĘ STAŁO"],
@@ -21430,7 +21501,8 @@ function togglePour() {
   store.set("pourMode2", pourMode);
   pourText();
   sfx("click");
-  for (const p of PL) p.autoPour = false;
+  // (v2.3.133: not a glass already filling - it was dropped as a spill; it finishes in the mode it began in)
+  for (const p of PL) if (!p.pouring) p.autoPour = false;
 }
 function pourText() {
   const t = pourMode === "tap" ? "TAP" : "HOLD";
@@ -21618,7 +21690,10 @@ window.addEventListener("keydown", (e) => {
   }
   // (v2.3.114) TWO ON ONE KEYBOARD: the one-letter settings keys wait for the menu - T, G, V, C and L sit among player
   //  1's keys, and a stray press switched TAP/HOLD for both, the layout or the look mid-stop (M and N still work)
-  const busy2 = twoP() && inStop;
+  // (v2.3.131 note) (v2.3.133: for one player too - T sits by R and E, C and V by X, G by F and H: a stray press switched
+  //  HOLD/TAP (and dropped the glass being filled), the graphics down to CPU or the look mid-stop with no word why;
+  //  they still work on the pause screen, where the panel shows them)
+  const busy2 = inStop && G.state !== "paused";
   if (k === "KeyT" && !(G.state === "bonus") && !held && !busy2) {
     togglePour();
     return;
@@ -21684,7 +21759,8 @@ window.addEventListener("keydown", (e) => {
   // (v1.8.70: not while two are playing - F is one of player 1's pour keys then, and every F pour flipped full screen)
   // (v2.3.49: nor on the arrival card, the postcards or the warp - F, player 1's POUR, skipped the card and flipped full
   //  screen together)
-  if (k === "KeyF" && !held && !busy2) {
+  // (v2.3.133 review: F keeps its old rule - full screen for one player in a stop; only two players share its key)
+  if (k === "KeyF" && !held && !(twoP() && inStop)) {
     toggleFull();
     return;
   }
@@ -22008,7 +22084,8 @@ function readPads() {
     if (e("b")) navBack();
     if (e("a") && performance.now() - NAVT.a > 250 && (NAVT.a = performance.now())) {
       if (!navPress()) {
-        if (G.state === "menu" && padMenuFree()) startGame();
+        // (v2.3.131: beginGame, as the START button does - straight to startGame skipped the first-time bartender choice)
+        if (G.state === "menu" && padMenuFree()) beginGame();
         else if (G.state === "paused") pause(false);
         else if (G.state === "over") beginGame();
       }
@@ -22027,8 +22104,16 @@ function readPads() {
       else closeChars();
       return;
     }
+    // (v2.3.131) START ON THE MENU PRESSES THE LIT BUTTON, AND NEVER FROM THE DEMO: one START on the quiet demo began a
+    //  new game at stop 1 (the press that woke it went on through), and START with CONTINUE lit began a new game too -
+    //  as GAME OVER did before v2.3.39
     if (pad.start && !pad.startW && G.state === "menu" && padMenuFree()) {
-      startGame();
+      if (wasAttract || ATTRACT.on) return; // (a safeguard - the demo's own press is turned away near the end; not G.demo, the menu's background is a demo)
+      const fb = document.activeElement          ;
+      // (v2.3.131 review: only CONTINUE - the option buttons (DIFFICULTY, PLAYERS...) keep the focus after A, and START
+      //  cycled them again instead of playing)
+      if (fb && fb.id === "bCont" && !fb.hidden && $("menu").contains(fb)) fb.click();
+      else beginGame();
       return;
     }
     if (G.state === "menu" || JB.open) return;
@@ -22087,7 +22172,9 @@ function readPads() {
   }
   if (pad.start && !pad.startW) {
     if (CS.open && CS.start) confirmChar();
-    else if (G.state === "menu" || G.state === "over") beginGame();
+    // (v2.3.131: not from the quiet demo - its state is "menu" too, and the press that woke it began a game at stop 1)
+    else if ((G.state === "menu" && !wasAttract && !ATTRACT.on) || G.state === "over") beginGame();
+    else if (G.state === "menu") return;
     else if (G.state === "paused") pause(false);
     else pause(true);
   }
@@ -23151,6 +23238,10 @@ function update(dt) {
         subK = kidPlay ? (subs.length > 2 ? 1.2 : 1) : subs.length > 1 ? 1.4 : 1;
       // (v2.3.54: a headline stays up while its own rule is being read - the rule ran on under the next headline)
       const holdH = c === head && subHead && subHead.with === head && c.life < c.max * 0.34;
+      // (v2.3.131) NOT UNDER READY? / GO!: the sign shows those instead of the headline, while its rule ran on beneath -
+      //  so "NEW: RING RAIN"'s rule was gone by the time its headline came up. Both wait for GO now
+      if (G.state === "play" && G.readyT > 0 && (c === head || (c === subHead && head && c.with === head)))
+        continue;
       if (c.world || (c === head && !holdH)) c.life -= dt * (c === head ? bigK : 1);
       else if (c.sub && c === subHead) c.life -= dt * subK;
       if (c === head || c === subHead) c.shown = (c.shown || 0) + dt; // (v2.3.14 review: real time on screen - keyLeft)
@@ -23359,7 +23450,10 @@ function update(dt) {
       if (edge) P.autoPour = true;
       if (inp.up || inp.down || inp.left || jumpTo >= 0) P.autoPour = false; // (v2.1.9: the jump as it really goes - see above)
       inp.pour = !!P.autoPour;
-    } else P.autoPour = false;
+    } else if (!demo && P.autoPour && P.pouring && !(inp.up || inp.down || inp.left || jumpTo >= 0))
+      inp.pour = true;
+    // (v2.3.133: a TAP pour already filling when HOLD was chosen finishes by itself - it was dropped as a spill)
+    else P.autoPour = false;
     if (inp.up || inp.down || jumpTo >= 0) {
       P.from = P.lane;
       P.fromX = P.x;
@@ -28150,6 +28244,13 @@ function coopTwins(dt, demo) {
       !c.thief &&
       !c.gold &&
       !c.fan &&
+      // (v2.3.132: nor one in a hurry, a tourist, back from space or held by an event - the stopwatch sat on TWINS)
+      !c.hurry &&
+      !c.spk &&
+      !c.tour &&
+      !c.returnee &&
+      !c.abd &&
+      !c.hole &&
       !c.type.dragonB // (the once-a-stop guest too, as the connoisseur's pick leaves him be)
   );
   for (let i = 0; i < fresh.length; i++)
@@ -29375,6 +29476,12 @@ function afterLoss() {
     ).length;
     const cut = Math.floor(gone * 0.25);
     if (cut > 0) G.total = Math.max(G.served + 1, G.total - cut);
+  }
+  // (v2.3.132 review: a lost life clears the tour group with everyone else - quietly, not "THE TOUR GROUP LEFT" a frame
+  //  after the card)
+  if (G.ev && G.ev.tour) {
+    for (const c of G.ev.tour.list) c.tour = false;
+    G.ev.tour = null;
   }
   customers = customers.filter((c) => c.state === "out" || full(c));
   // (v1.8.86: a HOUSE SPECIAL still sliding when you slipped is ready again - cleared away with the shakes, it was lost,
@@ -64288,6 +64395,9 @@ function tagSpawn(c, demo) {
   c.tagAt = G.time;
 }
 function tagName(c) {
+  // (v2.3.132: what they were announced as - the VIP's tag read AGENT and the outlaw's COWBOY, as the friendly one's)
+  if (c.vip !== undefined) return "VIP AMBASSADOR";
+  if (c.outlaw) return "OUTLAW";
   if (c.fan) return (FAN_NAMES[c.fan.nation] || ["", ""])[0].replace(/ (FOOTBALL|RUGBY)$/, "") + " FAN";
   return NICE[c.type.kind] || c.type.kind.toUpperCase();
 }
@@ -64419,6 +64529,11 @@ function nameTagsHud(g, s, sx, sy) {
       )
         y = K.y + K.h / 2 + (hh + 2 * s);
     }
+    // (v2.3.132 review) BELOW ITS OWN SIGN: the VIP's ring reaches down onto its own tag - a tag that would sit on its
+    //  customer's sign goes just under it (the checks below still stand)
+    for (const b of HUD_OBS.cur)
+      if (b.c === c && Math.abs(b.x - x) < w / 2 + b.hw && Math.abs(b.y - y) < b.h / 2 + hh)
+        y = b.y + b.h / 2 + hh + 2 * s;
     // (v1.9.2) THE ORDER FIRST: held down under the HUD, or onto a caption, a tag could still land on an order bubble -
     //  and hid the flavour wanted for seconds; nor over the stage comedian's joke. Then that tag waits (a name is only
     //  a name; the order is the game)
@@ -80597,7 +80712,8 @@ function continueGame() {
     if (c.qd) ((G.queenDone = true), (G.queenMint = !!c.qm));
     if (c.gd) G.grumbloDone = true;
   }
-  callout("CONTINUE " + G.contN + "  ·  LEVEL " + c.level + "  ·  SCORE " + c.g, "#5ff5c8", 2.6); // (v2.3.22: LEVEL)
+  // (v2.3.131: calloutGo - queued under the arrival card it ran out unseen, as the sign isn't drawn there)
+  calloutGo("CONTINUE " + G.contN + "  ·  LEVEL " + c.level + "  ·  SCORE " + c.g, "#5ff5c8", 2.6); // (v2.3.22: LEVEL)
 }
 function funMenuText() {
   const s = fStats(),
@@ -80620,6 +80736,8 @@ function funMenuText() {
   if ($k("vCalm2")) $k("vCalm2").textContent = COMFORT.calm ? "ON" : "OFF";
   if ($k("vTxt2")) $k("vTxt2").textContent = TXT_NAMES[COMFORT.txt];
   if ($k("vLefty")) $k("vLefty").textContent = COMFORT.lefty ? "ON" : "OFF";
+  if ($k("vLefty2")) $k("vLefty2").textContent = COMFORT.lefty ? "ON" : "OFF"; // (v2.3.133: the pause's twins)
+  if ($k("vShapes2")) $k("vShapes2").textContent = COMFORT.shapes ? "ON" : "OFF";
   if ($k("vBuzz")) {
     $k("vBuzz").textContent = COMFORT.buzz ? "ON" : "OFF";
     $k("bBuzz").hidden = !canBuzz();
@@ -80628,6 +80746,7 @@ function funMenuText() {
   //  only mirrors the touch buttons - with no touch screen it changed nothing)
   if ($k("bKeys")) $k("bKeys").hidden = coarse && lastDev === "touch";
   if ($k("bLefty")) $k("bLefty").hidden = !coarse && lastDev !== "touch"; // (review: a touch-screen laptop too)
+  if ($k("pLefty")) $k("pLefty").hidden = !coarse && lastDev !== "touch"; // (v2.3.133: the pause's, likewise)
   if ($k("vHoliday")) {
     const pk = store.get("eventPick", "auto"),
       ev = funEvent();
@@ -81053,6 +81172,9 @@ function funPanelsInit() {
   // (v2.3.85) CALM MODE AND TEXT SIZE FROM THE PAUSE: the same as the menu's buttons (comfortBody applies them at once)
   if ($k("pCalm")) $k("pCalm").onclick = () => $k("bCalm").onclick(null);
   if ($k("pTxt")) $k("pTxt").onclick = () => $k("bTxt").onclick(null);
+  // (v2.3.133: LEFT-HANDED and FLAVOUR SHAPES too)
+  if ($k("pLefty")) $k("pLefty").onclick = () => $k("bLefty").onclick(null);
+  if ($k("pShapes")) $k("pShapes").onclick = () => $k("bShapes").onclick(null);
   $k("bLefty").onclick = () => {
     COMFORT.lefty = !COMFORT.lefty;
     store.set("lefty", COMFORT.lefty);
@@ -84253,6 +84375,8 @@ function evUpdate(dt) {
   if (E.tour && E.tour.list.some((c) => c.tour && (!customers.includes(c) || c.state === "out"))) {
     for (const c of E.tour.list) c.tour = false;
     E.tour = null;
+    // (v2.3.132: said - the cameras just vanished, the bonus gone without a word; not over a lost life's card)
+    if (G.state === "play") specCall("THE TOUR GROUP LEFT", "#c0c8b0", 1.6);
   }
   // (v2.0.5) the black hole: empties on its bar that reach it are swallowed (never a smash - a little help)
   if (E.bh) {
@@ -84320,7 +84444,8 @@ function evServed(c, who) {
     c.abd = false;
     if (c.state !== "out") c.alpha = 1; // (v2.0.6 review: see the beam's let-go above)
     E.abd = null;
-    specScore(400, who, c.lane, c.x);
+    // (v2.3.132: 500 - more than letting them go: the one who came back paid 500 and a 500 tip, the rescue 400)
+    specScore(500, who, c.lane, c.x);
     worldText("RESCUED!", c, "#9fffd0");
     fStat("evRescues"); // (v2.0.9: RESCUE MISSION)
     sfx("chime", c.x, 4);
@@ -84329,8 +84454,8 @@ function evServed(c, who) {
   if (c.tour && E.tour && E.tour.list.includes(c)) evTourServed(c, who);
   if (c.returnee) {
     c.returnee = false;
-    specScore(500, who, c.lane, c.x);
-    tips.push({ lane: c.lane, x: Math.min(X1 - 60, c.x + 24), t: 0, v: 500 });
+    // (v2.3.132: 200 and no tip - losing them to the beam paid two and a half times the rescue)
+    specScore(200, who, c.lane, c.x);
     worldText("THANKS FOR WAITING!", c, "#9fffd0");
     fStat("evReturns"); // (v2.0.9: WELCOME HOME)
   }
@@ -96986,7 +97111,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.130",
+const GAME_VERSION = "v2.3.133",
   GAME_DATE = "07.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -97490,7 +97615,7 @@ function drawHud(fps) {
             G.callouts.filter((c) => c.sub && c.life > 0 && c.text),
             bigNow
           ),
-        ].filter(Boolean)
+        ].filter((c) => c && !(G.state === "play" && G.readyT > 0 && bigNow && c.with === bigNow)) // (v2.3.131: its rule waits under READY/GO)
       : []; // (v1.5.67: and never an empty one - see update.ts) (v2.3.54: nor one waiting for its headline)
   const readyNow = liveHud && G.state === "play" && G.readyT > 0;
   const signText = (txt0, colr, a, plate = false) => {
@@ -99159,12 +99284,21 @@ function drawSigns(g, s, t, sx, sy) {
         const drawn = G.tw && G.tw.o && G.tw.o.draw;
         g.font = Math.round((drawn ? 16 : 11) * s * TXT()) + "px " + FD; // (v2.3.24: TEXT SIZE)
         g.fillStyle = drawn ? (!COMFORT.calm && Math.sin(t * 20) > 0 ? "#ff5f3a" : "#ffd24d") : "#e0a050"; // (v2.3.65: steady in calm mode)
+        g.strokeStyle = "rgba(10,6,20,.85)"; // (v2.3.132: a dark edge, and kept clear, as the VIP's)
+        g.lineWidth = 3 * s;
+        g.strokeText(drawn ? "DRAW!" : "OUTLAW", X, Y);
         g.fillText(drawn ? "DRAW!" : "OUTLAW", X, Y);
+        hudObs(X, Y, g.measureText(drawn ? "DRAW!" : "OUTLAW").width + 8 * s, 18 * s);
       } else {
         const k = Math.max(0, c.vip / c.vipMax);
         g.font = Math.round(10 * s * TXT()) + "px " + FD; // (v2.3.24: TEXT SIZE)
         g.fillStyle = "#ffd24d";
+        // (v2.3.132: a dark edge like the other signs, and kept clear - its own name tag sat on it on a phone)
+        g.strokeStyle = "rgba(10,6,20,.85)";
+        g.lineWidth = 3 * s;
+        g.strokeText("VIP", X, Y);
         g.fillText("VIP", X, Y);
+        hudObs(X, Y, 30 * s * TXT(), 30 * s * TXT());
         g.lineWidth = 3 * s;
         g.strokeStyle = k < 0.3 && (COMFORT.calm || Math.sin(t * 14) > 0) ? "#ff3b4f" : "#ffd24d"; // (v2.3.65: steady red in calm mode)
         g.beginPath();
@@ -99862,6 +99996,8 @@ function setVol(which, v) {
     if (AC && bgBus) bgBus.gain.setTargetAtTime(VOL.bg, AC.currentTime, 0.03);
     return;
   }
+  // (v2.3.133: effects at 0 stops the voice too, as SOUND OFF does - it read on to the end of its line)
+  if (which === "fx" && VOL.fx <= 0 && typeof voiceHush === "function") voiceHush();
   const n = which === "music" ? musVol : fxVol;
   if (AC && n) n.gain.setTargetAtTime(VOL[which], AC.currentTime, 0.03);
   QWANT[which] = VOL[which];
@@ -105858,6 +105994,36 @@ profWire();
 // =====================================================================================
 const NEWS = [
   {
+    ver: "v2.3.133",
+    title: "SETTINGS IN PLAY",
+    items: [
+      "ONE PLAYER: A STRAY T, G, L, C OR V NO LONGER CHANGES A SETTING MID-STOP",
+      "A SHAKE ALREADY FILLING FINISHES WHEN YOU SWITCH TAP AND HOLD",
+      "LEFT-HANDED AND FLAVOUR SHAPES ARE IN THE PAUSE MENU TOO",
+      "EFFECTS VOLUME AT ZERO ALSO STOPS THE VOICE",
+    ],
+  },
+  {
+    ver: "v2.3.132",
+    title: "SPECIAL GUESTS",
+    items: [
+      "RESCUING A CUSTOMER FROM THE UFO NOW PAYS MORE THAN LETTING THEM GO",
+      "THE VIP'S SIGN IS EASIER TO READ, AND ITS NAME TAG SAYS VIP AMBASSADOR",
+      "CO-OP TWINS ARE NEVER A CUSTOMER WHO IS ALREADY IN A HURRY",
+      "YOU'RE TOLD WHEN AN ALIEN TOUR GROUP LEAVES",
+    ],
+  },
+  {
+    ver: "v2.3.131",
+    title: "RIGHT WHERE YOU LEFT IT",
+    items: [
+      "A CONTROLLER'S START PRESSES THE LIT MENU BUTTON, AND ONLY WAKES THE DEMO",
+      "SWITCHING APPS AS A NEW GAME STARTS KEEPS YOUR CONTINUE",
+      "THE CONTINUE LINE NOW SHOWS AFTER THE ARRIVAL CARD",
+      "A STOP'S NEW RULE WAITS FOR GO! WITH ITS HEADLINE",
+    ],
+  },
+  {
     ver: "v2.3.130",
     title: "WHAT HAPPENED",
     items: [
@@ -111180,7 +111346,9 @@ function keepRun() {
     // (v2.3.118: and on the stop-clear screen, the cups and the mini-game - a phone that closed the app there brought
     //  back a CONTINUE from stops before; the save is the stop's start, so the cleared stop is played again)
     if (!RESETTING && !G.demo && ["play", "lost", "clear", "bonus", "mini"].includes(st)) {
-      contRemember();
+      // (v2.3.131: as toMenu does - a new game's first moments at stop 1 with no points replaced a good CONTINUE from
+      //  stop 7 when the phone switched apps)
+      if ((G.level > 1 || G.loop) && G.score > 0) contRemember();
       quitScore();
     }
   } catch (e) {}

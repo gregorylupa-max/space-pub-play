@@ -568,6 +568,9 @@ body.touch2p.tpOut1 #touch .tp1, body.touch2p.tpOut2 #touch .tp2 { opacity: 0.3;
   animation: bootSpin .9s linear infinite; }
 #boot.gone { opacity: 0; pointer-events: none; }
 @keyframes bootSpin { to { transform: rotate(360deg); } }
+/* (v2.3.99) the initials' letter buttons - only with a mouse (a touch screen and a keyboard type the letters) */
+.nmArrow { display: none; min-width: 40px; padding: 6px 8px; }
+@media (any-pointer: fine) { .nmArrow { display: inline-block; } } /* (review: a tablet with a mouse too) */
 </style>
 
 <div id="boot"><b>ASTRO CAFÉ</b><i></i><span id="bootTxt">LOADING…</span></div>
@@ -794,7 +797,7 @@ body.touch2p.tpOut1 #touch .tp1, body.touch2p.tpOut2 #touch .tp2 { opacity: 0.3;
     <h3>WITH A CONTROLLER</h3>
     <p data-tr>With a controller: A, X or a trigger pours, the D-pad or stick runs and changes bar (the bumpers hop a bar too), SELECT changes flavour, B shows the cross, Y sends holy water and START pauses.</p>
     <h3>FLAVOURS</h3>
-    <p data-tr>Some customers show the flavour they'd like in a bubble over their head - strawberry, chocolate or mint. Switch your flavour (<b>E</b> or <b>R</b> - player 2 <b>'</b> - a <b>right-click</b>, SELECT on a controller, or the FLAVOUR words / button) and serve the one they asked for: <b>+250</b>. The wrong flavour is still fine - just no bonus. Don't want to bother? Turn <b>FLAVOUR ORDERS</b> off in SETTINGS: then nobody asks, and there's just one flavour to pour.</p>
+    <p data-tr>Some customers show the flavour they'd like in a bubble over their head - strawberry, chocolate or mint. Switch your flavour (<b>E</b> or <b>R</b> - player 2 <b>'</b> - a <b>right-click</b>, SELECT on a controller, or the FLAVOUR words / button) and serve the one they asked for: <b>+250</b>. The wrong flavour is still fine - just no bonus. Don't want to bother? Turn <b>FLAVOUR ORDERS</b> off in SETTINGS: then nobody asks, and there's just one flavour to pour. Colour-blind? The bubble always shows a shape too - strawberry is a heart, chocolate a square, mint a leaf - and <b>FLAVOUR SHAPES</b> in SETTINGS puts them on every glass.</p>
     <h3>SPECIAL GUESTS</h3>
     <p data-tr>Don't serve <b>devils, demons or vampires</b>: run up the bar and show them the door, or send HOLY WATER (H) / show the CROSS (Q) - serving one costs 300 points and your combo. <b>Angels</b> are worth triple points. Customers with a <b>stopwatch</b> are in a hurry - serve them fast for a bonus. A <b>protest</b> calms down when you serve the marchers.</p>
     <!-- (v1.6.9) TWO PLAYERS: how to play together, and what co-op has in it (all of it was only in the news) -->
@@ -906,7 +909,8 @@ body.touch2p.tpOut1 #touch .tp1, body.touch2p.tpOut2 #touch .tp2 { opacity: 0.3;
   <div class="stats" id="overStats"></div>
   <form class="name" id="nameForm" hidden>
     <label for="nameIn">Your initials for the high-score table</label>
-    <div class="row"><input id="nameIn" maxlength="3" autocomplete="off" spellcheck="false"><button type="submit" id="nameSave">SAVE</button></div>
+    <!-- (v2.3.99) ▲ ▼: the letters with a mouse alone - click a letter, then ▲ / ▼ (or the mouse wheel) -->
+    <div class="row"><input id="nameIn" maxlength="3" autocomplete="off" spellcheck="false"><button type="button" id="nameUp" class="nmArrow" tabindex="-1">▲</button><button type="button" id="nameDn" class="nmArrow" tabindex="-1">▼</button><button type="submit" id="nameSave">SAVE</button></div>
   </form>
   <ol class="table" id="overTable"></ol>
   <div class="buttons">
@@ -7553,9 +7557,9 @@ const DICT_ROWS                             = [
     "Biegaj wzdłuż lady (lewo/prawo - na telefonie trzymanym pionowo przyciskami ▲ ▼ BIEG). Szybko obsłużeni klienci często zostawiają na ladzie <b>NAPIWEK</b> - podbiegnij i złap go po dodatkowe punkty. Naciśnij kierunek dwa razy - albo kliknij / stuknij dwukrotnie przed sobą na swojej ladzie - a pobiegniesz w trybie <b>TURBO</b>. Zmieniaj ladę strzałkami góra/dół (pionowo: przyciskami ◀ ▶ LADA), klawiszami 1-4 albo stuknięciem/kliknięciem.",
   ],
   [
-    "Some customers show the flavour they'd like in a bubble over their head - strawberry, chocolate or mint. Switch your flavour (<b>E</b> or <b>R</b> - player 2 <b>'</b> - a <b>right-click</b>, SELECT on a controller, or the FLAVOUR words / button) and serve the one they asked for: <b>+250</b>. The wrong flavour is still fine - just no bonus. Don't want to bother? Turn <b>FLAVOUR ORDERS</b> off in SETTINGS: then nobody asks, and there's just one flavour to pour.",
-    "Party klante wys die geur wat hulle wil hê in 'n borrel bo hul kop - aarbei, sjokolade of kruisement. Wissel jou geur (<b>E</b> of <b>R</b> - speler 2 <b>'</b> - 'n <b>regsklik</b>, SELECT op 'n beheerder, of die GEUR-woorde / -knoppie) en bedien die een waarvoor hulle gevra het: <b>+250</b>. Die verkeerde geur is ook reg - net geen bonus nie. Wil jy nie pla nie? Skakel <b>GEURBESTELLINGS</b> af in INSTELLINGS: dan vra niemand nie, en daar is net een geur om te skink.",
-    "Niektórzy klienci pokazują w dymku nad głową smak, na który mają ochotę - truskawkowy, czekoladowy albo miętowy. Zmień smak (<b>E</b> albo <b>R</b> - gracz 2 <b>'</b> - <b>prawy przycisk myszy</b>, SELECT na kontrolerze albo napis / przycisk SMAK) i podaj ten, o który prosili: <b>+250</b>. Zły smak też jest w porządku - tylko bez premii. Nie chcesz się tym przejmować? Wyłącz <b>ZAMÓWIENIA SMAKÓW</b> w USTAWIENIACH: wtedy nikt nie prosi i jest tylko jeden smak do nalewania.",
+    "Some customers show the flavour they'd like in a bubble over their head - strawberry, chocolate or mint. Switch your flavour (<b>E</b> or <b>R</b> - player 2 <b>'</b> - a <b>right-click</b>, SELECT on a controller, or the FLAVOUR words / button) and serve the one they asked for: <b>+250</b>. The wrong flavour is still fine - just no bonus. Don't want to bother? Turn <b>FLAVOUR ORDERS</b> off in SETTINGS: then nobody asks, and there's just one flavour to pour. Colour-blind? The bubble always shows a shape too - strawberry is a heart, chocolate a square, mint a leaf - and <b>FLAVOUR SHAPES</b> in SETTINGS puts them on every glass.",
+    "Party klante wys die geur wat hulle wil hê in 'n borrel bo hul kop - aarbei, sjokolade of kruisement. Wissel jou geur (<b>E</b> of <b>R</b> - speler 2 <b>'</b> - 'n <b>regsklik</b>, SELECT op 'n beheerder, of die GEUR-woorde / -knoppie) en bedien die een waarvoor hulle gevra het: <b>+250</b>. Die verkeerde geur is ook reg - net geen bonus nie. Wil jy nie pla nie? Skakel <b>GEURBESTELLINGS</b> af in INSTELLINGS: dan vra niemand nie, en daar is net een geur om te skink. Kleurblind? Die borrel wys altyd ook 'n vorm - aarbei is 'n hart, sjokolade 'n vierkant, kruisement 'n blaar - en <b>GEURVORMS</b> in INSTELLINGS sit hulle op elke glas.",
+    "Niektórzy klienci pokazują w dymku nad głową smak, na który mają ochotę - truskawkowy, czekoladowy albo miętowy. Zmień smak (<b>E</b> albo <b>R</b> - gracz 2 <b>'</b> - <b>prawy przycisk myszy</b>, SELECT na kontrolerze albo napis / przycisk SMAK) i podaj ten, o który prosili: <b>+250</b>. Zły smak też jest w porządku - tylko bez premii. Nie chcesz się tym przejmować? Wyłącz <b>ZAMÓWIENIA SMAKÓW</b> w USTAWIENIACH: wtedy nikt nie prosi i jest tylko jeden smak do nalewania. Nie rozróżniasz kolorów? Dymek zawsze pokazuje też kształt - truskawka to serce, czekolada kwadrat, mięta listek - a <b>KSZTAŁTY SMAKÓW</b> w USTAWIENIACH pokazują je na każdej szklance.",
   ],
   ["TWO PLAYERS", "TWEE SPELERS", "DWÓCH GRACZY"], // (v1.6.9: HOW TO PLAY)
   [
@@ -8771,6 +8775,74 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  // (v2.3.102) SHAPES AND COLOURS
+  ["SHAPES AND COLOURS", "VORMS EN KLEURE", "KSZTAŁTY I KOLORY"],
+  [
+    "TWO PLAYERS: PLAYER 2'S SHAKES SLIDE ON A HOLLOW RING, SO WHOSE SHAKE IT IS NO LONGER RESTS ON PINK OR BLUE ALONE",
+    "TWEE SPELERS: SPELER 2 SE SKUDDE GLY OP 'N HOL RING, SO WIE S'N DIT IS HANG NIE MEER NET VAN PIENK OF BLOU AF NIE",
+    "DWÓCH GRACZY: KOKTAJLE GRACZA 2 SUNĄ NA PUSTYM W ŚRODKU KÓŁKU, WIĘC TO, CZYJ TO KOKTAJL, NIE ZALEŻY JUŻ TYLKO OD RÓŻU CZY BŁĘKITU",
+  ],
+  [
+    "THE FLAVOUR SHAPE ON THE TAP'S LIGHT IS BIGGER",
+    "DIE GEURVORM OP DIE KRAAN SE LIGGIE IS GROTER",
+    "KSZTAŁT SMAKU NA LAMPCE KRANU JEST WIĘKSZY",
+  ],
+  [
+    "HOW TO PLAY NAMES THE FLAVOUR SHAPES FOR COLOUR-BLIND PLAYERS",
+    "HOE OM TE SPEEL NOEM DIE GEURVORMS VIR KLEURBLINDE SPELERS",
+    "JAK GRAĆ PODAJE KSZTAŁTY SMAKÓW DLA GRACZY, KTÓRZY NIE ROZRÓŻNIAJĄ KOLORÓW",
+  ],
+  // (v2.3.101) BETWEEN STOPS
+  ["BETWEEN STOPS", "TUSSEN STOPPE", "MIĘDZY PRZYSTANKAMI"],
+  [
+    "THE SUNSET ON CASTAWAY ISLAND IS SMOOTH - NO MORE STRIPES ACROSS THE SKY",
+    "DIE SONSONDERGANG OP SKIPBREUKELINGEILAND IS GLAD - GEEN STREPE MEER OOR DIE LUG NIE",
+    "ZACHÓD SŁOŃCA NA WYSPIE ROZBITKA JEST GŁADKI - ŻADNYCH PASÓW NA NIEBIE",
+  ],
+  [
+    "NO STRAY ASTRO CAFÉ SIGN IN HYPERSPACE, AND NO DARK LINES OVER ANDROMEDA AS WE ARRIVE",
+    "GEEN VERDWAALDE ASTRO CAFÉ-BORD IN HIPERRUIMTE NIE, EN GEEN DONKER STREPE OOR ANDROMEDA WANNEER ONS AANKOM NIE",
+    "ŻADNEGO ZABŁĄKANEGO SZYLDU ASTRO CAFÉ W NADPRZESTRZENI I ŻADNYCH CIEMNYCH LINII NAD ANDROMEDĄ PRZY PRZYLOCIE",
+  ],
+  [
+    "BIGGER LABELS ON THE GALAXY MAP, THE TOUR TRACK AND THE ISLAND'S HINT ON PHONES",
+    "GROTER ETIKETTE OP DIE STERREKAART, DIE TOERBAAN EN DIE EILAND SE WENK OP FONE",
+    "WIĘKSZE NAPISY NA MAPIE GALAKTYKI, TRASIE PODRÓŻY I PODPOWIEDZI NA WYSPIE NA TELEFONACH",
+  ],
+  // (v2.3.100) STEADY LIGHTS
+  ["STEADY LIGHTS", "BESTENDIGE LIGTE", "SPOKOJNE ŚWIATŁA"],
+  [
+    "THE POWER CUTS NO LONGER FLASH THE WHOLE SCREEN FAST - SAFER FOR EYES SENSITIVE TO FLASHING LIGHT",
+    "DIE KRAGONDERBREKINGS LAAT NIE MEER DIE HELE SKERM VINNIG FLIKKER NIE - VEILIGER VIR OË WAT GEVOELIG IS VIR FLIKKERLIG",
+    "PODCZAS AWARII PRĄDU EKRAN NIE MIGA JUŻ SZYBKO - BEZPIECZNIEJ DLA OCZU WRAŻLIWYCH NA MIGOTANIE",
+  ],
+  [
+    "THE LOAD SHEDDING SIGN BUZZES MORE GENTLY TOO",
+    "DIE BEURTKRAGBORD ZOEM OOK SAGTER",
+    "NAPIS O WYŁĄCZENIACH PRĄDU TEŻ MIGA ŁAGODNIEJ",
+  ],
+  [
+    "THE PULSAR'S GLOW SHINES SOFTLY ON THE TAPS, AND THE FLICKERING LAMP AND OLD FILM ARE GENTLER",
+    "DIE PULSAR SE GLOED SKYN SAG OP DIE KRANE, EN DIE FLIKKERENDE LAMP EN OU FILM IS SAGTER",
+    "BLASK PULSARA PADA ŁAGODNIE NA KRANY, A MIGAJĄCA LAMPA I STARY FILM SĄ ŁAGODNIEJSZE",
+  ],
+  [
+    "SHAKE FEVER AND COMBO WORDS NO LONGER RUN INTO THEIR NEIGHBOURS",
+    "SKOMMELKOORS EN KOMBO SE WOORDE LOOP NIE MEER IN HUL BURE VAS NIE",
+    "NAPISY GORĄCZKA KOKTAJLI I KOMBO NIE NACHODZĄ JUŻ NA SĄSIADÓW",
+  ],
+  // (v2.3.99) YOUR NAME HERE
+  ["YOUR NAME HERE", "JOU NAAM HIER", "TWOJE IMIĘ TUTAJ"],
+  [
+    "WITH A MOUSE: CLICK A LETTER OF YOUR INITIALS, THEN ▲ ▼ OR THE WHEEL TO CHANGE IT",
+    "MET 'N MUIS: KLIK OP 'N LETTER VAN JOU VOORLETTERS, DAN ▲ ▼ OF DIE WIELTJIE OM DIT TE VERANDER",
+    "MYSZKĄ: KLIKNIJ LITERĘ SWOICH INICJAŁÓW, A POTEM ▲ ▼ ALBO KÓŁKO, BY JĄ ZMIENIĆ",
+  ],
+  [
+    "NO KEYBOARD NEEDED FOR THE HIGH-SCORE TABLE ANY MORE",
+    "GEEN SLEUTELBORD MEER NODIG VIR DIE TABEL VAN BESTE TELLINGS NIE",
+    "DO TABELI WYNIKÓW NIE TRZEBA JUŻ KLAWIATURY",
   ],
   // (v2.3.98) POINT AND CLICK
   ["POINT AND CLICK", "WYS EN KLIK", "WSKAŻ I KLIKNIJ"],
@@ -25909,16 +25981,19 @@ function loadShedding(dt, demo) {
       ? d.t < 5.6
         ? Math.min(1, d.t / 0.8)
         : Math.min(1, Math.max(0, 1 - (d.t - 6.6) * 2))
-      : d.t < 0.6
-        ? Math.sin(d.t * 40) > 0
+      : // (v2.3.100) NO STROBE: the lights flickered off and on about 6 times a second (and 4 as they came back) across
+        //  the whole screen - faster than the 3 a second that is safe for players who are sensitive to flashing light.
+        //  Now under 3 a second, and between dim and dark rather than bright and dark
+        d.t < 0.6
+        ? Math.sin(d.t * 17) > 0
           ? 0.9
-          : 0.2
+          : 0.6
         : d.t < 5.6
           ? 1
           : d.t < 6.6
-            ? Math.sin(d.t * 26) > 0.2
+            ? Math.sin((d.t - 5.6) * 17 + 2.3) > 0.2 // (review: 1 at both ends - no jump into the fade)
               ? 1
-              : 0.35
+              : 0.7
             : Math.max(0, 1 - (d.t - 6.6) * 2);
   if (d.t >= 4.2 && !d.crank) {
     d.crank = true;
@@ -26340,10 +26415,11 @@ function updateTwist(dt, demo) {
       G.dark =
         COMFORT.calm || DF().kid
           ? Math.min(1, d.t / 0.8, Math.max(0, 1 - (d.t - 7) * 2)) // (v1.8.92: calm mode - no flicker)
-          : d.t < 0.6
-            ? Math.sin(d.t * 40) > 0
+          : // (v2.3.100: the same NO STROBE as the Spacekom power cut - under 3 flickers a second, dim to dark)
+            d.t < 0.6
+            ? Math.sin(d.t * 17) > 0
               ? 0.9
-              : 0.2
+              : 0.6
             : d.t < 7
               ? 1
               : Math.max(0, 1 - (d.t - 7) * 2);
@@ -32399,8 +32475,10 @@ function drawDrips(lane) {
 // ---- the air in the room: light shafts from the lamps (one flickers), dust drifting through them, haze ----
 const LAMP_FLICK = (t) => {
   if (COMFORT.calm) return 1; // (v2.3.34: CALM MODE - no 14-a-second flicker of the front lamp every 11 s)
-  const k = Math.floor(t * 14);
-  return t % 11 < 0.5 ? (hash(k) > 0.5 ? 0.15 : 1) : hash(k) > 0.97 ? 0.3 : 1;
+  // (v2.3.100: 5 steps a second, not 14, and down to 45% not 15% - it flickered about 7 times a second over a strip of
+  //  the room at every stop, more than the 3 a second that is safe for players sensitive to flashing light)
+  const k = Math.floor(t * 5);
+  return t % 11 < 0.6 ? (hash(k) > 0.5 ? 0.45 : 1) : hash(k) > 0.99 ? 0.5 : 1;
 };
 function drawAir(V, t) {
   if (R.kind === "CPU" && QUAL < 1) return;
@@ -49774,7 +49852,7 @@ function spiral(x, y, r, tilt, rot, arms, cA, cB, seed, dense) {
 // people know it from photos: a long, tilted oval with a bright warm core, a bluish outer disk, dark dust lanes curving
 // along the near side, blue star clusters in its ring - and its two little companions, M32 (small, round and bright,
 // right by the edge) and M110 (a faint oval further off). Cached: it costs nothing to draw.
-function drawAndromeda(ax, ay, a) {
+function drawAndromeda(ax, ay, a, lanes = 1) {
   const q = 0.3,
     rot = -0.55,
     ca = Math.cos(rot),
@@ -49841,7 +49919,9 @@ function drawAndromeda(ax, ay, a) {
           pt[0],
           pt[1],
           Math.min(wd * a * (0.4 + Math.sin((j / 40) * Math.PI)), 3.2), // (thin, however big it's drawn)
-          withA(col("#120806"), al * 0.85)
+          // (v2.3.101: fading out as the galaxy grows past the screen - near-black kinked lines crossed the open sky
+          //  and the café's beams as we arrived)
+          withA(col("#120806"), al * 0.85 * lanes) // (review: "lanes" - only the jump fades them)
         );
       prev = pt;
     }
@@ -66249,7 +66329,9 @@ function drawInterJump(t) {
     glow(L + w * 0.5, T + h * 0.42, ga * 1.2, withA(col("#8fa8ff"), 0.12 * a0));
     R.setAdd(false);
     pop();
-    if (a0 > 0.05) drawAndromeda(L + w * 0.56, T + h * 0.36, ga);
+    // (v2.3.101 review: the dust lanes fade here only - from 250 across to gone at 500; past that they ran as long
+    //  near-black kinked lines across the open sky and the café's beams. The core dive and the show's sky keep theirs)
+    if (a0 > 0.05) drawAndromeda(L + w * 0.56, T + h * 0.36, ga, clamp((500 - ga) / 250, 0, 1));
   }
   // ---- the bar itself, flying through it all (with its shield up through hyperspace) ----
   const thrust =
@@ -66274,6 +66356,9 @@ function drawInterJump(t) {
   // (v1.4.27) IN HYPERSPACE WE RIDE BEHIND IT: the camera swings round (hidden by the flash going in and coming out)
   // and we see THE BACK OF OUR BAR, flying away from us down the tunnel - see drawDinerRear below
   if (hyper) {
+    // (v2.3.101: the HUD's neon "ASTRO CAFÉ" words are off while we see the back of the bar - they hung in empty
+    //  space where the front view had last put them)
+    DSIGN.fl = 0;
     drawDinerRear(t, thrust, hk);
     pop();
     return;
@@ -67002,7 +67087,8 @@ function drawInvasion(L, Rr, T, B, f, t) {
     pixText(invT("FOR SHAKES!"), px, py - 67 * k, 1.15 * k, A(0.08));
   }
   // THE OLD FILM: flicker, grain, scratches, a dark vignette, the odd jump in the picture
-  const fl = 0.06 + (COMFORT.calm ? 0 : 0.05 * Math.sin(t * 37) * Math.sin(t * 13)); // (v1.8.65: no flicker in calm mode)
+  // (v2.3.100: a slower, smaller flicker - it beat at about 4 and 8 times a second over the whole screen)
+  const fl = 0.06 + (COMFORT.calm ? 0 : 0.03 * Math.sin(t * 9) * Math.sin(t * 5)); // (v1.8.65: no flicker in calm mode)
   rect(L, T, w, h, A(0, fl));
   for (let i = 0; i < 70; i++)
     rect(
@@ -68096,9 +68182,11 @@ function drawCastaway(t) {
     const sh = hz - T,
       bands = ["#2a1a5a", "#6a2a7a", "#c83a6a", "#ff5a3a", "#ff8a2a", "#ffc04a", "#ffe8a0"];
     for (let i = 0; i < bands.length - 1; i++) {
-      const y0 = T + sh * (i / (bands.length - 1)) * 0.98,
+      // (v2.3.101: each band starts exactly where the last one ended - they overlapped a little, and at 85% the
+      //  overlaps showed as hard bright and dark stripes across the sunset)
+      const y0 = T + sh * (i / (bands.length - 1)),
         y1 = T + sh * ((i + 1) / (bands.length - 1));
-      vgrad(L, y0, w, y1 - y0 + 1, withA(col(bands[i]), dusk * 0.85), withA(col(bands[i + 1]), dusk * 0.85));
+      vgrad(L, y0, w, y1 - y0, withA(col(bands[i]), dusk * 0.85), withA(col(bands[i + 1]), dusk * 0.85));
     }
   }
   if (dark > 0.05) cwNightSky(t, b, dark);
@@ -73260,7 +73348,8 @@ function castawayHud(g, s) {
   g.textAlign = "center";
   g.textBaseline = "middle";
   const band = (txt, y, px, c) => {
-    g.font = "800 " + Math.round(px * s) + "px " + FB;
+    // (v2.3.101: at least 10 pixels - the controls hint was 8 on an upright phone)
+    g.font = "800 " + Math.round(Math.max(10, px * s)) + "px " + FB;
     let w2 = g.measureText(txt).width + 24 * s;
     // (v1.5.73) TWO LINES RATHER THAN TINY LETTERS: on a phone held upright a long line ("THE NAUTILUS! CAPTAIN NEMO,
     // OUT ON HIS IRON SUBMARINE...") shrank to about 7 pixels to fit across. When it would shrink below 11 pixels it now
@@ -73317,6 +73406,11 @@ function castawayHud(g, s) {
       if (CW_TB.l - 12 >= tw * 2) tx = (CW_TB.l - 6) / 2;
       else ty = CW_TB.b + 16 * s;
     }
+    // (v2.3.101: a dark edge - the yellow title vanished on a white cloud)
+    g.lineWidth = 4 * s;
+    g.lineJoin = "round"; // (review: no spikes at the corners of A, W, Y)
+    g.strokeStyle = "rgba(10,6,20,.85)";
+    g.strokeText(tt, tx, ty);
     g.fillText(tt, tx, ty);
   }
   {
@@ -77468,8 +77562,8 @@ function funTapLight(lane, t) {
       R.setAdd(true);
       glow(x, y, 16, withA(col(FLAV_HEX[f]), 0.4 + 0.15 * Math.sin(t * 5)));
       R.setAdd(false);
-      // (v2.3.91: 0.8, was 0.6 - 2 px on a phone)
-      flavorMark(x, y, f, 0.8); // (v1.8.42: FLAVOUR SHAPES on the tap's light too) (v1.8.97: always - the dot's colour alone wasn't enough for colour-blind players)
+      // (v2.3.91: 0.8, was 0.6 - 2 px on a phone) (v2.3.102: 1.0 - at 1.2 it hid the dot's colour)
+      flavorMark(x, y, f, 1); // (v1.8.42: FLAVOUR SHAPES on the tap's light too) (v1.8.97: always - the dot's colour alone wasn't enough for colour-blind players)
     }
 }
 function funLaneDraw(lane, t) {
@@ -78062,12 +78156,16 @@ function touchFade(sx, sy) {
 function shakeOwnerMark(s, gb) {
   if (!twoP() || G.demo || s.holy || OUT) return;
   const c = col(s.owner ? "#5fb0ff" : "#ff5fa8");
-  push();
-  translate(s.x, gb + 1);
-  scaleXY(1, 0.3);
-  disc(0, 0, 15, withA(c, 0.95), 18);
-  disc(0, 0, 11, withA(C.black, 0.35), 18);
-  pop();
+  // (v2.3.102 review: flat ovals given straight to disc - its 5th number is the height, and it doesn't follow a
+  //  scaleXY, so the coaster was drawn as an upright oval 18 tall)
+  const y = gb + 1;
+  disc(s.x, y, 15, withA(c, 0.95), 4.5);
+  if (s.owner) {
+    // (v2.3.102) PLAYER 2'S COASTER IS A HOLLOW RING: pink and blue were the only difference, and to a red-blind
+    //  player they are two much the same blues - now the shape tells them apart too: player 1's coaster is solid,
+    //  player 2's a bright rim round a dark middle (review: a double ring was lost under the glass)
+    disc(s.x, y, 11.5, withA(col("#0a0614"), 0.85), 3.2);
+  } else disc(s.x, y, 9, withA(C.black, 0.2), 2.6);
   R.setAdd(true);
   glowE(s.x, gb + 1, 20, 5, withA(c, 0.45));
   R.setAdd(false);
@@ -83001,11 +83099,17 @@ function evHud(g, s, sx, sy, icon, bob, headIcon) {
   // (v2.0.7) the pulsar surge: a beat of light over the taps
   if (E.pulsar > 0)
     for (let l = 0; l < LANES; l++) {
-      const p = specScr(l, TAPX, -40, sx, sy),
-        a = COMFORT.calm ? 0.16 : 0.08 + 0.14 * Math.max(0, Math.sin(G.time * 9)); // (soft - over the taps, not a blot)
-      g.fillStyle = "rgba(255,225,77," + a.toFixed(2) + ")";
+      // (v2.3.100: on the filling machine itself - its middle is 52 along from TAPX - and a glow that fades out at its
+      //  edge; it was a flat, hard-edged yellow disc beside the taps)
+      const p = specScr(l, TAPX + 52, -40, sx, sy, -6), // (review: -6 - the machine's side of the bar in the tall view)
+        a = COMFORT.calm ? 0.2 : 0.1 + 0.18 * Math.max(0, Math.sin(G.time * 9)), // (soft - over the taps, not a blot)
+        r = 40 * p.u,
+        gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+      gr.addColorStop(0, "rgba(255,225,77," + a.toFixed(2) + ")");
+      gr.addColorStop(1, "rgba(255,225,77,0)");
+      g.fillStyle = gr;
       g.beginPath();
-      g.arc(p.x, p.y, 24 * p.u, 0, Math.PI * 2);
+      g.arc(p.x, p.y, r, 0, Math.PI * 2);
       g.fill();
     }
   // the hypno-wave: purple rings rolling along the bar towards the door
@@ -91792,7 +91896,7 @@ function drawGalaxyMap(
     g.beginPath();
     g.arc(p[0], p[1], rN * 3, 0, 6.283);
     g.fill();
-    g.font = "700 " + Math.round(Math.max(8, rN * 1.6)) + "px " + FB;
+    g.font = "700 " + Math.round(Math.max(10, rN * 1.6)) + "px " + FB; // (v2.3.101: at least 10 - 8 on every screen)
     g.fillStyle = c;
     g.textAlign = "center";
     g.fillText(name, p[0], p[1] + (above ? -1 : 1) * rN * 8.5);
@@ -91818,7 +91922,7 @@ function drawGalaxyMap(
       else g.quadraticCurveTo(mx + bend, my, P[i + 1][0], P[i + 1][1]);
       g.stroke();
       g.setLineDash([]);
-      g.font = "700 " + Math.round(Math.max(8, rN * 1.5)) + "px " + FB;
+      g.font = "700 " + Math.round(Math.max(10, rN * 1.5)) + "px " + FB; // (v2.3.101: at least 10)
       g.fillStyle = "rgba(255,200,240,.85)";
       g.textAlign = "center";
       g.fillText("2.5 MILLION LIGHT-YEARS", F.wide ? mx : mx + bend * 0.55, F.wide ? my + bend * 0.55 : my);
@@ -93946,8 +94050,9 @@ function drawUfoVisit(t) {
   cwDrawUfo(x, y, 1.7, t * (happy ? 2.5 : 1), beam, LY(U.lane, U.x) + 18, 1);
   if (happy) {
     // (thank you! its lights flash all colours)
+    // (v2.3.100: 2.5 colours a second - 8 was a fast flash over a big patch of the screen)
     R.setAdd(true);
-    glow(x, y, 110, withA(col(["#ff5fa8", "#5ff5c8", "#ffd24d"][Math.floor(t * 8) % 3]), 0.35));
+    glow(x, y, 110, withA(col(["#ff5fa8", "#5ff5c8", "#ffd24d"][Math.floor(t * 2.5) % 3]), 0.35));
     R.setAdd(false);
   }
 }
@@ -95464,7 +95569,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.98",
+const GAME_VERSION = "v2.3.102",
   GAME_DATE = "07.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -95590,16 +95695,20 @@ function tourMap(g, s, a) {
     return clamp(x, hw2, Math.max(hw2, cssW - hw2));
   };
   const lbl = (txt, x, yy, c, px, maxW = 0) => {
-    g.font = Math.round(px * s * TXT()) + "px " + FD; // (v2.3.24: TEXT SIZE reaches the map's labels)
+    // (v2.3.101: never below 9 pixels - the tour track's labels were 7-8 on a phone)
+    const fpx = Math.max(9, px * s * TXT());
+    g.font = Math.round(fpx) + "px " + FD; // (v2.3.24: TEXT SIZE reaches the map's labels)
     // (v2.3.24 review: within its region's width - at HUGE on an upright phone the region names ran into each other)
     if (maxW > 0) {
       const w0 = g.measureText(txt).width + 12 * s;
-      if (w0 > maxW) g.font = Math.max(6, Math.round((px * s * TXT() * maxW) / w0)) + "px " + FD;
+      // (v2.3.101 review: shrunk from the size it was measured at - from the smaller one it went below the old size)
+      if (w0 > maxW) g.font = Math.max(6, Math.round((fpx * maxW) / w0)) + "px " + FD;
     }
     x = inside(txt, x);
     const lw = g.measureText(txt).width + 12 * s;
     g.fillStyle = "rgba(10,8,30,.75)";
-    g.fillRect(x - lw / 2, yy - px * 0.9 * s, lw, px * 1.8 * s);
+    const ph = Math.max(px * s, 9); // (v2.3.101: the plate as tall as the 9-pixel floor)
+    g.fillRect(x - lw / 2, yy - ph * 0.9, lw, ph * 1.8);
     g.fillStyle = c;
     g.fillText(txt, x, yy);
   };
@@ -95644,7 +95753,7 @@ function tourMap(g, s, a) {
     g.fillStyle = on ? "#ffc34d" : i < cur ? "#5ff5c8" : "rgba(255,255,255,.35)";
     g.fill();
     if (on) {
-      g.font = Math.round(10 * s * TXT()) + "px " + FD; // (v2.3.24: TEXT SIZE)
+      g.font = Math.round(Math.max(10, 10 * s * TXT())) + "px " + FD; // (v2.3.24: TEXT SIZE) (v2.3.101: at least 10)
       g.fillStyle = "#ffc34d";
       g.fillText("YOU ARE HERE", inside("YOU ARE HERE", x), y + 26 * s);
     }
@@ -95847,7 +95956,8 @@ function drawHud(fps) {
   // the neon sign with the venue's name
   const V = LOOK(),
     // (v2.3.80: steady in calm mode - the stop's name dipped about 4 times a second all through play)
-    flick = !COMFORT.calm && Math.sin(t * 23) > 0.96 ? 0.4 : 1;
+    // (v2.3.100: under 2 dips a second - it was 3.7)
+    flick = !COMFORT.calm && Math.sin(t * 11) > 0.96 ? 0.4 : 1;
   const neon =
     "rgb(" +
     V.neon
@@ -96417,7 +96527,13 @@ function drawHud(fps) {
       // (v2.3.50: in calm mode the colour turns slowly, as the border does since v1.9.0 - a full turn a second passed
       //  through pale yellow and cyan, hard to read over the bright stage)
       g.fillStyle = "hsl(" + ((t * (COMFORT.calm ? 30 : 360)) % 360) + " 95% 70%)";
-      g.fillText("SHAKE FEVER  x2", sx(PW / 2), fy + 6 * s);
+      // (v2.3.100: hung just under the meter - the letters' tops ran into the rainbow bar, in the same colours, and the
+      //  baseline was whatever the line before had left)
+      // (review: inside save/restore - the score and the lines after it are drawn with the baseline left here)
+      g.save();
+      g.textBaseline = "top";
+      g.fillText("SHAKE FEVER  x2", sx(PW / 2), fy + 5 * s);
+      g.restore();
     }
   }
   if (G.fever > 0 && G.state === "play") {
@@ -96846,8 +96962,10 @@ function drawHud(fps) {
         if (
           C &&
           performance.now() - C.t < 500 &&
-          cxc < C.x + C.hw &&
-          cxc + cw * fit > C.x - C.hw &&
+          // (v2.3.100: with a little room either side, and the combo's pop - "COMBO X2" ran right up to the caption's
+          //  plate on an upright phone)
+          cxc < C.x + C.hw + 6 * s &&
+          cxc + cw * fit * 1.15 > C.x - C.hw - 6 * s &&
           Math.abs(C.y - (cyc - 8 * s + ch / 2)) < (C.h + ch) / 2
         )
           cyc = C.y + C.h / 2 + 4 * s + 8 * s; // (its top just under the caption)
@@ -97071,11 +97189,12 @@ function drawHud(fps) {
     if (B.t > 2.6 || G.state !== "play") G.lsBanner = null;
     else {
       // (v1.8.92: in calm mode the banner fades in and out without the dying-tube buzz)
-      const on = COMFORT.calm || DF().kid || B.t > 0.5 || Math.sin(B.t * 47) > 0, // (v1.9.1: and kid mode)
+      // (v2.3.100: the dying-tube buzz under 3 flickers a second - it was about 7)
+      const on = COMFORT.calm || DF().kid || B.t > 0.5 || Math.sin(B.t * 17) > 0, // (v1.9.1: and kid mode)
         // (v1.8.93: after its first moment it fades to a faint 30% - at 55% the big letters still hid the customers on
         //  the middle bars for over a second; and it eases down instead of dropping at once)
         k = Math.min(1, B.t * 4, (2.6 - B.t) * 2.5) * (B.t < 0.8 ? 1 : Math.max(0.3, 1 - (B.t - 0.8) * 2.5)),
-        fl = !COMFORT.calm && !DF().kid && B.t > 0.5 && Math.sin(B.t * 31) > 0.93 ? 0.35 : 1;
+        fl = !COMFORT.calm && !DF().kid && B.t > 0.5 && Math.sin(B.t * 17) > 0.93 ? 0.35 : 1;
       g.save();
       g.textAlign = "center";
       g.textBaseline = "middle";
@@ -102845,6 +102964,38 @@ function padName(act) {
     inp.setSelectionRange(NAME.pos, NAME.pos + 1);
   } catch (e) {}
 }
+// (v2.3.99) THE INITIALS WITH A MOUSE ALONE: a controller had its letter picker, a mouse had nothing - SAVE kept "GL".
+//  Click a letter to pick it, then ▲ / ▼ or the wheel change it (padName, as the D-pad does)
+// (review: the letter under the pointer, not the nearest gap - and shown picked, as the D-pad does)
+$("nameIn").addEventListener("click", (e) => {
+  const inp = $("nameIn")                               ,
+    st = getComputedStyle(inp),
+    c = document.createElement("canvas").getContext("2d");
+  if (!c) return;
+  c.font = st.font;
+  const w = c.measureText("W").width + (parseFloat(st.letterSpacing) || 0),
+    x = (e              ).offsetX - (parseFloat(st.paddingLeft) || 0);
+  NAME.pos = Math.min(2, Math.max(0, Math.floor(x / Math.max(1, w))));
+  try {
+    inp.setSelectionRange(NAME.pos, NAME.pos + 1);
+  } catch (err) {}
+});
+// (review: one letter per notch - a trackpad's many small steps spun through ten letters in one light swipe)
+let NAME_WHEEL = 0;
+$("nameIn").addEventListener(
+  "wheel",
+  (e) => {
+    e.preventDefault();
+    const we = e              ;
+    NAME_WHEEL += we.deltaMode === 1 ? Math.sign(we.deltaY) * 50 : we.deltaY;
+    if (Math.abs(NAME_WHEEL) < 50) return;
+    padName(NAME_WHEEL < 0 ? "up" : "down");
+    NAME_WHEEL = 0;
+  },
+  { passive: false }
+);
+$("nameUp").addEventListener("click", () => padName("up"));
+$("nameDn").addEventListener("click", () => padName("down"));
 $("nameForm").addEventListener("submit", (e) => {
   e.preventDefault();
   // (v2.3.68: an emptied box keeps the saved initials - three spaces typed by a held POUR saved the run, and the
@@ -104118,6 +104269,42 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.102",
+    title: "SHAPES AND COLOURS",
+    items: [
+      "TWO PLAYERS: PLAYER 2'S SHAKES SLIDE ON A HOLLOW RING, SO WHOSE SHAKE IT IS NO LONGER RESTS ON PINK OR BLUE ALONE",
+      "THE FLAVOUR SHAPE ON THE TAP'S LIGHT IS BIGGER",
+      "HOW TO PLAY NAMES THE FLAVOUR SHAPES FOR COLOUR-BLIND PLAYERS",
+    ],
+  },
+  {
+    ver: "v2.3.101",
+    title: "BETWEEN STOPS",
+    items: [
+      "THE SUNSET ON CASTAWAY ISLAND IS SMOOTH - NO MORE STRIPES ACROSS THE SKY",
+      "NO STRAY ASTRO CAFÉ SIGN IN HYPERSPACE, AND NO DARK LINES OVER ANDROMEDA AS WE ARRIVE",
+      "BIGGER LABELS ON THE GALAXY MAP, THE TOUR TRACK AND THE ISLAND'S HINT ON PHONES",
+    ],
+  },
+  {
+    ver: "v2.3.100",
+    title: "STEADY LIGHTS",
+    items: [
+      "THE POWER CUTS NO LONGER FLASH THE WHOLE SCREEN FAST - SAFER FOR EYES SENSITIVE TO FLASHING LIGHT",
+      "THE LOAD SHEDDING SIGN BUZZES MORE GENTLY TOO",
+      "THE PULSAR'S GLOW SHINES SOFTLY ON THE TAPS, AND THE FLICKERING LAMP AND OLD FILM ARE GENTLER",
+      "SHAKE FEVER AND COMBO WORDS NO LONGER RUN INTO THEIR NEIGHBOURS",
+    ],
+  },
+  {
+    ver: "v2.3.99",
+    title: "YOUR NAME HERE",
+    items: [
+      "WITH A MOUSE: CLICK A LETTER OF YOUR INITIALS, THEN ▲ ▼ OR THE WHEEL TO CHANGE IT",
+      "NO KEYBOARD NEEDED FOR THE HIGH-SCORE TABLE ANY MORE",
+    ],
+  },
   {
     ver: "v2.3.98",
     title: "POINT AND CLICK",

@@ -111,6 +111,8 @@ body.calm .panel { animation: none; }
 #sbList button, #wdHats button, #wdPets button { text-align: left; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 8px 10px; min-height: 42px; font-size: 13px; }
 #sbList button small, #wdHats button small, #wdPets button small { font-size: 11px; color: var(--muted, #b9a8b8); letter-spacing: .03em; }
 #sbList button.lock, #wdHats button.lock, #wdPets button.lock { opacity: .55; }
+/* (v2.3.98) a locked thing doesn't look clickable */
+#sbList button.lock, #wdHats button.lock, #wdPets button.lock, #trList button.lock, #shDecor button.lock, #shItems button.lock { cursor: default; }
 /* (v2.3.42) ONE THING SCROLLS: the trophy list and the sticker book scrolled inside a panel that scrolled too (on an
    upright phone the last rows needed both, under DONE) - the list now takes the panel's room that's left and is the only
    thing that scrolls */
@@ -121,6 +123,9 @@ body.calm .panel { animation: none; }
 @media (max-height: 460px) {
   #sbTabs { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; } #stickers #sbTabs button { min-height: 30px; padding: 3px 2px; font-size: 9.5px; letter-spacing: 0; overflow-wrap: normal; word-break: keep-all; hyphens: manual; }
   #trList, #sbList { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* (v2.3.95) AFRIKAANS AND POLISH: their tab words (RUIMTESKOU, GESKIEDENIS, PRZYJACIELE, KOSMICZNY POKAZ) ran into
+     each other in six columns - two rows of three */
+  html:is([lang="af"], [lang="pl"]) #sbTabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   /* (v2.3.77) TROPHIES TWO ACROSS: three columns in the sideways phone's ~290px panel split names mid-word ("BARTEND|ER",
      "ZAPRACO|WANY") - the sticker book keeps three */
   #trList { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -344,6 +349,8 @@ body.lefty #touch #tFlav { order: -1; }
 .profRow button { flex: 1; }
 /* (v1.4.85) the galaxy map: PLAY is the big one, DONE a normal button beside it (it was a big square box as tall as PLAY) */
 .profRow > #gmPlay { flex: 2.4; }
+/* (v2.3.95) the stop's English name isn't hyphenated by the Afrikaans dictionary ("SUNS-IDE") */
+#gmPlay { hyphens: manual; -webkit-hyphens: manual; }
 .profRow > #gmBack { flex: 1; align-self: center; }
 #profCode { min-height: 70px; width: 100%; box-sizing: border-box; font: 12px monospace; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: rgba(10,6,20,.7); color: var(--ink); resize: vertical; word-break: break-all; user-select: text; -webkit-user-select: text; }
 #galmap, #cup { width: min(1000px, 96vw); max-height: 96vh; overflow-y: auto; box-sizing: border-box; }
@@ -3015,7 +3022,7 @@ const DICT_ROWS                             = [
   ["LEFT-HANDED:", "LINKSHANDIG:", "TRYB LEWORĘCZNY:"], // (v1.9.9: pl shorter)
   ["GAME OVER", "SPEL VERBY", "KONIEC GRY"],
   ["HOLIDAY:", "VAKANSIEDAG:", "ŚWIĘTO:"],
-  ["BY DATE", "VOLGENS DATUM", "WEDŁUG DATY"],
+  ["BY DATE", "VOLGENS DATUM", "WG DATY"], // (v2.3.95 review: as with a holiday in brackets)
   ["NONE", "GEEN", "BRAK"],
   ["CHRISTMAS", "KERSFEES", "BOŻE NARODZENIE"],
   ["NEW YEAR", "NUWEJAAR", "NOWY ROK"],
@@ -3042,7 +3049,7 @@ const DICT_ROWS                             = [
   ["CRT TV", "OU TV", "TELEWIZOR CRT"],
   ["FLAT", "PLAT", "PŁASKI"],
   ["LIVES", "LEWENS", "ŻYCIA"],
-  ["TEAM LIVES", "SPAN SE LEWENS", "ŻYCIA DRUŻYNY"], // (v2.1.7: co-op shares them)
+  ["TEAM LIVES", "SPANLEWENS", "ŻYCIA DRUŻYNY"], // (v2.1.7: co-op shares them) (v2.3.95: af one word - it left the stop name 6 px)
   ["OFF (PIXEL LOOKS ONLY)", "AF (NET PIXEL-VOORKOMS)", "WYŁ. (TYLKO WYGLĄD PIKSELOWY)"],
   ["SCANLINES", "SKANDERLYNE", "LINIE SKANOWANIA"],
   ["GRAPHICS:", "GRAFIKA:", "GRAFIKA:"],
@@ -4185,10 +4192,10 @@ const DICT_ROWS                             = [
   ["PERFECT SERVICE!", "PERFEKTE DIENS!", "PERFEKCYJNA OBSŁUGA!"],
   [
     "SERVE 15 IN A ROW WITHOUT A BREAK",
-    "BEDIEN 15 AGTER MEKAAR SONDER OM OP TE HOU",
+    "BEDIEN 15 AGTEREEN SONDER OPHOU", // (v2.3.95: shorter for the daily line)
     "OBSŁUŻ 15 Z RZĘDU BEZ PRZERWY",
   ],
-  ["POUR 6 PERFECT SHAKES", "SKINK 6 PERFEKTE MELKSKOMMELS", "NALEJ 6 IDEALNYCH KOKTAJLI"],
+  ["POUR 6 PERFECT SHAKES", "SKINK 6 PERFEKTE SKOMMELS", "NALEJ 6 IDEALNYCH KOKTAJLI"], // (v2.3.95: af shorter for the daily line)
   ["GET A COMBO OF 5", "KRY 'N KOMBO VAN 5", "ZRÓB KOMBO 5"],
   ["GET A COMBO OF 4", "KRY 'N KOMBO VAN 4", "ZRÓB KOMBO 4"], // (v2.3.29: the daily on stops 1-3)
   ["GET A COMBO OF 3", "KRY 'N KOMBO VAN 3", "ZRÓB KOMBO 3"], // (v2.3.89: the daily on stops 1-2)
@@ -4318,7 +4325,7 @@ const DICT_ROWS                             = [
   ["COSMIC WEATHER: DUST STORM!", "RUIMTEWEER: STOFSTORM!", "KOSMICZNA POGODA: BURZA PYŁOWA!"],
   ["COSMIC WEATHER: ION STORM!", "RUIMTEWEER: IOONSTORM!", "KOSMICZNA POGODA: BURZA JONOWA!"],
   ["SOLAR SYSTEM TOUR", "SONNESTELSEL-TOER", "PODRÓŻ PRZEZ UKŁAD SŁONECZNY"],
-  ["☉ SOLAR SYSTEM TOUR", "☉ SONNESTELSEL-TOER", "☉ PODRÓŻ PRZEZ UKŁAD SŁONECZNY"],
+  ["☉ SOLAR SYSTEM TOUR", "☉ TOER: SONNESTELSEL", "☉ PO UKŁADZIE SŁONECZNYM"], // (v2.3.95: two lines on the menu button, as in English)
   ["THE SUN TO PLUTO", "VAN DIE SON TOT PLUTO", "OD SŁOŃCA DO PLUTONA"],
   [
     "THE SOLAR SYSTEM - FROM THE SUN TO PLUTO",
@@ -4560,8 +4567,8 @@ const DICT_ROWS                             = [
   ],
   [
     "DON'T FANCY IT?  TAP  SKIP ▶▶  TO SKIP THIS BONUS ROUND",
-    "LUS NIE?  TIK  SLAAN OOR ▶▶  OM HIERDIE BONUSRONDTE OOR TE SLAAN",
-    "NIE MASZ OCHOTY?  STUKNIJ  POMIŃ ▶▶, BY POMINĄĆ TĘ RUNDĘ BONUSOWĄ",
+    "LUS NIE?  TIK  SLAAN OOR ▶▶  OM DIE BONUSRONDTE TE LOS",
+    "NIE CHCESZ?  STUKNIJ  POMIŃ ▶▶, BY POMINĄĆ RUNDĘ BONUSOWĄ", // (v2.3.95: shorter - it touched the tune's name sideways)
   ],
   [
     "DON'T FANCY IT?  PRESS ESC TO SKIP THIS BONUS ROUND",
@@ -4575,8 +4582,8 @@ const DICT_ROWS                             = [
   ],
   [
     "DON'T FANCY IT?  TAP  SKIP ▶▶  TO SKIP THIS MINI-GAME",
-    "LUS NIE?  TIK  SLAAN OOR ▶▶  OM HIERDIE MINISPELETJIE OOR TE SLAAN",
-    "NIE MASZ OCHOTY?  STUKNIJ  POMIŃ ▶▶, BY POMINĄĆ TĘ MINIGRĘ",
+    "LUS NIE?  TIK  SLAAN OOR ▶▶  OM DIE MINISPELETJIE TE LOS",
+    "NIE CHCESZ?  STUKNIJ  POMIŃ ▶▶, BY POMINĄĆ MINIGRĘ", // (v2.3.95: shorter, as above)
   ],
   [
     "DON'T FANCY IT?  PRESS ESC TO SKIP THIS MINI-GAME",
@@ -6796,6 +6803,11 @@ const DICT_ROWS                             = [
   ["MAIN MENU", "HOOFKIESLYS", "MENU GŁÓWNE"],
   ["FIRED!", "AFGEDANK!", "ZWOLNIONY!"],
   ["STAFF ONLY", "NET PERSONEEL", "TYLKO DLA PERSONELU"],
+  // (v2.3.97: the reading voice says the arrows as words)
+  ["LEFT", "LINKS", "W LEWO"],
+  ["RIGHT", "REGS", "W PRAWO"],
+  ["UP", "OP", "W GÓRĘ"],
+  ["DOWN", "AF", "W DÓŁ"],
   ["LEFT SHIFT", "LINKER-SHIFT", "LEWY SHIFT"],
   ["RIGHT SHIFT", "REGTER-SHIFT", "PRAWY SHIFT"],
   ["LEFT CTRL", "LINKER-CTRL", "LEWY CTRL"],
@@ -8759,6 +8771,94 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  // (v2.3.98) POINT AND CLICK
+  ["POINT AND CLICK", "WYS EN KLIK", "WSKAŻ I KLIKNIJ"],
+  [
+    "A DOUBLE CLICK UP YOUR BAR REALLY RUNS YOU THERE AT TURBO SPEED",
+    "'N DUBBELKLIK OP JOU TOONBANK LAAT JOU REGTIG TEEN TURBOSPOED SOONTOE HARDLOOP",
+    "PODWÓJNE KLIKNIĘCIE NA TWOIM BARZE NAPRAWDĘ ZANOSI CIĘ TAM W TEMPIE TURBO",
+  ],
+  [
+    "THE BROWSER'S RIGHT-CLICK MENU NO LONGER OPENS OVER THE GAME",
+    "DIE BLAAIER SE REGSKLIK-KIESLYS MAAK NIE MEER OOR DIE SPEL OOP NIE",
+    "MENU PRAWEGO PRZYCISKU PRZEGLĄDARKI NIE OTWIERA SIĘ JUŻ NAD GRĄ",
+  ],
+  [
+    "MINI-GAMES: LETTING GO OUTSIDE THE WINDOW NO LONGER LEAVES THE GLASS HELD",
+    "MINISPELETJIES: AS JY BUITE DIE VENSTER LOS, BLY DIE GLAS NIE MEER VASGEHOU NIE",
+    "MINIGRY: PUSZCZENIE PRZYCISKU POZA OKNEM NIE ZOSTAWIA JUŻ SZKLANKI TRZYMANEJ",
+  ],
+  [
+    "WITH TWO PLAYERS, PLAYER 1 CAN CLICK THE HOLY WATER AND THE CROSS",
+    "MET TWEE SPELERS KAN SPELER 1 OP DIE WYWATER EN DIE KRUIS KLIK",
+    "PRZY DWÓCH GRACZACH GRACZ 1 MOŻE KLIKNĄĆ WODĘ ŚWIĘCONĄ I KRZYŻ",
+  ],
+  // (v2.3.97) SPOKEN WORD
+  ["SPOKEN WORD", "GESPROKE WOORD", "SŁOWO MÓWIONE"],
+  [
+    "READING VOICE: A RULE IS NO LONGER DROPPED FOR A HEADLINE, AND OLD LINES AREN'T READ LATE",
+    "VOORLEESSTEM: 'N REËL WORD NIE MEER VIR 'N OPSKRIF LAAT VAAR NIE, EN OU REËLS WORD NIE LAAT GELEES NIE",
+    "GŁOS CZYTAJĄCY: ZASADA NIE PRZEPADA JUŻ DLA NAGŁÓWKA, A STARE LINIE NIE SĄ CZYTANE ZA PÓŹNO",
+  ],
+  [
+    "THE MINI-GAME CARDS AND YOUR GAME OVER SCORE ARE READ OUT",
+    "DIE MINISPELETJIE-KAARTE EN JOU TELLING BY SPEL VERBY WORD VOORGELEES",
+    "KARTY MINIGIER I TWÓJ WYNIK NA KONIEC GRY SĄ CZYTANE NA GŁOS",
+  ],
+  [
+    "ARROWS ARE READ AS LEFT, RIGHT, UP AND DOWN, AND PICTURES ARE LEFT OUT",
+    "PYLE WORD AS LINKS, REGS, OP EN AF GELEES, EN PRENTJIES WORD UITGELAAT",
+    "STRZAŁKI SĄ CZYTANE JAKO W LEWO, W PRAWO, W GÓRĘ I W DÓŁ, A OBRAZKI SĄ POMIJANE",
+  ],
+  [
+    "THE STOP'S NAME IS NO LONGER CUT OFF AS THE ARRIVAL CARD COMES",
+    "DIE HALTE SE NAAM WORD NIE MEER AFGESNY AS DIE AANKOMSKAART KOM NIE",
+    "NAZWA PRZYSTANKU NIE JEST JUŻ UCINANA, GDY POJAWIA SIĘ KARTA PRZYLOTU",
+  ],
+  // (v2.3.96) KEY POINTS
+  ["KEY POINTS", "SLEUTELPUNTE", "KLUCZOWE SPRAWY"],
+  [
+    "CHOOSING A KEY: A KEY HELD FROM BEFORE NO LONGER GETS CHOSEN BY ITSELF",
+    "'N SLEUTEL KIES: 'N SLEUTEL WAT VAN TEVORE INGEDRUK IS, WORD NIE MEER VANSELF GEKIES NIE",
+    "WYBÓR KLAWISZA: KLAWISZ PRZYTRZYMANY WCZEŚNIEJ NIE WYBIERA SIĘ JUŻ SAM",
+  ],
+  [
+    "ALT, THE WINDOWS KEY AND CAPS LOCK CAN'T BE CHOSEN (ALT TURNED ENTER INTO FULL SCREEN)",
+    "ALT, DIE WINDOWS-SLEUTEL EN CAPS LOCK KAN NIE GEKIES WORD NIE (ALT HET ENTER IN VOLSKERM VERANDER)",
+    "ALT, KLAWISZA WINDOWS I CAPS LOCK NIE DA SIĘ WYBRAĆ (ALT ZAMIENIAŁ ENTER W PEŁNY EKRAN)",
+  ],
+  [
+    "THE COACH NAMES YOUR OWN POUR KEY",
+    "DIE AFRIGTER NOEM JOU EIE SKINKSLEUTEL",
+    "TRENER PODAJE TWÓJ WŁASNY KLAWISZ NALEWANIA",
+  ],
+  [
+    "RESET CLOSES AN OPEN PRESS A KEY PROMPT, AND OLD KEYS THE GAME NOW KEEPS ARE DROPPED",
+    "HERSTEL MAAK 'N OOP DRUK 'N SLEUTEL-VRAAG TOE, EN OU SLEUTELS WAT DIE SPEL NOU HOU, VAL WEG",
+    "RESET ZAMYKA OTWARTE PYTANIE O KLAWISZ, A STARE KLAWISZE ZAJĘTE TERAZ PRZEZ GRĘ ZNIKAJĄ",
+  ],
+  // (v2.3.95) ROOM TO SPEAK
+  ["ROOM TO SPEAK", "PLEK OM TE PRAAT", "MIEJSCE NA SŁOWA"],
+  [
+    "AFRIKAANS AND POLISH: THE ORDER LINE ON A PHONE IS READABLE AGAIN",
+    "AFRIKAANS EN POOLS: DIE BESTELLINGREËL OP 'N FOON IS WEER LEESBAAR",
+    "AFRIKANERSKI I POLSKI: LINIA ZAMÓWIENIA NA TELEFONIE ZNÓW JEST CZYTELNA",
+  ],
+  [
+    "THE STICKER BOOK'S TABS NO LONGER RUN INTO EACH OTHER ON A SIDEWAYS PHONE",
+    "DIE PLAKBOEK SE OORTJIES LOOP NIE MEER IN MEKAAR OP 'N DWARS FOON NIE",
+    "ZAKŁADKI ALBUMU NA NAKLEJKI NIE NACHODZĄ JUŻ NA SIEBIE NA TELEFONIE TRZYMANYM POZIOMO",
+  ],
+  [
+    "SHORTER WORDS ON THE TOUR BUTTON, THE DAILY LINE AND THE SKIP LINES",
+    "KORTER WOORDE OP DIE TOERKNOPPIE, DIE DAAGLIKSE REËL EN DIE OORSLAANREËLS",
+    "KRÓTSZE SŁOWA NA PRZYCISKU PODRÓŻY, W LINII DNIA I W LINIACH POMIJANIA",
+  ],
+  [
+    "THE MAP'S PLAY BUTTON NO LONGER SPLITS A STOP'S NAME",
+    "DIE KAART SE SPEELKNOPPIE BREEK NIE MEER 'N HALTE SE NAAM NIE",
+    "PRZYCISK GRAJ NA MAPIE NIE DZIELI JUŻ NAZWY PRZYSTANKU",
   ],
   // (v2.3.94) LONG NIGHT
   ["LONG NIGHT", "LANG NAG", "DŁUGA NOC"],
@@ -11093,7 +11193,7 @@ const DICT_ROWS                             = [
   ],
   [
     "CO-OP SAYS TEAM LIVES - THE TWO OF YOU SHARE THEM",
-    "SAMESPEL SÊ SPAN SE LEWENS - JULLE TWEE DEEL HULLE",
+    "SAMESPEL SÊ SPANLEWENS - JULLE TWEE DEEL HULLE",
     "W KOOPERACJI WIDAĆ ŻYCIA DRUŻYNY - DZIELICIE JE WE DWOJE",
   ],
   [
@@ -16156,7 +16256,7 @@ const DICT_ROWS                             = [
 // the texts that carry numbers or names: patterns
 const DICT_PAT                             = [
   // (v1.8.92) the HOLIDAY button during a holiday, and the holo-show's countdown
-  [/^BY DATE \((.+)\)$/, "VOLGENS DATUM ($1)", "WEDŁUG DATY ($1)"],
+  [/^BY DATE \((.+)\)$/, "VOLGENS DATUM ($1)", "WG DATY ($1)"], // (v2.3.95: pl shorter - four lines at 360 wide)
   [/^HOLO-SHOW\s+(\d+)$/, "HOLO-VERTONING  $1", "HOLO-SHOW  $1"],
   // (v1.5.41) the lives left, between stops
   [/^LIVES LEFT: (\d+)$/, "LEWENS OOR: $1", "POZOSTAŁE ŻYCIA: $1"],
@@ -16682,20 +16782,22 @@ const DICT_PAT                             = [
     "NACIŚNIJ SPACJĘ, BY NALAĆ - KOKTAJL SAM POJEDZIE",
   ],
   [
-    /^PRESS (\w+) TO POUR - LET GO TO SLIDE IT$/,
+    /^PRESS (.+) TO POUR - LET GO TO SLIDE IT$/, // (v2.3.96: (.+) - a chosen key's name can be two words, LEFT CTRL)
     "DRUK $1 OM TE SKINK - LOS OM TE GLY",
     "NACIŚNIJ $1, BY NALAĆ - PUŚĆ, BY PCHNĄĆ",
   ],
   [
-    /^HOLD (\w+) TO POUR - LET GO TO SLIDE IT$/,
+    /^HOLD (.+) TO POUR - LET GO TO SLIDE IT$/,
     "HOU $1 OM TE SKINK - LOS OM TE GLY",
     "PRZYTRZYMAJ $1, BY NALAĆ - PUŚĆ, BY PCHNĄĆ",
   ],
-  [/^(PRESS|HOLD) (\w+) TO POUR$/, "$1 $2 OM TE SKINK", "$1 $2, BY NALAĆ"],
+  // (v2.3.96: one row each - the shared one left PRESS / HOLD in English: "PRESS O OM TE SKINK")
+  [/^PRESS (.+) TO POUR$/, "DRUK $1 OM TE SKINK", "NACIŚNIJ $1, BY NALAĆ"],
+  [/^HOLD (.+) TO POUR$/, "HOU $1 OM TE SKINK", "PRZYTRZYMAJ $1, BY NALAĆ"],
   [/^(TAP|HOLD) POUR - LET GO TO SLIDE IT$/, "SKINK - LOS OM TE GLY", "NALEJ - PUŚĆ, BY PCHNĄĆ"],
   // (v1.8.45) the TAP-mode pour hint
   [
-    /^PRESS (\w+) TO POUR - IT SLIDES BY ITSELF$/,
+    /^PRESS (.+) TO POUR - IT SLIDES BY ITSELF$/,
     "DRUK $1 OM TE SKINK - DIT GLY VANSELF",
     "NACIŚNIJ $1, BY NALAĆ - KOKTAJL SAM POJEDZIE", // (v1.8.99: clearer what slides)
   ],
@@ -16727,17 +16829,17 @@ const DICT_PAT                             = [
   ],
   [/^FLAVOUR: (\w+)(.*)$/, "GEUR: $1$2", "SMAK: $1$2"],
   [/^P(\d) FLAVOUR: (\w+)(.*)$/, "P$1 GEUR: $2$3", "P$1 SMAK: $2$3"], // (v1.6.3: each player's, with two)
-  [/^✔ ORDER ON THIS BAR: (\w+)$/, "✔ BESTELLING BY HIERDIE TOONBANK: $1", "✔ ZAMÓWIENIE NA TYM BARZE: $1"],
+  [/^✔ ORDER ON THIS BAR: (\w+)$/, "✔ BESTELLING HIER: $1", "✔ ZAMÓWIENIE TU: $1"], // (v2.3.95: af/pl shorter - on an upright phone they shrank to 5 px)
   // (v2.3.54: the FLAVOUR button by its word)
   [
     /^ORDER ON THIS BAR: (\w+) - SWITCH WITH FLAVOUR$/,
-    "BESTELLING BY HIERDIE TOONBANK: $1 - WISSEL MET GEUR",
-    "ZAMÓWIENIE NA TYM BARZE: $1 - ZMIEŃ PRZYCISKIEM SMAK",
+    "BESTELLING HIER: $1 - WISSEL MET GEUR",
+    "ZAMÓWIENIE TU: $1 - ZMIEŃ PRZYCISKIEM SMAK",
   ],
   [
     /^ORDER ON THIS BAR: (\w+) - SWITCH WITH (.+)$/,
-    "BESTELLING BY HIERDIE TOONBANK: $1 - WISSEL MET $2",
-    "ZAMÓWIENIE NA TYM BARZE: $1 - ZMIEŃ PRZYCISKIEM $2", // (v1.8.99: it read as "change to $2")
+    "BESTELLING HIER: $1 - WISSEL MET $2",
+    "ZAMÓWIENIE TU: $1 - ZMIEŃ PRZYCISKIEM $2", // (v1.8.99: it read as "change to $2")
   ],
   [/^RIGHT ORDER!  (\w+)!$/, "REGTE BESTELLING!  $1!", "DOBRE ZAMÓWIENIE!  $1!"],
   [/^(\d) PLAYERS$/, "$1 SPELERS", "$1 GRACZY"],
@@ -17195,7 +17297,17 @@ const KM
 // (v1.9.0: and Tab, Backspace and K - moving between buttons, and skipping a mini-game)
 // (v2.3.63: K no longer skips a mini-game, but it stays here - it's a built-in POUR key)
 // (v2.3.90 review: and ' / numpad + - player 2's flavour with two players)
+// (v2.3.96: and Alt, the Windows / Cmd keys, the menu key and Caps Lock - an Alt held for one player turned the other's
+//  Enter into Alt+Enter, full screen; the Windows key opens the system's own menu)
 const KM_RESERVED = [
+  "AltLeft",
+  "AltRight",
+  "MetaLeft",
+  "MetaRight",
+  "OSLeft",
+  "OSRight",
+  "ContextMenu",
+  "CapsLock",
   "Quote",
   "NumpadAdd",
   "Tab",
@@ -17219,6 +17331,15 @@ const KM_RESERVED = [
 );
 function kmBuild() {
   KM.map = {};
+  // (v2.3.96) A SAVED KEY THE GAME NOW KEEPS FOR ITSELF IS DROPPED: ' and numpad + (v2.3.90) or Alt (v2.3.96) chosen
+  //  before showed on CONTROLS as working but did nothing - and the swap still counted them as taken
+  let gone = false;
+  for (const id in KM.bind)
+    if (KM_RESERVED.includes(KM.bind[id])) {
+      delete KM.bind[id];
+      gone = true;
+    }
+  if (gone) store.set("keymap", KM.bind);
   for (const id in KM.bind) {
     const [p, a] = id.split("."),
       canon = KM_DEFAULT[p] && KM_DEFAULT[p][a],
@@ -17267,6 +17388,9 @@ function kmDoor(e) {
   if (KM.wait && e.type === "keydown") {
     e.preventDefault();
     e.stopImmediatePropagation();
+    // (v2.3.96) NOT A KEY HELD FROM BEFORE: the Enter that opened the prompt, held a moment, repeated - and became the
+    //  new key, quietly taking it from another action (the swap) too
+    if (e.repeat) return;
     if (e.code !== "Escape" && KM_RESERVED.includes(e.code)) {
       KM.no = true; // (refused - the row asks for another key)
       sfx("aww");
@@ -17397,6 +17521,8 @@ function buildKeys() {
 }
 function keysReset() {
   KM.bind = {};
+  KM.wait = null; // (v2.3.96: a PRESS A KEY... prompt left open took the next key straight after the reset)
+  KM.no = false;
   store.set("keymap", KM.bind);
   kmBuild();
   buildKeys();
@@ -20146,7 +20272,9 @@ function startLevel() {
     // (v2.3.0) SAID ONCE: the stop's name, its line, the region and the DID YOU KNOW are all on the arrival card - these
     //  copies are marked `arr` and startApproach (fun.ts) leaves them out, so they no longer play again at GO and push
     //  the stop's own rules (the twist, the mirror bar) out of the queue unseen. Without an arrival screen they still show
-    callout(levelOfTour(" OF ") + "  ·  " + here().name, "#5ff5c8", 2.6); // (v1.4.77: "TOUR 2  ·  LEVEL 7 OF 40")
+    // (v2.3.97: pushed, not called - its reading was cut off a second in by the arrival card, which reads the stop's
+    //  name itself; the card follows a new stop in a game, funAfterStart / endgame.ts)
+    G.callouts.push({ text: levelOfTour(" OF ") + "  ·  " + here().name, c: "#5ff5c8", life: 2.6, max: 2.6 }); // (v1.4.77: "TOUR 2  ·  LEVEL 7 OF 40")
     G.callouts[G.callouts.length - 1].arr = true;
     G.callouts.push({ text: here().sub, c: "#ffc34d", life: 2.6, max: 2.6, sub: true, arr: true });
     {
@@ -20389,6 +20517,7 @@ const keys = new Set(),
     barPour: false,
     pourTap: false, // (v1.8.33: a quick tap on POUR, kept until read)
     runTo: null                 ,
+    runLatch: null                                      , // (v2.3.98: a double click's turbo run, kept after the button is let go)
   };
 // which point along bar `lane` is under a spot on the screen (works in the wide and the tall view alike)
 function barXAt(lane, wx, wy) {
@@ -21197,6 +21326,24 @@ function playerInput(id) {
     dragL = dragR;
     dragR = t0;
   }
+  // (v2.3.98: a double click's spot lets go when he's there, on another bar, out of play, or after 2 s)
+  if (
+    !id &&
+    th.runLatch &&
+    (th.runTo == null ||
+      Math.abs(P1.x - th.runTo) <= 6 ||
+      P1.lane !== th.runLatch.lane ||
+      G.state !== "play" ||
+      performance.now() - th.runLatch.t > 2000 ||
+      hl ||
+      hr ||
+      hu ||
+      hd ||
+      pour) // (review: and a direction or POUR of your own - he kept running away with the other arrow held)
+  ) {
+    th.runLatch = null;
+    if (![...GEST.values()].some((o) => o.run)) th.runTo = null;
+  }
   if (!id && th.runTo != null) {
     dragL = dragL || P1.x > th.runTo + 6;
     dragR = dragR || (P1.x < th.runTo - 6 && !pour);
@@ -21417,8 +21564,10 @@ function bindPointer(canvas) {
     return F ? [(wx - F.x) / F.s, (wy - F.y) / F.s] : [wx, wy];
   };
   canvas.addEventListener("contextmenu", (e) => {
-    if (G.state !== "play" || G.demo) return;
+    // (v2.3.98: the browser's own menu never - it opened over the stop clear, the cups and the mini-games for a player
+    //  who changes flavour with the right button)
     e.preventDefault();
+    if (G.state !== "play" || G.demo) return;
     // (v1.8.73: not a finger's long press - Android sends one while you hold to pour, and the flavour changed by itself)
     if ((e                ).pointerType === "touch") return; // (v1.8.76: by the press itself - a mouse on a touch-screen laptop still right-clicks)
     if (!(oneBtn() || DF().kid)) funCycleFlav(P1); // RIGHT-CLICK: the next flavour
@@ -21429,6 +21578,11 @@ function bindPointer(canvas) {
     // (v1.4.26) only the LEFT mouse button serves, pours and runs - the right button just changes the flavour (see
     // "contextmenu" above) and the middle one does nothing, so a right-click never pours or throws a shake by accident
     if (e.pointerType === "mouse" && e.button !== 0) return;
+    // (v2.3.98) THE PRESS IS KEPT BY THE GAME FROM THE START: the mini-games returned before the capture below, and a
+    //  button let go outside the window left the glass (or stork) "held" - it followed the bare pointer afterwards
+    try {
+      canvas.setPointerCapture(e.pointerId);
+    } catch (err) {}
     // the mouse on the HUD: the holy water bottles, the cross, the flavour (screen pixels, like the HUD)
     if (G.state === "play" && !G.demo && e.button === 0) {
       const hr = $("hud").getBoundingClientRect(),
@@ -21507,6 +21661,9 @@ function bindPointer(canvas) {
     //  moved PLAYER 1 - player 2 tapping a bar, or a thumb resting on the picture, made player 1 jump, run or pour. With
     //  the two pads showing, the picture's bar gestures are left to the pads (a mouse still works as before)
     if (e.pointerType === "touch" && document.body.classList.contains("touch2p")) return;
+    // (v2.3.98 review: a new press lets a double click's run go - a click behind him ran him on to the old spot)
+    touchHeld.runLatch = null;
+    if (![...GEST.values()].some((o) => o.run)) touchHeld.runTo = null;
     const lane = laneAt(wx, wy),
       mine = lane === P1.lane;
     GEST.set(e.pointerId, {
@@ -21541,6 +21698,10 @@ function bindPointer(canvas) {
       GEST.get(e.pointerId).run = true;
       touchHeld.runTo = bx;
       if (dbl && !(P1.dashCD > 0) && !(P1.tired > 0) && !G.demo) {
+        // (v2.3.98) A DOUBLE CLICK RUNS ALL THE WAY: the button let go a moment later stopped him where he stood - TURBO!
+        //  was shown and heard, and he hadn't moved. The spot is kept until he gets there (or changes bar)
+        GEST.get(e.pointerId).latch = true;
+        touchHeld.runLatch = { lane: P1.lane, t: now };
         P1.dashT = 0.4;
         P1.dashCD = 0.8;
         P1.dashDir = -1;
@@ -21559,6 +21720,17 @@ function bindPointer(canvas) {
     {
       const [wx, wy] = world(e);
       funPointer("move", wx, wy);
+    }
+    // (v2.3.98) THE HAND OVER WHAT A CLICK DOES: the holy water, the cross and the flavour line - nothing showed they
+    //  could be clicked
+    if (e.pointerType === "mouse") {
+      const hr = $("hud").getBoundingClientRect(),
+        mx = e.clientX - hr.left,
+        my = e.clientY - hr.top,
+        inR = (r) => r && mx >= r[0] && mx <= r[0] + r[2] && my >= r[1] && my <= r[1] + r[3],
+        hand = G.state === "play" && !G.demo && (inR(HUDHIT.holy) || inR(HUDHIT.cross) || inR(HUDHIT.flav));
+      const want = hand ? "pointer" : "";
+      if (canvas.style.cursor !== want) canvas.style.cursor = want;
     }
     const g = GEST.get(e.pointerId);
     if (!g) return;
@@ -21609,7 +21781,7 @@ function bindPointer(canvas) {
     const g = GEST.get(e.pointerId);
     if (!g) return;
     GEST.delete(e.pointerId);
-    if (g.run) touchHeld.runTo = null;
+    if (g.run && !g.latch) touchHeld.runTo = null; // (v2.3.98: a turbo's spot is kept - see runLatch)
     // a tap on another bar: jump there
     // (v2.3.6) ...EVEN IF IT SLID: a quick tap (about a third of a second or less) on another bar that slid 20 pixels or more
     //  became a drag - the bartender ran a step on his own bar and the jump was lost. Unless it really swiped bars, a
@@ -28638,6 +28810,9 @@ function gameOver() {
     store.set("hi", G.hi);
   }
   $("overScore").textContent = "SCORE " + String(G.score).padStart(6, "0");
+  // (v2.3.97) THE RESULT READ OUT TOO: only "GAME OVER" was said - the score and a new best were silent
+  say("SCORE " + G.score);
+  if (best) say("NEW HIGH SCORE!");
   // (v2.3.70: a won tour's results aren't headed GAME OVER)
   {
     const h = $("over").querySelector        ("h2");
@@ -28920,6 +29095,7 @@ const titleCase = (s) =>
 let JUMP_SAY_N = -1;
 function startBonus() {
   G.callouts = []; // (nothing left over from the level on top of the bonus round)
+  voiceHush(); // (v2.3.97: nor its waiting voice lines)
   G.fadeT = 0.45;
   // (v1.5.10) A GENTLER CLIMB STILL: a fourth cup at stop 9 and a fifth at stop 17 (it was stops 3 and 5)
   const n = Math.min(5, 3 + Math.floor((G.level - 1) / 8));
@@ -74903,6 +75079,40 @@ const MINI_HELP = {
     "Up and down to fly. Collect the stars! Your feather shield takes one bump - the second asteroid ends the delivery.", // (v2.2.4)
   mixer: "Catch only what the recipe needs. Wrong thing? Start that shake again!",
 };
+// (v2.3.97) THE CARD'S TITLE AND WORDS IN ONE PLACE: drawn on the intro card and read by the voice (a child who can't
+//  read got a 3.2 s card in silence)
+function miniCardName(M) {
+  return M.gl
+    ? M.kind === "stork"
+      ? coopOn()
+        ? "STORK TEAM" // (v2.2.8: together in co-op - see STORK_COOP_HELP)
+        : "STORK RACE"
+      : M.team
+        ? "TEAM MIXER"
+        : "CHERRY DUEL"
+    : MINI_NAMES[M.kind];
+}
+function miniCardHelp(M) {
+  return M.gl
+    ? M.kind === "stork"
+      ? kidReal()
+        ? STORK_KID2_HELP
+        : coopOn()
+          ? STORK_COOP_HELP // (v2.2.4: a team game - a crashed stork flies back in)
+          : STORK_RACE_HELP
+      : M.team
+        ? TEAM_MIX_HELP
+        : coopOn()
+          ? DUEL_COOP_HELP // (v2.2.7)
+          : DUEL_HELP
+    : // (v2.3.36: KID MODE's own short cards - the plain ones said "the second ends the round", which it doesn't there)
+      // (v2.3.78: kidOn - RELAX bounces the wrong things too, and its card said the second ends the round; the
+      //  stork's rocks bump in the real kid mode only)
+      // (v2.3.80: ONE-BUTTON first - a kid card said "fly up and down" to a one-button player, who holds instead)
+      (oneBtn() && ONEBTN_MINI_HELP[M.kind]) || // (v2.3.40)
+        ((M.kind === "stork" ? kidReal() : kidOn()) && KID_MINI_HELP[M.kind]) ||
+        MINI_HELP[M.kind];
+}
 // (v2.3.36) KID MODE's mini-game cards: a few short words - nothing ends the round there
 const KID_MINI_HELP = {
   cherry: "Catch the cherries!",
@@ -74944,6 +75154,7 @@ function startMiniGame() {
     store.set("miniSeen", seen);
   }
   G.state = "mini";
+  voiceHush(); // (v2.3.97: the stop's waiting lines were read over the mini-game's card)
   G.pourLock = [true, true]; // (v1.9.5: a POUR held on from the stop skipped the instructions card at 0.8 s)
   G.mini = {
     kind,
@@ -77975,22 +78186,13 @@ function funHud(g, s, t, fD, sx, sy) {
     }
     if (M.phase === "intro") {
       neon2(g, "MINI-GAME!", cssW / 2, cssH * 0.22, 30 * s * Math.min(TXT(), cssW / (420 * s)), "#ff5fa8"); // (v2.3.24: TEXT SIZE, within the width)
-      neon2(
-        g,
-        M.gl
-          ? M.kind === "stork"
-            ? coopOn()
-              ? "STORK TEAM" // (v2.2.8: together in co-op - see STORK_COOP_HELP)
-              : "STORK RACE"
-            : M.team
-              ? "TEAM MIXER"
-              : "CHERRY DUEL"
-          : MINI_NAMES[M.kind],
-        cssW / 2,
-        cssH * 0.32,
-        22 * s,
-        "#ffc34d"
-      );
+      // (v2.3.97: read out once as the card comes - its title, then its words)
+      if (!M.said) {
+        M.said = true;
+        say(miniCardName(M), true);
+        say(miniCardHelp(M));
+      }
+      neon2(g, miniCardName(M), cssW / 2, cssH * 0.32, 22 * s, "#ffc34d");
       // (v1.5.90) whose turn it is, with two players - (v1.5.95) or, in the cherry duel, the two of you head to head
       if (M.gl) {
         const hy = cssH * 0.13,
@@ -78025,27 +78227,7 @@ function funHud(g, s, t, fD, sx, sy) {
         hw = sR ? Math.min(cssW * 0.28, (cssW - sR) / 2 - 16 * s) : (cssW * (VERT ? 0.86 : 0.56)) / 2;
       wrapLines(
         g,
-        T(
-          M.gl
-            ? M.kind === "stork"
-              ? kidReal()
-                ? STORK_KID2_HELP
-                : coopOn()
-                  ? STORK_COOP_HELP // (v2.2.4: a team game - a crashed stork flies back in)
-                  : STORK_RACE_HELP
-              : M.team
-                ? TEAM_MIX_HELP
-                : coopOn()
-                  ? DUEL_COOP_HELP // (v2.2.7)
-                  : DUEL_HELP
-            : // (v2.3.36: KID MODE's own short cards - the plain ones said "the second ends the round", which it doesn't there)
-              // (v2.3.78: kidOn - RELAX bounces the wrong things too, and its card said the second ends the round; the
-              //  stork's rocks bump in the real kid mode only)
-              // (v2.3.80: ONE-BUTTON first - a kid card said "fly up and down" to a one-button player, who holds instead)
-              (oneBtn() && ONEBTN_MINI_HELP[M.kind]) || // (v2.3.40)
-                ((M.kind === "stork" ? kidReal() : kidOn()) && KID_MINI_HELP[M.kind]) ||
-                MINI_HELP[M.kind]
-        ),
+        T(miniCardHelp(M)), // (v2.3.97: see miniCardHelp)
         hw * 2
       ).forEach((ln, i, a) => {
         g.fillText(ln, hx, cssH * 0.42 + (i - (a.length - 1) / 2) * 19 * s * TXT());
@@ -79787,6 +79969,8 @@ function funApproachUpdate(dt) {
     vHold = VOICE.on && A0.said && "speechSynthesis" in window && speechSynthesis.speaking && A0.t < end0 + 8;
   if (vHold) A0.end = Math.max(A0.end || end0, A0.t + 0.5);
   if ((inp.pour && !A0.held && A0.t > 0.5) || A0.skip || A0.t >= Math.max(end0, A0.end || 0)) {
+    // (v2.3.97 review: a card skipped before its name was read - the name is said as play starts)
+    if (VOICE.on && !A0.said) say(here().name);
     G.appr = null;
     G.state = "play";
     // (v2.3.31) THE ENVOY'S CLOCK STARTS AT GO: it was set at the stop's start, and a first game's story and arrival card
@@ -90987,7 +91171,9 @@ function coachKeys() {
       run: VERT ? "▲" : "◀",
     };
   return {
-    pour: tap ? "PRESS SPACE TO POUR" : "HOLD SPACE TO POUR",
+    // (v2.3.96: the key player 1 pours with now - after a swap, Space could be moving up a bar)
+    pour:
+      (tap ? "PRESS " : "HOLD ") + (KM.bind["1.pour"] ? keyName(KM.bind["1.pour"]) : "SPACE") + " TO POUR",
     bars: VERT ? "← →" : "↑ ↓",
     run: VERT ? "↑" : "←",
   };
@@ -95278,8 +95464,8 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.94",
-  GAME_DATE = "06.12.2026",
+const GAME_VERSION = "v2.3.98",
+  GAME_DATE = "07.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
 let FD = '"Bungee", "Impact", sans-serif';
@@ -96451,6 +96637,7 @@ function drawHud(fps) {
       // "HOLY" at the normal size; "WODA" or "WY" in big letters ran into them ("WODAP1"). Now they start after the word
       x0 += Math.max(34 * s, g.measureText(T("HOLY")).width + 8 * s);
       for (const p of active()) {
+        const pX0 = x0; // (v2.3.98: where this player's row starts - player 1's bottles and cross click with two too)
         if (twoP()) {
           g.fillStyle = p.id ? "#5fb0ff" : "#ff5fa8";
           g.fillText("P" + (p.id + 1), x0, y0 + 3 * s);
@@ -96468,7 +96655,9 @@ function drawHud(fps) {
           x0 += 12 * s;
         }
         g.globalAlpha = 1;
-        if (!twoP()) HUDHIT.holy = [holyX0 - 4 * s, y0 - 6 * s, x0 - holyX0 + 8 * s, 26 * s]; // (click: holy water)
+        // (click: holy water) (v2.3.98: player 1's with two players too - the mouse is player 1's)
+        if (!twoP()) HUDHIT.holy = [holyX0 - 4 * s, y0 - 6 * s, x0 - holyX0 + 8 * s, 26 * s];
+        else if (p.id === 0) HUDHIT.holy = [pX0 - 4 * s, y0 - 6 * s, x0 - pX0 + 8 * s, 26 * s];
         x0 += 8 * s;
         // the cross: gold and glowing when it's ready, filling up while it recharges
         const cd = Math.max(0, p.crossCD || 0),
@@ -96492,7 +96681,7 @@ function drawHud(fps) {
         g.fillRect(cx0, cy0 + 3.5 * s, 9 * s, 3 * s);
         g.restore();
         g.shadowBlur = 0;
-        if (!twoP()) HUDHIT.cross = [cx0 - 6 * s, cy0 - 6 * s, 22 * s, 28 * s]; // (click: show the cross)
+        if (!twoP() || p.id === 0) HUDHIT.cross = [cx0 - 6 * s, cy0 - 6 * s, 22 * s, 28 * s]; // (click: show the cross) (v2.3.98: P1's with two)
         x0 += 20 * s;
       }
       HUDB.holyY = y0; // (v1.8.76: and its height - a "DID YOU KNOW?" keeps clear of it, see keepRightOf)
@@ -103930,6 +104119,46 @@ profWire();
 // =====================================================================================
 const NEWS = [
   {
+    ver: "v2.3.98",
+    title: "POINT AND CLICK",
+    items: [
+      "A DOUBLE CLICK UP YOUR BAR REALLY RUNS YOU THERE AT TURBO SPEED",
+      "THE BROWSER'S RIGHT-CLICK MENU NO LONGER OPENS OVER THE GAME",
+      "MINI-GAMES: LETTING GO OUTSIDE THE WINDOW NO LONGER LEAVES THE GLASS HELD",
+      "WITH TWO PLAYERS, PLAYER 1 CAN CLICK THE HOLY WATER AND THE CROSS",
+    ],
+  },
+  {
+    ver: "v2.3.97",
+    title: "SPOKEN WORD",
+    items: [
+      "READING VOICE: A RULE IS NO LONGER DROPPED FOR A HEADLINE, AND OLD LINES AREN'T READ LATE",
+      "THE MINI-GAME CARDS AND YOUR GAME OVER SCORE ARE READ OUT",
+      "ARROWS ARE READ AS LEFT, RIGHT, UP AND DOWN, AND PICTURES ARE LEFT OUT",
+      "THE STOP'S NAME IS NO LONGER CUT OFF AS THE ARRIVAL CARD COMES",
+    ],
+  },
+  {
+    ver: "v2.3.96",
+    title: "KEY POINTS",
+    items: [
+      "CHOOSING A KEY: A KEY HELD FROM BEFORE NO LONGER GETS CHOSEN BY ITSELF",
+      "ALT, THE WINDOWS KEY AND CAPS LOCK CAN'T BE CHOSEN (ALT TURNED ENTER INTO FULL SCREEN)",
+      "THE COACH NAMES YOUR OWN POUR KEY",
+      "RESET CLOSES AN OPEN PRESS A KEY PROMPT, AND OLD KEYS THE GAME NOW KEEPS ARE DROPPED",
+    ],
+  },
+  {
+    ver: "v2.3.95",
+    title: "ROOM TO SPEAK",
+    items: [
+      "AFRIKAANS AND POLISH: THE ORDER LINE ON A PHONE IS READABLE AGAIN",
+      "THE STICKER BOOK'S TABS NO LONGER RUN INTO EACH OTHER ON A SIDEWAYS PHONE",
+      "SHORTER WORDS ON THE TOUR BUTTON, THE DAILY LINE AND THE SKIP LINES",
+      "THE MAP'S PLAY BUTTON NO LONGER SPLITS A STOP'S NAME",
+    ],
+  },
+  {
     ver: "v2.3.94",
     title: "LONG NIGHT",
     items: [
@@ -108602,6 +108831,7 @@ const VOICE = {
   q: []            ,
   hold: false,
   urg: new Set        (),
+  at: new Map                (), // (v2.3.97: when each waiting line came - one waiting too long is no longer news)
 };
 // (v2.3.24: quiet in a hidden tab - the sound stops there, the voice read on)
 document.addEventListener("visibilitychange", () => {
@@ -108649,8 +108879,15 @@ function say(text, important = false, front = false) {
     let s = String(T(text));
     if (pts) s = s.replace(/\s*\+\d[\d,]*/g, "").replace(/\s*·\s*$/, "");
     if (pts && !/\p{L}{3}/u.test(s.replace(/\b(COINS|MUNTE|MONET\w*)\b/gi, ""))) return;
+    // (v2.3.97) ARROWS AS WORDS, PICTURES LEFT OUT: "CHANGE BAR: ▲ ▼" was read as "black up-pointing triangle", "RUN ◀
+    //  TO GRAB IT" lost its way, and the tourists' "📸 × 3" came out as "camera with flash, multiplication sign"
     s = s
-      .replace(/[★☆▶◀✔✓♪·]/g, " ")
+      .replace(/[←◀]/g, " " + T("LEFT") + " ")
+      .replace(/[→▶]/g, " " + T("RIGHT") + " ")
+      .replace(/[↑▲]/g, " " + T("UP") + " ")
+      .replace(/[↓▼]/g, " " + T("DOWN") + " ")
+      .replace(/\p{Extended_Pictographic}|[×\uFE0F]/gu, " ")
+      .replace(/[★☆✔✓♪·]/g, " ")
       .replace(/\s+-\s+/g, ", ")
       .replace(/\s+/g, " ")
       .trim();
@@ -108665,12 +108902,26 @@ function say(text, important = false, front = false) {
       //  now, and an urgent line (calloutNow - front) waits at the head of the queue rather than cutting a rule off
       //  mid-sentence
       const low = (x) => /IN A ROW|TROPHY|FESTIVAL STAMP/.test(String(x));
+      // (v2.3.97) WHAT A LINE IS WORTH: the score-keeping 0, a bare headline ("AN OWL!", "A RHINO!") 1, a line that
+      //  says what to do 2 - a full queue gives up its least worth, never a rule for a headline (the bell's rule was
+      //  dropped while "AN OWL!" waited; an urgent line took the vampire's warning's place)
+      const worth = (x) => (low(x) ? 0 : String(x).trim().split(/\s+/).length <= 3 ? 1 : 2);
+      const cheapest = () => {
+        let j = -1;
+        for (let i = 0; i < VOICE.q.length; i++)
+          if (!VOICE.urg.has(VOICE.q[i]) && (j < 0 || worth(VOICE.q[i]) < worth(VOICE.q[j]))) j = i;
+        return j;
+      };
       if (VOICE.q.includes(text)) return;
+      let gave = false; // (review: a line given up for this one - it takes that place, even with three waiting)
       if (low(text)) {
         for (let i = VOICE.q.length - 1; i >= 0; i--) if (low(VOICE.q[i])) VOICE.q.splice(i, 1); // (the newest count only)
       } else if (VOICE.q.length >= 2) {
-        const i = VOICE.q.findIndex(low);
-        if (i >= 0) VOICE.q.splice(i, 1);
+        const i = cheapest();
+        if (i >= 0 && (front || worth(VOICE.q[i]) < worth(text) || worth(VOICE.q[i]) === 0)) {
+          VOICE.q.splice(i, 1);
+          gave = true;
+        }
       }
       if (!VOICE.q.length) VOICE.urg.clear();
       if (front) {
@@ -108679,11 +108930,13 @@ function say(text, important = false, front = false) {
         //  ordinary line, and the newest urgent one is dropped only when every waiting line is urgent
         let k = 0;
         while (k < VOICE.q.length && VOICE.urg.has(VOICE.q[k])) k++;
-        if (VOICE.q.length < 2) VOICE.q.splice(k, 0, text);
-        else if (k < VOICE.q.length) VOICE.q[k] = text;
+        // (v2.3.97: with every waiting line a rule, the urgent one waits as a third - it no longer overwrites one)
+        if (VOICE.q.length < 3 && k <= VOICE.q.length) VOICE.q.splice(k, 0, text);
         else return;
         VOICE.urg.add(text);
-      } else if (VOICE.q.length < 2) VOICE.q.push(text);
+      } else if (VOICE.q.length < 2 || gave) VOICE.q.push(text);
+      else return;
+      VOICE.at.set(text, now);
       return;
     }
     if (important) {
@@ -108701,7 +108954,11 @@ function say(text, important = false, front = false) {
     u.pitch = 1.1;
     u.volume = clamp(VOL.fx, 0.3, 1);
     u.onend = () => {
-      const next = VOICE.q.shift(); // (v1.8.50: the next waiting line)
+      // (v1.8.50: the next waiting line) (v2.3.97: but not one that waited over 8 s - "AN OWL!" read 10 s after the owl)
+      let next = VOICE.q.shift();
+      while (next && !VOICE.urg.has(next) && performance.now() - (VOICE.at.get(next) || 0) > 8000)
+        next = VOICE.q.shift();
+      if (!VOICE.q.length) VOICE.at.clear();
       if (next) setTimeout(() => say(next), 120);
     };
     speechSynthesis.speak(u);

@@ -8760,6 +8760,45 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
+  // (v2.3.94) LONG NIGHT
+  ["LONG NIGHT", "LANG NAG", "DŁUGA NOC"],
+  [
+    "EVERY GAME INTRODUCES THE FAIRY-TALE FOLK, FIGHTERS, UNIFORMS, EMPERORS AND PHILOSOPHERS AGAIN",
+    "ELKE SPEL STEL DIE SPROKIESMENSE, VEGTERS, UNIFORMS, KEISERS EN FILOSOWE WEER VOOR",
+    "KAŻDA GRA ZNÓW PRZEDSTAWIA POSTACIE Z BAJEK, WOJOWNIKÓW, MUNDUROWYCH, CESARZY I FILOZOFÓW",
+  ],
+  [
+    "PICKING YOUR OWN SONGS AGAIN NO LONGER LOADS THEM TWICE",
+    "AS JY JOU EIE LIEDJIES WEER KIES, WORD HULLE NIE MEER TWEE KEER GELAAI NIE",
+    "PONOWNY WYBÓR WŁASNYCH PIOSENEK NIE WCZYTUJE ICH JUŻ DWA RAZY",
+  ],
+  [
+    "CHECKED: HOURS OF PLAY AND 20 GAMES IN A ROW STAY SMOOTH",
+    "NAGEGAAN: URE SPEELTYD EN 20 SPELLE AGTERMEKAAR BLY GLAD",
+    "SPRAWDZONE: GODZINY GRY I 20 GIER Z RZĘDU DZIAŁAJĄ PŁYNNIE",
+  ],
+  // (v2.3.93) STORY TIME
+  ["STORY TIME", "STORIETYD", "CZAS NA OPOWIEŚĆ"],
+  [
+    "CHEF GRUMBLO NO LONGER TURNS UP AT THE FESTIVAL IN VERSUS, WHERE THERE WAS NO RACE",
+    "SJEF GRUMBLO DAAG NIE MEER BY DIE FEES OP IN TEEN, WAAR DAAR GEEN WEDREN WAS NIE",
+    "SZEF GRUMBLO NIE ZJAWIA SIĘ JUŻ NA FESTIWALU W POJEDYNKU, GDZIE NIE BYŁO WYŚCIGU",
+  ],
+  [
+    "CONTINUE NO LONGER BRINGS AN EXTRA ENVOY, OR PAYS THE QUEEN AND GRUMBLO TWICE",
+    "GAAN VOORT BRING NIE MEER 'N EKSTRA AFGESANT NIE, EN BETAAL DIE KONINGIN EN GRUMBLO NIE TWEE KEER NIE",
+    "KONTYNUUJ NIE SPROWADZA JUŻ DODATKOWEGO WYSŁANNIKA ANI NIE PŁACI DWA RAZY ZA KRÓLOWĄ I GRUMBLA",
+  ],
+  [
+    "IN VERSUS THE ORDER STREAK AND FESTIVAL STAMP LINES SAY WHOSE THEY ARE",
+    "IN TEEN SÊ DIE BESTELLINGREEKS- EN FEESSTEMPEL-REËLS WIE S'N DIT IS",
+    "W POJEDYNKU NAPISY O SERII ZAMÓWIEŃ I STEMPLACH MÓWIĄ, CZYJE SĄ",
+  ],
+  [
+    "ON AN UPRIGHT PHONE THE BISTRO RACE TRACK KEEPS CLEAR OF THE RUN BUTTON",
+    "OP 'N REGOP FOON BLY DIE BISTRO-RENBAAN WEG VAN DIE HARDLOOPKNOPPIE",
+    "NA TELEFONIE TRZYMANYM PIONOWO TOR WYŚCIGU BISTRO NIE WCHODZI POD PRZYCISK BIEGU",
+  ],
   // (v2.3.92) PLAIN WORDS
   ["PLAIN WORDS", "GEWONE WOORDE", "PROSTE SŁOWA"],
   [
@@ -16491,6 +16530,22 @@ const DICT_PAT                             = [
   ],
   [/^PLAYER (\d+): BAR (\d+)!$/, "SPELER $1: TOONBANK $2!", "GRACZ $1: LADA $2!"], // (v1.5.94)
   [/^PLAYER (\d+): BEHIND YOU!$/, "SPELER $1: AGTER JOU!", "GRACZ $1: ZA TOBĄ!"], // (v2.2.1)
+  // (v2.3.93: versus - whose order streak, whose stamp)
+  [
+    /^PLAYER (\d+): (\d+) RIGHT ORDERS IN A ROW!  \+(\d+)$/,
+    "SPELER $1: $2 REG BESTELLINGS AGTER MEKAAR!  +$3",
+    "GRACZ $1: $2 TRAFIONYCH ZAMÓWIEŃ Z RZĘDU!  +$3",
+  ],
+  [
+    /^PLAYER (\d+): ORDER STREAK BROKEN$/,
+    "SPELER $1: BESTELLINGREEKS GEBREEK",
+    "GRACZ $1: SERIA ZAMÓWIEŃ PRZERWANA",
+  ],
+  [
+    /^PLAYER (\d+): FESTIVAL STAMP!  (\d+) COLLECTED$/,
+    "SPELER $1: FEESSTEMPEL!  $2 VERSAMEL",
+    "GRACZ $1: STEMPEL FESTIWALOWY!  ZEBRANO $2",
+  ],
   [/^PLAYER (\d+) TAKES THE LEAD!$/, "SPELER $1 NEEM DIE VOORTOU!", "GRACZ $1 OBEJMUJE PROWADZENIE!"], // (v1.6.7)
   [/^PLAYER (\d+) TAKES THE CROWN!$/, "SPELER $1 VAT DIE KROON!", "GRACZ $1 ZDOBYWA KORONĘ!"], // (v1.5.92)
   [/^PLAYER (\d+) DID THEIR SHARE!$/, "SPELER $1 HET HUL DEEL GEDOEN!", "GRACZ $1: SWOJA CZĘŚĆ ZROBIONA!"],
@@ -20173,6 +20228,10 @@ function startGame() {
   G.devilIntro = G.vampIntro = G.eagleIntro = G.zombieIntro = G.snakeIntro = false;
   G.pirateIntro = G.ladyIntro = G.veloIntro = G.kickIntro = false;
   G.lsLevel = G.gfLevel = G.ufoLevel = undefined; // (v2.3.58: the last game's (or the demo's) load shedding, gravity failure, UFO)
+  // (v2.3.94) AND THE GUESTS' INTRODUCTIONS: the fairy-tale folk, the kung fu fighters, the uniforms, the emperors and
+  //  philosophers (with their facts) and the church bells were told once a page load - a second game never heard them
+  G.taleSeen = G.fightSeen = G.uniSeen = G.ancientSeen = null;
+  G.churchHint = false;
   G.evilHints = 0;
   G.recRun = null; // (v1.5.9: a new game starts the records from the top - records.ts)
   JB.radio = null; // (v1.5.9: the music box's song stops - the game's music takes over)
@@ -74177,7 +74236,14 @@ function orderStreak(right, s) {
   const cur = own ? P0.ordStreak || 0 : G.ordStreak || 0;
   if (!right) {
     if (cur >= 3)
-      G.callouts.push({ text: "ORDER STREAK BROKEN", c: "#c8b0d0", life: 1.6, max: 1.6, sub: true });
+      G.callouts.push({
+        // (v2.3.93: in versus, whose - each player has their own streak)
+        text: own ? "PLAYER " + (P0.id + 1) + ": ORDER STREAK BROKEN" : "ORDER STREAK BROKEN",
+        c: "#c8b0d0",
+        life: 1.6,
+        max: 1.6,
+        sub: true,
+      });
     if (own) P0.ordStreak = 0;
     else G.ordStreak = 0;
     return;
@@ -74191,7 +74257,11 @@ function orderStreak(right, s) {
   const got = addScore(100 * Math.min(n, 12)) || 100 * Math.min(n, 12); // (v1.8.21: at most 1200 a step)
   SCORER = null;
   if (n >= 5) addCoinsQuiet(Math.min(10, n - 2));
-  callout(n + " RIGHT ORDERS IN A ROW!  +" + got, n >= 8 ? "#ffd24d" : "#5ff5c8", 2);
+  callout(
+    (own ? "PLAYER " + (P0.id + 1) + ": " : "") + n + " RIGHT ORDERS IN A ROW!  +" + got,
+    n >= 8 ? "#ffd24d" : "#5ff5c8",
+    2
+  ); // (v2.3.93: whose, in versus)
   sfx(n >= 8 ? "fanfare" : "bonus");
   if (!COMFORT.calm) for (let k = 0; k < Math.min(30, n * 3); k++) confetti(rnd(0, PW), -10, 1);
 }
@@ -76179,7 +76249,7 @@ function startStory(level, then) {
   if (
     !intro &&
     then === "approach" &&
-    ((RIVAL_STOPS.includes(level) && !rivalStop()) || (level === LAST_LEVEL && !envoyTour()))
+    ((RIVAL_STOPS.includes(level) && !rivalStop()) || (level === LAST_LEVEL && (!envoyTour() || G.versus))) // (v2.3.93: versus too - no race, no Grumblo)
   )
     lines = lines.filter((l) => !/GRUMBLO|BISTRO/.test(l));
   if (!lines.length) {
@@ -76408,7 +76478,14 @@ function envoyServed(c, demo) {
   sfx("tip", c.x);
   const [px, py] = projL(c.lane, c.x + 16, LY(c.lane, c.x) - 90);
   if (!COMFORT.calm) rings.push({ x: px, y: py, r: 120, life: 0.6, max: 0.6, c: [0.6, 0.9, 1, 1] });
-  callout("FESTIVAL STAMP!  " + G.stamps + " COLLECTED", "#9fe8ff", 2.2);
+  // (v2.3.93: in versus each player's own count - the festival pays each for their own since v2.3.90)
+  if (G.versus && (c.servedBy === 0 || c.servedBy === 1))
+    callout(
+      "PLAYER " + (c.servedBy + 1) + ": FESTIVAL STAMP!  " + G.stampsBy[c.servedBy] + " COLLECTED",
+      "#9fe8ff",
+      2.2
+    );
+  else callout("FESTIVAL STAMP!  " + G.stamps + " COLLECTED", "#9fe8ff", 2.2);
   G.callouts.push({
     // (v2.3.35: by the stamps of all your games - each game started the ten lines again in the same order)
     text: ENVOY_LINES[envoyLine()],
@@ -76664,7 +76741,9 @@ function rivalHud(g, s, fD, y) {
     //  on a phone held upright, the whole width is free; it was squeezed to a few pixels there)
     // (v1.8.26) AND WITHOUT TOUCH PADS TOO: in a narrow window on a PC (no pads) the line never shrank, and in Polish
     //  with HUGE text the race track could run off the right edge - now it fits the screen's width there as well
-    const room = (tbs ? (y > tbs.r - 4 * s ? tbs.rx : cssW - 16 * s) : cssW - 16 * s) - 16 * s - 110 * s, // (v1.7.12: room for the race track too)
+    // (v2.3.93: tested with the box's bottom - by the baseline, a line just above the pads let the track run under ▲ RUN)
+    const room =
+        (tbs ? (y + 9 * s > tbs.r - 4 * s ? tbs.rx : cssW - 16 * s) : cssW - 16 * s) - 16 * s - 110 * s, // (v1.7.12: room for the race track too)
       ow = g.measureText(txt).width;
     if (ow > room) g.font = fD(Math.max(7, (11 * Math.max(room, 1)) / ow));
   }
@@ -76837,6 +76916,12 @@ function queenServed(c, s, demo) {
 // (a guest of his own, with a purple CHEF GRUMBLO sign): serve your old rival a shake and he finally admits it
 function grumbloUpdate() {
   if (!G.queenDone || G.grumbloDone || G.level !== LAST_LEVEL || !envoyTour() || G.state !== "play") return;
+  // (v2.3.93) NOT IN VERSUS: there is no Bistro race in versus (rivalStop), so the pair never met him - and he walked in
+  //  saying "THE RACE IS OVER - FRIENDS AT LAST!"
+  if (G.versus) return;
+  // (v2.3.93 review: and not before 40% of the crowd, where the Queen comes - after a CONTINUE with her already served he
+  //  walked in on the first frame, over the CONTINUE and arrival lines)
+  if (G.served < G.total * 0.4) return;
   // (v1.8.64: and only with a few customers still to come - with the crowd done before he walked in, he was announced
   //  and never came)
   // (v1.8.88: once announced he comes - the crowd running out in his two seconds' walk-in left him at the door)
@@ -78886,6 +78971,10 @@ function contRemember() {
     sp: !!G.stampsPaid, // (v1.8.22: already paid at the festival - the score saved above has them in it)
     // (v1.9.5: whether the stop had an envoy - the replayed stop rolled again, and four times in ten its stamp was gone)
     ev: !!G.envoyPlan,
+    // (v2.3.93: the festival's Queen and Chef Grumblo already served - the score saved above has their bonuses in it)
+    qd: !!G.queenDone,
+    gd: !!G.grumbloDone,
+    qm: !!G.queenMint, // (review: whether she got her mint - the ending's line names it)
     df: difficulty, // (v1.9.9: the difficulty it was played on - see continueGame)
   });
 }
@@ -78935,6 +79024,17 @@ function continueGame() {
     // (v1.9.5: the stop's envoy comes again, as the saved stamps expect)
     G.envoyAt = G.time + rnd(8, 20);
     G.envoyPlan = true;
+  } else if (c.ev === false) {
+    // (v2.3.93) NO ENVOY ROLLED AGAIN: startGame rolled the stop's envoy afresh, so a stop that had none got one six
+    //  times in ten - an extra stamp (and 5 coins) for every CONTINUE
+    G.envoyAt = -1;
+    G.envoyPlan = false;
+  }
+  // (v2.3.93) THE QUEEN AND CHEF GRUMBLO STAY SERVED: continuing at the festival paid their bonuses again (the stamps
+  //  were already kept from that - stampsPaid)
+  if (G.level === LAST_LEVEL) {
+    if (c.qd) ((G.queenDone = true), (G.queenMint = !!c.qm));
+    if (c.gd) G.grumbloDone = true;
   }
   callout("CONTINUE " + G.contN + "  ·  LEVEL " + c.level + "  ·  SCORE " + c.g, "#5ff5c8", 2.6); // (v2.3.22: LEVEL)
 }
@@ -95178,7 +95278,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.92",
+const GAME_VERSION = "v2.3.94",
   GAME_DATE = "06.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -102174,6 +102274,13 @@ $("musicFiles").addEventListener("change", async (e) => {
   $("musicInfo").textContent = "Loading " + files.length + (files.length === 1 ? " song…" : " songs…");
   let ok = 0;
   for (const f of files) {
+    // (v2.3.94) A SONG PICKED AGAIN IS NOT LOADED TWICE: every pick added to the list, so picking the same folder again
+    //  played each song twice as often - and kept a second decoded copy (40-85 MB a song) that could run a phone out of memory
+    const nm = f.name.replace(/\.[^.]+$/, "");
+    if (MY.songs.some((m) => m.name === nm && m.size === f.size)) {
+      ok++;
+      continue;
+    }
     try {
       const buf = await AC.decodeAudioData(await f.arrayBuffer());
       const ch = buf.getChannelData(0);
@@ -102184,7 +102291,7 @@ $("musicFiles").addEventListener("change", async (e) => {
         n++;
       }
       const rms = Math.sqrt(sum / Math.max(1, n)) || 0.1;
-      MY.songs.push({ name: f.name.replace(/\.[^.]+$/, ""), buf, gain: clamp(0.13 / rms, 0.35, 3.2) });
+      MY.songs.push({ name: nm, size: f.size, buf, gain: clamp(0.13 / rms, 0.35, 3.2) });
       ok++;
     } catch (err) {
       /* not a song the browser can play */
@@ -103822,6 +103929,25 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.94",
+    title: "LONG NIGHT",
+    items: [
+      "EVERY GAME INTRODUCES THE FAIRY-TALE FOLK, FIGHTERS, UNIFORMS, EMPERORS AND PHILOSOPHERS AGAIN",
+      "PICKING YOUR OWN SONGS AGAIN NO LONGER LOADS THEM TWICE",
+      "CHECKED: HOURS OF PLAY AND 20 GAMES IN A ROW STAY SMOOTH",
+    ],
+  },
+  {
+    ver: "v2.3.93",
+    title: "STORY TIME",
+    items: [
+      "CHEF GRUMBLO NO LONGER TURNS UP AT THE FESTIVAL IN VERSUS, WHERE THERE WAS NO RACE",
+      "CONTINUE NO LONGER BRINGS AN EXTRA ENVOY, OR PAYS THE QUEEN AND GRUMBLO TWICE",
+      "IN VERSUS THE ORDER STREAK AND FESTIVAL STAMP LINES SAY WHOSE THEY ARE",
+      "ON AN UPRIGHT PHONE THE BISTRO RACE TRACK KEEPS CLEAR OF THE RUN BUTTON",
+    ],
+  },
   {
     ver: "v2.3.92",
     title: "PLAIN WORDS",

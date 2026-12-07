@@ -676,6 +676,15 @@ body.touch2p.tpOut1 #touch .tp1, body.touch2p.tpOut2 #touch .tp2 { opacity: 0.3;
 <section id="settings" class="panel" hidden aria-label="Settings">
   <h2>⚙ SETTINGS</h2>
   <div class="buttons">
+    <!-- (v2.3.119) COMFORT FIRST: calm mode, text size, one-button, left-handed and the flavour shapes were the last
+         section (two screens down on a sideways phone) or spread among the others - the players who need them most
+         had the longest way to go. They open the panel now; the rest of the old COMFORT section joined PLAYING -->
+    <h3 class="sec">COMFORT</h3>
+    <button id="bCalm" class="opt"><span>CALM MODE</span><b id="vCalm">OFF</b></button>
+    <button id="bTxt" class="opt"><span>TEXT SIZE</span><b id="vTxt">NORMAL</b></button>
+    <button id="bOneBtn" class="opt"><span>ONE-BUTTON</span><b id="vOneBtn">OFF</b></button>
+    <button id="bShapes" class="opt"><span>FLAVOUR SHAPES</span><b id="vShapes">OFF</b></button>
+    <button id="bLefty" class="opt"><span>LEFT-HANDED</span><b id="vLefty">OFF</b></button>
     <h3 class="sec">SOUND AND MUSIC</h3>
     <button id="bSound" class="opt"><span>SOUND</span><b id="vSound"></b><kbd>M</kbd></button>
     <button id="bMusic" class="opt"><span>MUSIC</span><b id="vMusic"></b><kbd>N</kbd></button>
@@ -691,17 +700,11 @@ body.touch2p.tpOut1 #touch .tp1, body.touch2p.tpOut2 #touch .tp2 { opacity: 0.3;
     <button id="bCrt" class="opt"><span>SCREEN</span><b id="vCrt"></b><kbd>C</kbd></button>
     <button id="bGfx" class="opt wide"><span>GRAPHICS</span><b id="vGfx"></b><kbd>G</kbd></button>
     <button id="bLayout" class="opt"><span>LAYOUT</span><b id="vLayout">AUTO</b><kbd>V</kbd></button>
-    <button id="bTxt" class="opt"><span>TEXT SIZE</span><b id="vTxt">NORMAL</b></button>
     <h3 class="sec">PLAYING</h3>
     <button id="bPour" class="opt"><span>POUR</span><b id="vPour">HOLD</b><kbd>T</kbd></button>
-    <button id="bOneBtn" class="opt"><span>ONE-BUTTON</span><b id="vOneBtn">OFF</b></button>
-    <button id="bLefty" class="opt"><span>LEFT-HANDED</span><b id="vLefty">OFF</b></button>
     <button id="bBuzz" class="opt"><span>VIBRATION</span><b id="vBuzz">ON</b></button>
     <button id="bContSet" class="opt wide"><span>CONTINUE AFTER GAME OVER</span><b id="vContSet">ON</b></button>
     <button id="bKeys" class="wide">CONTROLS: CHOOSE YOUR KEYS</button>
-    <h3 class="sec">COMFORT</h3>
-    <button id="bCalm" class="opt"><span>CALM MODE</span><b id="vCalm">OFF</b></button>
-    <button id="bShapes" class="opt"><span>FLAVOUR SHAPES</span><b id="vShapes">OFF</b></button>
     <button id="bFlav" class="opt"><span>FLAVOUR ORDERS</span><b id="vFlav">ON</b></button>
     <button id="bHow2">? HOW TO PLAY</button>
     <button id="bBreak" class="opt"><span>BREAK REMINDER</span><b id="vBreak">OFF</b></button>
@@ -974,6 +977,7 @@ const $ = (id        )         => document.getElementById(id)          ; // (a p
 // high-score table are shared. The first profile ("main") keeps the save from before profiles, so nothing is lost.
 const PROFILE_KEYS = new Set([
   "coins",
+  "ruleSeen", // (v2.3.115: how often each rule line was told - endgame.ts ruleOnce)
   "coopHow", // (v2.3.26: the two-player key card's showings - "five times per profile", it was per device)
   "coopTips", // (v2.3.26: and the team tips')
   "trophies",
@@ -1049,6 +1053,7 @@ function reloadGame(delay = 0) {
     d.innerHTML =
       "<b>ASTRO CAFÉ</b><i></i><span>" + (typeof T === "function" ? T("LOADING…") : "LOADING…") + "</span>";
     document.body.appendChild(d);
+    window.LEAVING = true; // (v2.3.114: a reload on purpose - main.ts's Ctrl+W question stays quiet)
     setTimeout(() => location.reload(), 60);
   };
   if (delay > 0) setTimeout(go, delay);
@@ -8841,6 +8846,179 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
+  // (v2.3.120) FIRST STEPS
+  ["FIRST STEPS", "EERSTE TREE", "PIERWSZE KROKI"],
+  [
+    "THE ARRIVAL CARD ISN'T SKIPPED BY THE TAP THAT ENDS THE STORY",
+    "DIE AANKOMSKAART WORD NIE OORGESLAAN DEUR DIE TIK WAT DIE STORIE BEËINDIG NIE",
+    "KARTA PRZYBYCIA NIE JEST POMIJANA PRZEZ DOTKNIĘCIE KOŃCZĄCE OPOWIEŚĆ",
+  ],
+  [
+    "ON A PHONE THE POUR BUTTON NO LONGER SAYS SLIDE IN TAP MODE",
+    "OP 'N FOON SÊ DIE SKINK-KNOPPIE NIE MEER GLY IN TIKMODUS NIE",
+    "NA TELEFONIE PRZYCISK NALEWANIA NIE MÓWI JUŻ PCHNIJ W TRYBIE STUKNIĘCIA",
+  ],
+  [
+    "THE COACH'S TIPS BY THE DOORS STEP BELOW THE ARROW",
+    "DIE AFRIGTER SE WENKE BY DIE DEURE SKUIF ONDER DIE PYLTJIE IN",
+    "PODPOWIEDZI TRENERA PRZY DRZWIACH PRZESUWAJĄ SIĘ POD STRZAŁKĘ",
+  ],
+  [
+    "NO STOP NAME OVER THE BARTENDER PICKER; FULL SCREEN CLEARS HOW TO PLAY'S TITLE",
+    "GEEN HALTENAAM OOR DIE KROEGMANKIESER NIE; VOLSKERM STAAN WEG VAN HOE OM TE SPEEL SE TITEL",
+    "BEZ NAZWY PRZYSTANKU NAD WYBOREM BARMANA; PEŁNY EKRAN NIE ZASŁANIA TYTUŁU JAK GRAĆ",
+  ],
+  // (v2.3.119) COMFORT FIRST
+  ["COMFORT FIRST", "GEMAK EERSTE", "NAJPIERW WYGODA"],
+  [
+    "SETTINGS OPENS WITH COMFORT: CALM MODE, TEXT SIZE, ONE-BUTTON, LEFT-HANDED, FLAVOUR SHAPES",
+    "INSTELLINGS BEGIN MET GEMAK: RUSTIGE MODUS, TEKSGROOTTE, EEN KNOPPIE, LINKSHANDIG, GEURVORMS",
+    "USTAWIENIA ZACZYNAJĄ SIĘ OD WYGODY: TRYB SPOKOJNY, ROZMIAR TEKSTU, JEDEN PRZYCISK, TRYB LEWORĘCZNY, KSZTAŁTY SMAKÓW",
+  ],
+  [
+    "NO MORE SCROLLING TWO SCREENS ON A PHONE TO FIND THEM",
+    "JY HOEF NIE MEER TWEE SKERMS OP 'N FOON AF TE ROL OM HULLE TE KRY NIE",
+    "NIE TRZEBA JUŻ PRZEWIJAĆ DWÓCH EKRANÓW NA TELEFONIE, BY JE ZNALEŹĆ",
+  ],
+  [
+    "WITH ARROWS OR A CONTROLLER, SCROLLING PAST THE LAST OPTION MOVES TO DONE",
+    "MET PYLTJIES OF 'N BEHEERDER GAAN JY NA KLAAR AS JY VERBY DIE LAASTE OPSIE ROL",
+    "STRZAŁKAMI LUB PADEM PRZEWIJANIE ZA OSTATNIĄ OPCJĘ PRZECHODZI DO GOTOWE",
+  ],
+  // (v2.3.118) FAIR CONTINUE
+  ["FAIR CONTINUE", "REGVERDIGE GAAN VOORT", "UCZCIWA KONTYNUACJA"],
+  [
+    "CONTINUE PLAYS THE STOP AGAIN WITH THE SCORE AND LIVES IT BEGAN WITH",
+    "GAAN VOORT SPEEL DIE HALTE WEER MET DIE TELLING EN LEWES WAARMEE DIT BEGIN HET",
+    "DALEJ ROZGRYWA PRZYSTANEK OD NOWA Z WYNIKIEM I ŻYCIAMI Z JEGO POCZĄTKU",
+  ],
+  [
+    "QUIT AND CONTINUE NO LONGER REFILLS YOUR LIVES",
+    "OPHOU EN GAAN VOORT VUL NIE MEER JOU LEWES AAN NIE",
+    "PRZERWANIE GRY I DALEJ NIE UZUPEŁNIA JUŻ ŻYĆ",
+  ],
+  [
+    "YOUR ORDER STREAK AND THE HOUSE SPECIAL'S COUNT GO ON",
+    "JOU BESTELLINGSREEKS EN DIE HUISSPESIAAL SE TELLING GAAN VOORT",
+    "TWOJA SERIA ZAMÓWIEŃ I LICZNIK SPECJAŁU DOMU TRWAJĄ DALEJ",
+  ],
+  [
+    "CLOSING THE APP AT A STOP'S END KEEPS YOUR PLACE",
+    "AS JY DIE TOEP AAN DIE EINDE VAN 'N HALTE TOEMAAK, BLY JOU PLEK BEWAAR",
+    "ZAMKNIĘCIE APLIKACJI NA KOŃCU PRZYSTANKU ZACHOWUJE TWOJE MIEJSCE",
+  ],
+  // (v2.3.117) NOTHING MISSED
+  ["NOTHING MISSED", "NIKS GEMIS NIE", "NIC NIE UMYKA"],
+  [
+    "A TROPHY OR BARTENDER LEVEL WON IN A MINI-GAME SHOWS AT THE NEXT STOP",
+    "'N TROFEE OF KROEGMANVLAK WAT JY IN 'N MINISPEL WEN, WYS BY DIE VOLGENDE HALTE",
+    "TROFEUM LUB POZIOM BARMANA ZDOBYTY W MINIGRZE POKAZUJE SIĘ NA NASTĘPNYM PRZYSTANKU",
+  ],
+  [
+    "EXTRA LIFE! IS NEVER DROPPED FROM A BUSY STOP CLEAR - AND HAS ITS OWN CHIME",
+    "EKSTRA LEWE! VAL NOOIT UIT 'N BESIGE KLAARSKERM NIE - EN HET SY EIE KLOKKIE",
+    "DODATKOWE ŻYCIE! NIGDY NIE ZNIKA Z ZATŁOCZONEGO EKRANU KOŃCA PRZYSTANKU - I MA WŁASNY DZWONEK",
+  ],
+  [
+    "THE TEAM'S DREAM SHIFT LINE WAITS TO BE SEEN",
+    "DIE SPAN SE DROOMSKOF-REËL WAG OM GESIEN TE WORD",
+    "NAPIS WYMARZONEJ ZMIANY DRUŻYNY CZEKA, AŻ GO ZOBACZYCIE",
+  ],
+  [
+    "NEW COCKTAILS AND THE SHOP'S EXTRA LIFE ARE ALWAYS SHOWN",
+    "NUWE MENGELDRANKIES EN DIE WINKEL SE EKSTRA LEWE WORD ALTYD GEWYS",
+    "NOWE KOKTAJLE I DODATKOWE ŻYCIE ZE SKLEPU ZAWSZE SIĘ POKAZUJĄ",
+  ],
+  [
+    "A WON TOUR SAYS SO WHEN THE NEXT GAME STARTS A LEVEL HIGHER",
+    "'N GEWENDE TOER SÊ DIT WANNEER DIE VOLGENDE SPEL 'N VLAK HOËR BEGIN",
+    "WYGRANA TRASA MÓWI O TYM, GDY NASTĘPNA GRA ZACZYNA SIĘ POZIOM WYŻEJ",
+  ],
+  // (v2.3.116) WE KNOW THAT ONE
+  ["WE KNOW THAT ONE", "DIÉ KEN ONS", "TO JUŻ ZNAMY"],
+  ["THE LIGHTS ARE OUT!", "DIE LIGTE IS UIT!", "ZGASŁY ŚWIATŁA!"], // (v2.3.116: the short form)
+  [
+    "THE GRAVITY LINE ON LIGHT AND HEAVY WORLDS: THE FIRST THREE TIMES",
+    "DIE SWAARTEKRAGREËL OP LIGTE EN SWAAR WÊRELDE: DIE EERSTE DRIE KEER",
+    "ZDANIE O GRAWITACJI NA LEKKICH I CIĘŻKICH ŚWIATACH: PIERWSZE TRZY RAZY",
+  ],
+  [
+    "POWER CUTS, GRAVITY FAILURES AND SAUCERS: THEIR RULE THE FIRST THREE TIMES",
+    "KRAGONDERBREKINGS, SWAARTEKRAGONDERBREKINGS EN PIERINGS: HUL REËL DIE EERSTE DRIE KEER",
+    "AWARIE PRĄDU, AWARIE GRAWITACJI I SPODKI: ICH ZASADA PIERWSZE TRZY RAZY",
+  ],
+  [
+    "ZOMBIES, VAMPIRES, DEVILS AND ANGELS: THEIR RULE IN THE FIRST THREE GAMES",
+    "ZOMBIES, VAMPIERE, DUIWELS EN ENGELE: HUL REËL IN DIE EERSTE DRIE SPELLE",
+    "ZOMBIE, WAMPIRY, DIABŁY I ANIOŁY: ICH ZASADA W PIERWSZYCH TRZECH GRACH",
+  ],
+  // (v2.3.115) HEARD IT BEFORE
+  ["HEARD IT BEFORE", "AL VANTEVORE GEHOOR", "ZNAMY TO JUŻ"],
+  [
+    "SPACE EVENTS, SPECIALS AND GUESTS TELL THEIR RULE ON THREE STOPS, THEN JUST THEIR NAME",
+    "RUIMTEGEBEURE, SPESIALES EN GASTE SÊ HUL REËL BY DRIE HALTES, DAN NET HUL NAAM",
+    "KOSMICZNE ZDARZENIA, ATRAKCJE I GOŚCIE PODAJĄ ZASADĘ NA TRZECH PRZYSTANKACH, POTEM TYLKO NAZWĘ",
+  ],
+  [
+    "A COMET, THE FULL MOON, THE RUGBY PACK, THE PROTEST AND MORE",
+    "'N KOMEET, DIE VOLMAAN, DIE RUGBYPAK, DIE BETOGING EN MEER",
+    "KOMETA, PEŁNIA, MŁYN RUGBY, PROTEST I INNE",
+  ],
+  [
+    "THE NEON SIGN HAS ROOM FOR WHAT'S NEW",
+    "DIE NEONBORD HET PLEK VIR WAT NUUT IS",
+    "NEON MA MIEJSCE NA TO, CO NOWE",
+  ],
+  [
+    "YOUNG PLAYERS IN KID MODE HEAR EACH RULE ON FIVE STOPS",
+    "JONG SPELERS IN KINDERMODUS HOOR ELKE REËL BY VYF HALTES",
+    "MŁODZI GRACZE W TRYBIE DZIECIĘCYM SŁYSZĄ KAŻDĄ ZASADĘ NA PIĘCIU PRZYSTANKACH",
+  ],
+  // (v2.3.114) SAFE KEYS
+  ["SAFE KEYS", "VEILIGE SLEUTELS", "BEZPIECZNE KLAWISZE"],
+  [
+    "CTRL WITH THE GAME KEYS NO LONGER OPENS BROWSER BOXES IN PLAY",
+    "CTRL MET DIE SPELSLEUTELS MAAK NIE MEER BLAAIERVENSTERS OOP TYDENS DIE SPEL NIE",
+    "CTRL RAZEM Z KLAWISZAMI GRY NIE OTWIERA JUŻ OKIENEK PRZEGLĄDARKI W GRZE",
+  ],
+  [
+    "TWO ON ONE KEYBOARD: T G V C L WAIT FOR THE MENU",
+    "TWEE OP EEN SLEUTELBORD: T G V C L WAG VIR DIE KIESLYS",
+    "DWOJE NA JEDNEJ KLAWIATURZE: T G V C L CZEKAJĄ NA MENU",
+  ],
+  [
+    "HOLDING THE FLAVOUR KEY CHANGES IT JUST ONCE",
+    "AS JY DIE GEURSLEUTEL INHOU, VERANDER DIT NET EEN KEER",
+    "PRZYTRZYMANY KLAWISZ SMAKU ZMIENIA GO TYLKO RAZ",
+  ],
+  [
+    "PLAYER 2'S ENTER NO LONGER ENDS A PAUSE",
+    "SPELER 2 SE ENTER BEËINDIG NIE MEER 'N POUSE NIE",
+    "ENTER GRACZA 2 NIE KOŃCZY JUŻ PAUZY",
+  ],
+  // (v2.3.115) the rule lines' short forms (endgame.ts ruleOnce)
+  ["TELEPATHY!", "TELEPATIE!", "TELEPATIA!"],
+  ["A COMET!", "'N KOMEET!", "KOMETA!"],
+  ["A METEOR SHOWER!", "'N METEORIETREËN!", "DESZCZ METEORÓW!"],
+  ["A SATELLITE DROP!", "'N SATELLIETAFLEWERING!", "ZRZUT Z SATELITY!"],
+  ["ALIEN TOURISTS!", "RUIMTETOERISTE!", "KOSMICZNI TURYŚCI!"],
+  ["A PULSAR SURGE!", "'N PULSARGOLF!", "IMPULS PULSARA!"],
+  ["MIND FREEZE!", "BREINVRIES!", "MROŻENIE UMYSŁU!"],
+  ["A MIND SWAP!", "'N BREINRUIL!", "ZAMIANA UMYSŁÓW!"],
+  ["AN ECLIPSE!", "'N VERDUISTERING!", "ZAĆMIENIE!"],
+  ["THE TAPS GLOW GOLD!", "DIE KRANE GLOEI GOUD!", "KRANY ŚWIECĄ NA ZŁOTO!"],
+  ["TIP RAIN!", "FOOITJIEREËN!", "DESZCZ NAPIWKÓW!"],
+  ["HAPPY HOUR!", "GELUKKIGE UUR!", "SZCZĘŚLIWA GODZINA!"],
+  ["THE SPACE PONTIFF HAS ARRIVED!", "DIE RUIMTE-PONTIFEKS HET AANGEKOM!", "PRZYBYŁ KOSMICZNY PAPIEŻ!"],
+  ["FULL MOON!  WEREWOLVES!", "VOLMAAN!  WEERWOLWE!", "PEŁNIA!  WILKOŁAKI!"],
+  ["TIME PORTAL!  DINOSAURS!", "TYDPORTAAL!  DINOSOURUSSE!", "PORTAL CZASU!  DINOZAURY!"],
+  [
+    "THE SPACE RACE!  USA · RUSSIA · CHINA",
+    "DIE RUIMTEWEDLOOP!  VSA · RUSLAND · SJINA",
+    "WYŚCIG KOSMICZNY!  USA · ROSJA · CHINY",
+  ],
+  ["MIND CONTROL!", "GEESBEHEER!", "KONTROLA UMYSŁU!"],
+  ["A SHAKE THIEF IS IN THE BAR!", "DAAR IS 'N SKOMMELDIEF IN DIE KROEG!", "W BARZE JEST ZŁODZIEJ KOKTAJLI!"],
   // (v2.3.113) LESS CHATTER
   ["LESS CHATTER", "MINDER GEKLETS", "MNIEJ GADANIA"],
   [
@@ -17253,6 +17431,11 @@ const DICT_PAT                             = [
   [/^EXTRA LIFE x(\d+)!$/, "EKSTRA LEWE x$1!", "DODATKOWE ŻYCIE x$1!"],
   // (v1.4.79) BATCH 3: history, the trip between the galaxies, the controls on the screen, the bosses, the places, the philosophers and emperors
   [/^EMPEROR (.+) OF ROME IS HERE!$/, "KEISER $1 VAN ROME IS HIER!", "CESARZ $1 Z RZYMU JEST TUTAJ!"],
+  // (v2.3.115) the short forms, once a rule has been told on three stops (endgame.ts ruleOnce)
+  [/^PROTEST ON BAR (\d+)!$/, "BETOGING OP TOONBANK $1!", "PROTEST NA LADZIE $1!"],
+  [/^TOUR WON - NOW ON (.+)!$/, "TOER GEWEN - NOU OP $1!", "TRASA WYGRANA - TERAZ: $1!"], // (v2.3.117: setup.ts startGame)
+  [/^RUGBY PACK ON BAR (\d+)!$/, "RUGBYPAK OP TOONBANK $1!", "MŁYN RUGBY NA LADZIE $1!"],
+  [/^(.+) FANS ARE HERE!$/, "$1 ONDERSTEUNERS IS HIER!", "KIBICE: $1!"],
   // (v1.4.79) BATCH 4: the stage acts and the comedian's jokes, power cuts, VIPs and outlaws, the special guests and what they say, and the scenes outside the window
   [
     /^PROTEST ON BAR (\d+)!  SERVE THEM TO CALM THEM DOWN$/,
@@ -17670,7 +17853,12 @@ function kmBuild() {
   // (v2.3.106) A SAVED KEY THAT ISN'T A KEY CODE IS DROPPED too: a number broke the CONTROLS panel, and HTML in one
   //  was put into the page there
   for (const id in KM.bind)
-    if (typeof KM.bind[id] !== "string" || !/^\w+$/.test(KM.bind[id]) || KM_RESERVED.includes(KM.bind[id])) {
+    if (
+      typeof KM.bind[id] !== "string" ||
+      !/^\w+$/.test(KM.bind[id]) ||
+      KM_RESERVED.includes(KM.bind[id]) ||
+      /^F\d+$/.test(KM.bind[id])
+    ) {
       delete KM.bind[id];
       gone = true;
     }
@@ -17726,7 +17914,8 @@ function kmDoor(e) {
     // (v2.3.96) NOT A KEY HELD FROM BEFORE: the Enter that opened the prompt, held a moment, repeated - and became the
     //  new key, quietly taking it from another action (the swap) too
     if (e.repeat) return;
-    if (e.code !== "Escape" && KM_RESERVED.includes(e.code)) {
+    // (v2.3.114: nor F1-F12 - off play they pass on as themselves: F5 reloaded the page, F8 reset it)
+    if (e.code !== "Escape" && (KM_RESERVED.includes(e.code) || /^F\d+$/.test(e.code))) {
       KM.no = true; // (refused - the row asks for another key)
       sfx("aww");
       if (typeof buildKeys === "function") buildKeys();
@@ -20087,6 +20276,7 @@ function diffApply() {
   difficulty = DIFF_UP;
   DIFF_UP = null;
   store.set("diff2", difficulty);
+  store.set("diffUpSaid", difficulty); // (v2.3.117: told at the next game's GO - startGame)
   diffText();
 }
 function cycleDiff() {
@@ -20435,6 +20625,8 @@ function gravLevelStart() {
   //  coach teaching POUR; the gravity is on the arrival screen, and a push they haven't seen yet can wait)
   if (G.level === 1 && !coachDone().pour) return;
   if (tw !== undefined && TWISTS[tw] && TWISTS[tw].kind === "lowg") return; // (its own LOW GRAVITY twist says it already)
+  // (v2.3.116: on the first three light or heavy worlds - the arrival screen shows the gravity every time; endgame.ts)
+  if (!ruleOnce(g < 0.45 ? "grav:lo" : "grav:hi")) return;
   G.callouts.push({
     text:
       g < 0.45
@@ -20538,6 +20730,7 @@ function startLevel() {
   G.bananas = [];
   G.peels = [];
   G.pontiffSeen = false;
+  G.ruleStop = {}; // (v2.3.115: each rule line's answer for this stop - endgame.ts ruleOnce)
   G.sesameSeen = false;
   G.dragonSeen = false;
   G.bbSeen = false; // (v1.8.98: Blackbeard, like the others here, once a stop - he came once a page load)
@@ -20725,6 +20918,26 @@ function startGame() {
   if (twoP() && !G.demo && lastDev !== "touch" && !document.body.classList.contains("touch2p")) {
     if ((store.get("coopHow", 0) | 0) < 5) G.coopHowDue = true; // (counted when it really shows - update.ts)
   }
+  // (v2.3.117) A TOUR WON MOVES YOU UP - AND SAYS SO: the next game quietly began a difficulty higher (only the credits
+  //  said it, and Esc skips them); now its first stop says it at GO, once (read out as the game starts)
+  // (v2.3.117 review: only on a new game of the tour itself - not a CONTINUE, the Daily, a cup, Time Attack, Boss
+  //  Rush, Endless or RELAX, which kept the line waiting for the next real one)
+  const upTo = store.get("diffUpSaid", "");
+  if (
+    upTo &&
+    !G.demo &&
+    !G.contStart &&
+    !G.free &&
+    !G.daily &&
+    !G.ta &&
+    !G.brush &&
+    !G.endless &&
+    !CUP.match
+  ) {
+    store.set("diffUpSaid", "");
+    if (upTo === difficulty && DIFFS[difficulty])
+      calloutKeep("TOUR WON - NOW ON " + DIFFS[difficulty].name + "!", "#ffd24d", 3);
+  }
   G.state = "play";
   funAfterStart();
   showPanels();
@@ -20782,6 +20995,13 @@ function hiEnter(entry) {
   if (G.contRow) {
     const i = table.findIndex((x) => x.id === G.contRow);
     if (i >= 0 && table[i].s <= entry.s) table.splice(i, 1);
+    // (v2.3.118: a continued run that ends lower than its row - CONTINUE now starts from the stop's start - keeps its
+    //  one row, the higher; before, a second, lower row was added)
+    else if (i >= 0) {
+      table[i].n = entry.n; // (v2.3.118 review: the initials typed at this GAME OVER still go on the run's row)
+      store.set("scores", table);
+      return { table, idx: i };
+    }
   }
   entry.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   table.push(entry);
@@ -20811,7 +21031,9 @@ function toMenu(quit ) {
     const st = G.state === "paused" ? G.prev : G.state;
     // (review: not a run at the first stop of the first tour, or with no score yet - a quick quit there swapped a good
     //  CONTINUE for "LEVEL 1 · SCORE 0")
-    if (["play", "lost"].includes(st)) {
+    // (v2.3.118 review: and the clear screen, the cups and a mini-game - as closing the app there does, main.ts keepRun;
+    //  the save is the stop's start, so the cleared stop is played again)
+    if (["play", "lost", "clear", "bonus", "mini"].includes(st)) {
       if ((G.level > 1 || G.loop) && G.score > 0) contRemember();
     } else {
       const cs = store.get("cont", null);
@@ -21026,6 +21248,11 @@ window.addEventListener("keydown", (e) => {
   const held = e.ctrlKey || e.metaKey;
   const k = e.code;
   if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(k)) e.preventDefault();
+  // (v2.3.114) CTRL STAYS IN THE GAME: Left Ctrl is a POUR key right beside W A S D - Ctrl+S, Ctrl+D and Ctrl+A opened
+  //  the browser's save, bookmark and select-all boxes in the middle of a stop (Ctrl+W is the browser's own: main.ts asks
+  //  before the page goes)
+  const inStop = ["play", "lost", "clear", "bonus", "mini", "approach", "story", "jump"].includes(G.state);
+  if (e.ctrlKey && !e.altKey && inStop && /^Key[WSADQHERFP]$/.test(k)) e.preventDefault();
   // (v2.3.39: Space on a lit GAME OVER button presses it - the line above cancelled the button's own click, and while
   //  the initials box shows the panel's key moves are off)
   if (k === "Space" && G.state === "over" && tg && tg.tagName === "BUTTON" && $("over").contains(tg)) {
@@ -21077,7 +21304,10 @@ window.addEventListener("keydown", (e) => {
     }
     return;
   }
-  if (k === "KeyT" && !(G.state === "bonus") && !held) {
+  // (v2.3.114) TWO ON ONE KEYBOARD: the one-letter settings keys wait for the menu - T, G, V, C and L sit among player
+  //  1's keys, and a stray press switched TAP/HOLD for both, the layout or the look mid-stop (M and N still work)
+  const busy2 = twoP() && inStop;
+  if (k === "KeyT" && !(G.state === "bonus") && !held && !busy2) {
     togglePour();
     return;
   }
@@ -21100,7 +21330,7 @@ window.addEventListener("keydown", (e) => {
   if (two && k === "ArrowDown") queue(pressedEdge2, "down");
   if (two && k === "ArrowLeft") pressedEdge2.left = true;
   if (two && k === "ArrowRight") pressedEdge2.right = true;
-  if (k === "KeyV" && G.state !== "bonus" && !held) {
+  if (k === "KeyV" && G.state !== "bonus" && !held && !busy2) {
     cycleLayout();
     return;
   }
@@ -21119,15 +21349,15 @@ window.addEventListener("keydown", (e) => {
     cycleFrom(e.shiftKey);
     return;
   }
-  if (k === "KeyG" && !held) {
+  if (k === "KeyG" && !held && !busy2) {
     cycleGfx();
     return;
   }
-  if (k === "KeyL" && !held) {
+  if (k === "KeyL" && !held && !busy2) {
     toggleLook();
     return;
   }
-  if (k === "KeyC" && !held) {
+  if (k === "KeyC" && !held && !busy2) {
     toggleCrt();
     return;
   }
@@ -21142,11 +21372,7 @@ window.addEventListener("keydown", (e) => {
   // (v1.8.70: not while two are playing - F is one of player 1's pour keys then, and every F pour flipped full screen)
   // (v2.3.49: nor on the arrival card, the postcards or the warp - F, player 1's POUR, skipped the card and flipped full
   //  screen together)
-  if (
-    k === "KeyF" &&
-    !held &&
-    !(twoP() && ["play", "lost", "clear", "bonus", "mini", "approach", "story", "jump"].includes(G.state))
-  ) {
+  if (k === "KeyF" && !held && !busy2) {
     toggleFull();
     return;
   }
@@ -21214,7 +21440,8 @@ window.addEventListener("keydown", (e) => {
     pause(true);
     return;
   }
-  if (G.state === "paused" && (k === "KeyP" || k === "Escape" || k === "Enter")) {
+  // (v2.3.114: Enter only for one player - it's player 2's POUR, and their next pour ended player 1's pause at once)
+  if (G.state === "paused" && (k === "KeyP" || k === "Escape" || (k === "Enter" && !twoP()))) {
     pause(false);
     return;
   }
@@ -21538,7 +21765,7 @@ function readPads() {
     G.story.skip = true;
     return;
   }
-  if (pad.start && !pad.startW && G.state === "approach" && G.appr && G.appr.t > 0.5) {
+  if (pad.start && !pad.startW && G.state === "approach" && apprOpen()) {
     G.appr.skip = true;
     return;
   }
@@ -23377,15 +23604,19 @@ function update(dt) {
       sfx(kidS ? "boing" : "groan", X0);
       if (!demo && !G.zombieIntro) {
         G.zombieIntro = true;
-        G.callouts.push({
-          // (v2.3.36: KID MODE - a sleepy one)
-          text: kidS ? "A SLEEPY ZOMBIE! A SHAKE WAKES IT UP" : "A ZOMBIE! IT NEVER STOPS - A SHAKE CURES IT",
-          keep: true, // (v2.3.9: a once-only rule - kept in the queue)
-          c: "#9fd07a",
-          life: 2.4,
-          max: 2.4,
-          sub: true,
-        });
+        // (v2.3.116: once a game on the first three games it comes - then the zombie needs no telling; endgame.ts ruleOnce)
+        if (ruleOnce("zombie"))
+          G.callouts.push({
+            // (v2.3.36: KID MODE - a sleepy one)
+            text: kidS
+              ? "A SLEEPY ZOMBIE! A SHAKE WAKES IT UP"
+              : "A ZOMBIE! IT NEVER STOPS - A SHAKE CURES IT",
+            keep: true, // (v2.3.9: a once-only rule - kept in the queue)
+            c: "#9fd07a",
+            life: 2.4,
+            max: 2.4,
+            sub: true,
+          });
       }
     }
     if (type.snake) {
@@ -23398,7 +23629,16 @@ function update(dt) {
     if (!thank && G.level >= 3 && !G.pontiffSeen && Math.random() < 0.035) {
       type = SPIRITS.pontiff;
       G.pontiffSeen = true;
-      if (!demo) callout("THE SPACE PONTIFF HAS ARRIVED! SERVE HIM FOR A BLESSING", "#ffe070", 2.6);
+      if (!demo)
+        callout(
+          ruleText(
+            "pontiff",
+            "THE SPACE PONTIFF HAS ARRIVED! SERVE HIM FOR A BLESSING",
+            "THE SPACE PONTIFF HAS ARRIVED!"
+          ),
+          "#ffe070",
+          2.6
+        ); // (v2.3.115: the rule the first three times - ruleOnce)
     }
     if (!demo && type.evil && !G.evilIntro) {
       G.evilIntro = true;
@@ -23433,29 +23673,33 @@ function update(dt) {
     }
     if (!demo && type.kind === "vampire" && !G.vampIntro) {
       G.vampIntro = true;
-      G.callouts.push({
-        text: "A VAMPIRE! HOLY WATER MAKES HIM HUMAN AGAIN",
-        keep: true, // (v2.3.0: the rule for this new face - kept in the queue)
-        c: "#ff7aa8",
-        life: 2.6,
-        max: 2.6,
-        sub: true,
-      });
+      if (ruleOnce("vampire"))
+        // (v2.3.116: as the zombie's)
+        G.callouts.push({
+          text: "A VAMPIRE! HOLY WATER MAKES HIM HUMAN AGAIN",
+          keep: true, // (v2.3.0: the rule for this new face - kept in the queue)
+          c: "#ff7aa8",
+          life: 2.6,
+          max: 2.6,
+          sub: true,
+        });
     }
     if (!demo && type.kind === "devil" && !G.devilIntro) {
       G.devilIntro = true;
-      G.callouts.push({
-        text: "HOLY WATER TURNS THE DEVIL INTO AN ANGEL!",
-        keep: true, // (v2.3.0: the rule for this new face - kept in the queue)
-        c: "#ffe070",
-        life: 2.6,
-        max: 2.6,
-        sub: true,
-      });
+      if (ruleOnce("devil"))
+        // (v2.3.116: as the zombie's)
+        G.callouts.push({
+          text: "HOLY WATER TURNS THE DEVIL INTO AN ANGEL!",
+          keep: true, // (v2.3.0: the rule for this new face - kept in the queue)
+          c: "#ffe070",
+          life: 2.6,
+          max: 2.6,
+          sub: true,
+        });
     }
     if (!demo && type.holy && !G.holyIntro) {
       G.holyIntro = true;
-      callout("AN ANGEL! TRIPLE POINTS", "#ffe070", 2.2);
+      if (ruleOnce("angel")) callout("AN ANGEL! TRIPLE POINTS", "#ffe070", 2.2); // (v2.3.116: as the zombie's)
     }
     if (!type) type = TYPES[0]; // (never without a type)
     // (v1.4.90) a local stays a local most of the time: the guests from the library below (new faces, the old gods, the
@@ -23719,7 +23963,12 @@ function update(dt) {
       G.moonT = rnd(65, 90);
       // (v1.8.48: not in KID MODE - no werewolf ever comes there, so the howl and the warning only frightened)
       if (!DF().kid) sfx("howl", X0);
-      if (!demo && !DF().kid) callout("FULL MOON!  WEREWOLVES!  DON'T SERVE THEM", "#c8d8ff", 2.6);
+      if (!demo && !DF().kid)
+        callout(
+          ruleText("moon", "FULL MOON!  WEREWOLVES!  DON'T SERVE THEM", "FULL MOON!  WEREWOLVES!"),
+          "#c8d8ff",
+          2.6
+        ); // (v2.3.115)
       const free = G.total - G.served - customers.filter((c) => c.state !== "out").length - bigOwed();
       if (free >= 1 && !DF().kid && !customers.some((c) => c.type.wolf && c.state !== "out")) {
         const counts = [0, 0, 0, 0];
@@ -23772,7 +24021,16 @@ function update(dt) {
       G.portal = { lane, t: 0 };
       G.portalT = rnd(70, 100);
       sfx("portal", X0);
-      if (!demo) callout("TIME PORTAL!  DINOSAURS!  THE T-REX NEEDS SHAKE AFTER SHAKE", "#7dff9a", 2.8);
+      if (!demo)
+        callout(
+          ruleText(
+            "portal",
+            "TIME PORTAL!  DINOSAURS!  THE T-REX NEEDS SHAKE AFTER SHAKE",
+            "TIME PORTAL!  DINOSAURS!"
+          ),
+          "#7dff9a",
+          2.8
+        ); // (v2.3.115)
       const mk = (type, x) =>
         customers.push({
           lane,
@@ -23832,7 +24090,16 @@ function update(dt) {
       );
       sfx("fanfare");
       sfx("door", X0);
-      if (!demo) callout("THE SPACE RACE!  USA · RUSSIA · CHINA  -  SERVE ALL THREE CREWS", "#7ab0ff", 2.8);
+      if (!demo)
+        callout(
+          ruleText(
+            "race",
+            "THE SPACE RACE!  USA · RUSSIA · CHINA  -  SERVE ALL THREE CREWS",
+            "THE SPACE RACE!  USA · RUSSIA · CHINA"
+          ),
+          "#7ab0ff",
+          2.8
+        ); // (v2.3.115)
     }
   }
   // ---- THE RUGBY PACK (from level 2): three big green-and-gold forwards come in together on one bar - heavy to push ----
@@ -23863,7 +24130,7 @@ function update(dt) {
       if (!demo) {
         // (v2.3.9 review: kept in the queue the first time a game only - it names a bar, so a late repeat would mislead)
         (G.rugbyIntro ? callout : calloutKeep)(
-          "RUGBY PACK ON BAR " + (lane + 1) + "!  PUSH HARD",
+          "RUGBY PACK ON BAR " + (lane + 1) + (ruleOnce("rugby") ? "!  PUSH HARD" : "!"), // (v2.3.115)
           "#ffb81c",
           2.8
         );
@@ -23982,7 +24249,11 @@ function update(dt) {
       G.fans = { lane, group, nation, song: 0 };
       G.fansT = rnd(55, 80);
       if (!demo) {
-        callout(FAN_NAMES[nation][0] + " FANS ARE HERE!  DOUBLE POINTS", FAN_NAMES[nation][1], 2.6);
+        callout(
+          FAN_NAMES[nation][0] + (ruleOnce("fans") ? " FANS ARE HERE!  DOUBLE POINTS" : " FANS ARE HERE!"),
+          FAN_NAMES[nation][1],
+          2.6
+        ); // (v2.3.115)
         G.callouts.push({
           text: FAN_SLOGANS[nation][0],
           c: FAN_NAMES[nation][1],
@@ -24066,7 +24337,7 @@ function update(dt) {
     if (!demo) {
       // (v2.3.9 review: kept the first time a game only - see the rugby pack)
       (G.protestIntro ? callout : calloutKeep)(
-        "PROTEST ON BAR " + (lane + 1) + "!  SERVE THEM TO CALM THEM DOWN",
+        "PROTEST ON BAR " + (lane + 1) + (ruleOnce("protest") ? "!  SERVE THEM TO CALM THEM DOWN" : "!"), // (v2.3.115)
         "#ffc34d",
         2.6
       );
@@ -24119,7 +24390,12 @@ function update(dt) {
   G.showT = Math.max(0, G.showT - dt);
   const mindNow = (G.time + MIND_OFF) % MIND_T < 9 && (G.time + MIND_OFF) % MIND_T > 1.5 && G.level >= 3;
   if (mindNow && !G.mind && customers.some((c) => c.type.kind === "astro" && c.state === "walk")) {
-    if (!demo) callout("MIND CONTROL! THE ASTRONAUTS ARE HYPNOTISED", "#ff5fff", 2.2);
+    if (!demo)
+      callout(
+        ruleText("mind", "MIND CONTROL! THE ASTRONAUTS ARE HYPNOTISED", "MIND CONTROL!"),
+        "#ff5fff",
+        2.2
+      ); // (v2.3.115)
     sfx("hypno");
   }
   G.mind = mindNow;
@@ -26258,15 +26534,21 @@ function loadShedding(dt, demo) {
     sfx("powerdown");
     if (!demo) {
       G.lsBanner = { t: 0, stage: G.ls.stage };
+      // (v2.3.116: the solar panels' line on the first three power cuts - endgame.ts ruleOnce)
+      const lsTx = ruleText(
+        "ls",
+        "THE LIGHTS ARE OUT!  (THE SOLAR PANELS KEEP THE SHAKE TAPS GOING)",
+        "THE LIGHTS ARE OUT!"
+      );
       G.callouts.push({
-        text: "THE LIGHTS ARE OUT!  (THE SOLAR PANELS KEEP THE SHAKE TAPS GOING)",
+        text: lsTx,
         keep: true, // (v2.3.9: a once-only rule - kept in the queue)
         c: "#fff3e2",
         life: 3.4,
         max: 3.4,
         sub: true,
       });
-      say("THE LIGHTS ARE OUT!  (THE SOLAR PANELS KEEP THE SHAKE TAPS GOING)"); // (v2.3.50: read out too)
+      say(lsTx); // (v2.3.50: read out too)
     }
   }
   const d = G.ls;
@@ -26338,14 +26620,16 @@ function gravityFail(dt, demo) {
       // (v1.9.9: kid mode - fun, not a red alarm)
       if (DF().kid) calloutKeep("WHEE! THE GRAVITY IS OFF!", "#9fe8ff", 2.2);
       else calloutKeep("ARTIFICIAL GRAVITY FAILURE!", "#ff6a6a", 2.2);
-      G.callouts.push({
-        text: "EVERYTHING FLOATS - THE CUSTOMERS AND YOUR SHAKES DRIFT ALONG SLOWER",
-        keep: true, // (v2.3.9: a once-only rule - kept in the queue)
-        c: "#e6d4ff",
-        life: 3.6,
-        max: 3.6,
-        sub: true,
-      });
+      // (v2.3.116: the floating rule on the first three - endgame.ts ruleOnce)
+      if (ruleOnce("gf"))
+        G.callouts.push({
+          text: "EVERYTHING FLOATS - THE CUSTOMERS AND YOUR SHAKES DRIFT ALONG SLOWER",
+          keep: true, // (v2.3.9: a once-only rule - kept in the queue)
+          c: "#e6d4ff",
+          life: 3.6,
+          max: 3.6,
+          sub: true,
+        });
     }
   }
   const d = G.gf;
@@ -26409,14 +26693,16 @@ function ufoVisit(dt, demo) {
     sfx("ufo", X0 + 150);
     if (!demo) {
       calloutKeep("A UFO!  VISITORS FROM ANOTHER WORLD", "#9fffd0", 2.4);
-      G.callouts.push({
-        text: "SERVE THE LITTLE GREEN VISITORS FOR A COSMIC TIP",
-        keep: true, // (v2.3.9: a once-only rule - kept in the queue)
-        c: "#e8fff4",
-        life: 3.6,
-        max: 3.6,
-        sub: true,
-      });
+      if (ruleOnce("ufo"))
+        // (v2.3.116: the tip rule on the first three saucers - endgame.ts ruleOnce)
+        G.callouts.push({
+          text: "SERVE THE LITTLE GREEN VISITORS FOR A COSMIC TIP",
+          keep: true, // (v2.3.9: a once-only rule - kept in the queue)
+          c: "#e8fff4",
+          life: 3.6,
+          max: 3.6,
+          sub: true,
+        });
     }
   }
   const U = G.ufo;
@@ -27439,7 +27725,10 @@ function coopLevelClear(demo) {
     fStat("dreamShifts");
     setTimeout(() => {
       if (G.state !== "clear" && !(G.state === "paused" && G.prev === "clear")) return; // (v1.8.62: not lost to a pause)
-      callout("DREAM SHIFT!  +" + got + " EACH", "#ffd24d", 2.8);
+      // (v2.3.117: a reward line - kept and waited for, as the Bistro's; the 5.6 s screen ended before it showed)
+      const tx = "DREAM SHIFT!  +" + got + " EACH";
+      calloutReward({ text: tx, c: "#ffd24d", life: 2.8, max: 2.8 });
+      say(tx); // (v2.3.117 review: read out, as callout() did)
       sfx("fanfare", PW / 2);
       for (let k = 0; k < (COMFORT.calm ? 12 : 40); k++) confetti(rnd(0, PW), -10, 1);
     }, 1300);
@@ -27615,6 +27904,7 @@ function joinP2() {
   p.lvServed = 0;
   p.lastServeT = -9;
   G.lives += 2; // (as a co-op game starts with two more)
+  if (G.lives0 > 0) G.lives0 += 2; // (v2.3.118 review: and a CONTINUE of this stop keeps them)
   G.coopG = G.coopG || { served: [0, 0], caught: [0, 0], helps: [0, 0], crowns: [0, 0] };
   // (v2.2.0) A TEAM GOAL STRAIGHT AWAY: a friend dropping in mid-stop got no team goal until the next stop - the stop's
   //  goal is set now (as at a stop's start), keeping what player 1 has served so far
@@ -29187,7 +29477,7 @@ function gameOver() {
   G.state = "over";
   // (v1.8.19: CONTINUE is remembered before the cup's result clears the match - a cup game used to overwrite the tour's
   //  continue with its own little stage 1-3, and contRemember now leaves cup matches out)
-  contRemember();
+  contRemember(true); // (v2.3.118: a GAME OVER - a fresh set of lives on CONTINUE)
   const cupM = cupResult(); // (a cup match: the result goes into the bracket)
   G.overCup = !!cupM; // (v1.9.6: for SHARE - menus.ts)
   say(G.won && !G.versus ? "YOU WON!" : "GAME OVER", true); // (v2.3.70 review: as the card's heading says)
@@ -29404,12 +29694,13 @@ function addScore(n, x , y ) {
   if (ups && !(!G.versus && (G.free || DF().kid))) {
     if (G.versus) who.lives += ups;
     else G.lives += ups;
-    callout(
+    // (v2.3.117: kept - a busy stop clear's queue dropped it unseen, and its own chime, not a tip's)
+    calloutKeep(
       twoP() ? "EXTRA LIFE · P" + (who.id + 1) : ups > 1 ? "EXTRA LIFE x" + ups + "!" : "EXTRA LIFE!",
       "#5ff5c8",
       2
     );
-    sfx("tip");
+    sfx("chime", undefined, 1);
   }
   if (n === 0) return 0; // (nothing to show for a refused customer leaving)
   if (x !== undefined) [x, y] = projAuto(x, y);
@@ -29459,10 +29750,38 @@ function calloutGo(text, c, sec) {
 // (v2.3.70 review: it hands back the line it queued, so a sub-line can wait for it - `with`)
 function calloutKeep(text, c, sec) {
   const hd      = text ? { text, c, life: sec, max: sec, keep: true } : null;
-  if (hd) G.callouts.push(hd);
+  if (hd) keepQueue().push(hd);
   say(text);
   return hd;
 }
+// (v2.3.115) A RULE TOLD THREE TIMES: the space events, the golden tap, tip rain, happy hour, the full moon, the time
+//  portal, the space race, the rugby pack, the protest, the fans, the thief and the pontiff said their whole rule every
+//  time they came - about a hundred times a tour. Now each tells it on its first three stops on this profile (five in kid
+//  mode), then just its name. Only called from play (never at boot - the v2.3.42 lesson)
+// (v2.3.115 review: counted on a stop's first showing - the golden tap, tip rain and the moon come back within one
+//  stop, and the three tellings were used up in a minute; the rest of that stop gets the same answer from G.ruleStop)
+function ruleOnce(key        , n = 3) {
+  if (G.demo) return true;
+  const memo = G.ruleStop || (G.ruleStop = {});
+  if (key in memo) return memo[key];
+  const s = store.get("ruleSeen", {}) || {},
+    k = (s && +s[key]) | 0;
+  if (k >= n + (kidReal() ? 2 : 0)) return (memo[key] = false);
+  s[key] = k + 1;
+  store.set("ruleSeen", s);
+  return (memo[key] = true);
+}
+const ruleText = (key        , full        , short        ) => (ruleOnce(key) ? full : short);
+// (v2.3.117) WON IN A MINI-GAME, SHOWN AFTER IT: the mini-games draw only their own screen, so a TROPHY (MINI-GAME
+//  MASTER, MONEY BAGS, a cocktail), a BARTENDER LEVEL and its new perk aged there unseen and the warp emptied them - they
+//  wait now and are shown at the next stop's GO with the arrival's lines (fun.ts startApproach)
+// (v2.3.117 review: also while a mini-game is paused; and on the arrival card, its lines for GO - as calloutGo)
+const keepQueue = () =>
+  G.state === "mini" || (G.state === "paused" && G.prev === "mini")
+    ? G.miniLater || (G.miniLater = [])
+    : G.state === "approach" && Array.isArray(G.apprCalls)
+      ? G.apprCalls
+      : G.callouts;
 // (v1.5.39) NEWS THAT CAN'T WAIT: the big announcements take turns in the neon sign, so "A CUSTOMER GOT TO YOU!" used to
 // queue behind a fun fact and a trophy - by the time it showed, the next round had begun and you never saw why you'd
 // lost a life. This one goes to the front of the line; whatever was showing just waits and comes back after it
@@ -73961,7 +74280,8 @@ function fCheck() {
       sfx("chime", undefined, 3);
       const pk = PERKS.find((p) => p.lv === lv);
       if (pk)
-        G.callouts.push({
+        keepQueue().push({
+          // (v2.3.117: after a mini-game - endgame.ts keepQueue)
           text: "NEW: " + pk.name,
           c: "#5ff5c8",
           life: 2.4,
@@ -74192,6 +74512,7 @@ const STORY = {
 // =====================================================================================
 function funGameStart() {
   G.feverTold = G.giftTold = 0; // (v2.3.113: SHAKE FEVER's full rule and the thank-you gift's big line - per game)
+  G.miniLater = []; // (v2.3.117: nothing kept from another game - endgame.ts keepQueue)
   G.ckFact = ""; // (v2.3.113 review: and the cocktail's fact - a new game at the same stop shows it again)
   // (v2.3.60) THE ENDLESS BEST BEFORE THIS RUN: the record is raised as you serve, so at game over a tie or the run's own
   //  number read as "(BEST n) NEW ENDLESS BEST!"
@@ -74776,7 +75097,14 @@ function ckServed(c, s, demo) {
     store.set("cocktails", M);
     fStat("cocktails", Object.keys(M).length, true);
     addCoins(10, "NEW COCKTAIL", true); // (v1.9.4: once ever - not halved in RELAX, like the mixer's new cocktail)
-    G.callouts.push({ text: "NEW FOR YOUR COCKTAIL MENU!", c: "#5ff5c8", life: 2.6, max: 2.6, sub: true });
+    G.callouts.push({
+      text: "NEW FOR YOUR COCKTAIL MENU!",
+      c: "#5ff5c8",
+      life: 2.6,
+      max: 2.6,
+      sub: true,
+      keep: true,
+    }); // (v2.3.117: kept)
   }
   sfx("tip", c.x);
   const [px, py] = projL(c.lane, c.x + 16, LY(c.lane, c.x) - 90);
@@ -75011,7 +75339,15 @@ function funUpdate(dt, demo) {
     G.lifeDue = false; // (v2.3.55: the shop's EXTRA LIFE, taken now - see funGameStart)
     if (invUse("life")) {
       G.lives++;
-      G.callouts.push({ text: "EXTRA LIFE FROM THE SHOP!", c: "#ff3b4f", life: 2, max: 2, sub: true });
+      if (G.lives0 > 0) G.lives0++; // (v2.3.118 review: a CONTINUE keeps it - it came out of your pocket)
+      G.callouts.push({
+        text: "EXTRA LIFE FROM THE SHOP!",
+        c: "#ff3b4f",
+        life: 2,
+        max: 2,
+        sub: true,
+        keep: true,
+      }); // (v2.3.117: kept)
     }
   }
   // (v2.3.13) ROCKET SHOES WHEN THERE'S SOMEONE TO RUN FOR: bought in the shop, they used to start at the stop's start
@@ -76987,6 +77323,7 @@ function funStoryUpdate(dt) {
       G.pourLock = [true, true];
     } else if (th === "approach") {
       G.state = "approach";
+      G.apprIn = performance.now(); // (v2.3.120: the arrival card isn't skipped by the tap that ended the story)
     } else if (th === "menu") {
       toMenu(); // (v1.7.2: watched from PLAY MORE)
     } else if (th === "journal") {
@@ -77002,7 +77339,8 @@ function funStoryUpdate(dt) {
       }
     } else if (th === "bogdan") {
       // (v1.7.0: after the opening, Bogdan says hello - unless the opening was skipped: then straight to the first stop)
-      if (S0.skip) G.state = "approach";
+      if (S0.skip)
+        ((G.state = "approach"), (G.apprIn = performance.now())); // (v2.3.120)
       else {
         startStory(1, "approach");
         // (v1.7.8) A QUICKER START: the opening has just told the trip, the invitation and the route - so Bogdan only says
@@ -77103,6 +77441,7 @@ function envoyLevelStart() {
       keep: true, // (v2.3.70: the score jumped and the line saying why was trimmed away among stop 40's arrival lines)
     });
   }
+  contStopStart(); // (v2.3.118: and the score and lives - after the festival's stamps above, which the save counts as paid)
 }
 function envoySpawn(c, demo) {
   if (demo || !c || !(G.envoyAt > 0) || G.time < G.envoyAt || G.state !== "play") return;
@@ -79610,7 +79949,7 @@ const contOn = () => store.get("contOn", true),
     const c = store.get("cont", null);
     if (!(c && c.level >= 1 && c.level <= VENUES.length)) return null;
     // (v1.8.71: the numbers as numbers - a score saved as text was added to as text, "500" + 50 = "50050")
-    for (const k of ["level", "g", "p1", "p2", "n", "st", "rw", "lp"]) c[k] = +c[k] || 0;
+    for (const k of ["level", "g", "p1", "p2", "n", "st", "rw", "lp", "lv"]) c[k] = +c[k] || 0; // (v2.3.118: lv)
     // (v2.3.104) A DAMAGED SAVE CAN'T STOP THE PAGE: a stop of 3.5 passed the test above, and the menu's CONTINUE line
     //  read VENUES[2.5] - the page broke on every load until the browser's storage was cleared. A whole stop only, and
     //  scores never below 0 or past a billion (a huge one kept the extra-life marks' catch-up loop going for minutes)
@@ -79619,7 +79958,23 @@ const contOn = () => store.get("contOn", true),
     c.lp = clamp(Math.floor(c.lp), 0, 99); // (v2.3.26: never a tour below the first - a damaged save gave tour -4) (v2.3.104: nor past 100)
     return c;
   };
-function contRemember() {
+// (v2.3.118) CONTINUE PLAYS THE STOP AGAIN FROM ITS START - WITH WHAT YOU HAD THEN: the save kept the score from the
+//  middle of the stop (its points were earned again on every CONTINUE) and gave a fresh set of lives - QUIT and
+//  CONTINUE refilled your lives and kept the points as often as you liked. Now the score is the stop's start, and a run
+//  left mid-stop (QUIT, or the app closed) goes on with the lives it began the stop with; after a GAME OVER, a fresh set
+//  as before. The order streak and the house cocktail's count go on too
+// (v2.3.120 review) THE ARRIVAL CARD CAN BE SKIPPED: half a second in, and 1.2 s after the story handed over to it (a
+//  tap-tap-tap through Bogdan's lines skipped HELLO, MERCURY) - every way of skipping it asks here: a key, a tap, POUR,
+//  a controller's START
+const apprOpen = () => !!G.appr && G.appr.t > 0.5 && performance.now() - (G.apprIn || 0) > 1200;
+function contStopStart() {
+  G.score0 = G.score || 0;
+  G.p1s0 = P1.score || 0;
+  G.p2s0 = P2.score || 0;
+  G.lives0 = G.lives;
+  G.rw0 = G.rivalWins || 0; // (v2.3.118 review: the races won before this stop - a save at its clear replays its race)
+}
+function contRemember(over = false) {
   if (G.demo || G.daily || G.endless || G.ta || G.brush || G.free || CUP.match) return;
   if (G.won) {
     store.set("cont", null);
@@ -79631,13 +79986,19 @@ function contRemember() {
     k: G.contKey,
     row: G.contRow || "", // (v2.3.68 review: the run's row so far, in case this score doesn't make the table)
     level: G.level,
-    g: G.score,
-    p1: P1.score || 0,
-    p2: P2.score || 0,
+    g: G.score0 ?? G.score, // (v2.3.118: as the stop began - contStopStart)
+    s0: 1, // (v2.3.118 review: this save's score is the stop's start - see continueGame's Queen and Chef Grumblo)
+    p1: G.p1s0 ?? (P1.score || 0),
+    p2: G.p2s0 ?? (P2.score || 0),
+    // (v2.3.118: the lives the stop began with - not after a GAME OVER (a fresh set then), nor in versus (each its own))
+    lv: !over && !G.versus && G.lives0 > 0 ? G.lives0 : 0,
+    os: [G.ordStreak || 0, P1.ordStreak || 0, P2.ordStreak || 0], // (v2.3.118: the order streak - MIND READER)
+    ck: (G.ckN || [0, 0]).slice(0, 2), // (v2.3.118: the house special's count, and whose special is ready)
+    cr: G.ckReady ?? -1,
     n: G.contN || 0,
     st: G.stamps0 ?? (G.stamps || 0), // (v1.8.64: as the stop began - a continue plays it again, and its envoy with it)
     sh: Math.max(G.stampHi || 0, G.stamps || 0), // (v2.3.109: the stamps already counted for POSTMASTER)
-    rw: G.rivalWins || 0,
+    rw: G.rw0 ?? (G.rivalWins || 0), // (v2.3.118 review: as the stop began - contStopStart)
     fs: !!G.fromStart, // (v1.8.59: begun at the first stop - for GALACTIC CHAMPION)
     lp: G.loop || 0, // (v1.8.88: which tour - a continue in tour 2 dropped back to tour 1's easier bar)
     sp: !!G.stampsPaid, // (v1.8.22: already paid at the festival - the score saved above has them in it)
@@ -79681,7 +80042,9 @@ function continueGame() {
   fromLevel = c.level;
   G.introShown = true;
   G.contLoop = c.lp || 0; // (v1.8.88: the tour, for startGame - see there)
+  G.contStart = true; // (v2.3.117 review: not a new game - startGame's TOUR WON line waits)
   startGame();
+  G.contStart = false;
   if (up) {
     DIFF_UP = up; // (v2.1.5: the earned step, for the menu or the next new game)
     store.set("diff2", up);
@@ -79692,6 +80055,18 @@ function continueGame() {
   G.score = c.g;
   P1.score = c.p1;
   P2.score = c.p2;
+  // (v2.3.118: the lives the stop began with, after a QUIT or a closed app - and the shop's EXTRA LIFE stays in your
+  //  pocket then; contRemember)
+  const lv = Math.floor(+c.lv) || 0;
+  if (lv > 0 && !G.versus && Number.isFinite(G.lives)) {
+    G.lives = Math.min(lv, 99);
+    G.lifeDue = false;
+  }
+  const os = Array.isArray(c.os) ? c.os.map((x) => Math.max(0, Math.floor(+x) || 0)) : [];
+  if (os.length === 3) ((G.ordStreak = os[0]), (P1.ordStreak = os[1]), (P2.ordStreak = os[2]));
+  if (Array.isArray(c.ck) && c.ck.length === 2) G.ckN = c.ck.map((x) => clamp(Math.floor(+x) || 0, 0, 99));
+  if ([0, 1].includes(c.cr)) G.ckReady = c.cr;
+  contStopStart(); // (v2.3.118: the stop's start is now - another QUIT here keeps the same)
   // (v1.9.4) THE EXTRA-LIFE MARKS CATCH UP WITH THE SCORE: startGame set them back to 25,000, so the first serve after
   //  CONTINUE paid every mark between there and the score kept - seven lives at 300,000, and again every game over
   for (const p of [P1, P2]) while (p.score >= p.nextLife) p.nextLife = nextLifeMark(p.nextLife); // (v2.1.4: the same marks as endgame.ts)
@@ -79717,7 +80092,9 @@ function continueGame() {
   }
   // (v2.3.93) THE QUEEN AND CHEF GRUMBLO STAY SERVED: continuing at the festival paid their bonuses again (the stamps
   //  were already kept from that - stampsPaid)
-  if (G.level === LAST_LEVEL) {
+  // (v2.3.118 review: no longer - the saved score is the stop's start now, without their bonuses, so the replayed
+  //  festival serves them again; an older save (no s0 - its score has their bonuses in it) still keeps them served)
+  if (G.level === LAST_LEVEL && !c.s0) {
     if (c.qd) ((G.queenDone = true), (G.queenMint = !!c.qm));
     if (c.gd) G.grumbloDone = true;
   }
@@ -79801,7 +80178,7 @@ const FP_IDS = ["shop", "trophies", "map", "cup", "prof", "news", "keys", "setti
     news: "newsBack",
     howto: "howBack",
     keys: "kmList",
-    settings: "bSound",
+    settings: "bCalm", // (v2.3.119: the panel opens with COMFORT now - head.html)
     more: "bFree",
   };
 // (v2026.10.05d) SETTINGS and PLAY MORE are screens that open other screens - the shop, the map, the controls... -
@@ -80240,7 +80617,13 @@ function funPanelsInit() {
       tf.innerHTML = FLAV_ICON[P1.flav ?? 0] + "<small>FLAVOUR</small>";
     });
   window.addEventListener("keydown", (e) => {
-    if (G.state === "play" && !G.demo && !(e.target && (e.target          ).tagName === "INPUT")) {
+    // (v2.3.114: not the key's auto-repeat - a held E spun through every flavour, a click and a sign each)
+    if (
+      G.state === "play" &&
+      !G.demo &&
+      !e.repeat &&
+      !(e.target && (e.target          ).tagName === "INPUT")
+    ) {
       if (e.code === "KeyE") funCycleFlav(P1, 1);
       // (v2.3.90) PLAYER 2'S FLAVOUR ON THEIR OWN SIDE: R sits among player 1's keys, who could change player 2's flavour
       //  (and spoil their orders); with two players it's ' (or numpad +) now, and R is player 1's other way round
@@ -80254,7 +80637,7 @@ function funPanelsInit() {
     if (
       G.state === "approach" &&
       G.appr &&
-      G.appr.t > 0.5 &&
+      apprOpen() && // (v2.3.120: not a press meant for the story's last card)
       !e.repeat && // (v2.3.57: not a key still held from before - it skipped the card unseen)
       !e.ctrlKey &&
       !e.metaKey &&
@@ -80300,7 +80683,9 @@ function funPointer(type, x, y) {
     return true;
   }
   if (G.state === "approach" && G.appr) {
-    if (type === "down" && G.appr.t > 0.5) G.appr.skip = true;
+    // (v2.3.120) NOT THE STORY'S TAP: a tap through the story's last card and the next one skipped HELLO, MERCURY at
+    //  once - the only screen that tells a new player where they are. 1.2 s after the story first (apprOpen)
+    if (type === "down" && apprOpen()) G.appr.skip = true;
     return true;
   }
   if (G.state === "story" && G.story) {
@@ -80439,6 +80824,9 @@ const WORLDS          = [
 ];
 function startApproach() {
   G.apprCalls = G.callouts; // (v2.3.0: the `arr` lines among them are dropped at the exit below - if the card was read)
+  // (v2.3.117: and the trophies won in the mini-game before the trip - endgame.ts keepQueue)
+  if (G.miniLater && G.miniLater.length) G.apprCalls = (G.apprCalls || []).concat(G.miniLater);
+  G.miniLater = [];
   G.callouts = [];
   G.appr = { t: 0, orbit: !!G.fromJump }; // (orbit: straight after the trip - no warp, no "WARP TO...")
   // (v2.3.31) A NEW PLAYER'S FIRST CARD STAYS LONGER: ten lines in 4 s - 8 s on stop 1 until the first serve (a press
@@ -80471,7 +80859,7 @@ function funApproachUpdate(dt) {
   const end0 = A0.len || APPROACH_LEN,
     vHold = VOICE.on && A0.said && "speechSynthesis" in window && speechSynthesis.speaking && A0.t < end0 + 8;
   if (vHold) A0.end = Math.max(A0.end || end0, A0.t + 0.5);
-  if ((inp.pour && !A0.held && A0.t > 0.5) || A0.skip || A0.t >= Math.max(end0, A0.end || 0)) {
+  if ((inp.pour && !A0.held && apprOpen()) || A0.skip || A0.t >= Math.max(end0, A0.end || 0)) {
     // (v2.3.97 review: a card skipped before its name was read - the name is said as play starts)
     if (VOICE.on && !A0.said) say(here().name);
     G.appr = null;
@@ -81327,7 +81715,15 @@ function funMystery(dt) {
         c.thief = true;
         c.thiefT = 24;
         M.next = rnd(14, 20); // (v1.9.7: and the next one only after a while)
-        callout("A SHAKE THIEF IS IN THE BAR!  FOLLOW THE GLOWING FOOTPRINTS", "#9fd0ff", 2.8);
+        callout(
+          ruleText(
+            "thief",
+            "A SHAKE THIEF IS IN THE BAR!  FOLLOW THE GLOWING FOOTPRINTS",
+            "A SHAKE THIEF IS IN THE BAR!"
+          ),
+          "#9fd0ff",
+          2.8
+        ); // (v2.3.115: the rule the first three times - ruleOnce)
         sfx("hypno", c.x);
       } else M.next = 2;
     }
@@ -82274,7 +82670,11 @@ function specUpdate(dt) {
   // (v2.0.1) the golden shake: now and then the taps glow gold - the next serve is worth a fortune
   if (specHas("golden") && !S.gold && (S.goldT -= dt) <= 0 && !specLate()) {
     S.gold = true;
-    specCall("THE TAPS GLOW GOLD!  YOUR NEXT SERVE IS GOLDEN", SPECIALS.golden.c, 2.2);
+    specCall(
+      ruleText("sp:golden", "THE TAPS GLOW GOLD!  YOUR NEXT SERVE IS GOLDEN", "THE TAPS GLOW GOLD!"),
+      SPECIALS.golden.c,
+      2.2
+    );
     sfx("power", TAPX);
   }
   pick("sleepy", "sleepT", 10, 15, (c) => {
@@ -82331,7 +82731,11 @@ function specUpdate(dt) {
     else if ((S.rainT -= dt) <= 0 && !specLate()) {
       S.rain = 8;
       S.rainT = rnd(22, 30);
-      specCall("TIP RAIN!  EVERY SERVE LEAVES A TIP", SPECIALS.tiprain.c, 2);
+      specCall(
+        ruleText("sp:tiprain", "TIP RAIN!  EVERY SERVE LEAVES A TIP", "TIP RAIN!"),
+        SPECIALS.tiprain.c,
+        2
+      );
       sfx("tipdrop", TAPX);
     }
   }
@@ -82340,7 +82744,11 @@ function specUpdate(dt) {
     else if ((S.happyT -= dt) <= 0 && !specLate()) {
       S.happy = 10;
       S.happyT = rnd(24, 32);
-      specCall("HAPPY HOUR!  EVERY SERVE SCORES EXTRA", SPECIALS.happy.c, 2);
+      specCall(
+        ruleText("sp:happy", "HAPPY HOUR!  EVERY SERVE SCORES EXTRA", "HAPPY HOUR!"),
+        SPECIALS.happy.c,
+        2
+      );
       sfx("fanfare");
     }
   }
@@ -82912,7 +83320,7 @@ function evStart(k) {
     c.abd = true;
     E.abd = { c, t: 0, fromX: X1 + 200 };
     specCall("A UFO IS ABDUCTING A CUSTOMER!", "#9fffd0", 2.2);
-    specCall("SERVE THEM BEFORE THE BEAM TAKES THEM", "#e8fff4", 3.4, true);
+    if (ruleOnce("ev:abduct")) specCall("SERVE THEM BEFORE THE BEAM TAKES THEM", "#e8fff4", 3.4, true); // (v2.3.115)
     sfx("ufo", c.x);
   } else if (k === "telepathy") {
     if (!COMFORT.flav) return false; // (only one flavour to pour - nothing for the thoughts to change)
@@ -82923,12 +83331,15 @@ function evStart(k) {
       return false;
     }
     E.tele = 10;
-    specCall("TELEPATHY!  EVERYONE WANTS YOUR FLAVOUR", "#ff8fff", 2.2);
-    specCall("SWITCH FLAVOUR - THEIR ORDERS FOLLOW YOUR THOUGHTS", "#ffe8ff", 3.4, true);
+    // (v2.3.115: the rule the first three times - ruleOnce)
+    if (ruleOnce("ev:telepathy")) {
+      specCall("TELEPATHY!  EVERYONE WANTS YOUR FLAVOUR", "#ff8fff", 2.2);
+      specCall("SWITCH FLAVOUR - THEIR ORDERS FOLLOW YOUR THOUGHTS", "#ffe8ff", 3.4, true);
+    } else specCall("TELEPATHY!", "#ff8fff", 2.2);
     sfx("hypno", TAPX);
   } else if (k === "comet") {
     E.comet = { t: 0 };
-    specCall("A COMET!  EVERYONE STOPS TO LOOK", "#9fe8ff", 2.2);
+    specCall(ruleText("ev:comet", "A COMET!  EVERYONE STOPS TO LOOK", "A COMET!"), "#9fe8ff", 2.2);
     sfx("whoosh");
     let n = 0;
     for (const c of customers)
@@ -82955,7 +83366,11 @@ function evStart(k) {
     if (!S) return false;
     const lanes = [...Array(LANES).keys()].sort(() => Math.random() - 0.5).slice(0, 3);
     for (const l of lanes) S.stars.push({ lane: l, x: rnd(X0 + 140, TAPX - 140), t: -Math.random() * 0.8 });
-    specCall("A METEOR SHOWER!  CATCH THE FALLING STARS", "#ffe066", 2.2);
+    specCall(
+      ruleText("ev:meteors", "A METEOR SHOWER!  CATCH THE FALLING STARS", "A METEOR SHOWER!"),
+      "#ffe066",
+      2.2
+    );
     sfx("meteors");
   } else if (k === "hypno") {
     // an alien telepath's HYPNO-WAVE: everyone walking on one bar steps back towards the door for a moment
@@ -83011,7 +83426,11 @@ function evStart(k) {
   } else if (k === "satellite") {
     // (v2.0.5) A SATELLITE DROP: a crate falls onto a bar - run over it for a power-up
     E.crate = { lane: Math.floor(Math.random() * LANES), x: rnd(X0 + 160, TAPX - 160), t: 0 };
-    specCall("A SATELLITE DROP!  RUN TO THE CRATE FOR A POWER-UP", "#9fe8ff", 2.4);
+    specCall(
+      ruleText("ev:satellite", "A SATELLITE DROP!  RUN TO THE CRATE FOR A POWER-UP", "A SATELLITE DROP!"),
+      "#9fe8ff",
+      2.4
+    );
     sfx("rocket");
   } else if (k === "wormhole") {
     // (v2.0.6) A WORMHOLE: a customer steps into it and comes out on another bar, a few steps further back - watch
@@ -83064,20 +83483,32 @@ function evStart(k) {
     const grp = cand.slice(0, 3);
     for (const c of grp) c.tour = true;
     E.tour = { list: grp, n: 0 };
-    specCall("ALIEN TOURISTS!  SERVE THE WHOLE TOUR GROUP", "#b8ff6a", 2.4);
+    specCall(
+      ruleText("ev:tourists", "ALIEN TOURISTS!  SERVE THE WHOLE TOUR GROUP", "ALIEN TOURISTS!"),
+      "#b8ff6a",
+      2.4
+    );
     specCall("📸 × " + grp.length, "#efffdd", 3.4, true);
     sfx("chime", TAPX, 2);
   } else if (k === "pulsar") {
     // (v2.0.7) A PULSAR SURGE: for eight seconds the taps pour twice as fast (update.ts, the pour)
     E.pulsar = 8;
-    specCall("A PULSAR SURGE!  THE TAPS POUR TWICE AS FAST", "#ffe14d", 2.4);
+    specCall(
+      ruleText("ev:pulsar", "A PULSAR SURGE!  THE TAPS POUR TWICE AS FAST", "A PULSAR SURGE!"),
+      "#ffe14d",
+      2.4
+    );
     sfx("power", TAPX);
   } else if (k === "mindfreeze") {
     // (v2.0.7) MIND FREEZE: for ten seconds, while a bartender pours, every customer walking in stands still - your
     //  mind holds them (the opposite of a milkshake's brain freeze). Let go and they walk on
     if (!customers.some((c) => c.state === "walk")) return false;
     E.mind = 10;
-    specCall("MIND FREEZE!  WHILE YOU POUR, THE CUSTOMERS STAND STILL", "#7fd8ff", 2.4);
+    specCall(
+      ruleText("ev:mindfreeze", "MIND FREEZE!  WHILE YOU POUR, THE CUSTOMERS STAND STILL", "MIND FREEZE!"),
+      "#7fd8ff",
+      2.4
+    );
     sfx("hypno", TAPX);
   } else if (k === "swap") {
     // (v2.1.0) A MIND SWAP: two customers on different bars swap places (and bars) - a quick fade out and in. (Only
@@ -83089,18 +83520,18 @@ function evStart(k) {
     if (!a || !b) return false;
     a.hole = b.hole = true;
     E.swap = { a, b, t: 0, moved: false };
-    specCall("A MIND SWAP!  TWO CUSTOMERS SWAP PLACES", "#ff9fe0", 2.4);
+    specCall(ruleText("ev:swap", "A MIND SWAP!  TWO CUSTOMERS SWAP PLACES", "A MIND SWAP!"), "#ff9fe0", 2.4);
     sfx("warp", a.x);
   } else if (k === "eclipse") {
     // (v2.1.0) AN ECLIPSE: for ten seconds the moon covers the sun - every tip picked up meanwhile is worth double
     E.ecl = 10;
-    specCall("AN ECLIPSE!  TIPS ARE WORTH DOUBLE", "#ffd24d", 2.4);
+    specCall(ruleText("ev:eclipse", "AN ECLIPSE!  TIPS ARE WORTH DOUBLE", "AN ECLIPSE!"), "#ffd24d", 2.4);
     sfx("harmony");
   } else if (k === "whale") {
     E.whale = 9;
     E.whaleX = -0.15;
     specCall("THE SPACE WHALE SINGS!", "#8fd0ff", 2.2);
-    specCall("THE CUSTOMERS SLOW DOWN TO LISTEN", "#e8f4ff", 3.4, true);
+    if (ruleOnce("ev:whale")) specCall("THE CUSTOMERS SLOW DOWN TO LISTEN", "#e8f4ff", 3.4, true); // (v2.3.115)
     sfx("harmony");
   }
   return true;
@@ -91848,8 +92279,13 @@ function coachHud(g, s, t, fD, sx, sy) {
     const hit = (yy) =>
       customers.some((c) => custSeen(c) && over(custBox(c, sx, sy), yy)) ||
       active().some((p) => over(barkeepBox(p, sx, sy), yy));
-    if (hit(ty)) {
-      const alt = [ty - 40 * s, y + 52 * s].find((yy) => !hit(yy) && yy - 22 * s > (HUD_TOP.low || 0));
+    // (v2.3.120: by the doors - the top third, where customers come in under the stage's caption - below the arrow
+    //  is tried first; there was rarely room above, and the bubble stayed on the doors)
+    const top = y < cssH * 0.34;
+    if (hit(ty) || top) {
+      const alt = (top ? [y + 52 * s, ty - 40 * s] : [ty - 40 * s, y + 52 * s]).find(
+        (yy) => !hit(yy) && yy - 22 * s > (HUD_TOP.low || 0)
+      );
       if (alt !== undefined) ty = alt;
     }
   }
@@ -95979,7 +96415,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.113",
+const GAME_VERSION = "v2.3.120",
   GAME_DATE = "07.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -96694,7 +97130,9 @@ function drawHud(fps) {
     g.shadowColor = neon;
     g.shadowBlur = 18 * s * GLOW();
     g.globalAlpha = flick;
-    if ((!ATTRACT.on || ATTRACT.phase === "demo") && !ending) {
+    // (v2.3.120: not over the bartender picker or the wardrobe - the demo's stop name, "THE ANDROMEDA CORE", sat over
+    //  the bartender a new player was choosing to start at Mercury)
+    if ((!ATTRACT.on || ATTRACT.phase === "demo") && !ending && !CS.open && !WD.open) {
       const nm = G.state === "bonus" ? "BONUS · FIND THE ALIEN" : here().name;
       // (v1.4.99: the cafe's neon name with a dark edge too - over the stage it used to fade into the lights)
       g.save();
@@ -103133,7 +103571,20 @@ const touchWanted = () =>
 // (and HOLY at stop 1, where the holy bottles aren't shown yet - the one-player HOLY button is hidden there). Called
 // every frame from frameWork: showPanels isn't run when a mini-game or the cups round starts or ends, so the classes
 // went stale (a pause in the cups round left ▼ dimmed for the next stop)
+// (v2.3.120) THE POUR PAD SAYS WHAT IT DOES: it said POUR / SLIDE in TAP mode too (the phones' default), where a press
+//  fills the shake and slides it by itself - the coach said so, the button said to slide. Now just POUR there; HOLD
+//  mode keeps SLIDE
+let PAD_POUR_L = "?"; // (nothing set yet - the page starts with SLIDE)
+function padPourLabel() {
+  const want = pourMode === "tap" || oneBtn() ? "" : T("SLIDE"),
+    el = document.querySelector("#tPour small");
+  if (el && want !== PAD_POUR_L) {
+    PAD_POUR_L = want;
+    el.textContent = want;
+  }
+}
 function padIdle() {
+  padPourLabel(); // (v2.3.120)
   const on = twoP() && !G.demo,
     st = G.state === "paused" ? G.prev : G.state,
     b = document.body.classList,
@@ -104238,6 +104689,14 @@ function navDir(dx, dy) {
       // (review: not between pinned buttons themselves - GAME OVER's sticky rows would scroll instead of moving)
       if (more && (!ahead.length || (ahead.every(pinned) && !pinned(a)))) {
         p.scrollBy({ top: dy * p.clientHeight * 0.6, behavior: COMFORT.calm ? "auto" : "smooth" });
+        // (v2.3.119) THE FOCUS DOESN'T STAY BEHIND, OUT OF SIGHT: the last option kept it while the panel scrolled on -
+        //  Enter or A then quietly switched BREAK REMINDER off-screen. It goes to the pinned DONE below
+        // (review: only a panel's own back button - DONE, BACK - never GAME OVER's CONTINUE or PLAY AGAIN)
+        const pin = ahead.find((b) => pinned(b) && /Back$/.test(b.id));
+        if (dy > 0 && pin && !pinned(a)) {
+          pin.focus({ preventScroll: true });
+          navMark(pin);
+        }
         return;
       }
     }
@@ -104744,6 +105203,75 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.120",
+    title: "FIRST STEPS",
+    items: [
+      "THE ARRIVAL CARD ISN'T SKIPPED BY THE TAP THAT ENDS THE STORY",
+      "ON A PHONE THE POUR BUTTON NO LONGER SAYS SLIDE IN TAP MODE",
+      "THE COACH'S TIPS BY THE DOORS STEP BELOW THE ARROW",
+      "NO STOP NAME OVER THE BARTENDER PICKER; FULL SCREEN CLEARS HOW TO PLAY'S TITLE",
+    ],
+  },
+  {
+    ver: "v2.3.119",
+    title: "COMFORT FIRST",
+    items: [
+      "SETTINGS OPENS WITH COMFORT: CALM MODE, TEXT SIZE, ONE-BUTTON, LEFT-HANDED, FLAVOUR SHAPES",
+      "NO MORE SCROLLING TWO SCREENS ON A PHONE TO FIND THEM",
+      "WITH ARROWS OR A CONTROLLER, SCROLLING PAST THE LAST OPTION MOVES TO DONE",
+    ],
+  },
+  {
+    ver: "v2.3.118",
+    title: "FAIR CONTINUE",
+    items: [
+      "CONTINUE PLAYS THE STOP AGAIN WITH THE SCORE AND LIVES IT BEGAN WITH",
+      "QUIT AND CONTINUE NO LONGER REFILLS YOUR LIVES",
+      "YOUR ORDER STREAK AND THE HOUSE SPECIAL'S COUNT GO ON",
+      "CLOSING THE APP AT A STOP'S END KEEPS YOUR PLACE",
+    ],
+  },
+  {
+    ver: "v2.3.117",
+    title: "NOTHING MISSED",
+    items: [
+      "A TROPHY OR BARTENDER LEVEL WON IN A MINI-GAME SHOWS AT THE NEXT STOP",
+      "EXTRA LIFE! IS NEVER DROPPED FROM A BUSY STOP CLEAR - AND HAS ITS OWN CHIME",
+      "THE TEAM'S DREAM SHIFT LINE WAITS TO BE SEEN",
+      "NEW COCKTAILS AND THE SHOP'S EXTRA LIFE ARE ALWAYS SHOWN",
+      "A WON TOUR SAYS SO WHEN THE NEXT GAME STARTS A LEVEL HIGHER",
+    ],
+  },
+  {
+    ver: "v2.3.116",
+    title: "WE KNOW THAT ONE",
+    items: [
+      "THE GRAVITY LINE ON LIGHT AND HEAVY WORLDS: THE FIRST THREE TIMES",
+      "POWER CUTS, GRAVITY FAILURES AND SAUCERS: THEIR RULE THE FIRST THREE TIMES",
+      "ZOMBIES, VAMPIRES, DEVILS AND ANGELS: THEIR RULE IN THE FIRST THREE GAMES",
+    ],
+  },
+  {
+    ver: "v2.3.115",
+    title: "HEARD IT BEFORE",
+    items: [
+      "SPACE EVENTS, SPECIALS AND GUESTS TELL THEIR RULE ON THREE STOPS, THEN JUST THEIR NAME",
+      "A COMET, THE FULL MOON, THE RUGBY PACK, THE PROTEST AND MORE",
+      "THE NEON SIGN HAS ROOM FOR WHAT'S NEW",
+      "YOUNG PLAYERS IN KID MODE HEAR EACH RULE ON FIVE STOPS",
+    ],
+  },
+  {
+    ver: "v2.3.114",
+    title: "SAFE KEYS",
+    items: [
+      "CTRL WITH THE GAME KEYS NO LONGER OPENS BROWSER BOXES IN PLAY",
+      "TWO ON ONE KEYBOARD: T G V C L WAIT FOR THE MENU",
+      "HOLDING THE FLAVOUR KEY CHANGES IT JUST ONCE",
+      "PLAYER 2'S ENTER NO LONGER ENDS A PAUSE",
+    ],
+  },
   {
     ver: "v2.3.113",
     title: "LESS CHATTER",
@@ -109663,7 +110191,7 @@ function say(text, important = false, front = false) {
       //  mid-sentence
       // (v2.3.113: and the rewards that come again and again - they took the voice's time from the rules)
       const low = (x) =>
-        /IN A ROW|TROPHY|FESTIVAL STAMP|THANK-YOU GIFT|SHAKE FEVER!$|FEVER OVER|EXTRA LIFE|LOVES IT/.test(
+        /IN A ROW|TROPHY|FESTIVAL STAMP|THANK-YOU GIFT|SHAKE FEVER!$|TIP RAIN!$|HAPPY HOUR!$|THE TAPS GLOW GOLD!$|FEVER OVER|EXTRA LIFE|LOVES IT/.test(
           String(x)
         );
       // (v2.3.97) WHAT A LINE IS WORTH: the score-keeping 0, a bare headline ("AN OWL!", "A RHINO!") 1, a line that
@@ -109897,15 +110425,46 @@ window.addEventListener("pagehide", () => {
 //  gets. Only during a stop (play, a life lost, or paused there): from a clear, the cups, a mini-game or the warp the
 //  saved stop is already finished, and a CONTINUE would play it - and count its points - again. Not while resetting
 //  (START OVER / F8 reload the page on purpose)
+// (v2.3.118: no longer only during a stop - the save is now the stop's start, so from the clear, the cups or a
+//  mini-game the stop is played again from where it began, its points not counted twice; still not from the warp)
 function keepRun() {
   try {
     const st = G.state === "paused" ? G.prev : G.state;
-    if (!RESETTING && !G.demo && ["play", "lost"].includes(st)) {
+    // (v2.3.118: and on the stop-clear screen, the cups and the mini-game - a phone that closed the app there brought
+    //  back a CONTINUE from stops before; the save is the stop's start, so the cleared stop is played again)
+    if (!RESETTING && !G.demo && ["play", "lost", "clear", "bonus", "mini"].includes(st)) {
       contRemember();
       quitScore();
     }
   } catch (e) {}
 }
+// (v2.3.114) CTRL+W ASKS FIRST IN A STOP: Left Ctrl pours right beside W, and Ctrl+W closed the tab mid-stop - a page
+//  can't stop that key, so while a Ctrl key is held in a stop the browser asks "Leave site?" (only then - a reload, an
+//  update or closing the game in the usual way never asks)
+let CTRL_HELD = false;
+// (v2.3.114 review: read from every key and pointer event's own Ctrl - a Ctrl let go while the browser's question was up
+//  sent no keyup, and the flag stayed on for a later reload)
+const ctrlNow = (e) => (CTRL_HELD = !!e.ctrlKey && e.type !== "keyup");
+for (const ev of ["keydown", "keyup", "pointerdown", "pointermove"])
+  window.addEventListener(ev, ctrlNow, true);
+window.addEventListener("blur", () => (CTRL_HELD = false));
+document.addEventListener("visibilitychange", () => (CTRL_HELD = false));
+window.addEventListener("beforeunload", (e) => {
+  try {
+    const st = G.state === "paused" ? G.prev : G.state;
+    if (
+      CTRL_HELD &&
+      !RESETTING &&
+      !window.LEAVING &&
+      !G.demo &&
+      !(window.chrome && window.chrome.webview) &&
+      ["play", "lost", "clear", "bonus", "mini"].includes(st)
+    ) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  } catch (err) {}
+});
 document.addEventListener("visibilitychange", () => {
   // (v2.3.39 review: not while you're typing in the box - a quick tab switch on a PC saved "BO" for "BOB"; leaving the
   //  page for good (pagehide) still saves it)
@@ -110091,7 +110650,8 @@ function frameWork(ts) {
     if (te && te.hidden === tw) te.hidden = !tw;
     padIdle(); // (v2.2.11: the dimmed pad buttons follow the game too - menus.ts)
     // (v2.3.46: Settings or Pause up - the corner buttons step aside on a phone, head.html)
-    const pu = !$("pause").hidden || !$("settings").hidden;
+    // (v2.3.120: and HOW TO PLAY - "Full screen" sat over its title on a phone held upright)
+    const pu = !$("pause").hidden || !$("settings").hidden || !$("howto").hidden;
     if (document.body.classList.contains("panelUp") !== pu) document.body.classList.toggle("panelUp", pu);
     // (v2.3.40: the mini-games centred on a sideways touch screen - see LAYOUT_MINI, setup.ts)
     //  (and while a mini-game is paused - the field stays put behind the pause screen)
@@ -110336,6 +110896,7 @@ $("tUpd").onclick = () => {
   try {
     keepScore();
   } catch (e) {}
+  window.LEAVING = true; // (v2.3.114)
   location.reload();
 };
 

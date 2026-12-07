@@ -1065,10 +1065,15 @@ const storeKey = (k) =>
 // stars, the decorations...) - each one a trip to the browser's storage. While a frame is being made (main.ts turns this
 // on and off around it), each saved value is read from storage once and remembered until the frame ends; saving a value
 // updates what's remembered. Outside a frame nothing is remembered, so a read there always sees the storage itself.
-const STORE_MEM = { on: false, raw: new Map                       () };
+const STORE_MEM = { on: false, raw: new Map                       (), gen: 0 };
+// (v2.3.121) A SAVED NUMBER OR WORD IS READ ONCE: hats, pets, one-button... were parsed from text 30-50 times a frame.
+//  A small value's text maps to the same value whatever key it came from, so the text itself is the key - nothing to
+//  forget when a value changes. Lists and objects are always parsed afresh (a caller may change the one it gets)
+const STORE_PARSED = new Map             ();
 function storeFrame(on) {
   STORE_MEM.on = on;
   STORE_MEM.raw.clear();
+  if (on) STORE_MEM.gen++; // (v2.3.121: a new frame - kids.ts kidHatFor's per-frame answer)
 }
 function storeRaw(sk) {
   // (v1.8.71: with the browser's storage blocked - "block site data", some private or embedded pages - even looking at
@@ -1097,7 +1102,15 @@ const store = {
     try {
       const v = storeRaw(storeKey(k));
       if (v === null) return d;
-      const p = JSON.parse(v);
+      let p;
+      if (STORE_PARSED.has(v)) p = STORE_PARSED.get(v);
+      else {
+        p = JSON.parse(v);
+        if ((p === null || typeof p !== "object") && v.length < 80) {
+          if (STORE_PARSED.size > 400) STORE_PARSED.clear();
+          STORE_PARSED.set(v, p); // (v2.3.121)
+        }
+      }
       if (
         d !== undefined &&
         d !== null &&
@@ -8845,6 +8858,118 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  // (v2.3.126) BEAT YOUR BEST
+  ["BEAT YOUR BEST", "KLOP JOU BESTE", "POBIJ SWÓJ REKORD"],
+  [
+    "ENDLESS: YOUR BEST IS SHOWN UNDER THE SERVED LINE",
+    "EINDLOSE SPEL: JOU BESTE WYS ONDER DIE BEDIEN-REËL",
+    "BEZ KOŃCA: TWÓJ REKORD JEST POD WIERSZEM OBSŁUŻONO",
+  ],
+  [
+    "ENDLESS: NEW ENDLESS BEST! THE MOMENT YOU PASS IT",
+    "EINDLOSE SPEL: NUWE EINDLOSE REKORD! SODRA JY DIT VERBYSTEEK",
+    "BEZ KOŃCA: NOWY REKORD TRYBU BEZ KOŃCA! W CHWILI, GDY GO POBIJESZ",
+  ],
+  [
+    "ENDLESS: GAME OVER SAYS WHICH COUNT WAS THE RECORD WHEN PLAYER 2 JOINED",
+    "EINDLOSE SPEL: SPEL VERBY SÊ WATTER TELLING DIE REKORD WAS AS SPELER 2 AANGESLUIT HET",
+    "BEZ KOŃCA: KONIEC GRY POKAZUJE, KTÓRY WYNIK BYŁ REKORDEM, GDY DOŁĄCZYŁ GRACZ 2",
+  ],
+  // (v2.3.125) LESS TO READ
+  ["LESS TO READ", "MINDER OM TE LEES", "MNIEJ DO CZYTANIA"],
+  [
+    "KID MODE: ONE HAPPY WORD A SERVE, NOT THREE OR FOUR",
+    "KINDERMODUS: EEN BLY WOORD PER BEDIENING, NIE DRIE OF VIER NIE",
+    "TRYB DZIECIĘCY: JEDNO WESOŁE SŁOWO NA PODANIE, NIE TRZY CZY CZTERY",
+  ],
+  [
+    "KID MODE: COINS COME WITH THEIR JINGLE, NOT A LINE TO READ",
+    "KINDERMODUS: MUNTE KOM MET HUL GEKLINGEL, NIE IETS OM TE LEES NIE",
+    "TRYB DZIECIĘCY: MONETY PRZYCHODZĄ Z BRZĘKIEM, BEZ LINIJKI DO CZYTANIA",
+  ],
+  [
+    "KID MODE: NO COMBO, LONG SLIDE, QUICK HANDS, CLUTCH SAVE OR RIGHT ORDER WORDS - THE SOUNDS SAY IT",
+    "KINDERMODUS: GEEN KOMBO-, LANG GLY-, VINNIGE HANDE-, NOUE REDDING- OF REGTE BESTELLING-WOORDE NIE - DIE KLANKE SÊ DIT",
+    "TRYB DZIECIĘCY: BEZ SŁÓW KOMBO, DŁUGI ŚLIZG, SZYBKIE RĘCE, RATUNEK W OSTATNIEJ CHWILI CZY DOBRE ZAMÓWIENIE - MÓWIĄ TO DŹWIĘKI",
+  ],
+  // (v2.3.124) YOUR OWN KEYS
+  ["YOUR OWN KEYS", "JOU EIE SLEUTELS", "TWOJE WŁASNE KLAWISZE"],
+  [
+    "THE START AND STORY HINTS NAME YOUR OWN POUR KEY",
+    "DIE BEGIN- EN STORIE-WENKE NOEM JOU EIE SKINKSLEUTEL",
+    "PODPOWIEDZI STARTU I OPOWIEŚCI PODAJĄ TWÓJ WŁASNY KLAWISZ NALEWANIA",
+  ],
+  [
+    "THE DEVIL'S CROSS AND HOLY WATER HINTS NAME THE KEYS YOU SET",
+    "DIE DUIWEL SE KRUIS- EN WYWATER-WENKE NOEM DIE SLEUTELS WAT JY GEKIES HET",
+    "PODPOWIEDZI KRZYŻA I WODY ŚWIĘCONEJ PRZY DIABLE PODAJĄ WYBRANE PRZEZ CIEBIE KLAWISZE",
+  ],
+  [
+    "ON A FRENCH KEYBOARD THE HINTS SHOW THE LETTERS ON YOUR KEYS, WHERE THE BROWSER KNOWS THEM",
+    "OP 'N FRANSE SLEUTELBORD WYS DIE WENKE DIE LETTERS OP JOU SLEUTELS, WAAR DIE BLAAIER DIT KEN",
+    "NA FRANCUSKIEJ KLAWIATURZE PODPOWIEDZI POKAZUJĄ LITERY Z KLAWISZY, GDY PRZEGLĄDARKA JE ZNA",
+  ],
+  // (v2.3.123) SECOND TIME ROUND
+  ["SECOND TIME ROUND", "DIE TWEEDE RONDTE", "DRUGI RAZ DOOKOŁA"],
+  [
+    "TOUR 2: ONE PRESS SKIPS THE DIVE, THE CROSSING AND THE PARTY YOU'VE SEEN",
+    "TOER 2: EEN DRUK SLAAN DIE DUIK, DIE OORTOG EN DIE PARTYTJIE OOR WAT JY AL GESIEN HET",
+    "TRASA 2: JEDNO NACIŚNIĘCIE POMIJA NURKOWANIE, PRZEPRAWĘ I IMPREZĘ, KTÓRE JUŻ ZNASZ",
+  ],
+  [
+    "TOUR 2: THE MINI-GAMES COME AT DIFFERENT STOPS",
+    "TOER 2: DIE MINI-SPELETJIES KOM BY ANDER HALTES",
+    "TRASA 2: MINIGRY POJAWIAJĄ SIĘ NA INNYCH PRZYSTANKACH",
+  ],
+  [
+    "TOUR 2: ALL THE FACES YOU'VE MET CAN DROP IN FROM THE FIRST STOP",
+    "TOER 2: AL DIE GESIGTE WAT JY ONTMOET HET KAN VANAF DIE EERSTE HALTE INLOER",
+    "TRASA 2: WSZYSTKIE POZNANE TWARZE MOGĄ WPAŚĆ JUŻ OD PIERWSZEGO PRZYSTANKU",
+  ],
+  [
+    "THE BISTRO RACE'S RULE IS TOLD ON YOUR FIRST TOUR, THEN JUST THE HEADLINE",
+    "DIE BISTRO-WEDREN SE REËL WORD OP JOU EERSTE TOER GESÊ, DAN NET DIE OPSKRIF",
+    "ZASADA WYŚCIGU Z BISTRO PADA NA PIERWSZEJ TRASIE, POTEM TYLKO NAGŁÓWEK",
+  ],
+  // (v2.3.122) FAIR DUEL
+  ["FAIR DUEL", "REGVERDIGE TWEEGEVEG", "UCZCIWY POJEDYNEK"],
+  [
+    "VERSUS: EACH PLAYER BUILDS THEIR OWN COMBO",
+    "TEEN MEKAAR: ELKE SPELER BOU SY EIE KOMBO",
+    "POJEDYNEK: KAŻDY GRACZ BUDUJE WŁASNE KOMBO",
+  ],
+  [
+    "VERSUS: THE OTHER PLAYER'S SLIP NO LONGER COSTS YOUR PERFECT SERVICE",
+    "TEEN MEKAAR: DIE ANDER SPELER SE GLIP KOS NIE MEER JOU PERFEKTE DIENS NIE",
+    "POJEDYNEK: POTKNIĘCIE DRUGIEGO GRACZA NIE ODBIERA CI JUŻ PERFEKCYJNEJ OBSŁUGI",
+  ],
+  [
+    "VERSUS: THE LEADER'S CROWN SHOWS BY THEIR SCORE",
+    "TEEN MEKAAR: DIE VOORLOPER SE KROON WYS BY SY TELLING",
+    "POJEDYNEK: KORONA PROWADZĄCEGO WIDAĆ PRZY JEGO WYNIKU",
+  ],
+  [
+    "VERSUS: A SHARED BONUS SAYS WHAT EACH PLAYER GOT",
+    "TEEN MEKAAR: 'N GEDEELDE BONUS SÊ WAT ELKE SPELER GEKRY HET",
+    "POJEDYNEK: WSPÓLNA PREMIA MÓWI, ILE DOSTAŁ KAŻDY GRACZ",
+  ],
+  // (v2.3.121) LIGHTER FRAMES
+  ["LIGHTER FRAMES", "LIGTER RAME", "LŻEJSZE KLATKI"],
+  [
+    "SAVED SETTINGS ARE READ ONCE, NOT FIFTY TIMES A FRAME",
+    "GESTOORDE INSTELLINGS WORD EEN KEER GELEES, NIE VYFTIG KEER PER RAAM NIE",
+    "ZAPISANE USTAWIENIA SĄ ODCZYTYWANE RAZ, A NIE PIĘĆDZIESIĄT RAZY NA KLATKĘ",
+  ],
+  [
+    "YOUR BARTENDER'S HAT IS LOOKED UP ONCE A FRAME",
+    "JOU KROEGMAN SE HOED WORD EEN KEER PER RAAM OPGESOEK",
+    "KAPELUSZ TWOJEGO BARMANA JEST SPRAWDZANY RAZ NA KLATKĘ",
+  ],
+  [
+    "A LITTLE MORE TIME FOR THE PICTURE ON SLOW PHONES",
+    "'N BIETJIE MEER TYD VIR DIE PRENT OP STADIGE FONE",
+    "TROCHĘ WIĘCEJ CZASU NA OBRAZ NA WOLNYCH TELEFONACH",
   ],
   // (v2.3.120) FIRST STEPS
   ["FIRST STEPS", "EERSTE TREE", "PIERWSZE KROKI"],
@@ -17162,6 +17287,13 @@ const DICT_PAT                             = [
   [/^PLAYER (\d+) DID THEIR SHARE!$/, "SPELER $1 HET HUL DEEL GEDOEN!", "GRACZ $1: SWOJA CZĘŚĆ ZROBIONA!"],
   // (v1.5.88) the bonus round's two picks in co-op
   [/^PLAYER (\d+) FOUND IT!  \+(\d+)$/, "SPELER $1 HET DIT GEKRY!  +$2", "GRACZ $1 GO ZNALAZŁ!  +$2"],
+  // (v2.3.122) versus: each player's share of a bonus, and one player's own PERFECT SERVICE
+  [/^P1 ([+-]\d+)  ·  P2 ([+-]\d+)$/, "P1 $1  ·  P2 $2", "P1 $1  ·  P2 $2"],
+  [
+    /^PLAYER (\d+): PERFECT SERVICE!  \+(\d+)$/,
+    "SPELER $1: PERFEKTE DIENS!  +$2",
+    "GRACZ $1: PERFEKCYJNA OBSŁUGA!  +$2",
+  ],
   [/^PLAYER (\d+) WAS FASTER!  \+(\d+)$/, "SPELER $1 WAS VINNIGER!  +$2", "GRACZ $1 BYŁ SZYBSZY!  +$2"], // (v2.1.6)
   // (v1.5.87) a helping hand in co-op
   [/^HELPING HAND!  \+(\d+)$/, "HELPENDE HAND!  +$1", "POMOCNA DŁOŃ!  +$1"],
@@ -17247,6 +17379,7 @@ const DICT_PAT                             = [
   [/^FASTER!  SPEED (\d+)$/, "VINNIGER!  SPOED $1", "SZYBCIEJ!  TEMPO $1"],
   // (v2.3.60) on the game-over card and the share card
   [/^ENDLESS: SERVED (\d+)$/, "EINDLOSE SPEL: $1 BEDIEN", "BEZ KOŃCA: OBSŁUŻONO $1"],
+  [/^NEW ENDLESS BEST: (\d+)$/, "NUWE EINDLOSE REKORD: $1", "NOWY REKORD TRYBU BEZ KOŃCA: $1"], // (v2.3.126)
   [
     /^ENDLESS: SERVED (\d+)  \(BEST (\d+)\)$/,
     "EINDLOSE SPEL: $1 BEDIEN  (BESTE $2)",
@@ -17328,8 +17461,30 @@ const DICT_PAT                             = [
     "'N FOOITJIE! HARDLOOP $1 OM DIT TE VAT",
     "NAPIWEK! BIEGNIJ $1, BY GO ZŁAPAĆ",
   ],
+  // (v2.3.124) a remapped pour key in the arrival's and the story's hints
   [
-    /^DON'T POUR FOR IT! CROSS: (\w) - HOLY WATER: (\w)$/,
+    /^P1:  (.+) (.+) bars  ·  (.+) (.+) run  ·  (.+) pour$/,
+    "S1:  $1 $2 toonbanke  ·  $3 $4 hardloop  ·  $5 skink",
+    "G1:  $1 $2 lady  ·  $3 $4 bieg  ·  $5 nalewanie",
+  ],
+  [
+    /^P2:  (.+) (.+) bars  ·  (.+) (.+) run  ·  (.+) pour   \(or a controller each\)$/,
+    "S2:  $1 $2 toonbanke  ·  $3 $4 hardloop  ·  $5 skink   (of elkeen 'n beheerder)",
+    "G2:  $1 $2 lady  ·  $3 $4 bieg  ·  $5 nalewanie   (albo każdy z padem)",
+  ],
+  [
+    /^HOLY WATER:  P1 (.+)  ·  P2 (.+)     CROSS:  P1 (.+)  ·  P2 (.+)$/,
+    "WYWATER:  P1 $1  ·  P2 $2     KRUIS:  P1 $3  ·  P2 $4",
+    "WODA ŚWIĘCONA:  P1 $1  ·  P2 $2     KRZYŻ:  P1 $3  ·  P2 $4",
+  ],
+  [/^PRESS (.+) TO START$/, "DRUK $1 OM TE BEGIN", "NACIŚNIJ $1, BY ZACZĄĆ"], // (v2.3.124: a remapped pour key)
+  [
+    /^PRESS (.+) TO GO ON  ·  ESC TO SKIP$/,
+    "DRUK $1 OM AAN TE GAAN  ·  ESC OM OOR TE SLAAN",
+    "NACIŚNIJ $1, BY IŚĆ DALEJ  ·  ESC, BY POMINĄĆ",
+  ], // (v2.3.124)
+  [
+    /^DON'T POUR FOR IT! CROSS: (.+) - HOLY WATER: (.+)$/, // (v2.3.124: (.+) - a remapped key can be "LEFT SHIFT")
     "MOENIE VIR HOM SKINK NIE! KRUIS: $1 - WYWATER: $2",
     "NIE NALEWAJ MU! KRZYŻ: $1 - WODA ŚWIĘCONA: $2",
   ], // (v2.3.9: the coach's devil tip)
@@ -17872,10 +18027,41 @@ function kmBuild() {
   }
 }
 kmBuild();
+// (v2.3.124) THE KEY AS IT'S PRINTED: hints named the key's code - on a French (AZERTY) keyboard the cross key KeyQ said
+//  "Q" where the key shows A. The browser's layout map gives the printed letters where it can (Chrome and Edge, not in
+//  a frame), and every letter or sign key pressed teaches its own label (kmDoor) - otherwise the code's letter, as before
+const KM_LAB                         = {};
+// (v2.3.124 review: one plain printable sign, A-Z or a symbol - "ß" upper-cased is "SS", a Russian layout gave "Й" (the
+//  font is Latin; the keycaps carry the Latin letter too), and an accented letter came from a dead key, not the keycap)
+const kmLabSet = (code, v) => {
+  const u = typeof v === "string" ? v.toUpperCase() : "";
+  if (/^[\x21-\x7E]$/.test(u)) KM_LAB[code] = u;
+};
+const kmLabOk = (code) =>
+  /^Key[A-Z]$|^(Period|Comma|Slash|Semicolon|Quote|BracketLeft|BracketRight|Minus|Equal|Backslash)$/.test(
+    code
+  );
+try {
+  const kb = (navigator       ).keyboard;
+  if (kb && kb.getLayoutMap)
+    kb.getLayoutMap()
+      .then((m) =>
+        m.forEach((v, k) => {
+          if (kmLabOk(k) && !KM_LAB[k]) kmLabSet(k, v);
+        })
+      )
+      .catch(() => {});
+} catch (e) {
+  /* (no layout map here - the codes' letters, as before) */
+}
+// (v2.3.124) THE KEY A PLAYER REALLY HAS for an action (p 1 or 2) - with no remap the usual key's name, so the hints'
+//  fixed rows still match ("SPACE", "Q")
+const keyFor = (p, a) => keyName(KM.bind[p + "." + a] || (KM_DEFAULT[p] && KM_DEFAULT[p][a]));
 const keyName = (code) =>
   !code
     ? "?"
-    : {
+    : (kmLabOk(code) && KM_LAB[code]) ||
+      {
         Space: "SPACE",
         ArrowUp: "↑",
         ArrowDown: "↓",
@@ -17908,6 +18094,20 @@ const keyName = (code) =>
         .toUpperCase();
 // the door every key goes through first: a chosen key passes on as the usual one
 function kmDoor(e) {
+  // (v2.3.124: a letter or sign key teaches its printed label - see KM_LAB)
+  if (
+    e.type === "keydown" &&
+    e.isTrusted &&
+    !e.ctrlKey &&
+    !e.altKey &&
+    !e.metaKey &&
+    !e.shiftKey &&
+    !e.isComposing &&
+    !(e.getModifierState && e.getModifierState("AltGraph")) && // (v2.3.124 review: AltGr on Linux sets neither Ctrl nor Alt)
+    !(e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName || "")) && // (nor typing a name)
+    kmLabOk(e.code)
+  )
+    kmLabSet(e.code, e.key);
   if (KM.wait && e.type === "keydown") {
     e.preventDefault();
     e.stopImmediatePropagation();
@@ -20772,6 +20972,7 @@ function startLevel() {
   G.showT = 0;
   G.perfect = true;
   G.combo = 0;
+  for (const p of PL) p.combo = p.slip = 0; // (v2.3.122: versus - each player's own combo and PERFECT SERVICE)
   G.fever = 0;
   G.streak = G.streak || 0;
   for (const p of PL) {
@@ -23663,9 +23864,17 @@ function update(dt) {
             type.kind.toUpperCase() +
             "! SHOW THE CROSS (" +
             // (v1.6.1: with two players on the keyboard, both players' keys - player 2's are , and .)
-            (lastDev === "pad" ? "B" : lastDev === "touch" ? "CROSS" : twoP() ? "Q / ," : "Q") +
+            (lastDev === "pad"
+              ? "B"
+              : lastDev === "touch"
+                ? "CROSS"
+                : keyFor(1, "cross") + (twoP() ? " / " + keyFor(2, "cross") : "")) + // (v2.3.124: the keys really set)
             "), SEND HOLY WATER (" +
-            (lastDev === "pad" ? "Y" : lastDev === "touch" ? "HOLY" : twoP() ? "H / ." : "H") +
+            (lastDev === "pad"
+              ? "Y"
+              : lastDev === "touch"
+                ? "HOLY"
+                : keyFor(1, "holy") + (twoP() ? " / " + keyFor(2, "holy") : "")) +
             ") OR RUN UP TO IT",
           "#ff3b4f",
           3.4
@@ -24290,6 +24499,7 @@ function update(dt) {
         if (!demo && F.group.every((c) => c.served)) {
           splitBonus(1000, servedCounts(F.group)); // (v1.5.99: shared, with two players - twists.ts) (v2.3.90: by who served them, in versus)
           callout("FAN PARTY!  +1000", "#5ff5c8", 2.4);
+          vsShares(); // (v2.3.122)
           G.showT = 3.6;
           sfx("tip");
           for (let i = 0; i < 30; i++) confetti(PW / 2 + rnd(-260, 260), 50, 1);
@@ -24380,6 +24590,7 @@ function update(dt) {
       if (!demo && pr.group.every((c) => c.protest.calm)) {
         splitBonus(1000, servedCounts(pr.group)); // (v1.5.99: shared, with two players - twists.ts) (v2.3.90: by who calmed them, in versus)
         callout("PROTEST OVER!  +1000", "#5ff5c8", 2.2);
+        vsShares(); // (v2.3.122)
         sfx("tip");
         for (let i = 0; i < 20; i++) confetti(PW / 2 + rnd(-200, 200), 60, 1);
       }
@@ -25085,6 +25296,7 @@ function update(dt) {
       catcher.drinkT = 1.0;
       catcher.flavor = s.flavor;
       G.combo = 0;
+      if (G.versus) PL[s.owner || 0].combo = 0; // (v2.3.122: only the server's own combo)
       if (!demo) {
         SCORER = PL[s.owner || 0];
         addScore(-300, catcher.x + 20, LY(s.lane, catcher.x) - 80);
@@ -25711,8 +25923,16 @@ function update(dt) {
         sfx("cheer", catcher.x);
         sparkle(catcher.x + 10, LY(s.lane, catcher.x) - 60, [0.4, 1, 0.8, 1], 8, s.lane);
       }
-      G.combo = G.time - G.lastCatch < 1.2 ? G.combo + 1 : 1;
-      G.lastCatch = G.time;
+      // (v2.3.122) EACH PLAYER'S OWN COMBO IN VERSUS: one combo for both meant a serve just after the other player's rode
+      //  their combo (up to 200 a serve, not 50), and their devil or kick wiped yours. Now each counts their own, and
+      //  G.combo shows the latest catcher's (the HUD's COMBO and the chime read it)
+      const CB = G.versus ? PL[s.owner || 0] : G;
+      CB.combo = G.time - (CB.lastCatch ?? -9) < 1.2 ? (CB.combo || 0) + 1 : 1;
+      CB.lastCatch = G.time;
+      if (CB !== G) {
+        G.combo = CB.combo;
+        G.lastCatch = G.time;
+      }
       if (G.combo === 3 || G.combo === 5 || G.combo >= 8) cheerStart(PL[s.owner || 0]); // (v1.5.6: the bartender cheers)
       if (!demo) G.runCombo = Math.max(G.runCombo || 0, G.combo);
       feverAdd(1, demo);
@@ -25755,7 +25975,9 @@ function update(dt) {
       if (!demo && (s.owner || 0) === 0) buzz("catch");
       coachServed(catcher, s, demo); // (skill bonuses - see coach.ts)
       splash(s.lane, catcher.x + 20, LY(s.lane, catcher.x) - 18, s.flavor);
-      if (G.combo >= 3 && !demo)
+      // (v2.3.125) LESS TO READ IN KID MODE: one happy word a serve (kids.ts kidServe), not three or four - the combo is
+      //  on the HUD already
+      if (G.combo >= 3 && !demo && !kidReal())
         G.callouts.push({
           text: "COMBO x" + G.combo, // (v1.8.87: the real count, as the HUD's)
           x: projL(s.lane, catcher.x + 20, 0)[0],
@@ -25814,7 +26036,10 @@ function update(dt) {
       //  with the slip card and an emptied bar; stop 1 took 208 s of play and ~130 s of freezes. It splashes away now)
       const spare = s.extra || lateBig || hasPwBatch(s) || s.owed || kidOn(); // a triple-shot shake whose batch already found a customer (v1.8.31: or one whose customer was taken away while it slid - see "owed")
       // (v2.3.17 review: a kid's spill is still an "oops" for the stars and PERFECT SERVICE, as before - just no stop)
-      if (kidOn() && !(s.extra || lateBig || hasPwBatch(s) || s.owed)) G.perfect = false;
+      if (kidOn() && !(s.extra || lateBig || hasPwBatch(s) || s.owed)) {
+        G.perfect = false;
+        if (G.versus) PL[s.owner || 0].slip = 1; // (v2.3.122: the spiller's own PERFECT SERVICE, in versus)
+      }
       if (demo || spare) {
         if (spare) {
           const [qx, qy] = projL(s.lane, X0, LY(s.lane, X0) - 14);
@@ -26059,10 +26284,17 @@ function update(dt) {
       const coopN = !G.versus && active().length > 1 ? active().length : 1;
       // (v1.9.8: in versus the player sitting out gets theirs too, as the comment above says - and as the galaxy prize,
       //  the stamps and the milestone lives do)
+      // (v2.3.122) PERFECT SERVICE IS YOUR OWN IN VERSUS: the other player's slip took your +2000 away. Now each player
+      //  who didn't slip gets it (G.perfect stays "nobody slipped" for the stars, FLAWLESS and the sign)
+      // (v2.3.122 review: only a player who's in - one sitting the stop out never slipped - and added apart, so the sign
+      //  still says the stop's bonus, not one player's PERFECT on top)
+      const vsPerf = G.versus && !G.perfect ? PL.filter((p) => !p.slip && p.alive !== false) : [];
+      let vsPerfGot = 0;
       for (const p of G.versus ? PL : active()) {
         SCORER = p;
         const g1 = addScore(Math.round(bonusPts / coopN)) || 0;
         gotPts = coopN > 1 ? gotPts + g1 : Math.max(gotPts, g1);
+        if (vsPerf.includes(p)) vsPerfGot = addScore(2000) || 0;
       }
       SCORER = null;
       sfx("clear");
@@ -26074,6 +26306,14 @@ function update(dt) {
         "#5ff5c8",
         3
       );
+      if (vsPerf.length === 1)
+        calloutReward({
+          text: "PLAYER " + (vsPerf[0].id + 1) + ": PERFECT SERVICE!  +" + vsPerfGot,
+          c: vsPerf[0].id ? "#5fb0ff" : "#ff5fa8",
+          life: 2.6,
+          max: 2.6,
+          sub: true,
+        });
       // (v2.0.2) and what tonight's STOP SPECIALS brought in, under it (specials.ts)
       if (!demo && G.sp && G.sp.got > 0)
         // (v2.3.14: to the front of the small lines, and the POUR skip waits for it - see clearKey)
@@ -26744,6 +26984,7 @@ function ufoVisit(dt, demo) {
       coins(U.lane, U.x + 30, LY(U.lane, U.x) - 60, 20);
       sfx("tip", U.x);
       callout("THE VISITORS SAY THANK YOU!  +1000", "#9fffd0", 2.2);
+      vsShares(); // (v2.3.122)
     }
     sfx("ufo", U.x);
   }
@@ -27447,6 +27688,7 @@ function twistServed(c, s, demo) {
         SCORER = null;
       }
       callout("CRYSTAL HARMONY!  +" + got, "#9ff0ff", 2);
+      if (G.versus) vsShares(); // (v2.3.122)
       sfx("harmony");
       for (let i = 0; i < 20; i++) confetti(rnd(100, PW - 100), -10, 1);
     }
@@ -27966,6 +28208,7 @@ function versusLead(demo) {
 // bonus for one customer goes to whoever served them, and one for a whole group (or the thief's loss) is shared half and
 // half. One player alone: as before
 function fairBonus(pts, who , x , y ) {
+  G.lastSplit = null; // (v2.3.122: what each player got - see vsShares)
   if (!twoP()) {
     SCORER = P1;
     const got = addScore(pts, x, y);
@@ -27982,11 +28225,15 @@ function fairBonus(pts, who , x , y ) {
   const inn = PL.filter((p) => p.alive !== false);
   const share = inn.length ? inn : PL;
   let got = 0;
+  const each = [0, 0];
   share.forEach((p, i) => {
     SCORER = p;
-    got += addScore(Math.round(pts / share.length), i ? undefined : x, i ? undefined : y) || 0;
+    const g1 = addScore(Math.round(pts / share.length), i ? undefined : x, i ? undefined : y) || 0;
+    got += g1;
+    each[p.id] = g1;
     SCORER = null;
   });
+  G.lastSplit = each;
   return got;
 }
 // (v2.3.90) A GROUP'S BONUS IN VERSUS GOES BY WHO SERVED IT: FAN PARTY, PROTEST OVER, the visitors' thanks and CRYSTAL
@@ -27997,13 +28244,34 @@ function splitBonus(pts, counts, x , y ) {
   const [a, b] = counts || [0, 0];
   if (!G.versus || a + b <= 0) return fairBonus(pts, undefined, x, y);
   let got = 0;
+  const each = [0, 0];
   [a, b].forEach((n, i) => {
     if (n <= 0) return;
     SCORER = PL[i];
-    got += addScore(Math.round((pts * n) / (a + b)), x, y) || 0;
+    each[i] = addScore(Math.round((pts * n) / (a + b)), x, y) || 0;
+    got += each[i];
     SCORER = null;
   });
+  G.lastSplit = each;
   return got;
+}
+// (v2.3.122) WHO GOT WHAT, IN VERSUS: a shared bonus's sign said "+1000" to both, while each score rose by its own
+//  share - now a small line under it says "P1 +700 · P2 +300" (after fairBonus/splitBonus; nothing outside versus)
+function vsShares(c ) {
+  const sp = G.lastSplit;
+  if (!G.versus || !sp || G.demo) return;
+  const f = (n) => (n < 0 ? "-" : "+") + Math.abs(n);
+  // (v2.3.122 review: tied to its headline, the line just pushed - see subOk - not under some other line on a busy stop)
+  const head = G.callouts[G.callouts.length - 1];
+  G.callouts.push({
+    text: "P1 " + f(sp[0]) + "  ·  P2 " + f(sp[1]),
+    c: c || "#ffe9a8",
+    life: 2,
+    max: 2,
+    sub: true,
+    with: head && !head.sub ? head : undefined,
+  });
+  G.lastSplit = null;
 }
 // the serves by each player among a group of customers (refused ones aren't serves)
 function servedCounts(group) {
@@ -28823,6 +29091,9 @@ function lose(why, lane, x) {
   kidLose();
   G.perfect = false;
   G.combo = 0;
+  // (v2.3.122: each player's own combo too - and in versus only the one who slipped loses PERFECT SERVICE)
+  for (const p of PL) p.combo = 0;
+  if (G.versus) who.slip = true;
   G.streak = 0;
   G.fever = 0;
   G.chain = 0; // (v1.4.76: the "in a row" count starts again)
@@ -29338,7 +29609,8 @@ function updateEnding(dt) {
   }
   // (v1.4.57) the celebration likewise: not in its first 4 seconds, and then two presses to skip a part (at the final
   // choice one press still plays on)
-  if (E.skip && !E.choose && E.kind !== "mw") {
+  // (v2.3.123: on tour 2 and later one press skips a part - the party was already seen once)
+  if (E.skip && !E.choose && E.kind !== "mw" && !((G.loop || 0) > 0)) {
     if (t < 4 || !E.armT || t - E.armT > 2.5) {
       if (t >= 4) {
         E.armT = t;
@@ -30058,7 +30330,10 @@ function skipJump() {
   // 4 seconds, and after that it takes TWO presses (the first one asks "PRESS AGAIN TO SKIP") - a thumb still on POUR
   // from the last level used to skip it without noticing
   // (v2.3.18: the Andromeda crossing too - a press to hurry the stop-20 cups reveal skipped its 36 s at once)
-  if (G.jump && (G.jump.core || G.jump.inter)) {
+  // (v2.3.123 review: never in the first second, on any tour - presses hurrying the cups reveal or the clear screen ran on)
+  if (G.jump && (G.jump.core || G.jump.inter) && G.jump.t < 1) return;
+  // (v2.3.123) SEEN IT BEFORE: on tour 2 and later the dive and the crossing were already watched - one press skips
+  if (G.jump && (G.jump.core || G.jump.inter) && !((G.loop || 0) > 0)) {
     if (G.jump.t < 4) return;
     if (!G.jump.armT || G.jump.t - G.jump.armT > 2.5) {
       G.jump.armT = G.jump.t;
@@ -30300,6 +30575,7 @@ function revealDome() {
     //  could decide the match)
     const got = (G.versus ? fairBonus(pts) : addScore(pts)) || pts;
     callout("FOUND IT!  +" + got, "#5ff5c8", 2.2); // (v1.8.78: what was really added - on HARD it said +3500 and gave 5250)
+    if (G.versus) vsShares(); // (v2.3.122)
     sfx("tip");
     for (let k = 0; k < 40; k++) confetti(domeX(b.pos[i]) + rnd(-60, 60), 200, 1);
     fireworks(3);
@@ -30779,6 +31055,7 @@ function kickOut(c) {
   P.kickCD = 3;
   P.arm = 1;
   G.combo = 0;
+  if (G.versus) P.combo = 0; // (v2.3.122: the kicker's own combo, in versus)
   G.shake = Math.max(G.shake, 5 * MOTION());
   sfx("kick", c.x);
   dust(c.lane, c.x + 20, LY(c.lane, c.x) + 24, 5, true);
@@ -60208,11 +60485,19 @@ const PETS = [
 ];
 const hatOf = (id) => store.get("hat" + (id + 1), ""),
   petOf = (id) => store.get("pet" + (id + 1), "");
+// (v2.3.121: worked out once a frame per bartender - it's asked for on every drawing pass, 16-27 times a frame, and each
+//  time counted the stars again; engine.ts storeFrame's gen)
+const KID_HAT = new Map                                  ();
 function kidHatFor(P0) {
   if (G.demo && !CS.open && !WD.open) return "";
-  const h = hatOf(P0.id || 0),
-    d = HATS.find((x) => x.id === h);
-  return d && totalStars() >= d.need ? h : "";
+  const id = P0.id || 0,
+    m = KID_HAT.get(id);
+  if (STORE_MEM.on && m && m.g === STORE_MEM.gen) return m.h;
+  const h = hatOf(id),
+    d = HATS.find((x) => x.id === h),
+    out = d && totalStars() >= d.need ? h : "";
+  if (STORE_MEM.on) KID_HAT.set(id, { g: STORE_MEM.gen, h: out });
+  return out;
 }
 function kidPetFor(P0) {
   const sk = (BARTENDERS[P0.char ?? 0] || {}).sidekick;
@@ -61806,6 +62091,7 @@ function buildWard() {
           return;
         }
         store.set(key + (WD.who + 1), h.id);
+        KID_HAT.clear(); // (v2.3.121 review: the new hat at once, not after this frame)
         CS.pick = G.time;
         buildWard();
         sfx("click");
@@ -67234,14 +67520,19 @@ function interHud(g, s) {
     g.globalAlpha = armed ? 0.95 : 0.5;
     g.font = Math.round(11 * s) + "px " + FB;
     g.fillStyle = "#fff3e2";
+    // (v2.3.123 review: on tour 2 and later one press skips it - the hint says so)
     g.fillText(
-      armed
+      (G.loop || 0) > 0
         ? lastDev === "touch"
-          ? "TAP AGAIN TO SKIP"
-          : "PRESS AGAIN TO SKIP"
-        : lastDev === "touch"
-          ? "TAP TWICE TO SKIP"
-          : "PRESS TWICE TO SKIP",
+          ? "TAP TO SKIP"
+          : "PRESS ANY KEY TO SKIP"
+        : armed
+          ? lastDev === "touch"
+            ? "TAP AGAIN TO SKIP"
+            : "PRESS AGAIN TO SKIP"
+          : lastDev === "touch"
+            ? "TAP TWICE TO SKIP"
+            : "PRESS TWICE TO SKIP",
       cx,
       cssH - 18 * s
     );
@@ -67513,14 +67804,19 @@ function coreHud(g, s) {
     g.globalAlpha = armed ? 0.95 : 0.5;
     g.font = Math.round(11 * s) + "px " + FB;
     g.fillStyle = "#fff3e2";
+    // (v2.3.123 review: on tour 2 and later one press skips it - the hint says so)
     g.fillText(
-      armed
+      (G.loop || 0) > 0
         ? lastDev === "touch"
-          ? "TAP AGAIN TO SKIP"
-          : "PRESS AGAIN TO SKIP"
-        : lastDev === "touch"
-          ? "TAP TWICE TO SKIP"
-          : "PRESS TWICE TO SKIP",
+          ? "TAP TO SKIP"
+          : "PRESS ANY KEY TO SKIP"
+        : armed
+          ? lastDev === "touch"
+            ? "TAP AGAIN TO SKIP"
+            : "PRESS AGAIN TO SKIP"
+          : lastDev === "touch"
+            ? "TAP TWICE TO SKIP"
+            : "PRESS TWICE TO SKIP",
       cx,
       cssH - 18 * s
     );
@@ -74129,8 +74425,10 @@ function addCoins(n, why , keep = false) {
   if (G.free && !keep) n = Math.ceil(n / 2);
   store.set("coins", fCoins() + n);
   fStat("coinsEarned", n);
-  if (why)
+  // (v2.3.125: in kid mode the coins come with their jingle and no line to read - a once-ever prize (keep) still says so)
+  if (why && (!kidReal() || keep))
     G.callouts.push({ text: "+" + n + " COINS  ·  " + why, c: "#ffd24d", life: 1.6, max: 1.6, sub: true });
+  else if (why) sfx("tip");
 }
 let FSTATS = null;
 // (v2.3.74: the sticker count for one fCheck - it rebuilt the whole sticker catalogue twice on every fStat, ~80 a minute)
@@ -74674,7 +74972,7 @@ function funServe(c, s, demo) {
         SCORER = PL[s.owner || 0];
         addScore(250, c.x + 20, LY(s.lane, c.x) - 130); // (v2.3.20: 250, was 150 - orders were worth 5-9% of a stop)
         SCORER = null;
-        worldText("RIGHT ORDER!  " + FLAV_NAMES[c.want] + "!", c, "#5ff5c8");
+        if (!kidReal()) worldText("RIGHT ORDER!  " + FLAV_NAMES[c.want] + "!", c, "#5ff5c8"); // (v2.3.125: kid mode - the chime and the cheer word)
         sfx("chime", c.x, 2);
         if (!autoFlav()) fStat("orders"); // (v1.8.48: ORDER EXPERT only when you picked the flavour yourself)
         orderStreak(true, s);
@@ -74702,7 +75000,14 @@ function funServe(c, s, demo) {
   if (c.type.bot || ["robot", "bots", "robogob", "steambot"].includes(c.type.kind)) fStat("robots");
   if (G.endless) {
     G.endServed++;
-    if (!DF().kid && !twoP()) fStat(endBestKey(), G.endServed, true); // (v2.3.41: EASY apart - endBestKey) // (v1.8.55: nor two players together - two players' serves made a record one player could hardly beat) // (v1.8.47: KID MODE never loses a life - no endless record there)
+    if (!DF().kid && !twoP()) {
+      fStat(endBestKey(), G.endServed, true);
+      // (v2.3.126: the moment you pass your best - said once, as it happens)
+      if (!demo && (G.endBest0 || 0) > 0 && G.endServed === G.endBest0 + 1) {
+        calloutKeep("NEW ENDLESS BEST!", "#5ff5a0", 2); // (v2.3.126 review: kept - a busy queue's trim could drop it)
+        sfx("chime", TAPX, 2);
+      }
+    } // (v2.3.41: EASY apart - endBestKey) // (v1.8.55: nor two players together - two players' serves made a record one player could hardly beat) // (v1.8.47: KID MODE never loses a life - no endless record there)
     // (v2.3.43) A QUICKER START: every Endless run began with 4-5 risk-free minutes on the same first stops (the first
     //  life lost at 240-280 s) - up to speed 10 it speeds up every 6 serves, then every 12 as before
     if (G.endServed >= (G.endStepAt || 6)) {
@@ -75779,7 +76084,8 @@ function funGameOver() {
     // (v2.3.60 review: the saved best went up - also when a second player dropped in after a solo record)
     if (b > (G.endBest0 || 0)) {
       add("ENDLESS: SERVED " + G.endServed);
-      add("NEW ENDLESS BEST!");
+      // (v2.3.126: when player 2 dropped in after the record, the record is the solo count - say which)
+      add(b === G.endServed ? "NEW ENDLESS BEST!" : "NEW ENDLESS BEST: " + b);
     } else if (rec) add("ENDLESS: SERVED " + G.endServed + "  (BEST " + b + ")");
     else add("ENDLESS: SERVED " + G.endServed);
   }
@@ -75929,7 +76235,8 @@ const ING = {
 //  (review: not G.level, which counts on into tour 2 and endless)
 const miniPayK = () => 1 + tourStop() / 20;
 function startMiniGame() {
-  const kind = MINI_KINDS[Math.floor(G.level / 3 - 1) % 3];
+  // (v2.3.123: each tour starts the round of mini-games one further on - tour 2 had them all at the same stops again)
+  const kind = MINI_KINDS[(Math.floor(G.level / 3 - 1) + (G.endless ? 0 : G.loop || 0)) % 3];
   // (v2.3.5: the first time this profile meets this kind, the card waits 7 s, not 3.2 - see funMiniUpdate)
   // (review: one and two players apart - their cards say different things)
   const seen = store.get("miniSeen", {}),
@@ -77541,17 +77848,20 @@ function rivalLevelStart() {
   if (!rivalStop()) return;
   G.rival = { n: 0, el: 0, won: 0, at: -1, boost: 0, ph: Math.random() * 6.283, ahead: false, leadT: 0 };
   callout("THE BLACK HOLE BISTRO IS RACING YOU!", "#c69bff", 3);
-  G.callouts.push({
-    // (v1.9.9: in kid mode a slip doesn't help them - it said it did)
-    text: DF().kid
-      ? "SERVE THE WHOLE STOP BEFORE THEY DO!"
-      : "SERVE THE WHOLE STOP BEFORE THEY DO - EVERY SLIP HELPS THEM",
-    keep: true, // (v2.3.0: the race's rule, kept in the queue)
-    c: "#e2ccff",
-    life: 3.6,
-    max: 3.6,
-    sub: true,
-  });
+  // (v2.3.123: the race's rule for the first five races a profile runs (the whole first tour) - then the headline alone; it came at all
+  //  five races of every tour - ruleOnce, endgame.ts)
+  if (ruleOnce("race:rule", 5))
+    G.callouts.push({
+      // (v1.9.9: in kid mode a slip doesn't help them - it said it did)
+      text: DF().kid
+        ? "SERVE THE WHOLE STOP BEFORE THEY DO!"
+        : "SERVE THE WHOLE STOP BEFORE THEY DO - EVERY SLIP HELPS THEM",
+      keep: true, // (v2.3.0: the race's rule, kept in the queue)
+      c: "#e2ccff",
+      life: 3.6,
+      max: 3.6,
+      sub: true,
+    });
 }
 function rivalUpdate(dt) {
   const Rv = G.rival;
@@ -79510,7 +79820,7 @@ function funHud(g, s, t, fD, sx, sy) {
         ? "TAP TO GO ON"
         : lastDev === "pad"
           ? "PRESS A TO GO ON"
-          : "PRESS SPACE TO GO ON  ·  ESC TO SKIP", // (v1.8.77: the key itself - "POUR" told a new keyboard player nothing)
+          : "PRESS " + keyFor(1, "pour") + " TO GO ON  ·  ESC TO SKIP", // (v1.8.77: the key itself - "POUR" told a new keyboard player nothing) (v2.3.124: as remapped)
       bx + bw - 16 * s,
       by + bh - 12 * s
     );
@@ -79747,7 +80057,7 @@ function funHud(g, s, t, fD, sx, sy) {
         ? "TAP TO START"
         : lastDev === "pad"
           ? "PRESS A TO START"
-          : "PRESS SPACE TO START"; // (v1.8.77: the key itself)
+          : "PRESS " + keyFor(1, "pour") + " TO START"; // (v1.8.77: the key itself) (v2.3.124: the one player 1 pours with now)
     g.globalAlpha = Math.max(0, a) * (0.8 + 0.2 * Math.sin(performance.now() / 260));
     g.font = "700 " + Math.round(13 * s * Math.min(cssH < 420 ? 1.15 : 1.3, TXT())) + "px " + FB; // (v2.3.50: TEXT SIZE - review: less on a short screen, it touched the DID YOU KNOW box)
     g.lineJoin = "round";
@@ -80847,7 +81157,8 @@ function funApproachUpdate(dt) {
     A0.said = true;
     const v = here();
     say(v.name, true);
-    if (v.fact) say(T("DID YOU KNOW?") + " " + T(v.fact)); // (each part translated - joined they'd match no row)
+    // (v2.3.123: not on tour 2 and later - the same fact read again held every arrival card up to 8 s longer)
+    if (v.fact && !((G.loop || 0) > 0)) say(T("DID YOU KNOW?") + " " + T(v.fact)); // (each part translated - joined they'd match no row)
   }
   // (v1.5.96: with two players either of you can skip the arrival)
   const inp = playerInput(0),
@@ -81744,6 +82055,7 @@ function funMystery(dt) {
     else {
       fairBonus(-300); // (v1.5.99: with two players the loss is shared - not all off player 1 - twists.ts)
       callout("THE THIEF SLIPPED AWAY WITH THE TIP JAR...  -300", "#c0a0c0", 2);
+      vsShares(); // (v2.3.122)
     }
   }
 }
@@ -82373,7 +82685,7 @@ function specProg(k, who ) {
   store.set("spChal", m);
   const p = who || P1;
   specScore(1000, p, p.lane, TAPX - 60);
-  addCoins(first ? 20 : 5, "STOP CHALLENGE"); // (a stop done for the first time pays more)
+  addCoins(first ? 20 : 5, "STOP CHALLENGE", first); // (a stop done for the first time pays more) (v2.3.125 review: first - said in kid mode too)
   specCall("STOP CHALLENGE DONE!", "#ffd24d", 2.4);
   sfx("fanfare");
   for (let i = 0; i < (COMFORT.calm ? 8 : 24); i++) confetti(rnd(0, PW), -10, 1);
@@ -87656,7 +87968,8 @@ function newFaceFor(type, demo) {
   )
     return null;
   const now = NEW_FACES.find((f) => f[0] === G.level),
-    met = NEW_FACES.filter((f) => f[0] < G.level);
+    // (v2.3.123: on tour 2 and later every face has been met - stop 1 of tour 2 had only the first few back)
+    met = NEW_FACES.filter((f) => f[0] < G.level || (laterTour() && !G.endless && f !== now));
   // (v2.3.54: on the first tour's stop 1 after five serves - it came with the twist's and the special's first cards)
   if (now && !G.nfIntro && (G.served >= (G.level === 1 && !laterTour() ? 5 : 2) || demo)) {
     // the first visit: a callout and a fact
@@ -92112,8 +92425,7 @@ function coachKeys() {
     };
   return {
     // (v2.3.96: the key player 1 pours with now - after a swap, Space could be moving up a bar)
-    pour:
-      (tap ? "PRESS " : "HOLD ") + (KM.bind["1.pour"] ? keyName(KM.bind["1.pour"]) : "SPACE") + " TO POUR",
+    pour: (tap ? "PRESS " : "HOLD ") + keyFor(1, "pour") + " TO POUR",
     bars: VERT ? "← →" : "↑ ↓",
     run: VERT ? "↑" : "←",
   };
@@ -92130,7 +92442,9 @@ function coachSlid(P0, demo) {
     // word, with the points you really got
     const got = addScore(200);
     SCORER = null;
-    worldText("QUICK HANDS! +" + got, { lane: P0.lane, x: TAPX - 70 }, "#5ff5c8", undefined, P0); // (v2.1.7: whose)
+    // (v2.3.125: not in kid mode - the chime says it, and one word a serve is enough to read)
+    if (!kidReal())
+      worldText("QUICK HANDS! +" + got, { lane: P0.lane, x: TAPX - 70 }, "#5ff5c8", undefined, P0); // (v2.1.7: whose)
     sfx("chime", TAPX, 1);
     G.style = (G.style || 0) + 1;
   }
@@ -92157,14 +92471,16 @@ function coachServed(c, s, demo) {
     SCORER = by;
     const got = addScore(300); // (v1.5.40: one word with the real points - see coachSlid)
     SCORER = null;
-    worldText("CLUTCH SAVE! +" + got, c, "#ff7a5a");
+    if (!kidReal()) worldText("CLUTCH SAVE! +" + got, c, "#ff7a5a"); // (v2.3.125 review: kid mode - the chime says it)
     sfx("chime", c.x, 2);
     G.style = (G.style || 0) + 1;
   } else if (c.x < X0 + 90) {
     SCORER = by;
     const got = addScore(150); // (v1.5.40: one word with the real points - see coachSlid)
     SCORER = null;
-    worldText("LONG SLIDE! +" + got, c, "#9fd0ff");
+    if (!kidReal())
+      worldText("LONG SLIDE! +" + got, c, "#9fd0ff"); // (v2.3.125: not in kid mode - see QUICK HANDS)
+    else sfx("chime", c.x, 1); // (v2.3.125 review: a sound in its place - it had none of its own)
     G.style = (G.style || 0) + 1;
   }
 }
@@ -92201,9 +92517,9 @@ function coachHud(g, s, t, fD, sx, sy) {
         lastDev === "touch"
           ? "DON'T POUR FOR IT! PRESS CROSS OR HOLY"
           : "DON'T POUR FOR IT! CROSS: " +
-            (lastDev === "pad" ? "B" : "Q") +
+            (lastDev === "pad" ? "B" : keyFor(1, "cross")) + // (v2.3.124: the keys really set)
             " - HOLY WATER: " +
-            (lastDev === "pad" ? "Y" : "H"),
+            (lastDev === "pad" ? "Y" : keyFor(1, "holy")),
     };
   } else if (!one && !d.catch && empties.length) {
     const m = empties.reduce((a, b) => (b.x > a.x ? b : a));
@@ -93788,6 +94104,8 @@ function modesTxt() {
   if (G.endless) return "ENDLESS  ·  SERVED " + G.endServed + "  ·  SPEED " + Math.min(40, G.endLvl); // (v1.8.72: 40 is the top)
   return "";
 }
+// (v2.3.126 review: the one test for the BEST line - hud.ts moves the power-up rows down for it, as for the ghost's)
+const endBestOn = () => G.endless && !G.demo && !DF().kid && !twoP() && (G.endBest0 || 0) > 0;
 function modesHud(g, s, fD) {
   const txt = modesTxt();
   if (!txt) return;
@@ -93813,6 +94131,19 @@ function modesHud(g, s, fD) {
     g.font = fD(10);
     g.fillStyle = g.shadowColor = gd > 0 ? "#5ff5a0" : gd < 0 ? "#ffa05f" : "#cfe8ff";
     g.fillText(gt, 14 * s, 14 * s + (twoP() ? 96 : 66) * s + 18 * s, cssW * 0.5);
+  }
+  // (v2.3.126) THE BEST TO BEAT, IN ENDLESS: it was only on the menu button and GAME OVER - now under the SERVED line,
+  //  green once you're past it (one player, not kid mode - the runs that can set it)
+  if (endBestOn()) {
+    const past = G.endServed > (G.endBest0 || 0);
+    g.font = fD(10);
+    g.fillStyle = g.shadowColor = past ? "#5ff5a0" : "#cfe8ff";
+    g.fillText(
+      past ? "NEW ENDLESS BEST!" : "BEST " + G.endBest0,
+      14 * s,
+      14 * s + 66 * s + 18 * s,
+      cssW * 0.5
+    );
   }
   g.restore();
 }
@@ -96415,7 +96746,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.120",
+const GAME_VERSION = "v2.3.126",
   GAME_DATE = "07.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -97019,7 +97350,7 @@ function drawHud(fps) {
       leftBot =
         14 * s +
         (twoP() ? 96 : 66) * s +
-        (modesTxt() ? (ghostDiff() !== null ? 36 : 20) * s : dailyTopL() ? 20 * s : 0),
+        (modesTxt() ? (ghostDiff() !== null || endBestOn() ? 36 : 20) * s : dailyTopL() ? 20 * s : 0),
       y0 =
         plate && sgY && cx - wNow < Math.max(HUDB.scoreW, G.level >= 2 ? HUDB.holyR : 0)
           ? Math.max(y00, leftBot + 5 * s + ((lines.length - 1) / 2) * lh)
@@ -97449,6 +97780,28 @@ function drawHud(fps) {
             g.fillText(String(sv).padStart(6, "0"), x2, y2)
           );
         }
+        // (v2.3.122) THE LEADER'S CROWN BY THEIR SCORE, in versus: it was only worn by the bartender and the P tag, so a
+        //  leader who was out (not drawn) or on a far bar showed nobody ahead - now a small 👑 after the score, bright
+        //  even on an out player's faded line
+        // (v2.3.122 review: measured - TEXT SIZE and the retro font widen the score - and drawn only where it fits: the
+        //  lives move right for it, and on a narrow phone it gives way to the lives / BACK IN)
+        const crownOn = G.versus && G.crown === p.id && (G.state === "play" || G.state === "clear"),
+          ce = crownOn ? pad + 46 * s + g.measureText(String(p.score).padStart(6, "0")).width + 3 * s : 0;
+        let crownW = 0;
+        if (crownOn) {
+          g.font = fB(12);
+          crownW = g.measureText("👑").width + 4 * s;
+          g.font = fD(18);
+        }
+        const crownAt = (lim2) => {
+          if (!crownW || ce + crownW > lim2) return;
+          g.save();
+          g.globalAlpha = 1;
+          g.shadowBlur = 0;
+          g.font = fB(12);
+          g.fillText("👑", ce, y + 2 * s);
+          g.restore();
+        };
         // (v1.8.89: at most six bars, then "x14" - a long match drew them on into the sign)
         // (v1.8.95: a player who's out sees when they're back - "BACK IN 5" serves - where the lives were)
         if (
@@ -97458,7 +97811,7 @@ function drawHud(fps) {
           (G.state === "play" || G.state === "clear")
         ) {
           // (v2.3.75: clear of the score itself - "000000BACK IN 8" ran together on an upright phone)
-          const sEnd = pad + 46 * s + g.measureText(String(p.score).padStart(6, "0")).width + 10 * s;
+          const sEnd = pad + 46 * s + g.measureText(String(p.score).padStart(6, "0")).width + 10 * s + crownW; // (v2.3.122: + the crown)
           g.font = fB(11);
           g.globalAlpha = 1; // (bright, though the rest of an out player's line is faded)
           // (v2.3.52: pulled in clear of the corner buttons as the lives are - it sat under "Full screen" on a phone)
@@ -97472,6 +97825,7 @@ function drawHud(fps) {
             w = g.measureText(fits ? T(long) : bt).width,
             bx = fits ? Math.max(x0, Math.min(pad + 170 * s, lim - w - 4 * s)) : Math.min(x0, lim - w);
           g.fillText(bt, bx, y + 3 * s);
+          crownAt(bx); // (v2.3.122)
           g.font = fD(18);
         } else if (G.versus && vEdge(y) && pad + 170 * s + 6 * 9 * s + 22 * s > vEdge(y)) {
           // (v1.9.6) LIVES THAT FIT: on a narrow phone held upright the bars ran under the "Full screen" button - there,
@@ -97481,14 +97835,18 @@ function drawHud(fps) {
             lx0 = Math.min(pad + 170 * s, vEdge(y) - g.measureText(lt).width - 10 * s);
           if (p.lives > 0) g.fillRect(lx0, y + 4 * s, 6 * s, 12 * s); // (v2.3.75: no bar for "x0")
           g.fillText(lt, lx0 + 8 * s, y + 3 * s);
+          crownAt(p.lives > 0 ? lx0 : lx0 + 8 * s); // (v2.3.122)
           g.font = fD(18);
         } else if (G.versus) {
+          // (v2.3.122 review: the lives start after the crown, when it's there)
+          const Lx = Math.max(pad + 170 * s, crownW ? ce + crownW : 0);
+          crownAt(Infinity);
           for (let i = 0; i < Math.min(6, Math.max(0, p.lives)); i++) {
-            g.fillRect(pad + 170 * s + i * 9 * s, y + 4 * s, 6 * s, 12 * s);
+            g.fillRect(Lx + i * 9 * s, y + 4 * s, 6 * s, 12 * s);
           }
           if (p.lives > 6) {
             g.font = fB(11);
-            g.fillText("x" + p.lives, pad + 170 * s + 6 * 9 * s + 2 * s, y + 3 * s);
+            g.fillText("x" + p.lives, Lx + 6 * 9 * s + 2 * s, y + 3 * s);
             g.font = fD(18);
           }
         }
@@ -97666,7 +98024,7 @@ function drawHud(fps) {
             pad +
             (twoP() ? 104 : 72) * s +
             (holyOn ? 20 * s : 0) +
-            (modesTxt() ? (ghostDiff() !== null ? 36 : 20) * s : dailyTopL() ? 20 * s : 0) +
+            (modesTxt() ? (ghostDiff() !== null || endBestOn() ? 36 : 20) * s : dailyTopL() ? 20 * s : 0) +
             (G.time - (HUDB.flawDown ?? -9) < 0.5 ? 16 * s : 0) + // (v1.9.0: under FLAWLESS when it moved down - coach.ts)
             row * 22 * s;
         // (v1.9.7: in versus a power-up that's one player's own is drawn in their colour - whose SHIELD was running?)
@@ -97708,7 +98066,7 @@ function drawHud(fps) {
           pad +
           72 * s +
           (holyOn ? 20 * s : 0) +
-          (modesTxt() ? (ghostDiff() !== null ? 36 : 20) * s : dailyTopL() ? 20 * s : 0) +
+          (modesTxt() ? (ghostDiff() !== null || endBestOn() ? 36 : 20) * s : dailyTopL() ? 20 * s : 0) +
           (G.time - (HUDB.flawDown ?? -9) < 0.5 ? 16 * s : 0) +
           row * 22 * s;
         g.fillStyle = POWERS.decaf.hud || POWERS.decaf.c; // (v2.3.91: the lighter row colour)
@@ -98200,12 +98558,42 @@ function helpLines() {
       (tap ? "SPACE   pour - it fills and slides by itself" : "HOLD SPACE to fill  ·  LET GO to slide") +
         "  ·  H holy water  ·  Q cross",
     ];
+  // (v2.3.124) THE TWO-PLAYER CARD NAMES THE KEYS REALLY SET (keyFor - remapped, or as printed on the keyboard); with
+  //  the usual keys the lines are as before, so their fixed rows still match
+  const kf = keyFor;
   if (twoP())
     return [
-      "P1:  W S bars  ·  A D run  ·  SPACE pour",
-      "P2:  ↑ ↓ bars  ·  ← → run  ·  ENTER pour   (or a controller each)",
+      "P1:  " +
+        kf(1, "up") +
+        " " +
+        kf(1, "down") +
+        " bars  ·  " +
+        kf(1, "left") +
+        " " +
+        kf(1, "right") +
+        " run  ·  " +
+        kf(1, "pour") +
+        " pour",
+      "P2:  " +
+        kf(2, "up") +
+        " " +
+        kf(2, "down") +
+        " bars  ·  " +
+        kf(2, "left") +
+        " " +
+        kf(2, "right") +
+        " run  ·  " +
+        kf(2, "pour") +
+        " pour   (or a controller each)",
       tap ? "TAP POUR: the shake fills and slides by itself" : "HOLD POUR to fill  ·  LET GO to slide",
-      "HOLY WATER:  P1 H  ·  P2 .     CROSS:  P1 Q  ·  P2 ,", // (v2.1.9: they were only in the devils' first callout)
+      "HOLY WATER:  P1 " +
+        kf(1, "holy") +
+        "  ·  P2 " +
+        kf(2, "holy") +
+        "     CROSS:  P1 " +
+        kf(1, "cross") +
+        "  ·  P2 " +
+        kf(2, "cross"), // (v2.1.9: they were only in the devils' first callout)
       // (v2.3.92) THE FLAVOUR KEYS TOO: P2's moved to ' in v2.3.90, and neither was on the card
       ...(COMFORT.flav ? ["FLAVOUR:  P1 E  ·  P2 '"] : []),
     ];
@@ -98867,13 +99255,18 @@ function drawEndingHud(g, s, fD, fB) {
     small("A NEW TOUR, FASTER - OR BACK TO THE MENU?", y - 20 * s, "#fff3e2", 13, 0.9);
   } else if (et > 2)
     small(
-      (E.armT !== undefined && et - E.armT < 2.5
+      // (v2.3.123 review: one press on tour 2 and later)
+      ((G.loop || 0) > 0
         ? lastDev === "touch"
-          ? "TAP AGAIN TO SKIP"
-          : "PRESS AGAIN TO SKIP"
-        : lastDev === "touch"
-          ? "TAP TWICE TO SKIP"
-          : "PRESS TWICE TO SKIP") +
+          ? "TAP TO SKIP"
+          : "PRESS ANY KEY TO SKIP"
+        : E.armT !== undefined && et - E.armT < 2.5
+          ? lastDev === "touch"
+            ? "TAP AGAIN TO SKIP"
+            : "PRESS AGAIN TO SKIP"
+          : lastDev === "touch"
+            ? "TAP TWICE TO SKIP"
+            : "PRESS TWICE TO SKIP") +
         (lastDev === "pad" ? "  ·  B: MAIN MENU" : lastDev === "touch" ? "" : "  ·  ESC: MAIN MENU"),
       cssH - 46 * s,
       "rgba(255,243,226,.5)",
@@ -103574,10 +103967,11 @@ const touchWanted = () =>
 // (v2.3.120) THE POUR PAD SAYS WHAT IT DOES: it said POUR / SLIDE in TAP mode too (the phones' default), where a press
 //  fills the shake and slides it by itself - the coach said so, the button said to slide. Now just POUR there; HOLD
 //  mode keeps SLIDE
-let PAD_POUR_L = "?"; // (nothing set yet - the page starts with SLIDE)
+let PAD_POUR_L = "?", // (nothing set yet - the page starts with SLIDE)
+  PAD_POUR_EL                 = null;
 function padPourLabel() {
   const want = pourMode === "tap" || oneBtn() ? "" : T("SLIDE"),
-    el = document.querySelector("#tPour small");
+    el = PAD_POUR_EL || (PAD_POUR_EL = document.querySelector("#tPour small")); // (v2.3.121: found once)
   if (el && want !== PAD_POUR_L) {
     PAD_POUR_L = want;
     el.textContent = want;
@@ -105203,6 +105597,62 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.126",
+    title: "BEAT YOUR BEST",
+    items: [
+      "ENDLESS: YOUR BEST IS SHOWN UNDER THE SERVED LINE",
+      "ENDLESS: NEW ENDLESS BEST! THE MOMENT YOU PASS IT",
+      "ENDLESS: GAME OVER SAYS WHICH COUNT WAS THE RECORD WHEN PLAYER 2 JOINED",
+    ],
+  },
+  {
+    ver: "v2.3.125",
+    title: "LESS TO READ",
+    items: [
+      "KID MODE: ONE HAPPY WORD A SERVE, NOT THREE OR FOUR",
+      "KID MODE: COINS COME WITH THEIR JINGLE, NOT A LINE TO READ",
+      "KID MODE: NO COMBO, LONG SLIDE, QUICK HANDS, CLUTCH SAVE OR RIGHT ORDER WORDS - THE SOUNDS SAY IT",
+    ],
+  },
+  {
+    ver: "v2.3.124",
+    title: "YOUR OWN KEYS",
+    items: [
+      "THE START AND STORY HINTS NAME YOUR OWN POUR KEY",
+      "THE DEVIL'S CROSS AND HOLY WATER HINTS NAME THE KEYS YOU SET",
+      "ON A FRENCH KEYBOARD THE HINTS SHOW THE LETTERS ON YOUR KEYS, WHERE THE BROWSER KNOWS THEM",
+    ],
+  },
+  {
+    ver: "v2.3.123",
+    title: "SECOND TIME ROUND",
+    items: [
+      "TOUR 2: ONE PRESS SKIPS THE DIVE, THE CROSSING AND THE PARTY YOU'VE SEEN",
+      "TOUR 2: THE MINI-GAMES COME AT DIFFERENT STOPS",
+      "TOUR 2: ALL THE FACES YOU'VE MET CAN DROP IN FROM THE FIRST STOP",
+      "THE BISTRO RACE'S RULE IS TOLD ON YOUR FIRST TOUR, THEN JUST THE HEADLINE",
+    ],
+  },
+  {
+    ver: "v2.3.122",
+    title: "FAIR DUEL",
+    items: [
+      "VERSUS: EACH PLAYER BUILDS THEIR OWN COMBO",
+      "VERSUS: THE OTHER PLAYER'S SLIP NO LONGER COSTS YOUR PERFECT SERVICE",
+      "VERSUS: THE LEADER'S CROWN SHOWS BY THEIR SCORE",
+      "VERSUS: A SHARED BONUS SAYS WHAT EACH PLAYER GOT",
+    ],
+  },
+  {
+    ver: "v2.3.121",
+    title: "LIGHTER FRAMES",
+    items: [
+      "SAVED SETTINGS ARE READ ONCE, NOT FIFTY TIMES A FRAME",
+      "YOUR BARTENDER'S HAT IS LOOKED UP ONCE A FRAME",
+      "A LITTLE MORE TIME FOR THE PICTURE ON SLOW PHONES",
+    ],
+  },
   {
     ver: "v2.3.120",
     title: "FIRST STEPS",

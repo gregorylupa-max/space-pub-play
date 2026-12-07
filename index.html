@@ -8781,6 +8781,23 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
+  // (v2.3.105) TURN AROUND
+  ["TURN AROUND", "DRAAI OM", "OBRÓĆ SIĘ"],
+  [
+    "TWO STORKS FOLLOW WHEN YOU TURN THE PHONE IN THE STORK RACE",
+    "TWEE OOIEVAARS VOLG WANNEER JY DIE FOON IN DIE OOIEVAARRESIES DRAAI",
+    "DWA BOCIANY PODĄŻAJĄ ZA OBRÓCONYM TELEFONEM W WYŚCIGU BOCIANÓW",
+  ],
+  [
+    "YOUR GAME OVER SCORE IS KEPT EVEN IF YOU SWITCH APPS WHILE TYPING YOUR INITIALS",
+    "JOU TELLING BY SPEL VERBY WORD GEHOU SELFS AS JY VAN TOEP WISSEL TERWYL JY JOU VOORLETTERS TIK",
+    "WYNIK NA KONIEC GRY ZOSTAJE ZAPISANY, NAWET GDY PRZEŁĄCZYSZ APLIKACJĘ W TRAKCIE WPISYWANIA INICJAŁÓW",
+  ],
+  [
+    "PLAYER 2'S FLAVOUR LINE FITS ON AN UPRIGHT PHONE",
+    "SPELER 2 SE GEURREËL PAS OP 'N REGOP FOON",
+    "LINIA SMAKU GRACZA 2 MIEŚCI SIĘ NA PIONOWYM TELEFONIE",
+  ],
   // (v2.3.104) SAFE SAVES
   ["SAFE SAVES", "VEILIGE STOORLÊERS", "BEZPIECZNE ZAPISY"],
   [
@@ -20470,6 +20487,7 @@ function startGame() {
   // (v2.3.94) AND THE GUESTS' INTRODUCTIONS: the fairy-tale folk, the kung fu fighters, the uniforms, the emperors and
   //  philosophers (with their facts) and the church bells were told once a page load - a second game never heard them
   G.taleSeen = G.fightSeen = G.uniSeen = G.ancientSeen = null;
+  G.overQuiet = null; // (v2.3.105: the GAME OVER score saved quietly - menus.ts overKeepQuiet)
   G.churchHint = false;
   G.evilHints = 0;
   G.recRun = null; // (v1.5.9: a new game starts the records from the top - records.ts)
@@ -75568,6 +75586,10 @@ function funMiniUpdate(dt) {
   M.t += dt;
   if (M.pops) M.pops = M.pops.filter((p) => (p.t += dt) < 1);
   M.hurt = Math.max(0, M.hurt - dt);
+  // (v2.3.105: where the race's storks fly follows the screen, as the solo stork's does - turning the phone left them
+  //  where the race began: tails cut off at the left edge, or over the intro card's words. Here, so the card and the
+  //  results follow too (review))
+  if (M.kind === "stork" && M.gl) for (const b of M.gl) b.x = storkX() + 30;
   const inp = miniOne(M, miniInp(playerInput(M.who || 0))), // (v1.5.90: whoever's turn it is) (v1.8.33: miniInp) (v1.8.96: miniOne)
     go = M.phase === "go",
     // (v1.5.96) in a duel or race either player may start it early or move on from the result (player 2 read only
@@ -78166,7 +78188,7 @@ function cornerFade(sx, sy) {
 //  over the door end of the bottom bar - a customer walking in there was more than a quarter hidden in six frames of
 //  ten. A group with a customer (head and shoulders, custBox) under it fades to a third (CSS .tfade, head.html); it can
 //  still be pressed. The groups' places are read twice a second
-const TFADE = { at: 0, els: []                 , rc: []               };
+const TFADE = { at: 0, rn: -1, els: []                 , rc: []               };
 function touchFade(sx, sy) {
   const el = $("touch");
   // (v2.3.16: the two players' pads too - on a mirror stop, phone sideways, P1's pad sat on the taps of bars 3 and 4,
@@ -78176,7 +78198,10 @@ function touchFade(sx, sy) {
     return;
   }
   const now = performance.now();
-  if (now - TFADE.at > 500) {
+  // (v2.3.105: and at once after the screen changes shape - for half a second after turning the phone the fades were
+  //  tested against the old layout's buttons)
+  if (now - TFADE.at > 500 || TFADE.rn !== (window       ).resizeN) {
+    TFADE.rn = (window       ).resizeN;
     TFADE.at = now;
     TFADE.els = Array.from(el.querySelectorAll(".grp"))                 ;
     TFADE.rc = TFADE.els.map((e) => {
@@ -79129,7 +79154,10 @@ function funHud(g, s, t, fD, sx, sy) {
       if (twoP()) {
         const room = (tbs && p1y > tbs.r - 4 * s ? tbs.rx : cssW) - 32 * s,
           w2 = g.measureText(ft).width + 18 * s + g.measureText(ft2).width;
-        if (room > 40 && w2 > room) g.font = fD(Math.max(7, (12 * room) / w2));
+        // (v2.3.105: the size it is drawn at, scaled and rounded down - through fD it was rounded up again, and on an
+        //  upright phone "P2 FLAVOUR: STRAWBERRY (AUTO)" ran off the right edge)
+        if (room > 40 && w2 > room)
+          g.font = Math.max(7, Math.floor((parseFloat(g.font) * room) / w2)) + "px " + FD;
       }
       // (v1.4.77) a dark edge round the letters, and chocolate a shade lighter - dark brown on a dark bar was hard to read
       g.lineWidth = 3 * s;
@@ -95642,7 +95670,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.104",
+const GAME_VERSION = "v2.3.105",
   GAME_DATE = "07.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -103073,18 +103101,9 @@ $("nameIn").addEventListener(
 );
 $("nameUp").addEventListener("click", () => padName("up"));
 $("nameDn").addEventListener("click", () => padName("down"));
-$("nameForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-  // (v2.3.68: an emptied box keeps the saved initials - three spaces typed by a held POUR saved the run, and the
-  //  profile's name, as "GL")
-  const old = String(store.get("name", "GL")).slice(0, 3) || "GL",
-    n =
-      ($("nameIn").value || old)
-        .toUpperCase()
-        .replace(/[^A-Z0-9]/g, "")
-        .slice(0, 3) || old;
-  store.set("name", n);
-  const got = hiEnter({
+// (v2.3.105: the GAME OVER row on its own, for the quiet save when the app is hidden - see overKeepQuiet)
+function overRow(n) {
+  return hiEnter({
     n,
     s: G.score,
     // (v1.6.6: and a team's score says so - CO-OP or VERSUS - so it isn't taken for one player's)
@@ -103097,6 +103116,29 @@ $("nameForm").addEventListener("submit", (e) => {
         (twoP() ? (G.versus ? "  ·  VERSUS" : "  ·  CO-OP") : "") +
         (G.won ? "  ·  WON" : ""), // (v2.3.28: a won tour read as a loss at stop 40)
   });
+}
+// (v2.3.105) THE SCORE IS KEPT WHILE YOU'RE STILL TYPING: hiding the app with the initials box in use saved nothing
+//  (v2.3.39 - a quick tab switch on a PC saved "BO" for "BOB"), and a phone that then closes the app sends no pagehide,
+//  so the GAME OVER score was lost. Now it goes in the table under the saved initials, quietly - the box stays open,
+//  and SAVE later puts the name you type on the same row
+function overKeepQuiet() {
+  if (G.state !== "over" || $("nameForm").hidden || G.overQuiet === G.score) return;
+  if (G.demo || CUP.match || G.free || !(G.score > 0)) return;
+  G.overQuiet = G.score;
+  overRow(String(store.get("name", "GL")).slice(0, 3) || "GL");
+}
+$("nameForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  // (v2.3.68: an emptied box keeps the saved initials - three spaces typed by a held POUR saved the run, and the
+  //  profile's name, as "GL")
+  const old = String(store.get("name", "GL")).slice(0, 3) || "GL",
+    n =
+      ($("nameIn").value || old)
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g, "")
+        .slice(0, 3) || old;
+  store.set("name", n);
+  const got = overRow(n);
   fillTable($("overTable"), got.table, got.idx); // (v2.3.68: the row just entered - see hiEnter)
   $("nameForm").hidden = true;
   sfx("power");
@@ -104346,6 +104388,15 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.105",
+    title: "TURN AROUND",
+    items: [
+      "TWO STORKS FOLLOW WHEN YOU TURN THE PHONE IN THE STORK RACE",
+      "YOUR GAME OVER SCORE IS KEPT EVEN IF YOU SWITCH APPS WHILE TYPING YOUR INITIALS",
+      "PLAYER 2'S FLAVOUR LINE FITS ON AN UPRIGHT PHONE",
+    ],
+  },
   {
     ver: "v2.3.104",
     title: "SAFE SAVES",
@@ -109430,6 +109481,10 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden && document.activeElement !== $("nameIn"))
     try {
       keepScore();
+    } catch (e) {}
+  else if (document.hidden)
+    try {
+      overKeepQuiet(); // (v2.3.105: while typing - the score kept quietly, the box left open)
     } catch (e) {}
   if (document.hidden) keepRun(); // (v2.3.81 review)
 });

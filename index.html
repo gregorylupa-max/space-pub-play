@@ -6049,6 +6049,17 @@ const DICT_ROWS                             = [
     "Jy het elke kroeg in TWEE sterrestelsels bedien - die Melkweg en Andromeda!",
     "Obsłużyłeś każdy bar w DWÓCH galaktykach - Drodze Mlecznej i Andromedzie!",
   ],
+  // (v2.3.127) the ending's line to two players
+  [
+    "You both served every bar in TWO galaxies - and the Grand Festival will never forget your shakes!",
+    "Julle twee het elke kroeg in TWEE sterrestelsels bedien - en die Groot Fees sal julle skommels nooit vergeet nie!",
+    "Obsłużyliście każdy bar w DWÓCH galaktykach - a Wielki Festiwal nigdy nie zapomni waszych koktajli!",
+  ],
+  [
+    "You both served every bar in our home galaxy. Next stop: ANDROMEDA!",
+    "Julle twee het elke kroeg in ons tuisstelsel bedien. Volgende halte: ANDROMEDA!",
+    "Obsłużyliście każdy bar w naszej galaktyce. Następny przystanek: ANDROMEDA!",
+  ],
   [
     "You served every bar in our home galaxy. Next stop: ANDROMEDA!",
     "Jy het elke kroeg in ons tuisstelsel bedien. Volgende halte: ANDROMEDA!",
@@ -8858,6 +8869,40 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  // (v2.3.128) YOUR OWN STREAK
+  ["YOUR OWN STREAK", "JOU EIE REEKS", "TWOJA WŁASNA SERIA"],
+  [
+    "VERSUS: EACH PLAYER HAS THEIR OWN FLAWLESS MULTIPLIER",
+    "TEEN MEKAAR: ELKE SPELER HET SY EIE FOUTLOOS-VERMENIGVULDIGER",
+    "POJEDYNEK: KAŻDY GRACZ MA WŁASNY MNOŻNIK BEZBŁĘDNOŚCI",
+  ],
+  [
+    "VERSUS: THE OTHER PLAYER'S SLIP NO LONGER ENDS YOUR FLAWLESS RUN",
+    "TEEN MEKAAR: DIE ANDER SPELER SE GLIP BEËINDIG NIE MEER JOU FOUTLOSE REEKS NIE",
+    "POJEDYNEK: POTKNIĘCIE DRUGIEGO GRACZA NIE KOŃCZY JUŻ TWOJEJ BEZBŁĘDNEJ SERII",
+  ],
+  [
+    "VERSUS: THE TOP LINE SHOWS BOTH PLAYERS' FLAWLESS",
+    "TEEN MEKAAR: DIE BOONSTE REËL WYS BEIDE SPELERS SE FOUTLOOS",
+    "POJEDYNEK: GÓRNA LINIA POKAZUJE BEZBŁĘDNOŚĆ OBU GRACZY",
+  ],
+  // (v2.3.127) LOOSE ENDS
+  ["LOOSE ENDS", "LOS DRADE", "OSTATNIE POPRAWKI"],
+  [
+    "GAME OVER SAYS NEW RECORD! FOR A COMBO OR PERFECT STREAK OF 3 OR MORE",
+    "SPEL VERBY SÊ NUWE REKORD! VIR 'N KOMBO OF PERFEKTE REEKS VAN 3 OF MEER",
+    "KONIEC GRY MÓWI NOWY REKORD! PRZY KOMBO LUB SERII PERFEKCYJNYCH OD 3 W GÓRĘ",
+  ],
+  [
+    "MONEY BAGS COUNTS IN THE TROPHY ROOM AS SOON AS IT'S WON",
+    "GELDSAKKE TEL IN DIE TROFEEKAMER SODRA DIT GEWEN IS",
+    "WOREK PIENIĘDZY LICZY SIĘ W SALI TROFEÓW, GDY TYLKO GO ZDOBĘDZIESZ",
+  ],
+  [
+    "THE ENDING SPEAKS TO BOTH OF YOU WITH TWO PLAYERS (AFRIKAANS AND POLISH)",
+    "DIE EINDE PRAAT MET JULLE TWEE AS TWEE SPELERS SPEEL (AFRIKAANS EN POOLS)",
+    "ZAKOŃCZENIE ZWRACA SIĘ DO WAS OBOJGA PRZY DWÓCH GRACZACH (AFRIKAANS I POLSKI)",
   ],
   // (v2.3.126) BEAT YOUR BEST
   ["BEAT YOUR BEST", "KLOP JOU BESTE", "POBIJ SWÓJ REKORD"],
@@ -17394,6 +17439,18 @@ const DICT_PAT                             = [
   [/^LEVEL (\d+)$/, "VLAK $1", "POZIOM $1"],
   [/^COMBO x(\d+)$/, "KOMBO x$1", "KOMBO x$1"],
   [/^FLAWLESS x(.+)$/, "FOUTLOOS x$1", "BEZBŁĘDNIE x$1"],
+  // (v2.3.128) versus: each player's own FLAWLESS
+  [/^FLAWLESS  P1 x(\S+)  ·  P2 x(\S+)$/, "FOUTLOOS  S1 x$1  ·  S2 x$2", "BEZBŁĘDNIE  G1 x$1  ·  G2 x$2"],
+  [
+    /^PLAYER (\d+): FLAWLESS!  SCORE x(.+) FROM NOW ON$/,
+    "SPELER $1: FOUTLOOS!  TELLING x$2 VAN NOU AF",
+    "GRACZ $1: BEZBŁĘDNIE!  WYNIK x$2 OD TERAZ",
+  ],
+  [
+    /^PLAYER (\d+): FLAWLESS RUN OVER - x(.+) LOST$/,
+    "SPELER $1: FOUTLOSE REEKS VERBY - x$2 VERLORE",
+    "GRACZ $1: KONIEC BEZBŁĘDNEJ SERII - x$2 PRZEPADA",
+  ],
   [
     /^FLAWLESS!  SCORE x(.+) FROM NOW ON$/,
     "FOUTLOOS!  TELLING x$1 VAN NOU AF",
@@ -29823,9 +29880,12 @@ function gameOver() {
     ]) {
       // (v2.3.26: nor RELAX, nor two players - their serves together made a record one player could hardly beat)
       const recOk = !cupM && !G.free && !twoP();
-      const nw = recOk && now[k] > (R0[k] || 0) && now[k] > 0; // (v1.8.94: a cup match sets no records)
+      // (v2.3.127: a combo or perfect streak of 1 or 2 isn't a record worth a NEW RECORD! - a first game said it for one serve)
+      const nw = recOk && now[k] > (R0[k] || 0) && now[k] > (k === "served" ? 0 : 2); // (v1.8.94: a cup match sets no records)
       if (now[k] > (R0[k] || 0)) R1[k] = now[k];
-      rows.push([label, String(now[k]), nw ? "NEW RECORD!" : "RECORD " + (R0[k] || 0), nw]);
+      // (v2.3.127 review: the record as it now stands - a first game's combo 2 said "RECORD 0" - and no note for 0)
+      const rec = recOk ? R1[k] || 0 : R0[k] || 0;
+      rows.push([label, String(now[k]), nw ? "NEW RECORD!" : rec ? "RECORD " + rec : "", nw]);
     }
     if (!cupM && !G.free && !twoP()) store.set("records", R1); // (v1.8.94: not from a cup match) (v2.3.26: see recOk)
     // (v1.5.93) THE TEAM AWARDS: after a co-op game, a little friendly rivalry in the results - who served the most,
@@ -29946,8 +30006,8 @@ function gameOver() {
 //  a bonus can say what you really got: "LONG SLIDE! +300" in a fever, not "+150" next to a separate "+300")
 function addScore(n, x , y ) {
   if (G.demo || G.state === "menu") return 0;
-  if (n > 0) n = Math.round((n * DF().score * (G.fever > 0 ? 2 : 1) * flawMul()) / 10) * 10; // (easy scores a bit less, hard a lot more; FLAWLESS levels in a row multiply it)
-  const who = SCORER || P1;
+  const who = SCORER || P1; // (v2.3.128 review: first - the FLAWLESS multiplier is the one of whoever gets the points)
+  if (n > 0) n = Math.round((n * DF().score * (G.fever > 0 ? 2 : 1) * flawMul(who)) / 10) * 10; // (easy scores a bit less, hard a lot more; FLAWLESS levels in a row multiply it)
   // (v1.8.78: what was really taken - with 100 points, a -300 showed "-300" but took 100)
   const before = who.score;
   who.score = Math.max(0, who.score + n);
@@ -74548,24 +74608,27 @@ function fCheck() {
     FC_STK = stickerCount();
   // (v2.3.74 review: try/finally - a throw in the loop left the count for the next reader)
   try {
-    for (const T of TROPHIES)
-      if (!got[T.id] && trophyVal(T) >= T.n) {
-        got[T.id] = 1;
-        changed = true;
-        // (v2.3.42 review: in the menu quietly - no callout, no voice - only the coins)
-        if (!G.demo && G.state !== "menu") {
-          calloutKeep("TROPHY!  " + T.name, "#ffd24d", 2.6); // (v2.3.26: kept - a stop clear's queue dropped it unseen)
-          sfx("tip");
-          addCoinsQuiet(10, true);
-        } else if (G.state === "menu") {
-          store.set("coins", fCoins() + 10); // (v2.3.42 review: the menu runs as a demo - paid there too, now the room checks; addCoinsQuiet refuses the demo)
-          // (v2.3.77) COUNTED FOR MONEY BAGS: a trophy paid in the menu (a sticker or a daily streak reached outside a
-          //  game) never reached "earn 300 coins" - addCoinsQuiet's count, kept here too
-          const st = fStats();
-          st.coinsEarned = (+st.coinsEarned || 0) + 10;
-          store.set("stats", st);
+    // (v2.3.127: twice when something was won - a trophy's coins further down the list (a sticker, a daily streak) could
+    //  take MONEY BAGS to 300 after it was checked, and the room showed WON! with the count one short)
+    for (let pass = 0; pass < 2 && (pass === 0 || changed); pass++)
+      for (const T of TROPHIES)
+        if (!got[T.id] && trophyVal(T) >= T.n) {
+          got[T.id] = 1;
+          changed = true;
+          // (v2.3.42 review: in the menu quietly - no callout, no voice - only the coins)
+          if (!G.demo && G.state !== "menu") {
+            calloutKeep("TROPHY!  " + T.name, "#ffd24d", 2.6); // (v2.3.26: kept - a stop clear's queue dropped it unseen)
+            sfx("tip");
+            addCoinsQuiet(10, true);
+          } else if (G.state === "menu") {
+            store.set("coins", fCoins() + 10); // (v2.3.42 review: the menu runs as a demo - paid there too, now the room checks; addCoinsQuiet refuses the demo)
+            // (v2.3.77) COUNTED FOR MONEY BAGS: a trophy paid in the menu (a sticker or a daily streak reached outside a
+            //  game) never reached "earn 300 coins" - addCoinsQuiet's count, kept here too
+            const st = fStats();
+            st.coinsEarned = (+st.coinsEarned || 0) + 10;
+            store.set("stats", st);
+          }
         }
-      }
   } finally {
     FC_STK = null;
   }
@@ -92625,7 +92688,10 @@ function coachHud(g, s, t, fD, sx, sy) {
 //    FLAWLESS       clear a level without losing a life and your score multiplier goes up by 0.1 - up to x2.0 after
 //                   ten in a row. One slip and it starts again: the reward for really mastering it
 // =====================================================================================
-const flawMul = () => 1 + Math.min(10, G.flawless || 0) * 0.1;
+// (v2.3.128) EACH PLAYER'S OWN FLAWLESS IN VERSUS: one player's slip ended the other's multiplier too (it reached x2.0 on
+//  every point) - in versus each player keeps their own (p.flaw), read for whoever is scoring (SCORER)
+const flawOf = (who ) => (G.versus ? (who || SCORER || P1).flaw || 0 : G.flawless || 0);
+const flawMul = (who ) => 1 + Math.min(10, flawOf(who)) * 0.1;
 function freeSave(why, lane, x) {
   if (G.demo || G.versus || G.freeSaved || !(difficulty === "easy" || difficulty === "kid")) return false;
   // (v2.2.5) A FREE SAVE EACH IN CO-OP: a co-op stop has a good many more customers, and the team had the one save -
@@ -92683,6 +92749,20 @@ function freeSave(why, lane, x) {
 function lifeLostMech() {
   if (G.demo) return;
   if (!G.versus && difficulty !== "hard") G.assist = Math.min(1, (G.assist || 0) + 0.5);
+  // (v2.3.128: in versus only the player who slipped (lose() sets G.loser) loses theirs - and the line says whose)
+  if (G.versus) {
+    const w = G.loser || P1;
+    if ((w.flaw || 0) > 1 && !DF().kid)
+      G.callouts.push({
+        text: "PLAYER " + (w.id + 1) + ": FLAWLESS RUN OVER - x" + flawMul(w).toFixed(1) + " LOST",
+        c: "#ff9a7a",
+        life: 2,
+        max: 2,
+        sub: true,
+      });
+    w.flaw = 0;
+    return;
+  }
   if (G.flawless > 1 && !DF().kid)
     // (v1.9.1: not in kid mode - next to "OOPS! NO PROBLEM" it said something was lost)
     G.callouts.push({
@@ -92697,6 +92777,32 @@ function lifeLostMech() {
 function levelClearMech(demo) {
   if (demo) return;
   buzz("clear"); // (a happy little tap)
+  // (v2.3.128: in versus each player who is in and didn't slip this stop (p.slip, v2.3.122) goes up a step)
+  if (G.versus) {
+    const up = PL.filter((p) => !p.slip && p.alive !== false);
+    for (const p of up) p.flaw = (p.flaw || 0) + 1;
+    setTimeout(() => {
+      if (G.state !== "clear" && !(G.state === "paused" && G.prev === "clear")) return;
+      // (v2.3.128 review: both up - one line, not two, so the clear screen's POUR skip waits for one)
+      if (up.length === 2)
+        return void calloutReward({
+          text: "FLAWLESS  P1 x" + flawMul(P1).toFixed(1) + "  ·  P2 x" + flawMul(P2).toFixed(1),
+          c: "#ffd24d",
+          life: 2.6,
+          max: 2.6,
+          sub: true,
+        });
+      for (const p of up)
+        calloutReward({
+          text: "PLAYER " + (p.id + 1) + ": FLAWLESS!  SCORE x" + flawMul(p).toFixed(1) + " FROM NOW ON",
+          c: p.id ? "#5fb0ff" : "#ff5fa8",
+          life: 2.6,
+          max: 2.6,
+          sub: true,
+        });
+    }, 900);
+    return;
+  }
   if (G.perfect) {
     G.flawless = (G.flawless || 0) + 1;
     setTimeout(() => {
@@ -92721,6 +92827,7 @@ function mechLevelStart() {
 }
 function mechGameStart() {
   G.flawless = 0;
+  for (const p of PL) p.flaw = 0; // (v2.3.128: versus - each player's own)
   G.assist = 0;
 }
 // the helping hand, applied to a level's settings
@@ -92734,7 +92841,8 @@ function assisted(p) {
   return p;
 }
 function flawHud(g, s, pad, fD) {
-  if (G.demo || !(G.flawless > 0) || !["play", "clear", "lost", "paused"].includes(G.state)) return; // (v1.8.87: and while paused, as the rest of the HUD)
+  const vsF = G.versus && PL.some((p) => (p.flaw || 0) > 0); // (v2.3.128: versus - either player's own)
+  if (G.demo || !(G.flawless > 0 || vsF) || !["play", "clear", "lost", "paused"].includes(G.state)) return; // (v1.8.87: and while paused, as the rest of the HUD)
   // (v2.3.49: not while the clear screen's big sign is up - it sat on the sign's edge, or over LEVEL 27 CLEAR with big
   //  text on a phone; the sign says FLAWLESS itself)
   if (G.state === "clear" && G.callouts.some((c) => !c.sub && !c.world)) return; // (review: not the floating words)
@@ -92747,7 +92855,13 @@ function flawHud(g, s, pad, fD) {
   // one player's: after the HI line as it's really measured - the Polish "REKORD 1234567" ran under it
   if (twoP()) {
     if (cssW >= 700 && HUDB.teamR)
-      g.fillText("FLAWLESS x" + flawMul().toFixed(1), HUDB.teamR + 14 * s, pad + 64 * s);
+      g.fillText(
+        G.versus // (v2.3.128: both players' own)
+          ? "FLAWLESS  P1 x" + flawMul(P1).toFixed(1) + "  ·  P2 x" + flawMul(P2).toFixed(1)
+          : "FLAWLESS x" + flawMul().toFixed(1),
+        HUDB.teamR + 14 * s,
+        pad + 64 * s
+      );
     return;
   }
   g.font = fD(13); // (the display face - a little wider than the HI line's, so it errs on the safe side)
@@ -96746,7 +96860,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.126",
+const GAME_VERSION = "v2.3.128",
   GAME_DATE = "07.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -99130,9 +99244,14 @@ function drawEndingHud(g, s, fD, fB) {
       both = !qt || (y1 === ty0 + 80 * s && ty0 + 104 * s + 14 * s * TXT() * 1.4 <= podY),
       swapT = 18; // (when the Queen's line takes the first line's place)
     const drop = small(
+      // (v2.3.127: two players - "you both", so Afrikaans and Polish say it to two, not one)
       fin
-        ? "You served every bar in TWO galaxies - and the Grand Festival will never forget your shakes!" // (v1.7.0: the story's end)
-        : "You served every bar in our home galaxy. Next stop: ANDROMEDA!",
+        ? two
+          ? "You both served every bar in TWO galaxies - and the Grand Festival will never forget your shakes!"
+          : "You served every bar in TWO galaxies - and the Grand Festival will never forget your shakes!" // (v1.7.0: the story's end)
+        : two
+          ? "You both served every bar in our home galaxy. Next stop: ANDROMEDA!"
+          : "You served every bar in our home galaxy. Next stop: ANDROMEDA!",
       y1,
       "#fff3e2",
       15,
@@ -105597,6 +105716,24 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.128",
+    title: "YOUR OWN STREAK",
+    items: [
+      "VERSUS: EACH PLAYER HAS THEIR OWN FLAWLESS MULTIPLIER",
+      "VERSUS: THE OTHER PLAYER'S SLIP NO LONGER ENDS YOUR FLAWLESS RUN",
+      "VERSUS: THE TOP LINE SHOWS BOTH PLAYERS' FLAWLESS",
+    ],
+  },
+  {
+    ver: "v2.3.127",
+    title: "LOOSE ENDS",
+    items: [
+      "GAME OVER SAYS NEW RECORD! FOR A COMBO OR PERFECT STREAK OF 3 OR MORE",
+      "MONEY BAGS COUNTS IN THE TROPHY ROOM AS SOON AS IT'S WON",
+      "THE ENDING SPEAKS TO BOTH OF YOU WITH TWO PLAYERS (AFRIKAANS AND POLISH)",
+    ],
+  },
   {
     ver: "v2.3.126",
     title: "BEAT YOUR BEST",

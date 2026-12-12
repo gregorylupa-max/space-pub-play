@@ -200,6 +200,19 @@ body.txt1 .panel button b, body.txt2 .panel button b { overflow-wrap: break-word
 #chars.p2 #csTitle { color: #5fb0ff; text-shadow: 0 0 18px rgba(95,176,255,.55); }
 #wdP1 { color: #ff9fcb; } #wdP2 { color: #9fd0ff; }
 #jbList button { text-align: left; display: flex; flex-direction: column; gap: 3px; padding: 10px 14px; }
+/* (v2.3.147) SAFARI LAYS A BUTTON'S INSIDE OUT IN A ROW: on an iPhone the song's name, its planet and the NOW PLAYING
+   tag sat side by side and ran into the next column - Safari keeps a button's content in a box of its own, so the
+   column above didn't reach it. Plain blocks stack the same in every browser (the cards in the other lists too) */
+#jbList button, #csList button, #sbList button, #wdHats button, #wdPets button, #shItems button, #shDecor button,
+#trList button { display: block; min-width: 0; overflow-wrap: anywhere; }
+#jbList button small, #csList button small, #sbList button small, #wdHats button small, #wdPets button small,
+#shItems button small, #shDecor button small, #trList button small { display: block; margin-top: 3px; }
+#jbList button.on::before { display: block; margin-bottom: 3px; }
+#jbList button.jbJump { text-align: center; } /* (the two songbook shortcuts stay centred) */
+/* (v2.3.147 review: the shop's name a block again - as an inline span only its last line kept clear of the price, so a
+   long name's first line ran under it (v2.3.30); and a sideways phone still hides the sticker book's line) */
+#shItems .nm, #shDecor .nm { display: block; }
+@media (max-height: 460px) { #sbList button small { display: none; } }
 #jbList button small { font-size: 11px; color: var(--muted, #b9a8b8); letter-spacing: .04em; text-transform: none; }
 #jbList button.on { border-color: var(--amber, #ffc34d); box-shadow: 0 0 16px rgba(255,195,77,.35); }
 #jbList button.on::before { content: attr(data-now); font-size: 10px; color: var(--amber, #ffc34d); }
@@ -8937,6 +8950,22 @@ const DICT_ROWS                             = [
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
   // (v2.3.144) FAIR WARNING
+  ["IPHONE TIDY", "IPHONE NETJIES", "PORZĄDEK NA IPHONIE"],
+  [
+    "ON AN IPHONE THE MUSIC BOX SONGS NO LONGER RUN INTO EACH OTHER",
+    "OP 'N IPHONE LOOP DIE MUSIEKDOOS SE LIEDJIES NIE MEER IN MEKAAR NIE",
+    "NA IPHONIE PIOSENKI W SZAFIE GRAJĄCEJ JUŻ NA SIEBIE NIE NACHODZĄ",
+  ],
+  [
+    "THE TOUR MAP'S REGION NAMES KEEP APART ON A PHONE",
+    "DIE TOERKAART SE STREEKNAME BLY UITMEKAAR OP 'N FOON",
+    "NAZWY REGIONÓW NA MAPIE TRASY NIE ZACHODZĄ NA SIEBIE NA TELEFONIE",
+  ],
+  [
+    "THE CORNER BUTTONS STEP ASIDE FOR EVERY MENU PANEL ON A PHONE",
+    "DIE HOEKKNOPPIES STAAN OPSY VIR ELKE KIESLYSPANEEL OP 'N FOON",
+    "PRZYCISKI W ROGU USUWAJĄ SIĘ PRZED KAŻDYM PANELEM MENU NA TELEFONIE",
+  ],
   ["THE WHOLE MAP", "DIE HELE KAART", "CAŁA MAPA"],
   [
     "THE GALAXY MAP FITS A LAPTOP SCREEN WITHOUT SCROLLING",
@@ -97719,8 +97748,8 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.146",
-  GAME_DATE = "07.12.2026",
+const GAME_VERSION = "v2.3.147",
+  GAME_DATE = "12.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
 let FD = '"Bungee", "Impact", sans-serif';
@@ -97870,11 +97899,18 @@ function tourMap(g, s, a) {
   g.moveTo(x0 + hw + gap / 2, y - 64 * s);
   g.lineTo(x0 + hw + gap / 2, y + 22 * s);
   g.stroke();
+  // (v2.3.147) EACH REGION IN ITS OWN SPACE: on a phone the stops are ~9 px apart, so the outlines (8 px past the end
+  //  stops) overlapped and the names, each as wide as its outline, ran into each other ("THE SOLAR SYSTEM" against
+  //  "BEYOND THE SUN"). Where two regions meet, each now ends half-way between their stops
+  const edgeL = (k) =>
+      k === 0 || k === half ? X(k) - 8 * s : Math.max(X(k) - 8 * s, (X(k - 1) + X(k)) / 2 + 2 * s),
+    edgeR = (k) =>
+      k === n - 1 || k === half - 1 ? X(k) + 8 * s : Math.min(X(k) + 8 * s, (X(k) + X(k + 1)) / 2 - 2 * s);
   let i0 = 0;
   for (let i = 1; i <= n; i++)
     if (i === n || VENUES[i].region !== VENUES[i0].region || i === half) {
-      const xa = X(i0) - 8 * s,
-        xb = X(i - 1) + 8 * s,
+      const xa = edgeL(i0),
+        xb = edgeR(i - 1),
         V0 = VENUES[i0];
       g.strokeStyle = i0 < half ? "rgba(159,208,255,.5)" : "rgba(255,159,208,.5)";
       rbox(g, xa, y - 16 * s, xb - xa, 32 * s, 12 * s); // (v1.4.65: rounded)
@@ -106618,6 +106654,15 @@ profWire();
 // =====================================================================================
 const NEWS = [
   {
+    ver: "v2.3.147",
+    title: "IPHONE TIDY",
+    items: [
+      "ON AN IPHONE THE MUSIC BOX SONGS NO LONGER RUN INTO EACH OTHER",
+      "THE TOUR MAP'S REGION NAMES KEEP APART ON A PHONE",
+      "THE CORNER BUTTONS STEP ASIDE FOR EVERY MENU PANEL ON A PHONE",
+    ],
+  },
+  {
     ver: "v2.3.146",
     title: "THE WHOLE MAP",
     items: [
@@ -112322,7 +112367,9 @@ function frameWork(ts) {
     padIdle(); // (v2.2.11: the dimmed pad buttons follow the game too - menus.ts)
     // (v2.3.46: Settings or Pause up - the corner buttons step aside on a phone, head.html)
     // (v2.3.120: and HOW TO PLAY - "Full screen" sat over its title on a phone held upright)
-    const pu = !$("pause").hidden || !$("settings").hidden || !$("howto").hidden;
+    // (v2.3.147: and every other panel but the menu and GAME OVER - on an iPhone "Start over" sat over the MUSIC BOX's
+    //  corner; the media rules in head.html still keep them on a big screen)
+    const pu = !!document.querySelector(".panel:not([hidden]):not(#menu):not(#over)");
     if (document.body.classList.contains("panelUp") !== pu) document.body.classList.toggle("panelUp", pu);
     // (v2.3.40: the mini-games centred on a sideways touch screen - see LAYOUT_MINI, setup.ts)
     //  (and while a mini-game is paused - the field stays put behind the pause screen)

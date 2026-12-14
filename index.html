@@ -535,8 +535,16 @@ body.touch2p.tpOut1 #touch .tp1, body.touch2p.tpOut2 #touch .tp2 { opacity: 0.3;
 #touch .tp .who { position: absolute; top: -18px; left: 0; font: 700 12px var(--disp, sans-serif); color: #ff5fa8; }
 #touch .tp2 .who { left: auto; right: 0; color: #5fb0ff; }
 @media (max-width: 480px), (max-height: 480px) { body.touch2p #touch .tp { grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(2, 50px); gap: 9px; } /* (v2.3.16: 9px, was 5 - HOLY was pressed by a thumb meant for the bar change beside it) */
-@media (max-width: 370px) { body.touch2p #touch .tp { gap: 6px 9px; } } /* (v2.3.16 review: narrow upright phones - 6px between the columns, or the two pads met in the middle) */
+@media (max-width: 370px) { body.touch2p #touch .tp { gap: 9px 6px; } } /* (v2.3.148: row gap first - it was "6px 9px", the other way round from what the note wanted) */ /* (v2.3.16 review: narrow upright phones - 6px between the columns, or the two pads met in the middle) */
   body.touch2p #touch .tp button { width: 50px; height: 50px; font-size: 17px; } body.touch2p #touch .tp button.holy, body.touch2p #touch .tp button.pour { width: 50px; height: 50px; font-size: 10px; } }
+/* (v2.3.148) TWO PADS ON A 320-WIDE PHONE: player 2's POUR and right arrow ran off the screen (296-346 px) and the
+   pads touched - 44-px buttons and a 6-px edge keep both pads whole, 20 px apart */
+@media (max-width: 340px) {
+  body.touch2p #touch { padding-left: calc(6px + env(safe-area-inset-left, 0px)); padding-right: calc(6px + env(safe-area-inset-right, 0px)); }
+  body.touch2p #touch .tp { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 44px); }
+  body.touch2p #touch .tp button { width: 44px; height: 44px; font-size: 15px; }
+  body.touch2p #touch .tp button.holy, body.touch2p #touch .tp button.pour { width: 44px; height: 44px; font-size: 9px; }
+}
 #touch .tp.tfade { opacity: .55; } /* (v2.3.16 review: the two players' pads fade less - on some screens one is under a bartender most of the time) (v2.3.72: moved out of the phone-only block above - on a tablet they faded to .35) */
 #touch .row2 { display: flex; gap: 6px; } #touch .row2 button.holy { width: 53px; flex-direction: column; gap: 0; font-size: 12px; }
 #touch button.cross { border-color: rgba(255, 210, 77, .85); background: rgba(90, 60, 10, .55); font-size: 18px !important; }
@@ -582,6 +590,7 @@ body.touch2p.tpOut1 #touch .tp1, body.touch2p.tpOut2 #touch .tp2 { opacity: 0.3;
    tap on MUSIC VOLUME scrolled under them pressed Full screen. Pause has its own FULL SCREEN and START OVER, and
    Settings closes to the menu's FULL SCREEN (body.panelUp - main.ts frameWork) */
 @media (max-width: 520px), (max-height: 460px) { body.panelUp #topbtns { display: none; } }
+@media (max-width: 520px) { body.menuScrolled #topbtns { display: none; } } /* (v2.3.148: the menu scrolled on a narrow phone - they sat over START, main.ts) */
 /* (v2.3.72: and on a foldable, a netbook, a narrow window or an upright iPad Mini - they covered the panel's top-right
    corner there too) */
 @media (max-width: 900px), (max-height: 700px) { body.panelUp #topbtns { display: none; } }
@@ -648,6 +657,20 @@ body.touch2p.tpOut1 #touch .tp1, body.touch2p.tpOut2 #touch .tp2 { opacity: 0.3;
 @media (any-pointer: fine) { .nmArrow { display: inline-block; } } /* (review: a tablet with a mouse too) */
 /* (v2.3.112) the small text boxes at 16px on a touch screen - smaller, iOS zoomed the page in (the initials box is 22px) */
 @media (pointer: coarse) { .profRow input, #cupList input, #profCode { font-size: 16px; } }
+/* (v2.3.148) LABEL AND VALUE ON THEIR OWN LINES WITHOUT FLEX INSIDE A BUTTON: the same look in Chrome (measured), and
+   if a browser lays a button's inside out in a row they no longer run together ("DIFFICULTYEASY", "POURSPACE") */
+.panel button.opt, #menu button.daily { display: block; }
+.panel button.opt span, #menu button.daily span, .panel button.opt b, #menu button.daily b { display: block; }
+.panel button.opt b, #menu button.daily b { margin-top: 2px; }
+#kmList button, #profList button { display: block; text-align: center; } /* (centred as the flex box had them; only a key name that wraps to two lines now has each line centred) */
+#kmList button small, #profList button small { display: block; margin-top: 3px; }
+#csWho button { display: block; }
+#csWho button small { display: block; margin-top: 2px; }
+/* (v2.3.148 review: the PLAY MORE cards are left as they were - as blocks their lines packed together in the tall rows) */
+#touch button { gap: 0; }
+#touch button small { display: block; margin-top: 3px; }
+#touch button.holy small { display: inline; margin: 0 0 0 5px; }
+#touch .row2 button.holy small, body.touch2p #touch .tp button.holy small { display: block; margin: 0; }
 </style>
 
 <div id="boot"><b>ASTRO CAFÉ</b><i></i><span id="bootTxt">LOADING…</span></div>
@@ -4177,6 +4200,7 @@ const DICT_ROWS                             = [
   ["— bye —", "— vrypas —", "— wolny los —"],
   ["THE SOLAR SYSTEM", "DIE SONNESTELSEL", "UKŁAD SŁONECZNY"],
   ["BEYOND THE SUN", "VERBY DIE SON", "ZA SŁOŃCEM"],
+  ["BEYOND", "VERBY", "DALEJ"], // (v2.3.148: the tour map's short name on a very narrow phone)
   ["THE PA-99-N2 SYSTEM", "DIE PA-99-N2-STELSEL", "UKŁAD PA-99-N2"],
   ["DEEP ANDROMEDA", "DIEP IN ANDROMEDA", "GŁĘBIA ANDROMEDY"],
   // ---- in the game ----
@@ -8950,6 +8974,27 @@ const DICT_ROWS                             = [
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
   // (v2.3.144) FAIR WARNING
+  ["SMALL SCREENS", "KLEIN SKERMS", "MAŁE EKRANY"],
+  [
+    "THE GALAXY AND TOUR MAPS' NAMES FIT ON A SMALL PHONE",
+    "DIE STERRESTELSEL- EN TOERKAARTE SE NAME PAS OP 'N KLEIN FOON",
+    "NAZWY NA MAPIE GALAKTYK I TRASY MIESZCZĄ SIĘ NA MAŁYM TELEFONIE",
+  ],
+  [
+    "TWO PLAYERS ON A SMALL PHONE: BOTH PADS FIT THE SCREEN",
+    "TWEE SPELERS OP 'N KLEIN FOON: ALBEI KONTROLES PAS OP DIE SKERM",
+    "DWÓCH GRACZY NA MAŁYM TELEFONIE: OBA PANELE MIESZCZĄ SIĘ NA EKRANIE",
+  ],
+  [
+    "LONG LINES IN PLAY SHRINK TO FIT THE SCREEN",
+    "LANG REËLS IN DIE SPEL KRIMP OM OP DIE SKERM TE PAS",
+    "DŁUGIE NAPISY W GRZE ZMNIEJSZAJĄ SIĘ, BY ZMIEŚCIĆ SIĘ NA EKRANIE",
+  ],
+  [
+    "THE SMALLEST WORDS IN PLAY ARE BIGGER ON A PHONE",
+    "DIE KLEINSTE WOORDE IN DIE SPEL IS GROTER OP 'N FOON",
+    "NAJMNIEJSZE NAPISY W GRZE SĄ WIĘKSZE NA TELEFONIE",
+  ],
   ["IPHONE TIDY", "IPHONE NETJIES", "PORZĄDEK NA IPHONIE"],
   [
     "ON AN IPHONE THE MUSIC BOX SONGS NO LONGER RUN INTO EACH OTHER",
@@ -78960,6 +79005,7 @@ function rivalHud(g, s, fD, y) {
   g.font = fD(11);
   g.textAlign = "left";
   const tbs = touchTops();
+  let noTrack = false; // (v2.3.148: see below)
   {
     // (v1.8.15: the right-hand pad only limits it when the line is level with it - above the pads, as with two players
     //  on a phone held upright, the whole width is free; it was squeezed to a few pixels there)
@@ -78969,7 +79015,11 @@ function rivalHud(g, s, fD, y) {
     const room =
         (tbs ? (y + 9 * s > tbs.r - 4 * s ? tbs.rx : cssW - 16 * s) : cssW - 16 * s) - 16 * s - 110 * s, // (v1.7.12: room for the race track too)
       ow = g.measureText(txt).width;
-    if (ow > room) g.font = fD(Math.max(7, (11 * Math.max(room, 1)) / ow));
+    // (v2.3.148) 9 PX AT LEAST: the floor was 7 before scaling - 5 px on an iPhone SE. Where even 9 px doesn't fit
+    //  beside the little race track, the track gives its room to the line (it ran under ▲ RUN)
+    if (ow > room && (11 * Math.max(room, 1)) / ow < 9 / s) noTrack = !Rv.won;
+    const room2 = room + (noTrack ? 110 * s : 0);
+    if (ow > room2) g.font = fD(Math.max(7, 9 / s, (11 * Math.max(room2, 1)) / ow)); // (review: never below the old floor on a big screen)
   }
   g.lineWidth = 3 * s;
   g.strokeStyle = "rgba(8,4,16,.8)";
@@ -78977,7 +79027,7 @@ function rivalHud(g, s, fD, y) {
   g.fillStyle = Rv.won > 0 ? "#5ff5c8" : Rv.won < 0 ? "#ff9fb0" : "#c69bff";
   g.fillText(txt, 16 * s, y);
   const tw = g.measureText(txt).width;
-  if (!Rv.won) {
+  if (!Rv.won && !noTrack) {
     // (v1.7.12) A LITTLE RACE TRACK instead of two thin bars: your pink diner above the line and the Bistro's purple
     // saucer below it, both heading for the chequered flag at the end
     const bx = 16 * s + tw + 12 * s,
@@ -79019,7 +79069,7 @@ function rivalHud(g, s, fD, y) {
     g.fillStyle = "#ffe8a0";
     for (let k = 0; k < 3; k++) g.fillRect(dx - 3.5 * s + k * 2.8 * s, yc - 5.8 * s, 1.6 * s, 1.4 * s);
   }
-  hudObs(16 * s + (tw + 120 * s) / 2, y, tw + 124 * s, 20 * s); // (floating words keep clear)
+  hudObs(16 * s + (tw + 120 * s) / 2, y, tw + 124 * s, 20 * s); // (floating words keep clear) (v2.3.148: the track's room too when it isn't drawn - kept the same)
   return 16;
 }
 // (v1.7.4) THE QUEEN OF ANDROMEDA - the story's last visitor: at the Grand Festival (the tour's last stop), once you're
@@ -94024,14 +94074,21 @@ function drawGalaxyMap(
     g.restore();
   } // (the two little companion galaxies, M32 and M110, round their stops)
   // the galaxies' names
+  // (v2.3.148) EACH NAME FITS ITS HALF: on an upright phone the map is nearly square and side by side, and "THE
+  //  ANDROMEDA GALAXY" ran past the right edge - a name or subtitle wider than 47% of the map shrinks (8 px at least)
+  const fit = (wt, px, s) => {
+    g.font = wt + " " + px + "px " + FB;
+    const tw = g.measureText(s).width;
+    return tw > w * 0.47 ? Math.max(8, Math.floor((px * w * 0.47) / tw)) : px;
+  };
   const title = (txt, sub, fr, up) => {
     g.textAlign = "center";
     g.textBaseline = "middle";
-    g.font = "700 " + Math.round(Math.max(12, rN * 2.7)) + "px " + FB;
+    g.font = "700 " + fit("700", Math.round(Math.max(12, rN * 2.7)), txt) + "px " + FB;
     g.fillStyle = "#e8ecff";
     const y = up ? fr.y - fr.R * 1.08 : fr.y + fr.R * 1.08;
     g.fillText(txt, fr.x, y);
-    g.font = "600 " + Math.round(Math.max(9, rN * 1.9)) + "px " + FB;
+    g.font = "600 " + fit("600", Math.round(Math.max(9, rN * 1.9)), sub) + "px " + FB;
     g.fillStyle = "#9fb0d8";
     g.fillText(sub, fr.x, y + Math.max(12, rN * 2.7));
   };
@@ -94075,10 +94132,25 @@ function drawGalaxyMap(
       else g.quadraticCurveTo(mx + bend, my, P[i + 1][0], P[i + 1][1]);
       g.stroke();
       g.setLineDash([]);
-      g.font = "700 " + Math.round(Math.max(10, rN * 1.5)) + "px " + FB; // (v2.3.101: at least 10)
+      let lp = Math.round(Math.max(10, rN * 1.5));
+      g.font = "700 " + lp + "px " + FB; // (v2.3.101: at least 10)
+      // (v2.3.148 review) ON A NEARLY SQUARE MAP IT FITS THE GAP BETWEEN THE GALAXIES: pushed down under the arc's
+      //  peak it ran onto Andromeda's stop markers - now it shrinks to 40% of the width (8 px at least) and sits just
+      //  under the two subtitles, never lower than before
+      const sq = F.wide && w < h * 1.5;
+      if (sq) {
+        const lw = g.measureText("2.5 MILLION LIGHT-YEARS").width;
+        if (lw > w * 0.4) lp = Math.max(8, Math.floor((lp * w * 0.4) / lw));
+        g.font = "700 " + lp + "px " + FB;
+      }
       g.fillStyle = "rgba(255,200,240,.85)";
       g.textAlign = "center";
-      g.fillText("2.5 MILLION LIGHT-YEARS", F.wide ? mx : mx + bend * 0.55, F.wide ? my + bend * 0.55 : my);
+      // (v2.3.148) BELOW THE SUBTITLES ON A NEARLY SQUARE MAP: there it sat on both galaxies' subtitles
+      const subB = (fr) => fr.y - fr.R * 1.08 + Math.max(12, rN * 2.7) + Math.max(9, rN * 1.9) * 0.6,
+        ly = sq
+          ? Math.max(my + bend * 0.55, subB(F.mw) + lp * 0.7, subB(F.m31) + lp * 0.7)
+          : my + bend * 0.55;
+      g.fillText("2.5 MILLION LIGHT-YEARS", F.wide ? mx : mx + bend * 0.55, F.wide ? ly : my);
       continue;
     }
     g.moveTo(P[i][0], P[i][1]);
@@ -97748,8 +97820,8 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.147",
-  GAME_DATE = "12.12.2026",
+const GAME_VERSION = "v2.3.148",
+  GAME_DATE = "14.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
 let FD = '"Bungee", "Impact", sans-serif';
@@ -97915,20 +97987,20 @@ function tourMap(g, s, a) {
       g.strokeStyle = i0 < half ? "rgba(159,208,255,.5)" : "rgba(255,159,208,.5)";
       rbox(g, xa, y - 16 * s, xb - xa, 32 * s, 12 * s); // (v1.4.65: rounded)
       g.stroke();
-      lbl(
-        V0.sol
-          ? "THE SOLAR SYSTEM"
-          : V0.andsys
-            ? "THE PA-99-N2 SYSTEM"
-            : i0 >= half
-              ? "BEYOND THE STAR"
-              : "BEYOND THE SUN",
-        (xa + xb) / 2,
-        y - 26 * s,
-        i0 < half ? "#9fd0ff" : "#ffb0e0",
-        9,
-        xb - xa
-      );
+      let rName = V0.sol
+        ? "THE SOLAR SYSTEM"
+        : V0.andsys
+          ? "THE PA-99-N2 SYSTEM"
+          : i0 >= half
+            ? "BEYOND THE STAR"
+            : "BEYOND THE SUN";
+      // (v2.3.148) A SHORT NAME WHERE EVEN THE SMALLEST LETTERS DON'T FIT: on a 320-wide iPhone SE the last region is
+      //  ~59 px, so "BEYOND THE STAR" stayed wider than it at the 6-px floor and touched "THE PA-99-N2 SYSTEM"
+      if (!V0.sol && !V0.andsys) {
+        g.font = "7px " + FD;
+        if (g.measureText(T(rName)).width + 12 * s > xb - xa) rName = "BEYOND";
+      }
+      lbl(rName, (xa + xb) / 2, y - 26 * s, i0 < half ? "#9fd0ff" : "#ffb0e0", 9, xb - xa);
       i0 = i;
     }
   for (let i = 0; i < n; i++) {
@@ -98691,13 +98763,15 @@ function drawHud(fps) {
     //  while the line is hidden (not in the modes with no "of how many")
     if (subNow.length && !G.ta && !G.endless && !G.free && G.total > 0) {
       const ct = Math.min(G.served, G.total) + "/" + G.total;
-      g.font = fD(9);
+      g.font = fD(Math.max(9, 9 / s)); // (v2.3.148: 9 px at least - 6 px on an iPhone SE, up all through every stop)
       const cw = g.measureText(ct).width;
       if (bx + bw + 5 * s + cw < cssW - 4 * s) {
         g.textAlign = "left";
         g.textBaseline = "middle";
         g.fillStyle = "rgba(8,5,20,.6)";
-        g.fillRect(bx + bw + 3 * s, by - 3 * s, cw + 4 * s, 10 * s);
+        // (v2.3.148 review: the strip as tall as the bigger figures - they spilled out of it)
+        const ch = Math.max(10 * s, Math.round(Math.max(9, 9 / s) * s * TXT()) + 2);
+        g.fillRect(bx + bw + 3 * s, by + 2 * s - ch / 2, cw + 4 * s, ch);
         g.fillStyle = "#5ff5c8";
         g.fillText(ct, bx + bw + 5 * s, by + 2 * s);
         g.textAlign = "center";
@@ -98715,7 +98789,7 @@ function drawHud(fps) {
       rb(bx + 2 * s, fy + 0.4 * s, Math.max(0, bw * fk - 4 * s), 1 * s, "rgba(255,255,255,.4)");
     }
     if (fv) {
-      g.font = fD(10);
+      g.font = fD(Math.max(10, 9 / s)); // (v2.3.148: 9 px at least - 7 px on an iPhone SE)
       // (v2.3.50: in calm mode the colour turns slowly, as the border does since v1.9.0 - a full turn a second passed
       //  through pale yellow and cyan, hard to read over the bright stage)
       g.fillStyle = "hsl(" + ((t * (COMFORT.calm ? 30 : 360)) % 360) + " 95% 70%)";
@@ -99280,6 +99354,16 @@ function drawHud(fps) {
         big = num >= 500 ? 1.3 : num >= 200 ? 1.12 : 1,
         rise = 34 * (1 - k * k);
       g.font = fD(14 * big);
+      {
+        // (v2.3.148) A LONG LINE SHRINKS TO THE SCREEN: on a 320-wide phone "REMEMBER ME? I WAS THE DEVIL - NOW I'M BACK
+        //  AS A FRIEND!" was 330-430 px and cut at both edges - the clamp below centres a word but never shrank it
+        // (v2.3.148 review: with room for the P1 / P2 tag and the pop - a word popping in is a quarter bigger)
+        const fw = g.measureText(c.text).width,
+          fmax =
+            (cssW - 12 * s - (c.who !== undefined && twoP() && !G.demo ? 24 * s : 0)) /
+            (COMFORT.calm ? 1 : 1.25);
+        if (fw > fmax) g.font = fD((14 * big * fmax) / fw);
+      }
       // (v1.4.28) kept on the screen: a word popping up near the edge (on a narrow phone) slides in so it all shows
       const half =
           Math.max(g.measureText(c.text).width, c.note ? g.measureText(c.note).width * 0.7 : 0) / 2 + 6 * s,
@@ -99480,7 +99564,13 @@ function drawHud(fps) {
     g.font = fD(16);
     g.textAlign = "center";
     g.fillStyle = "#5fe0ff";
-    g.fillText("HOLO-SHOW  " + Math.ceil(G.showT), sx(PW / 2), sy(176));
+    // (v2.3.148) BELOW THE HUD: at a fixed height the countdown sat on SHAKE FEVER, the LIVE caption and the
+    //  headline's sub-lines on a phone held upright
+    g.fillText(
+      "HOLO-SHOW  " + Math.ceil(G.showT),
+      sx(PW / 2),
+      Math.max(sy(176), (HUD_TOP.low || 0) + 14 * s, (HUD_TOP.sub || 0) + 12 * s)
+    );
   }
   // which renderer and how fast; the author's initials and the version
   // (v1.5.41: lifted to just above the touch buttons on that side, measured - it was a fixed 120 pixels, under them)
@@ -99869,15 +99959,22 @@ function drawSigns(g, s, t, sx, sy) {
       // (v2.3.129) KEPT ON THE SCREEN: centred on a boss walking in by the door, "BOSS ·" was off the left edge of a
       //  sideways phone (by up to 46 px at 568x320)
       const bx = Math.max(lw / 2 + 4 * s, Math.min(cssW - lw / 2 - 4 * s, sx(x)));
+      // (v2.3.148) THE WHOLE PILL BELOW THE HUD: held by its centre, its top half covered SHAKE FEVER and the stop
+      //  count on a phone held upright
+      //  (review: no further down than the 14 px the other signs keep to - lower it came onto his order bubble)
+      const bY = Math.max(
+        sgY(y, x, lw / 2, lh / 2),
+        Math.min((HUD_TOP.low || 0) + lh / 2 + 3 * s, sy(y) + 14 * s + lh / 2)
+      );
       g.fillStyle = "rgba(14,6,24,.82)";
-      rbox(g, bx - lw / 2, sgY(y, x, lw / 2, lh / 2) - lh / 2, lw, lh, lh / 2);
+      rbox(g, bx - lw / 2, bY - lh / 2, lw, lh, lh / 2);
       g.fill();
       g.strokeStyle = "rgba(255,95,216,.7)";
       g.lineWidth = 1.5 * s;
       g.stroke();
       g.fillStyle = "#ff8ae6";
-      g.fillText(lbl, bx, sgY(y, x, lw / 2, lh / 2) + 1);
-      hudObs(bx, sgY(y, x, lw / 2, lh / 2), lw, lh);
+      g.fillText(lbl, bx, bY + 1);
+      hudObs(bx, bY, lw, lh);
     } // how hungry is he still?
     // (v1.7.1) an envoy from Andromeda: a light-blue ENVOY sign over their head (fun.ts envoySpawn)
     if (c.envoy && c.state === "walk") {
@@ -106654,6 +106751,16 @@ profWire();
 // =====================================================================================
 const NEWS = [
   {
+    ver: "v2.3.148",
+    title: "SMALL SCREENS",
+    items: [
+      "THE GALAXY AND TOUR MAPS' NAMES FIT ON A SMALL PHONE",
+      "TWO PLAYERS ON A SMALL PHONE: BOTH PADS FIT THE SCREEN",
+      "LONG LINES IN PLAY SHRINK TO FIT THE SCREEN",
+      "THE SMALLEST WORDS IN PLAY ARE BIGGER ON A PHONE",
+    ],
+  },
+  {
     ver: "v2.3.147",
     title: "IPHONE TIDY",
     items: [
@@ -112371,6 +112478,12 @@ function frameWork(ts) {
     //  corner; the media rules in head.html still keep them on a big screen)
     const pu = !!document.querySelector(".panel:not([hidden]):not(#menu):not(#over)");
     if (document.body.classList.contains("panelUp") !== pu) document.body.classList.toggle("panelUp", pu);
+    // (v2.3.148) THE MENU SCROLLED DOWN: on a 320x568 phone the fixed Full screen / Start over buttons sat over START
+    //  once the menu was scrolled - they step aside while it is (a narrow phone only, head.html)
+    const mnu = $("menu"),
+      ms = !!mnu && !mnu.hidden && mnu.scrollTop > 8;
+    if (document.body.classList.contains("menuScrolled") !== ms)
+      document.body.classList.toggle("menuScrolled", ms);
     // (v2.3.40: the mini-games centred on a sideways touch screen - see LAYOUT_MINI, setup.ts)
     //  (and while a mini-game is paused - the field stays put behind the pause screen)
     const inMini = G.state === "mini" || (G.state === "paused" && G.prev === "mini");

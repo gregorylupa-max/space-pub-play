@@ -8973,6 +8973,22 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
+  ["SOFT SKIES", "SAGTE LUGTE", "ŁAGODNE NIEBO"],
+  [
+    "THE WHALE, THE LITTLE UFO AND THE ECLIPSE GO FAINT OVER WORDS",
+    "DIE WALVIS, DIE KLEIN VLIEËNDE PIERING EN DIE VERDUISTERING VERVAAG OOR WOORDE",
+    "WIELORYB, MAŁE UFO I ZAĆMIENIE BLAKNĄ NAD NAPISAMI",
+  ],
+  [
+    "THE SHAOLIN SHOUTS AND A BIG EATER'S X2 KEEP CLEAR OF THE CHALLENGE",
+    "DIE SHAOLIN-SKREEUE EN 'N GROOT ETER SE X2 BLY UIT DIE UITDAGING SE PAD",
+    "OKRZYKI SHAOLIN I X2 NAD ŻARŁOKIEM NIE ZASŁANIAJĄ WYZWANIA",
+  ],
+  [
+    "THE STAGE SHOW'S LIVE CAPTION IS EASIER TO READ ON A PHONE",
+    "DIE VERHOOGVERTONING SE LIVE-OPSKRIF IS MAKLIKER OM OP 'N FOON TE LEES",
+    "NAPIS LIVE POKAZU NA SCENIE JEST CZYTELNIEJSZY NA TELEFONIE",
+  ],
   // (v2.3.144) FAIR WARNING
   ["SMALL SCREENS", "KLEIN SKERMS", "MAŁE EKRANY"],
   [
@@ -84266,7 +84282,18 @@ function specHud(g, s, sx, sy) {
           const r = barkeepBox(p, sx, sy);
           return { x: (r[0] + r[2]) / 2, y: (r[1] + r[3]) / 2, hw: (r[2] - r[0]) / 2, h: r[3] - r[1] };
         }),
+      // (v2.3.149) AND THE TOUCH BUTTONS: on a phone held sideways a 📦 left on the bottom bar sat under RUN - the
+      //  icon steps up (or aside) off the buttons' groups as it does off a tag (touchTops: their tops, measured)
+      tbs = touchTops(),
+      onPad = (xx, yy) =>
+        !!tbs &&
+        yy + px * 0.45 >
+          Math.min(
+            tbs.lx > 0 && xx - px * 0.45 < tbs.lx ? tbs.l : cssH,
+            tbs.rx < cssW && xx + px * 0.45 > tbs.rx ? tbs.r : cssH
+          ),
       hit = (xx, yy) =>
+        onPad(xx, yy) ||
         HUD_OBS.cur
           .concat(bx)
           .some((b) => Math.abs(b.x - xx) < b.hw + px * 0.45 && Math.abs(b.y - yy) < b.h / 2 + px * 0.45);
@@ -84276,7 +84303,24 @@ function specHud(g, s, sx, sy) {
     const side = ix > cssW / 2 ? -1 : 1,
       tries = [0, 1, 2, 3]
         .map((k) => [ix, y - k * px * 0.6])
-        .concat([1, 2, 3].map((k) => [ix + side * k * px, y]));
+        .concat([1, 2, 3].map((k) => [ix + side * k * px, y]))
+        // (v2.3.149: and last, just above the touch buttons' group it is over - a tall RUN needs more than three steps)
+        // (review: only for an icon that starts over a group, and by that side's own top - it never moves down)
+        .concat(
+          tbs && onPad(ix, y)
+            ? [
+                [
+                  ix,
+                  Math.min(
+                    tbs.lx > 0 && ix - px * 0.45 < tbs.lx ? tbs.l : cssH,
+                    tbs.rx < cssW && ix + px * 0.45 > tbs.rx ? tbs.r : cssH
+                  ) -
+                    px * 0.5 -
+                    2,
+                ],
+              ]
+            : []
+        );
     let ok = tries.find(([xx, yy]) => !hit(xx, yy) && yy - px / 2 >= (HUD_TOP.low || 0));
     // (v2.1.6: the step chosen is kept a moment - a bobbing icon beside a tag flicked up and back with every bob)
     const key = e + "|" + Math.round(x / 16),
@@ -84359,7 +84403,24 @@ function specHud(g, s, sx, sy) {
       if (e[0] === "×") {
         // (v2.3.12: higher in the tall view - see headDy)
         const p = specScr(c.lane, c.x, headDy(), sx, sy),
-          px = Math.max(12, Math.min(30, 22 * p.u));
+          px = Math.max(12, Math.min(30, 22 * p.u)),
+          B = SPEC_COL;
+        // (v2.3.149) BELOW THE CHALLENGE COLUMN: on a phone held upright the customers come in at the top, right under
+        //  the "★ ..." column at the right - and its dark strip (drawn after this) hid the ×2 over a new big eater.
+        //  While the head is up behind the column the ×2 waits just under it, over the same customer (last frame's
+        //  column - it only moves when the lines change)
+        // (and below the line under the sign: on a phone held sideways the top bar's heads reach up to it, and the ×2
+        //  sat on "SOULS SAVED: 3" / "NEW STICKER: ...")
+        if (HUD_TOP.sub && p.y - px / 2 < HUD_TOP.sub && p.y + px / 2 > HUD_TOP.subTop)
+          p.y = HUD_TOP.sub + px / 2 + 2 * s;
+        // (review: the line first, then the column - pushed off the line it could land in the column's band)
+        if (
+          G.time - B.t < 0.25 &&
+          p.x + px * 0.8 > B.x - 4 * s &&
+          p.y - px / 2 < B.y1 + 2 * s &&
+          p.y + px / 2 > B.y0
+        )
+          p.y = B.y1 + px / 2 + 3 * s;
         hudObs(p.x, p.y, px * 1.6, px); // (v2.0.2: floating words keep off it)
         g.font = "800 " + Math.round(px) + "px " + FB;
         g.lineWidth = 3 * s;
@@ -85140,6 +85201,15 @@ function evServed(c, who) {
 function evHud(g, s, sx, sy, icon, bob, headIcon) {
   const E = G.ev;
   if (!E || !E.on) return;
+  // (v2.3.149) A PICTURE IN THE SKY GOES FAINT OVER WORDS: the whale, its notes and the little UFO swim across the top
+  //  band - on a phone that is where the LIVE caption, the COMBO and the challenge column are, and they crossed right
+  //  over them. Over any word's box (this frame's or the last - some are drawn after this) it drops to a quarter
+  const faint = (x, y, w, h, a) =>
+    HUD_OBS.cur
+      .concat(HUD_OBS.prev)
+      .some((b) => Math.abs(b.x - x) < b.hw + w / 2 && Math.abs(b.y - y) < (b.h + h) / 2)
+      ? Math.min(a, 0.25)
+      : a;
   // the UFO and its beam
   if (E.abd) {
     const A = E.abd,
@@ -85221,9 +85291,12 @@ function evHud(g, s, sx, sy, icon, bob, headIcon) {
       x = cssW * (VERT ? 0.3 : 0.27), // (beside the stage show, not over it)
       y = Math.max((HUD_TOP.low || 0) + px * 0.8, cssH * 0.12);
     g.font = px + "px sans-serif";
-    g.globalAlpha = Math.min(1, E.ecl, (10 - E.ecl) * 2);
+    const ea = Math.min(1, E.ecl, (10 - E.ecl) * 2),
+      mx = x - px * 1.2 + f * px * 2.4;
+    g.globalAlpha = faint(x, y, px, px, ea);
     g.fillText("☀️", x, y);
-    g.fillText("🌑", x - px * 1.2 + f * px * 2.4, y);
+    g.globalAlpha = faint(mx, y, px, px, ea); // (v2.3.149: faint over words too)
+    g.fillText("🌑", mx, y);
     g.globalAlpha = 1;
     g.strokeStyle = "rgba(255,210,77,0.8)";
     g.lineWidth = 2 * s;
@@ -85320,12 +85393,17 @@ function evHud(g, s, sx, sy, icon, bob, headIcon) {
       y = y0w + 6 * s * bob(1.5),
       px = Math.round(Math.min(64, 46 * s * TXT()));
     g.font = px + "px sans-serif";
-    g.globalAlpha = Math.min(1, E.whale);
+    const wa = Math.min(1, E.whale);
+    g.globalAlpha = faint(x, y, px, px, wa);
     g.fillText("🐋", x, y);
     g.font = Math.round(px * 0.45) + "px sans-serif";
     g.fillStyle = "#8fd0ff";
-    for (let i = 0; i < 3; i++)
-      g.fillText("♪", x - px * (0.6 + i * 0.5), y - px * (0.3 + 0.25 * Math.sin(G.time * 3 + i)));
+    for (let i = 0; i < 3; i++) {
+      const nx = x - px * (0.6 + i * 0.5),
+        ny = y - px * (0.3 + 0.25 * Math.sin(G.time * 3 + i));
+      g.globalAlpha = faint(nx, ny, px * 0.3, px * 0.45, wa); // (each note on its own)
+      g.fillText("♪", nx, ny);
+    }
     g.globalAlpha = 1;
   }
   // a little UFO crossing the sky
@@ -85335,7 +85413,7 @@ function evHud(g, s, sx, sy, icon, bob, headIcon) {
       y =
         Math.max((HUD_TOP.low || 0) + 14 * s, cssH * E.fly.y) + (COMFORT.calm ? 0 : 8 * s * Math.sin(f * 12));
     g.font = Math.round(22 * s) + "px sans-serif";
-    g.globalAlpha = 0.85;
+    g.globalAlpha = faint(x, y, 24 * s, 22 * s, 0.85);
     g.fillText("🛸", x, y);
     g.globalAlpha = 1;
   }
@@ -88699,7 +88777,7 @@ function stageHud(g, s, t, fD, sx, sy) {
       sy0 = sy,
       fD0 = fD,
       // (v1.5.46: never so small its words can't be read - the "LIVE:" caption was 4 pixels on a small phone; now at least 7)
-      k = Math.max(0.8, P.sc * 1.3, 7 / (8 * s));
+      k = Math.max(0.8, P.sc * 1.3, 1 / s); // (v2.3.149: 8 pixels - at 7 it was hard to read all through every stop)
     if (!P.ok) return;
     sx = (x) => sx0(P.x0 + (x - P.rx) * P.sc);
     sy = (y) => sy0(P.y0 + (y - P.ry) * P.sc);
@@ -88712,7 +88790,7 @@ function stageHud(g, s, t, fD, sx, sy) {
   if (G.state === "clear" && !G.demo && G.starsT >= 0) return;
   g.textAlign = "center";
   g.textBaseline = "middle";
-  g.font = fD(Math.max(8, 7 / s)); // (v1.5.46: at least 7 pixels - on a phone held sideways it was 6)
+  g.font = fD(Math.max(8, 8 / s)); // (v1.5.46: at least 7 pixels - on a phone held sideways it was 6) (v2.3.149: 8)
   const nm = "LIVE: " + showName(),
     nw = g.measureText(nm).width + 12 * s,
     // (v1.5.63) CLEAR OF THE METERS: on a small screen (a phone held sideways) the top of the HUD - the progress bar and
@@ -88762,18 +88840,29 @@ function stageHud(g, s, t, fD, sx, sy) {
   };
   const wy = (d) =>
     VERT ? Math.max(sy(STAGE.top + d), ny + 20 * s + (d - 44) * s) : offPlate(sy(STAGE.top + d));
+  // (v2.3.149) OFF THE CHALLENGE COLUMN: on a phone held upright the shouts go just under the LIVE caption - the
+  //  same height as the "★ SERVE 6 FROM A LUCKY TAP" column at the right, and "HAAAA!" sat across it. A shout that
+  //  would reach the column (last frame's - specials.ts draws it after this) moves to its left
+  const offCol = (txt, x, y) => {
+    const B = SPEC_COL,
+      w = g.measureText(txt).width;
+    if (G.time - B.t > 0.25 || y + 8 * s < B.y0 || y - 8 * s > B.y1 || x + w / 2 < B.x - 4 * s) return x;
+    return Math.max(4 + w / 2, B.x - 6 * s - w / 2);
+  };
   if (S.kind === "shaolin") {
     const ph = (t % 9) / 9,
       k = Math.floor(t / 9);
     if (ph < 0.33 && (t * 2.6) % 1 < 0.3) {
       g.font = fD(10);
       g.fillStyle = "#ffd24d";
-      g.fillText("HA!", cx + (Math.floor(t * 2.6) % 2 ? 50 : -50) * s, wy(46));
+      const hy = wy(46);
+      g.fillText("HA!", offCol("HA!", cx + (Math.floor(t * 2.6) % 2 ? 50 : -50) * s, hy), hy);
     }
     if (ph > 0.86 && ph < 0.97) {
       g.font = fD(13);
       g.fillStyle = "#ff7a3d";
-      g.fillText("HAAAA!", cx + 20 * s, wy(46));
+      const hy = wy(46);
+      g.fillText("HAAAA!", offCol("HAAAA!", cx + 20 * s, hy), hy);
       if (G.kiaiK !== k && G.state === "play") {
         G.kiaiK = k;
         bgSfx("kiai");
@@ -97820,7 +97909,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.148",
+const GAME_VERSION = "v2.3.149",
   GAME_DATE = "14.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -97861,7 +97950,17 @@ function hudObs(x, y, w, h) {
 // window changes) - and by the middle of each group, so it works with the left-handed layout too
 // (lx: where the left-hand group ends, rx: where the right-hand one starts - for words across the middle)
 // (help: the top of the how-to-play box this frame, if it's up - the tune's name and GL go above it, not across it)
-const TOUCHB = { at: -1e9, w: 0, h: 0, l: 0, r: 0, lx: 0, rx: 0, help: 0 };
+const TOUCHB = {
+  at: -1e9,
+  w: 0,
+  h: 0,
+  l: 0,
+  r: 0,
+  lx: 0,
+  rx: 0,
+  help: 0,
+  boxes: []                                                     ,
+}; // (v2.3.149: boxes - each group's box, see touchTops)
 // (v1.8.43) GLOWS ONLY WHEN THERE'S TIME FOR THEM: a canvas shadow blur is the dearest thing a phone can draw, and the HUD
 // used it every frame (the score, LIVES, the cross, the sign - and SHAKE FEVER's frame round the whole screen). Once the
 // game has had to lower its drawing quality (QUAL, automatic) to keep up, the HUD's glows are left off
@@ -97880,6 +97979,7 @@ function touchTops() {
     TOUCHB.l = TOUCHB.r = cssH;
     TOUCHB.lx = 0;
     TOUCHB.rx = cssW;
+    TOUCHB.boxes = [];
     for (const gp of Array.from(el.querySelectorAll(".grp"))) {
       const rc = (gp               ).getBoundingClientRect();
       if (rc.height <= 0) continue;
@@ -97887,6 +97987,13 @@ function touchTops() {
       const who = gp.querySelector(".who")                      ,
         wt = who ? who.getBoundingClientRect() : null,
         top = wt && wt.height > 0 ? Math.min(rc.top, wt.top) : rc.top;
+      // (v2.3.149: each group's own box, for the floating words to step round - see the call-outs below)
+      TOUCHB.boxes.push({
+        x: (rc.left + rc.right) / 2,
+        y: (top + rc.bottom) / 2,
+        hw: rc.width / 2,
+        h: rc.bottom - top,
+      });
       if (rc.left + rc.width / 2 < cssW / 2) {
         TOUCHB.l = Math.min(TOUCHB.l, top);
         TOUCHB.lx = Math.max(TOUCHB.lx, rc.right);
@@ -99307,6 +99414,10 @@ function drawHud(fps) {
   //  heads. Each bartender in play (with their P1 / P2 tag, with two) and the head of every customer you can see are
   //  places the floating words step round now
   if (G.state === "play" || G.state === "lost") {
+    // (v2.3.149) AND THE TOUCH BUTTONS: on a phone held sideways +200, COMBO x5, PHEW! and a thank-you visitor's line
+    //  rose from the bottom bar into RUN / FLAVOUR / BAR - the words step round the button groups as round a face
+    const tbx = touchTops();
+    if (tbx) for (const b of tbx.boxes) WBOX.push(b);
     for (const p of active()) {
       const r = barkeepBox(p, sx, sy),
         top = r[1] - (twoP() && !G.demo ? 24 * s : 0);
@@ -99635,7 +99746,10 @@ function drawHud(fps) {
   if (showVer) g.fillText(VERSION_TEXT, cssW - 20 - glW, cssH - 11 - lift);
   // (v2.3.103: not while playing with the touch buttons - lifted above them, it sat across the 4th filling machine
   //  on a tablet and beside the bars on a phone; the tune's name is there when you pause)
-  if (songTxt && songW < cssW * 0.45 && !(lift > 0 && G.state === "play")) {
+  // (v2.3.149) NOT UNDER THE STOP-CLEAR MAP: its window reaches down to the bottom strip on a small phone held sideways,
+  //  and the road line in its corner ("15 STOPS TO THE GRAND FESTIVAL · COCKTAILS: 1/40") ran into the tune's name
+  const mapUp = gmClearShown() && G.starsT > 1.7;
+  if (songTxt && songW < cssW * 0.45 && !(lift > 0 && G.state === "play") && !mapUp) {
     g.fillStyle = "rgba(255,195,77,.85)";
     g.fillText(songTxt, cssW - 20 - glW - verW, cssH - 11 - lift);
   }
@@ -99788,7 +99902,11 @@ function drawHelp(g, s, t, fD, fB, sx, sy) {
       cu = !onL.length && customers.some((c) => c.lane === l && c.state === "walk" && X1 - c.x < 110);
     if (!em && !cu) continue;
     const [x, y] = projL(l, TAPX + 40, LY(l, TAPX) - 64, VSIDE.p),
-      X = sx(x),
+      // (v2.3.149) NOT UNDER THE BAR BUTTONS: on a phone held sideways the bottom bars' arrows sat under ▲ BAR / ▼ BAR -
+      //  over a button group it moves just left of it (the red arrow is the warning; a button hid it)
+      tbw = touchTops(),
+      X0 = sx(x),
+      X = tbw && tbw.rx < cssW && X0 + 14 * s > tbw.rx && sy(y) + 14 * s > tbw.r ? tbw.rx - 14 * s : X0,
       Y = sy(y) + Math.sin(t * 10) * 3 * s,
       r = 11 * s,
       // (v2.3.34: never fainter than 0.6 - it pulsed down to 0.2, and for red-weak eyes the red was already low contrast)
@@ -106751,6 +106869,15 @@ profWire();
 // =====================================================================================
 const NEWS = [
   {
+    ver: "v2.3.149",
+    title: "SOFT SKIES",
+    items: [
+      "THE WHALE, THE LITTLE UFO AND THE ECLIPSE GO FAINT OVER WORDS",
+      "THE SHAOLIN SHOUTS AND A BIG EATER'S X2 KEEP CLEAR OF THE CHALLENGE",
+      "THE STAGE SHOW'S LIVE CAPTION IS EASIER TO READ ON A PHONE",
+    ],
+  },
+  {
     ver: "v2.3.148",
     title: "SMALL SCREENS",
     items: [
@@ -112305,31 +112432,33 @@ document.addEventListener("visibilitychange", () => {
 // It runs on its own little timer, so it still works even if the game itself has stopped drawing.
 // The same timer keeps the menu highlight honest: with a controller or keys, exactly one option is always lit.
 const PADRESET = { t: 0 };
+// (v2.3.149) THE SKIP BUTTON FOLLOWS THE GAME ON THE FRAME IT CHANGES: it was set only by the 0.1 s timer below, so
+//  for up to 0.1 s of a cups round or mini-game the corner row and the HUD's room beside it disagreed (frameWork calls
+//  this too, as it does for Pause)
+function skipSync() {
+  const sk = $("tSkip");
+  const hide = G.state !== "mini" && G.state !== "bonus" && G.state !== "story" && G.state !== "castaway";
+  // (v1.5.60) ON CASTAWAY ISLAND THE SAME CORNER BUTTON SAYS "◀ Back": on a phone the island had no way back to the
+  // menu but "Start over" (all the way back to the demo) - its hint said "ESC: BACK", and a phone has no Esc
+  const isle = G.state === "castaway",
+    want = T(isle ? "◀ Back" : "Skip ▶▶");
+  if (sk && sk.textContent !== want) {
+    sk.textContent = want;
+    sk.title = T(
+      isle ? "Back to the menu (Esc, or B on a controller)" : "Skip the mini-game (Esc, or B on a controller)"
+    );
+    HUDB.t = -9;
+  }
+  // (v1.5.41) when SKIP comes or goes the corner buttons change width - the HUD measures them again straight away
+  // (it re-measured once a second, so for up to a second "LIVES" sat behind the buttons at a bonus round's start)
+  if (sk && sk.hidden !== hide) {
+    sk.hidden = hide;
+    $("topbtns").classList.toggle("withSkip", !hide); // (v1.5.42: on a narrow phone FULL SCREEN steps aside for SKIP - head.html)
+    HUDB.t = -9;
+  }
+} // (the SKIP button only shows during a mini-game - and, v1.4.86, Bogdan's story)
 setInterval(() => {
-  {
-    const sk = $("tSkip");
-    const hide = G.state !== "mini" && G.state !== "bonus" && G.state !== "story" && G.state !== "castaway";
-    // (v1.5.60) ON CASTAWAY ISLAND THE SAME CORNER BUTTON SAYS "◀ Back": on a phone the island had no way back to the
-    // menu but "Start over" (all the way back to the demo) - its hint said "ESC: BACK", and a phone has no Esc
-    const isle = G.state === "castaway",
-      want = T(isle ? "◀ Back" : "Skip ▶▶");
-    if (sk && sk.textContent !== want) {
-      sk.textContent = want;
-      sk.title = T(
-        isle
-          ? "Back to the menu (Esc, or B on a controller)"
-          : "Skip the mini-game (Esc, or B on a controller)"
-      );
-      HUDB.t = -9;
-    }
-    // (v1.5.41) when SKIP comes or goes the corner buttons change width - the HUD measures them again straight away
-    // (it re-measured once a second, so for up to a second "LIVES" sat behind the buttons at a bonus round's start)
-    if (sk && sk.hidden !== hide) {
-      sk.hidden = hide;
-      $("topbtns").classList.toggle("withSkip", !hide); // (v1.5.42: on a narrow phone FULL SCREEN steps aside for SKIP - head.html)
-      HUDB.t = -9;
-    }
-  } // (the SKIP button only shows during a mini-game - and, v1.4.86, Bogdan's story)
+  skipSync();
   let held = false;
   try {
     for (const gp of navigator.getGamepads ? navigator.getGamepads() : [])
@@ -112500,6 +112629,7 @@ function frameWork(ts) {
       tp.hidden = ph;
       HUDB.t = -9;
     }
+    skipSync(); // (v2.3.149: and Skip, the same frame - see skipSync)
     // (v1.8.97) LEFT-HANDED ON A MIRROR STOP: there the taps are at the left edge, and the left-handed buttons (POUR,
     // HOLY, CROSS, the arrows) sat right over them - on those stops the buttons go to the right, away from the taps, as
     // they are for everyone else there (one player, wide view; the tall view and the two players' pads are fine)

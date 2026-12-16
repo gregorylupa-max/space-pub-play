@@ -103,8 +103,13 @@ button.primary { grid-column: 1 / -1; font-family: var(--display); font-weight: 
   border-color: var(--cyan); box-shadow: 0 0 22px rgba(95, 245, 200, .55); }
 button.primary:hover, button.primary:focus-visible { background: #a6ffe4; }
 button.wide { grid-column: 1 / -1; }
+/* (v2.3.150: + ADD YOUR MUSIC is the sound section's 7th card - it sat alone at half width; LAYOUT, LEFT-HANDED, POUR
+   and + PLAYER 2 JOINS likewise go across when they'd be alone - fun.ts) */
+label.add[for="musicFiles"] { grid-column: 1 / -1; }
 button.na:not(.navsel) { opacity: .45; border-style: dashed; filter: grayscale(.8); }   /* (v1.4.47) a setting that does nothing in the current look */
 #jbList { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 52vh; overflow-y: auto; }
+/* (v2.3.150: on a screen 720-768 tall the song list pushed BACK and STOP below the panel's edge - it leaves them room) */
+#jbList { max-height: max(150px, min(52vh, calc(100vh - 390px))); }
 /* (v1.5.63) PANELS EASE IN: a menu panel used to snap onto the screen; now it fades in and rises a few pixels (a sixth of
    a second). It moves the separate "translate" property, so each panel's own centring transform is never touched - and
    with calm mode on (or the device asking for less motion) it simply appears, as before */
@@ -767,7 +772,7 @@ body.touch2p.tpOut1 #touch .tp1, body.touch2p.tpOut2 #touch .tp2 { opacity: 0.3;
     <button id="bLook" class="opt"><span>LOOK</span><b id="vLook"></b><kbd>L</kbd></button>
     <button id="bCrt" class="opt"><span>SCREEN</span><b id="vCrt"></b><kbd>C</kbd></button>
     <button id="bGfx" class="opt wide"><span>GRAPHICS</span><b id="vGfx"></b><kbd>G</kbd></button>
-    <button id="bLayout" class="opt"><span>LAYOUT</span><b id="vLayout">AUTO</b><kbd>V</kbd></button>
+    <button id="bLayout" class="opt wide"><span>LAYOUT</span><b id="vLayout">AUTO</b><kbd>V</kbd></button>
     <h3 class="sec">PLAYING</h3>
     <button id="bPour" class="opt"><span>POUR</span><b id="vPour">HOLD</b><kbd>T</kbd></button>
     <button id="bBuzz" class="opt"><span>VIBRATION</span><b id="vBuzz">ON</b></button>
@@ -979,7 +984,7 @@ body.touch2p.tpOut1 #touch .tp1, body.touch2p.tpOut2 #touch .tp2 { opacity: 0.3;
   <p class="info" id="pAfk" hidden>STILL THERE? The game paused itself so you don't lose a life while you're away. Press POUR, an arrow or RESUME to carry on.</p>
   <div class="buttons">
     <button id="pResume" class="primary">RESUME</button>
-    <button id="pJoin" hidden>+ PLAYER 2 JOINS</button>
+    <button id="pJoin" class="wide" hidden>+ PLAYER 2 JOINS</button>
     <h3 class="sec">SOUND AND CONTROLS</h3>
     <button id="pSound" class="opt"><span>SOUND</span><b id="vSound2"></b></button>
     <button id="pMusic" class="opt"><span>MUSIC</span><b id="vMusic2"></b></button>
@@ -4344,9 +4349,9 @@ const DICT_ROWS                             = [
     "DOTKNIJ KUBKA - NAJPIERW GRACZ 1, POTEM GRACZ 2",
   ],
   [
-    "P1: A D, THEN SPACE  ·  P2: ← →, THEN ENTER",
-    "P1: A D, DAN SPASIE  ·  P2: ← →, DAN ENTER",
-    "P1: A D, POTEM SPACJA  ·  P2: ← →, POTEM ENTER",
+    "P1: A D, THEN SPACE  ·  P2: ◀ ▶, THEN ENTER",
+    "P1: A D, DAN SPASIE  ·  P2: ◀ ▶, DAN ENTER",
+    "P1: A D, POTEM SPACJA  ·  P2: ◀ ▶, POTEM ENTER",
   ],
   ["BONUS ROUND: FIND THE ALIEN", "BONUSRONDE: VIND DIE RUIMTEWESE", "RUNDA BONUSOWA: ZNAJDŹ KOSMITĘ"],
   ["NO SERVICE", "GEEN DIENS", "NIE OBSŁUGUJEMY"],
@@ -6870,9 +6875,9 @@ const DICT_ROWS                             = [
     "GDZIE JEST KOSMITA?  STUKNIJ KLOSZ",
   ],
   [
-    "WHERE'S THE ALIEN?  ← →, THEN SPACE",
-    "WAAR IS DIE RUIMTEWESE?  ← →, DAN SPASIE",
-    "GDZIE JEST KOSMITA?  ← →, POTEM SPACJA",
+    "WHERE'S THE ALIEN?  ◀ ▶, THEN SPACE",
+    "WAAR IS DIE RUIMTEWESE?  ◀ ▶, DAN SPASIE",
+    "GDZIE JEST KOSMITA?  ◀ ▶, POTEM SPACJA",
   ],
   ["SWIPE ↑ ↓", "VEE ↑ ↓", "PRZESUŃ ↑ ↓"],
   ["DRAG UP", "SLEEP OP", "PRZECIĄGNIJ W GÓRĘ"],
@@ -8972,6 +8977,27 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  ["BIG AND SMALL", "GROOT EN KLEIN", "DUŻE I MAŁE"],
+  [
+    "THE BOSS'S SHAKES SIGN AND THE STAGE CAPTION KEEP APART ON A PHONE",
+    "DIE BAAS SE SKOMMELS-BORD EN DIE VERHOOG SE OPSKRIF BLY UITMEKAAR OP 'N FOON",
+    "NAPIS Z KOKTAJLAMI BOSSA I NAPIS SCENY NIE NACHODZĄ NA SIEBIE NA TELEFONIE",
+  ],
+  [
+    "TABLETS AND COMPUTERS: TIDIER SETTINGS, MUSIC BOX AND TWO-PLAYER CARD",
+    "TABLETTE EN REKENAARS: NETJIESER INSTELLINGS, MUSIEKDOOS EN TWEESPELERKAART",
+    "TABLETY I KOMPUTERY: SCHLUDNIEJSZE USTAWIENIA, SZAFA GRAJĄCA I KARTA DLA DWÓCH GRACZY",
+  ],
+  [
+    "LONG WARNINGS AND THE SMALLEST WORDS STAY READABLE",
+    "LANG WAARSKUWINGS EN DIE KLEINSTE WOORDE BLY LEESBAAR",
+    "DŁUGIE OSTRZEŻENIA I NAJMNIEJSZE NAPISY POZOSTAJĄ CZYTELNE",
+  ],
+  [
+    "PICTURES IN THE SKY FADE GENTLY OVER WORDS",
+    "PRENTE IN DIE LUG VERVAAG SAGGIES OOR WOORDE",
+    "OBRAZKI NA NIEBIE ŁAGODNIE BLAKNĄ NAD NAPISAMI",
   ],
   ["SOFT SKIES", "SAGTE LUGTE", "ŁAGODNE NIEBO"],
   [
@@ -31295,7 +31321,7 @@ function bonusDuoHud(g, s, fD, sx, sy, py) {
           ? touchWanted()
             ? "YOUR PAD: ◀ ▶ MOVE, ▲ PEEK, POUR PICKS" // (v2.2.9: each on their own pad - input.ts)
             : "TAP A CUP - PLAYER 1 FIRST, THEN PLAYER 2"
-          : "P1: A D, THEN SPACE  ·  P2: ← →, THEN ENTER";
+          : "P1: A D, THEN SPACE  ·  P2: ◀ ▶, THEN ENTER"; // (v2.3.150: ◀ ▶, as in the cups' line)
     g.font = fD(15);
     const tw = g.measureText(how).width;
     const hy = Math.max(py - 24 * s, pillY + h / 2 + 10 * s * TXT()); // (v2.2.2: never up on the tags)
@@ -62798,7 +62824,7 @@ function kidHud(g, s, t, fD, sx, sy) {
           ? "WHERE'S THE ALIEN?  D-PAD, THEN A"
           : lastDev === "touch" || coarse
             ? "WHERE'S THE ALIEN?  TAP A CUP"
-            : "WHERE'S THE ALIEN?  ← →, THEN SPACE";
+            : "WHERE'S THE ALIEN?  ◀ ▶, THEN SPACE"; // (v2.3.150: ◀ ▶ - the display font drew ← → as two tiny dashes)
       g.font = fD(15);
       g.fillStyle = "#5ff5c8";
       const hy = py - 24 * s; // (just above the magnifying glass's line - below it, on a computer, was the skip line)
@@ -81137,10 +81163,11 @@ function funHud(g, s, t, fD, sx, sy) {
               ow = g.measureText(ot).width;
             // (v2.3.134) NEVER BELOW 9 PX: it shrank to 6-8 px on an upright phone, on the tops of the buttons - the
             //  "SWITCH WITH ..." part goes first (the FLAVOUR line just above says what you pour)
-            if (room > 40 && ow > room && (11 * room) / ow < 9) {
+            // (v2.3.150: by real pixels - 9 was before scaling, 6 px on an iPhone SE)
+            if (room > 40 && ow > room && (11 * room) / ow < 9 / s) {
               ot = ot.replace(/ - SWITCH WITH .*$/, "");
               const ow2 = g.measureText(ot).width;
-              if (ow2 > room) g.font = fD(Math.max(9, (11 * room) / ow2));
+              if (ow2 > room) g.font = fD(Math.max(9, 9 / s, (11 * room) / ow2));
             } else if (room > 40 && ow > room) g.font = fD(Math.max(7, (11 * room) / ow));
           }
           // (v1.5.39) a dark edge round these letters too, like the FLAVOUR line above - over the front of a bright bar
@@ -81426,6 +81453,10 @@ function funMenuText() {
   //  only mirrors the touch buttons - with no touch screen it changed nothing)
   if ($k("bKeys")) $k("bKeys").hidden = coarse && lastDev === "touch";
   if ($k("bLefty")) $k("bLefty").hidden = !coarse && lastDev !== "touch"; // (review: a touch-screen laptop too)
+  // (v2.3.150) NO LONE HALF CARDS: LEFT-HANDED is the comfort section's 5th card, and POUR is alone when VIBRATION is
+  //  hidden (a computer, an iPhone) - each goes across the panel then
+  if ($k("bLefty")) $k("bLefty").classList.toggle("wide", !$k("bLefty").hidden);
+  if ($k("bPour") && $k("bBuzz")) $k("bPour").classList.toggle("wide", !!$k("bBuzz").hidden);
   if ($k("pLefty")) $k("pLefty").hidden = !coarse && lastDev !== "touch"; // (v2.3.133: the pause's, likewise)
   if ($k("vHoliday")) {
     const pk = store.get("eventPick", "auto"),
@@ -85198,18 +85229,25 @@ function evServed(c, who) {
   }
 }
 // the events drawn over the bars and the sky (from specHud)
+const EV_FAINT                                           = {}; // (v2.3.150: how faint each sky picture is now - see faint in evHud)
 function evHud(g, s, sx, sy, icon, bob, headIcon) {
   const E = G.ev;
   if (!E || !E.on) return;
   // (v2.3.149) A PICTURE IN THE SKY GOES FAINT OVER WORDS: the whale, its notes and the little UFO swim across the top
   //  band - on a phone that is where the LIVE caption, the COMBO and the challenge column are, and they crossed right
   //  over them. Over any word's box (this frame's or the last - some are drawn after this) it drops to a quarter
-  const faint = (x, y, w, h, a) =>
-    HUD_OBS.cur
-      .concat(HUD_OBS.prev)
-      .some((b) => Math.abs(b.x - x) < b.hw + w / 2 && Math.abs(b.y - y) < (b.h + h) / 2)
-      ? Math.min(a, 0.25)
-      : a;
+  // (v2.3.150) ...GENTLY: it went straight from full to a quarter, so a whale note bobbing across a word's edge
+  //  blinked about once a second - each picture (key) now eases in or out over about a sixth of a second
+  const faint = (x, y, w, h, a, key) => {
+    const over = HUD_OBS.cur
+        .concat(HUD_OBS.prev)
+        .some((b) => Math.abs(b.x - x) < b.hw + w / 2 && Math.abs(b.y - y) < (b.h + h) / 2),
+      F = EV_FAINT[key] || (EV_FAINT[key] = { k: over ? 1 : 0, t: G.time }),
+      dt = clamp(G.time - F.t, 0, 0.1);
+    F.t = G.time;
+    F.k = clamp(F.k + (over ? 1 : -1) * dt * 6, 0, 1);
+    return a * (1 - F.k) + Math.min(a, 0.25) * F.k;
+  };
   // the UFO and its beam
   if (E.abd) {
     const A = E.abd,
@@ -85293,9 +85331,9 @@ function evHud(g, s, sx, sy, icon, bob, headIcon) {
     g.font = px + "px sans-serif";
     const ea = Math.min(1, E.ecl, (10 - E.ecl) * 2),
       mx = x - px * 1.2 + f * px * 2.4;
-    g.globalAlpha = faint(x, y, px, px, ea);
+    g.globalAlpha = faint(x, y, px, px, ea, "sun");
     g.fillText("☀️", x, y);
-    g.globalAlpha = faint(mx, y, px, px, ea); // (v2.3.149: faint over words too)
+    g.globalAlpha = faint(mx, y, px, px, ea, "moon"); // (v2.3.149: faint over words too)
     g.fillText("🌑", mx, y);
     g.globalAlpha = 1;
     g.strokeStyle = "rgba(255,210,77,0.8)";
@@ -85394,14 +85432,14 @@ function evHud(g, s, sx, sy, icon, bob, headIcon) {
       px = Math.round(Math.min(64, 46 * s * TXT()));
     g.font = px + "px sans-serif";
     const wa = Math.min(1, E.whale);
-    g.globalAlpha = faint(x, y, px, px, wa);
+    g.globalAlpha = faint(x, y, px, px, wa, "whale");
     g.fillText("🐋", x, y);
     g.font = Math.round(px * 0.45) + "px sans-serif";
     g.fillStyle = "#8fd0ff";
     for (let i = 0; i < 3; i++) {
       const nx = x - px * (0.6 + i * 0.5),
         ny = y - px * (0.3 + 0.25 * Math.sin(G.time * 3 + i));
-      g.globalAlpha = faint(nx, ny, px * 0.3, px * 0.45, wa); // (each note on its own)
+      g.globalAlpha = faint(nx, ny, px * 0.3, px * 0.45, wa, "note" + i); // (each note on its own)
       g.fillText("♪", nx, ny);
     }
     g.globalAlpha = 1;
@@ -85413,7 +85451,7 @@ function evHud(g, s, sx, sy, icon, bob, headIcon) {
       y =
         Math.max((HUD_TOP.low || 0) + 14 * s, cssH * E.fly.y) + (COMFORT.calm ? 0 : 8 * s * Math.sin(f * 12));
     g.font = Math.round(22 * s) + "px sans-serif";
-    g.globalAlpha = faint(x, y, 24 * s, 22 * s, 0.85);
+    g.globalAlpha = faint(x, y, 24 * s, 22 * s, 0.85, "ufo");
     g.fillText("🛸", x, y);
     g.globalAlpha = 1;
   }
@@ -88812,8 +88850,15 @@ function stageHud(g, s, t, fD, sx, sy) {
     });
   // (v2.3.83) AND NOT ON THE METERS: when the HUD reaches further down than the caption may step (a two-line
   //  announcement and a small line on an upright phone), it was drawn right on "SHAKE FEVER x2" - it steps out then
+  // (v2.3.150) ...NOR ON THE BOSS'S SHAKES PILL: drawn after it, the caption hid all of "5 / 12 SHAKES" but the 5
+  const bp = BOSS_PILL.box,
+    onPill =
+      bp &&
+      G.time - bp.t < 0.1 &&
+      Math.abs(bp.x - cx) < bp.hw + nw / 2 &&
+      Math.abs(bp.y - ny) < bp.h / 2 + 7 * s;
   const capped = HUD_TOP.low > ny0 - 9 * s && HUD_TOP.low + 9 * s > ny0 + (VERT ? 40 : 21) * s;
-  if (!onOrder && !capped) {
+  if (!onOrder && !capped && !onPill) {
     g.fillStyle = "rgba(20,8,24,.85)";
     g.fillRect(cx - nw / 2, ny - 7 * s, nw, 14 * s);
     g.fillStyle = "#ffe8a0";
@@ -97909,8 +97954,8 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.149",
-  GAME_DATE = "14.12.2026",
+const GAME_VERSION = "v2.3.150",
+  GAME_DATE = "16.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
 let FD = '"Bungee", "Impact", sans-serif';
@@ -97929,6 +97974,8 @@ const HUDHIT
   peek: null, // (v1.5.42: the bonus round's MAGNIFYING GLASS line, where it's drawn - kids.ts)
 };
 // (v1.4.78) the bottom of the HUD's top band this frame, and the floating words already placed this frame
+// (v2.3.150: the boss's / big eater's SHAKES pill this frame - the stage's LIVE caption and HOLO-SHOW keep off it)
+const BOSS_PILL = { box: null                                                                      };
 const HUD_TOP = { low: 0, plate: 0, sub: 0, subTop: 0 }, // (v1.5.63: "plate" - where the meters' plate starts, see stageHud)
   WBOX                                                    = [];
 // (v1.4.78) OTHER WORDS ON THE SCREEN THE FLOATING WORDS STEER AROUND: name tags, the coach's tip bubble, the stage's
@@ -98492,6 +98539,30 @@ function drawHud(fps) {
       px = 18;
     }
     g.font = fD(px);
+    // (v2.3.150) THREE LINES BEFORE TINY LETTERS ON A WIDE SCREEN: with two players on a computer the gap between the
+    //  COMBO and TEAM LIVES is narrow, and "A DEMON! SHOW THE CROSS (Q / ,), SEND HOLY WATER (H / .) OR RUN UP TO IT"
+    //  came out at 8.6 pixels in two lines - a long one under 11 pixels goes on three now (the top row has the room)
+    if (lines.length === 2 && ws.length >= 6 && cssW > cssH && !sgY) {
+      const w2 = Math.max(...lines.map((l) => g.measureText(l).width));
+      if (w2 > room && (parseFloat(g.font) * room) / w2 < 11) {
+        const third = g.measureText(txt).width / 3,
+          out           = [];
+        let cur = "";
+        for (const w of ws) {
+          const nx = cur ? cur + " " + w : w;
+          if (cur && out.length < 2 && g.measureText(nx).width > third * 1.08) {
+            out.push(cur);
+            cur = w;
+          } else cur = nx;
+        }
+        out.push(cur);
+        if (out.length === 3) {
+          lines = out;
+          px = 16;
+          g.font = fD(px);
+        }
+      }
+    }
     const wMax = Math.max(...lines.map((l) => g.measureText(l).width));
     if (wMax > room) g.font = fD((px * room) / wMax);
     // (v1.9.8) NEVER TINY: dropped under the corner buttons on an upright phone, with HUGE text the gap between the score
@@ -98749,18 +98820,26 @@ function drawHud(fps) {
     // screen - now it breaks onto two or three lines and stays readable
     let lines = [txt],
       fpx = 13;
-    if (wd > room && (13 * room) / wd < 11) {
-      g.font = fB((fpx = 11), 700);
-      lines = [];
-      let cur = "";
-      for (const w of txt.split(" ")) {
-        const tryL = cur ? cur + " " + w : w;
-        if (cur && g.measureText(tryL).width > room) {
-          lines.push(cur);
-          cur = w;
-        } else cur = tryL;
+    // (v2.3.150) BY REAL PIXELS: 11 here was before scaling - on an iPhone SE a rule line ("A VAMPIRE! HOLY WATER MAKES
+    //  HIM HUMAN AGAIN") stayed on one line at 7 px. It breaks once one line would be under 10 px, at 9.5 px at least
+    const fMin = Math.max(11, 9.5 / s);
+    if (wd > room && (13 * room) / wd < Math.max(11, 10 / s)) {
+      // (review: a very long line that needs more than three rows at fMin steps the size down towards the old 11 first -
+      //  joining the rest into row 3 made it smaller than before on a narrow phone)
+      for (fpx = fMin; ; fpx = Math.max(11, fpx - 0.5)) {
+        g.font = fB(fpx, 700);
+        lines = [];
+        let cur = "";
+        for (const w of txt.split(" ")) {
+          const tryL = cur ? cur + " " + w : w;
+          if (cur && g.measureText(tryL).width > room) {
+            lines.push(cur);
+            cur = w;
+          } else cur = tryL;
+        }
+        if (cur) lines.push(cur);
+        if (lines.length <= 3 || fpx <= 11) break;
       }
-      if (cur) lines.push(cur);
       if (lines.length > 3) lines = [lines[0], lines[1], lines.slice(2).join(" ")];
     } else if (wd > room) g.font = fB((fpx = (13 * room) / wd), 700);
     const lw = Math.max(...lines.map((l) => g.measureText(l).width));
@@ -99154,7 +99233,7 @@ function drawHud(fps) {
       const y0 = pad + (twoP() ? 80 : 50) * s;
       let x0 = pad;
       g.textAlign = "left";
-      g.font = fB(10, 700);
+      g.font = fB(Math.max(10, 8 / s), 700); // (v2.3.150: 8 px at least - 7 on an iPhone SE, all through play)
       g.fillStyle = "#7fd8ff";
       g.fillText("HOLY", x0, y0 + 3 * s);
       const holyX0 = x0;
@@ -99244,7 +99323,7 @@ function drawHud(fps) {
         g.fillStyle = pc;
         // (v2.3.65: dimmed, not blinking, in calm mode)
         g.globalAlpha = left >= 2 ? 1 : COMFORT.calm ? 0.7 : Math.sin(t * 18) < 0 ? 0.4 : 1;
-        g.font = fD(10);
+        g.font = fD(Math.max(10, 8 / s)); // (v2.3.150: 8 px at least - 7 on an iPhone SE)
         g.fillText(P0.name, pad, y);
         g.fillStyle = "rgba(255,255,255,.15)";
         g.fillRect(pad, y + 13 * s, 110 * s, 4 * s);
@@ -99259,7 +99338,7 @@ function drawHud(fps) {
         // (v1.5.78: as wide as its name really is - with TEXT SIZE HUGE, or a long name in Afrikaans ("DRIEDUBBELE SKOOT"),
         //  the name reaches past the bar, and a floating word landed on its end)
         {
-          g.font = fD(10);
+          g.font = fD(Math.max(10, 8 / s)); // (review: the size it is drawn at since v2.3.150)
           const nw = Math.max(110 * s, g.measureText(T(P0.name)).width) + 14 * s;
           hudObs(pad + nw / 2 - 7 * s, y + 9 * s, nw, 24 * s);
         }
@@ -99680,7 +99759,27 @@ function drawHud(fps) {
     g.fillText(
       "HOLO-SHOW  " + Math.ceil(G.showT),
       sx(PW / 2),
-      Math.max(sy(176), (HUD_TOP.low || 0) + 14 * s, (HUD_TOP.sub || 0) + 12 * s)
+      Math.max(
+        sy(176),
+        (HUD_TOP.low || 0) + 14 * s,
+        (HUD_TOP.sub || 0) + 12 * s,
+        // (v2.3.150: and below the stage's LIVE caption and the boss's pill - it sat on both on an upright phone)
+        STAGE_CAP.box && performance.now() - STAGE_CAP.box.t < 50
+          ? STAGE_CAP.box.y + STAGE_CAP.box.h / 2 + 10 * s
+          : 0,
+        BOSS_PILL.box &&
+          G.time - BOSS_PILL.box.t < 0.1 &&
+          Math.abs(BOSS_PILL.box.x - sx(PW / 2)) < BOSS_PILL.box.hw + 50 * s
+          ? BOSS_PILL.box.y + BOSS_PILL.box.h / 2 + 10 * s
+          : 0,
+        // (review: and below the challenge column when it reaches across the middle - pushed down past the LIVE
+        //  caption on an iPhone SE it landed on "★ FILL UP 2 BIG APPETITES 0/2")
+        typeof SPEC_COL !== "undefined" &&
+          G.time - SPEC_COL.t < 0.1 &&
+          SPEC_COL.x < sx(PW / 2) + g.measureText("HOLO-SHOW  " + Math.ceil(G.showT)).width / 2 + 6 * s
+          ? SPEC_COL.y1 + 12 * s
+          : 0
+      )
     );
   }
   // which renderer and how fast; the author's initials and the version
@@ -99982,7 +100081,10 @@ function drawHelp(g, s, t, fD, fB, sx, sy) {
     bot = tb
       ? Math.min(cssH - 26 * s, x < tb.lx ? tb.l - 8 * s : cssH, x + w > tb.rx ? tb.r - 8 * s : cssH)
       : cssH - (coarse || lastDev === "touch" ? 130 : 26) * s,
-    y = bot - h;
+    // (v2.3.150) ABOVE THE CORNER LINES: on a computer the two players' key card sat on TEAM GOAL and P1 / P2 FLAVOUR
+    //  (last frame's box - funHud draws them after this)
+    cb = CORNER.box,
+    y = (cb && cb[2] > x && cb[0] < x + w ? Math.min(bot, cb[1] - 6 * s) : bot) - h;
   TOUCHB.help = y;
   g.globalAlpha = a;
   g.fillStyle = "rgba(10,8,26,.82)";
@@ -100080,10 +100182,14 @@ function drawSigns(g, s, t, sx, sy) {
       // (v2.3.148) THE WHOLE PILL BELOW THE HUD: held by its centre, its top half covered SHAKE FEVER and the stop
       //  count on a phone held upright
       //  (review: no further down than the 14 px the other signs keep to - lower it came onto his order bubble)
-      const bY = Math.max(
+      let bY = Math.max(
         sgY(y, x, lw / 2, lh / 2),
         Math.min((HUD_TOP.low || 0) + lh / 2 + 3 * s, sy(y) + 14 * s + lh / 2)
       );
+      // (v2.3.150) UPRIGHT, NEVER ON THE HUD: on the top bar of the tall view the 14-px cap held it up inside the HUD -
+      //  over the stop count, SHAKE FEVER and the LIVE caption at every boss stop (10-14 s at stops 20 and 40)
+      if (VERT && bY - lh / 2 < (HUD_TOP.low || 0)) bY = (HUD_TOP.low || 0) + lh / 2 + 3 * s;
+      BOSS_PILL.box = { x: bx, y: bY, hw: lw / 2, h: lh, t: G.time };
       g.fillStyle = "rgba(14,6,24,.82)";
       rbox(g, bx - lw / 2, bY - lh / 2, lw, lh, lh / 2);
       g.fill();
@@ -106868,6 +106974,16 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.150",
+    title: "BIG AND SMALL",
+    items: [
+      "THE BOSS'S SHAKES SIGN AND THE STAGE CAPTION KEEP APART ON A PHONE",
+      "TABLETS AND COMPUTERS: TIDIER SETTINGS, MUSIC BOX AND TWO-PLAYER CARD",
+      "LONG WARNINGS AND THE SMALLEST WORDS STAY READABLE",
+      "PICTURES IN THE SKY FADE GENTLY OVER WORDS",
+    ],
+  },
   {
     ver: "v2.3.149",
     title: "SOFT SKIES",

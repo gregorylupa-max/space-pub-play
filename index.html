@@ -5935,6 +5935,16 @@ const DICT_ROWS                             = [
     "ŚPIĄCY ZOMBIE! KOKTAJL GO OBUDZI",
   ],
   [
+    "Drag the glass left and right. Catch ONLY the cherries! The first wrong thing bounces off - the second ends the round.",
+    "Sleep die glas links en regs. Vang NET die kersies! Die eerste verkeerde ding bons af - die tweede beëindig die rondte.",
+    "Przeciągaj szklankę w lewo i w prawo. Łap TYLKO wiśnie! Pierwsza zła rzecz się odbije - druga kończy rundę.",
+  ],
+  [
+    "Drag up and down to fly. Collect the stars! Your feather shield takes one bump - the second asteroid ends the delivery.",
+    "Sleep op en af om te vlieg. Versamel die sterre! Jou veerskild vang een stamp - die tweede asteroïde beëindig die aflewering.",
+    "Przeciągaj w górę i w dół, by lecieć. Zbieraj gwiazdy! Twoja tarcza z piór wytrzyma jedno uderzenie - druga asteroida kończy dostawę.",
+  ],
+  [
     "Move the glass left and right. Catch ONLY the cherries! The first wrong thing bounces off - the second ends the round.",
     "Skuif die glas links en regs. Vang NET die kersies! Die eerste verkeerde ding bons af - die tweede beëindig die rondte.",
     "Przesuwaj szklankę w lewo i w prawo. Łap TYLKO wiśnie! Pierwsza zła rzecz się odbije - druga kończy rundę.",
@@ -8977,6 +8987,27 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  ["TOUCH AND GO", "RAAK EN WEG", "DOTKNIJ I W DROGĘ"],
+  [
+    "ON A TOUCH SCREEN THE CHERRY AND STORK CARDS SAY TO DRAG YOUR FINGER",
+    "OP 'N RAAKSKERM SÊ DIE KERSIE- EN OOIEVAARKAARTE JY MOET JOU VINGER SLEEP",
+    "NA EKRANIE DOTYKOWYM KARTY WIŚNI I BOCIANA MÓWIĄ, BY PRZECIĄGAĆ PALCEM",
+  ],
+  [
+    "THE MIXER'S NEW COCKTAIL NAME WAITS FOR SHAKE MADE! TO GO",
+    "DIE MENGER SE NUWE MENGELDRANKIE SE NAAM WAG TOT SKOMMEL GEMAAK! WEG IS",
+    "NAZWA NOWEGO KOKTAJLU MIKSERA CZEKA, AŻ ZNIKNIE KOKTAJL GOTOWY!",
+  ],
+  [
+    "THE UFO OVER A DOOR STAYS ON THE SCREEN OF AN UPRIGHT PHONE",
+    "DIE VLIEËNDE PIERING OOR 'N DEUR BLY OP DIE SKERM VAN 'N REGOP FOON",
+    "UFO NAD DRZWIAMI ZOSTAJE NA EKRANIE TELEFONU TRZYMANEGO PIONOWO",
+  ],
+  [
+    "NO MORE TINY SMUDGE OF A SIGN IN THE JUMP AFTER A MINI-GAME",
+    "GEEN KLEIN VLEKKIE VAN 'N BORD IN DIE SPRONG NA 'N MINI-SPELETJIE NIE",
+    "KONIEC MALUTKIEJ PLAMKI NAPISU W SKOKU PO MINIGRZE",
   ],
   ["BIG AND SMALL", "GROOT EN KLEIN", "DUŻE I MAŁE"],
   [
@@ -77188,8 +77219,18 @@ function miniCardHelp(M) {
       // (v2.3.80: ONE-BUTTON first - a kid card said "fly up and down" to a one-button player, who holds instead)
       (oneBtn() && ONEBTN_MINI_HELP[M.kind]) || // (v2.3.40)
         ((M.kind === "stork" ? kidReal() : kidOn()) && KID_MINI_HELP[M.kind]) ||
+        ((lastDev === "touch" || (coarse && lastDev !== "pad")) && TOUCH_MINI_HELP[M.kind]) ||
         MINI_HELP[M.kind];
 }
+// (v2.3.151) ON A TOUCH SCREEN THE CARD SAYS TO USE YOUR FINGER: one player's mini-game hides the touch buttons
+//  (menus.ts touchWanted) - the glass and the stork follow a finger - but the card said "up and down to fly" with nothing
+//  on the screen to press
+const TOUCH_MINI_HELP = {
+  cherry:
+    "Drag the glass left and right. Catch ONLY the cherries! The first wrong thing bounces off - the second ends the round.",
+  stork:
+    "Drag up and down to fly. Collect the stars! Your feather shield takes one bump - the second asteroid ends the delivery.",
+};
 // (v2.3.36) KID MODE's mini-game cards: a few short words - nothing ends the round there
 const KID_MINI_HELP = {
   cherry: "Catch the cherries!",
@@ -77355,14 +77396,16 @@ function mixCocktail(M, x, y) {
   M.ckDone = true;
   const ck = HOUSE_CK[k];
   if (!ck) return;
-  miniPop(M, x, y - 80, ck.n);
+  // (review: the wait ends a second before the round does - a first shake in the last second lost both lines)
+  const ckW = Math.max(0, Math.min(1, (M.len || 0) - (M.t || 0) - 1));
+  miniPop(M, x, y - 80, ck.n, ckW); // (v2.3.151: after SHAKE MADE! - see miniPop)
   const menu = store.get("cocktails", {});
   if (!menu[k]) {
     menu[k] = 1;
     store.set("cocktails", menu);
     fStat("cocktails", Object.keys(menu).length, true);
     addCoinsQuiet(10, true);
-    miniPop(M, x, y - 120, "NEW FOR YOUR COCKTAIL MENU!");
+    miniPop(M, x, y - 120, "NEW FOR YOUR COCKTAIL MENU!", ckW); // (v2.3.151)
   }
 }
 function newRecipe(M) {
@@ -77371,8 +77414,10 @@ function newRecipe(M) {
   M.have = [];
 }
 // (v1.4.94) A LITTLE "+1" floats up from every catch - so you see each point land
-function miniPop(M, x, y, txt) {
-  (M.pops = M.pops || []).push({ x, y, txt, t: 0 });
+// (v2.3.151) AFTER SHAKE MADE!: `wait` s before it shows - the house cocktail's two lines rose through SHAKE MADE! on an
+//  upright phone (both at once, for its whole second)
+function miniPop(M, x, y, txt, wait = 0) {
+  (M.pops = M.pops || []).push({ x, y, txt, t: -wait });
 }
 // (v1.4.94) HOW WELL YOU DID: one to three stars for the score (gentle - a child who tries gets a star), and the best
 // score you ever had at this mini-game, kept on the device
@@ -80535,6 +80580,7 @@ function funHud(g, s, t, fD, sx, sy) {
       }
       // (v1.4.94) and the "+1"s floating up from the catches
       for (const p of M.pops || []) {
+        if (p.t < 0) continue; // (v2.3.151: still waiting - see miniPop)
         g.globalAlpha = Math.min(1, (1 - p.t) * 3);
         // (v2.3.78) KEPT ON THE SCREEN: over a glass at the edge of an upright phone "LUCKY BOUNCE - CHERRIES ONLY!"
         //  showed as "CE - CHERRIES ONLY!" - clamped as the PLAYER n IS OUT line; and no growing in calm mode
@@ -85275,7 +85321,12 @@ function evHud(g, s, sx, sy, icon, bob, headIcon) {
     const up = specScr(c.lane, ux, -195 + 4 * bob(4), sx, sy),
       upx = Math.max(VERT ? 26 : 22, Math.min(56, 48 * up.u));
     g.font = Math.round(upx) + "px sans-serif";
-    g.fillText("🛸", up.x, Math.max(up.y, (HUD_TOP.low || 0) + upx / 2));
+    // (v2.3.151) KEPT ON THE SCREEN: over a door at the right edge of an upright phone the saucer was half cut off
+    g.fillText(
+      "🛸",
+      Math.min(cssW - upx / 2 - 4, Math.max(upx / 2 + 4, up.x)),
+      Math.max(up.y, (HUD_TOP.low || 0) + upx / 2)
+    );
   }
   // telepathy: rings round every head, and a brain over the bartenders
   if (E.tele > 0) {
@@ -97954,7 +98005,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.150",
+const GAME_VERSION = "v2.3.151",
   GAME_DATE = "16.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -98281,7 +98332,8 @@ function drawHud(fps) {
     g.textBaseline = "middle";
     g.globalAlpha = S0.fl;
     neon2(g, "ASTRO CAFÉ", S0.x * u, (S0.y - 10 * S0.s) * u, 30 * S0.s * u, "#ff5fa8");
-    if (15 * S0.s * u > 5)
+    // (v2.3.151: 9 px or nothing - in the jump after a mini-game on a phone it was a 6-px smudge for most of a second)
+    if (15 * S0.s * u >= 9)
       neon2(g, "MILKSHAKE BAR", S0.x * u, (S0.y + 20 * S0.s) * u, 15 * S0.s * u, "#5ff5c8");
     g.globalAlpha = 1;
     const a1 = Math.min(1, j * 2, Math.max(0, 4.4 - j) * 2),
@@ -106974,6 +107026,16 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.151",
+    title: "TOUCH AND GO",
+    items: [
+      "ON A TOUCH SCREEN THE CHERRY AND STORK CARDS SAY TO DRAG YOUR FINGER",
+      "THE MIXER'S NEW COCKTAIL NAME WAITS FOR SHAKE MADE! TO GO",
+      "THE UFO OVER A DOOR STAYS ON THE SCREEN OF AN UPRIGHT PHONE",
+      "NO MORE TINY SMUDGE OF A SIGN IN THE JUMP AFTER A MINI-GAME",
+    ],
+  },
   {
     ver: "v2.3.150",
     title: "BIG AND SMALL",

@@ -9022,6 +9022,27 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
+  ["STEP BY STEP", "STAP VIR STAP", "KROK PO KROKU"],
+  [
+    "ESC GOES BACK ONE SCREEN AT A TIME, EVEN WHEN HELD",
+    "ESC GAAN EEN SKERM OP 'N SLAG TERUG, SELFS AS JY DIT HOU",
+    "ESC COFA O JEDEN EKRAN NARAZ, NAWET GDY GO PRZYTRZYMASZ",
+  ],
+  [
+    "ESC IN THE INITIALS BOX OPENS THE MENU, NOT THE DEMO",
+    "ESC IN DIE VOORLETTERS-BOKSIE MAAK DIE KIESLYS OOP, NIE DIE DEMO NIE",
+    "ESC W POLU INICJAŁÓW OTWIERA MENU, NIE POKAZ",
+  ],
+  [
+    "CHOOSING A BARTENDER: ESC OR B PUTS BACK THE ONES YOU HAD",
+    "KIES 'N KROEGMAN: ESC OF B SIT DIE TERUG WAT JY GEHAD HET",
+    "WYBÓR BARMANA: ESC ALBO B PRZYWRACA TYCH, KTÓRYCH MIAŁEŚ",
+  ],
+  [
+    "CONTROLLERS: B CANCELS A PRESS A KEY PROMPT IN CONTROLS",
+    "BEHEERDERS: B KANSELLEER 'N DRUK-'N-SLEUTEL-VRAAG IN KONTROLES",
+    "KONTROLERY: B ANULUJE PROŚBĘ O KLAWISZ W STEROWANIU",
+  ],
   ["FINAL SCORE", "EINDTELLING", "WYNIK KOŃCOWY"],
   [
     "GAME OVER: THE SCORE TABLE NO LONGER SHOWS THROUGH THE BUTTONS",
@@ -97282,8 +97303,12 @@ window.addEventListener("pointerdown", (e) => {
   }
 });
 window.addEventListener("keydown", (e) => {
+  // (v2.3.157: not a held key's repeat, nor a press already used - Esc in GAME OVER's initials box saved, went to the
+  //  menu and then, the same press, started the demo; a held Esc closed two panels and then started it)
   if (
     e.code === "Escape" &&
+    !e.repeat &&
+    !e.defaultPrevented &&
     !ATTRACT.on &&
     G.state === "menu" &&
     $("bye").hidden && // (v1.9.6: not behind the goodbye screen or the crash box)
@@ -98249,7 +98274,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.156",
+const GAME_VERSION = "v2.3.157",
   GAME_DATE = "17.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -106532,7 +106557,7 @@ $("jbAllVolks").onclick = () => {
 // =====================================================================================
 //  CHOOSE YOUR BARTENDER - player 1 and player 2 each pick one; your choice dances on a stage
 // =====================================================================================
-const CS                                                                                  = {
+const CS                                                                                                   = {
   open: false,
   who: 0,
 };
@@ -106658,6 +106683,7 @@ function pickChar(i) {
   CS.pickMs = performance.now();
   PL[CS.who].char = i;
   store.set("char" + (CS.who + 1), i);
+  if (CS.keep) CS.keep[CS.who] = i; // (v2.3.157: a click is a choice - Esc keeps it)
   refreshChars();
   sfx("click");
   CS.pick = G.time;
@@ -106669,6 +106695,7 @@ function openChars(start) {
   CS.start = !!start;
   CS.open = true;
   CS.who = 0;
+  CS.keep = [store.get("char1", -1), store.get("char2", -1)]; // (v2.3.157: what Esc / B puts back - see cancelChars)
   CS.pick = G.time;
   buildChars();
   showPanels();
@@ -106682,6 +106709,30 @@ function closeChars() {
   CS.start = false;
   showPanels();
   setTimeout(() => $("bChar").focus(), 30);
+}
+// (v2.3.157) ESC / B CANCELS THE BROWSING: the arrows step each bartender onto the stage and saved them, so Esc kept the
+//  last one passed ("ANNEKE & LINDIWE" after a look round) - now it puts back the ones chosen before the picker opened
+//  (a click, Enter / A or DONE still keep a choice); with two players, on player 2's turn it goes back to player 1's
+function cancelChars() {
+  if (CS.start && playMode && CS.who === 1) {
+    CS.who = 0;
+    CS.pick = G.time;
+    refreshChars();
+    setTimeout(() => {
+      const el = $("csList").querySelector(`[data-i="${P1.char}"]`)               ;
+      if (el) el.focus({ preventScroll: true });
+    }, 30);
+    return;
+  }
+  const k = CS.keep;
+  if (k)
+    for (const w of [0, 1]) {
+      // (v2.3.157 review: a slot never chosen goes back to "none" - null reads as the default - not -1, which read as
+      //  bartender 0: a fresh profile's Esc turned ANNEKE & GRZEGORZ into STELLA & STELLA)
+      store.set("char" + (w + 1), k[w] >= 0 ? k[w] : null);
+      PL[w].char = myChar(w);
+    }
+  closeChars();
 }
 $("bChar").onclick = () => openChars(false);
 $("csDone").onclick = () => (CS.start ? confirmChar() : closeChars());
@@ -106903,6 +106954,19 @@ function navMark(b) {
   if (b) b.classList.add("navsel");
 }
 document.addEventListener("focusin", (e) => {
+  // (v2.3.157: the cursor moved off a row that waits for a key - the d-pad left it waiting, unseen - ends that wait)
+  //  (only for the keys / controller - a mouse click on another row would lose its click to the rebuild)
+  if (
+    KM.wait &&
+    document.body.classList.contains("padnav") &&
+    e.target &&
+    (e.target          ).dataset &&
+    (e.target          ).dataset.km !== KM.wait
+  ) {
+    KM.wait = null;
+    KM.no = false;
+    buildKeys();
+  }
   if (document.body.classList.contains("padnav") && e.target && (e.target          ).tagName === "BUTTON") {
     navMark(e.target);
     // choosing a bartender with a controller: whoever the cursor is on steps onto the stage (A / Enter keeps them)
@@ -106940,7 +107004,16 @@ function navBack() {
     $("byeBack").click(); // (v1.4.43: B on the goodbye screen - back to the game)
     return;
   }
-  if (CS.open) closeChars();
+  // (v2.3.157) B CANCELS A "PRESS A KEY..." PROMPT FIRST: a controller has no Esc, and B shut CONTROLS with the row
+  //  still waiting - now B ends the wait and CONTROLS stays open
+  if (KM.wait) {
+    KM.wait = null;
+    KM.no = false;
+    buildKeys();
+    return;
+  }
+  if (CS.open)
+    cancelChars(); // (v2.3.157: B cancels, as Esc)
   else if (JB.open) closeJukebox();
   else if (SB.open) closeStickers();
   else if (WD.open) closeWard();
@@ -107007,7 +107080,19 @@ window.addEventListener(
       $("byeBack").click();
       return;
     }
-    if (k === "KeyO" && G.state === "menu" && !JB.open && !SB.open && !WD.open && !fpAny()) {
+    // (v2.3.157) ONE PANEL PER ESC: a held Esc (or Backspace) closed CONTROLS, then SETTINGS, then started the demo in
+    //  about 150 ms - its repeats do nothing while a panel is open
+    if (
+      (k === "Escape" || k === "Backspace") &&
+      e.repeat &&
+      (CS.open || JB.open || SB.open || WD.open || fpAny())
+    ) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    // (v2.3.157: O and J not behind the bartender picker - J opened the music box over it, O started the tour under it)
+    if (k === "KeyO" && G.state === "menu" && !CS.open && !JB.open && !SB.open && !WD.open && !fpAny()) {
       // (v1.4.6) O: the Solar System tour, the Sun to Pluto
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -107015,7 +107100,7 @@ window.addEventListener(
       startPlanetTour();
       return;
     }
-    if (k === "KeyJ" && G.state === "menu" && !SB.open && !WD.open && !fpAny()) {
+    if (k === "KeyJ" && G.state === "menu" && !CS.open && !SB.open && !WD.open && !fpAny()) {
       e.preventDefault();
       e.stopImmediatePropagation();
       JB.open ? closeJukebox() : openJukebox();
@@ -107082,7 +107167,7 @@ window.addEventListener(
     if (CS.open && (k === "Escape" || k === "Backspace")) {
       e.preventDefault();
       e.stopImmediatePropagation();
-      closeChars();
+      cancelChars(); // (v2.3.157)
       return;
     }
     if (CS.open) {
@@ -107355,6 +107440,16 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.157",
+    title: "STEP BY STEP",
+    items: [
+      "ESC GOES BACK ONE SCREEN AT A TIME, EVEN WHEN HELD",
+      "ESC IN THE INITIALS BOX OPENS THE MENU, NOT THE DEMO",
+      "CHOOSING A BARTENDER: ESC OR B PUTS BACK THE ONES YOU HAD",
+      "CONTROLLERS: B CANCELS A PRESS A KEY PROMPT IN CONTROLS",
+    ],
+  },
   {
     ver: "v2.3.156",
     title: "FINAL SCORE",

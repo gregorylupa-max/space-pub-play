@@ -9025,6 +9025,17 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
+  ["WAIT YOUR TURN", "WAG JOU BEURT", "CZEKAJ NA SWOJĄ KOLEJ"],
+  [
+    "A CUSTOMER'S NAME TAG WAITS INSTEAD OF COVERING A FLOATING WORD",
+    "'N KLANT SE NAAMPLAATJIE WAG IN PLAAS DAARVAN OM 'N SWEWENDE WOORD TE BEDEK",
+    "PLAKIETKA Z IMIENIEM KLIENTA CZEKA, ZAMIAST ZASŁANIAĆ UNOSZĄCY SIĘ NAPIS",
+  ],
+  [
+    "IN CO-OP, WORDS AND TAGS STEP ROUND THE HIGH-FIVE HANDS",
+    "IN SAAMSPEEL GAAN WOORDE EN PLAATJIES OM DIE HOËVYF-HANDE",
+    "W KOOPERACJI NAPISY I PLAKIETKI OMIJAJĄ RĘCE PRZYBIJAJĄCE PIĄTKĘ",
+  ],
   ["TIME TO READ", "TYD OM TE LEES", "CZAS NA CZYTANIE"],
   [
     "A RULE OR FACT UNDER THE SIGN STAYS UP UNTIL YOU'VE HAD TIME TO READ IT",
@@ -65499,6 +65510,11 @@ function nameTagsHud(g, s, sx, sy) {
     }
     if (used.some((r) => Math.abs(r[0] - x) < (r[2] + w) / 2 && Math.abs(r[1] - y) < 2 * hh + 2 * s))
       continue; // (never one on top of another)
+    // (v2.3.161) NOR OVER A FLOATING WORD: the words step round the tags, but when every place was taken one could
+    //  still land under a tag - "PAN ZBYSZEK, ELECTRICIAN" over "...JUST A MILKSHAKE, PLEASE" (1366x768, up to 291
+    //  frames a stop). The words are placed earlier this frame (hud.ts, marked w in WBOX) - the tag waits for them
+    if (WBOX.some((b) => b.w && Math.abs(b.x - x) < b.hw + w / 2 - 4 * s && Math.abs(b.y - y) < b.h / 2 + hh))
+      continue; // (review: with the same 4 px of slack the words' own placement allows - hud.ts free())
     used.push([x, y, w]);
     const near = busy.some(([bx, by]) => Math.abs(bx - x) < w / 2 + 24 * s && Math.abs(by - y) < 26 * s),
       a = a0 * (near ? 0.22 : 1); // (a shake or glass going by underneath: the tag steps aside, almost see-through)
@@ -98394,7 +98410,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.160",
+const GAME_VERSION = "v2.3.161",
   GAME_DATE = "17.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -100494,9 +100510,17 @@ function drawHands(g, s, sx, sy) {
       const [x, y] = projL(p.lane, p.x - 30, LY(p.lane, p.x) - 76 - k * 14, VSIDE.p), // (beside the head - above it the HIGH FIVE words float)
         pop = COMFORT.calm ? 1 : 0.6 + 0.6 * Math.sin(Math.min(1, k * 4) * Math.PI * 0.75);
       g.globalAlpha = Math.min(1, (1 - k) * 3);
-      g.font = Math.round(26 * s * pop) + "px sans-serif";
+      const fs = Math.round(26 * s * pop);
+      g.font = fs + "px sans-serif";
+      // (v2.3.161 review: pinned - it was drawn from its top-left corner with whatever alignment the HUD left behind)
+      g.textAlign = "left";
+      g.textBaseline = "top";
       g.fillText("\u270B", sx(x), sy(y));
       g.globalAlpha = 1;
+      // (v2.3.161) A HAND OTHERS STEP ROUND: the hands crossed the 🧠, the HIGH FIVE words and the name tags in co-op
+      //  at 1920x1080 - in HUD_OBS now, so the icons and tags drawn after keep off it (and the next frame's words)
+      const hw = g.measureText("\u270B").width;
+      hudObs(sx(x) + hw / 2, sy(y) + fs / 2, hw, fs); // (review: the box centred on the glyph, not on its corner)
     }
 }
 function drawHelp(g, s, t, fD, fB, sx, sy) {
@@ -107603,6 +107627,14 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.161",
+    title: "WAIT YOUR TURN",
+    items: [
+      "A CUSTOMER'S NAME TAG WAITS INSTEAD OF COVERING A FLOATING WORD",
+      "IN CO-OP, WORDS AND TAGS STEP ROUND THE HIGH-FIVE HANDS",
+    ],
+  },
   {
     ver: "v2.3.160",
     title: "TIME TO READ",

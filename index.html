@@ -250,6 +250,17 @@ body.txt1 .panel button b, body.txt2 .panel button b { overflow-wrap: break-word
 /* (v1.4.88) GAME OVER: PLAY AGAIN and MENU always in reach - on a short screen (a phone held sideways) the score, the tip
    and the results pushed them below the bottom edge; now they stay pinned to the bottom of the panel while it scrolls */
 #over > .buttons { position: sticky; bottom: 0; z-index: 2; }
+/* (v2.3.156: and wherever the panel scrolls - main.ts overScrolls - the score rows showed through and between them) */
+#over.scrolls > .buttons { bottom: -12px; padding: 10px 0 12px; margin-bottom: -12px;
+  background: linear-gradient(rgba(14, 8, 28, 0), rgba(14, 8, 28, .92) 26%); }
+/* (v2.3.156) THE RESULTS ON A NARROW PHONE: three columns squeezed the labels onto two lines ("SERIA / IDEALNYCH") and
+   the bar's name onto three - two columns there, the note under its value, the labels on one line */
+@media (max-width: 440px) {
+  .stats { grid-template-columns: auto auto; gap: 2px 10px; }
+  .stats .lbl { white-space: nowrap; }
+  .stats .note { grid-column: 2; margin-top: -2px; }
+  .stats .note:empty { display: none; }
+}
 @media (max-height: 520px) {
   /* (the dark fade behind them only where the panel scrolls - on a big screen it showed as a dark slab) */
   #over > .buttons { bottom: -12px; padding: 10px 0 12px; margin-bottom: -12px;
@@ -274,6 +285,8 @@ body.txt1 .panel button b, body.txt2 .panel button b { overflow-wrap: break-word
   #over > .buttons button { flex: 1 1 0; min-height: 38px; min-width: 0; font-size: 13px; padding: 4px 6px; overflow-wrap: normal; word-break: normal; hyphens: manual; }
   #over > .buttons button.primary { flex: 2.6 1 0; min-height: 40px; font-size: 14px; }
   #over > .buttons button:not(.primary) { flex: 1 0 auto; } /* (never narrower than its word - Polish UDOSTĘPNIJ spilled out) */
+  /* (v2.3.156: and no wider than it - MENU and SHARE took their share while CONTINUE FROM LEVEL 23 wrapped to three lines) */
+  #over > .buttons button:not(.primary) { flex: 0 0 auto; padding: 4px 14px; }
 }
 /* (v2.3.142) BIG AND HUGE TEXT ON A SHORT SCREEN: the pinned button row grew to half the panel and covered the initials
    box (SAVE under MENU) and the results - there it scrolls with the panel instead, after the results */
@@ -283,6 +296,8 @@ body.txt1 .panel button b, body.txt2 .panel button b { overflow-wrap: break-word
 /* (review: and any text size on the smallest upright phones - at 320x568 PLAY AGAIN covered the initials box too) */
 @media (max-width: 360px) and (max-height: 600px) {
   #over > .buttons { position: static; margin-bottom: 0; background: none; }
+  /* (v2.3.156 review: and when the panel scrolls - #over.scrolls is more specific and brought the fade back) */
+  #over.scrolls > .buttons { position: static; margin-bottom: 0; background: none; padding: 0; }
 }
 /* (v1.4.84) GAME OVER: what took the last life, and a tip for next time */
 #overTip { display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(255, 195, 77, .45);
@@ -9006,6 +9021,27 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  ["FINAL SCORE", "EINDTELLING", "WYNIK KOŃCOWY"],
+  [
+    "GAME OVER: THE SCORE TABLE NO LONGER SHOWS THROUGH THE BUTTONS",
+    "SPEL VERBY: DIE PUNTETABEL WYS NIE MEER DEUR DIE KNOPPIES NIE",
+    "KONIEC GRY: TABELA WYNIKÓW NIE PRZEŚWITUJE JUŻ PRZEZ PRZYCISKI",
+  ],
+  [
+    "GAME OVER ON A PHONE: TIDIER RESULTS AND BUTTONS THAT FIT",
+    "SPEL VERBY OP 'N FOON: NETTER UITSLAE EN KNOPPIES WAT PAS",
+    "KONIEC GRY NA TELEFONIE: CZYTELNIEJSZE WYNIKI I PRZYCISKI, KTÓRE SIĘ MIESZCZĄ",
+  ],
+  [
+    "YOU'RE FIRED: THE BIG GAME OVER WAITS FOR THE MANAGER TO FINISH",
+    "JY IS AFGEDANK: DIE GROOT SPEL VERBY WAG VIR DIE BESTUURDER OM KLAAR TE PRAAT",
+    "JESTEŚ ZWOLNIONY: DUŻE KONIEC GRY CZEKA, AŻ KIEROWNIK SKOŃCZY",
+  ],
+  [
+    "ENTER OR START ON GAME OVER PICKS CONTINUE WHEN IT'S THERE",
+    "ENTER OF START BY SPEL VERBY KIES GAAN VOORT AS DIT DAAR IS",
+    "ENTER LUB START PRZY KOŃCU GRY WYBIERA KONTYNUUJ, GDY JEST DOSTĘPNE",
   ],
   ["THE BIG PICTURE", "DIE GROOT PRENTJIE", "SZEROKI PLAN"],
   [
@@ -98213,7 +98249,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.155",
+const GAME_VERSION = "v2.3.156",
   GAME_DATE = "17.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -101018,15 +101054,18 @@ function drawFiredHud(g, s, t, fD, fB, sx, sy) {
     g.globalAlpha = 1;
   }
   if (G.state === "fired") {
-    if (T > 3.2) {
-      const a = Math.min(1, (T - 3.2) * 1.5);
+    // (v2.3.156) ON A SHORT SCREEN THE BIG GAME OVER WAITS FOR THE MANAGER: on a phone held sideways it covered the
+    //  first line of "...AND DON'T SLAM THE DOOR!" and the HUD strip - there it comes when the bubble has gone, below the HUD
+    const t0 = cssH < 520 ? 4.6 : 3.2;
+    if (T > t0) {
+      const a = Math.min(1, (T - t0) * 1.5);
       g.globalAlpha = a;
       g.textAlign = "center";
       g.font = fD(Math.min(42, cssW / 16 / s));
       g.fillStyle = "#ff5fa8";
       g.shadowColor = "#ff5fa8";
       g.shadowBlur = 20 * s * GLOW();
-      g.fillText("GAME OVER", cssW / 2, cssH * 0.14 + 30 * s);
+      g.fillText("GAME OVER", cssW / 2, Math.max(cssH * 0.14 + 30 * s, HUD_TOP.low + 4 * s));
       g.shadowBlur = 0;
       g.globalAlpha = 1;
     }
@@ -105897,7 +105936,9 @@ function fillTable(ol, table, mine) {
   if (ol.id === "hiTable" && $k("hiHead")) $k("hiHead").hidden = !table.length; // (v2.3.22 review: no heading over nothing)
   // (v2.3.68) YOUR ROW IS ALWAYS SHOWN: a score 11th-20th asked for initials, then GAME OVER showed only the top 10 -
   //  the row never appeared. Now it's the top 9, a "…" and your row
-  const top = ol.id === "hiTable" ? 5 : 10,
+  // (v2.3.156: and GAME OVER on a short screen - a phone held sideways put the loss reason and NEW RECORD! about 300 px
+  //  of scrolling below a ten-row table)
+  const top = ol.id === "hiTable" || (ol.id === "overTable" && innerHeight <= 520) ? 5 : 10,
     rows = table.map((e, i) => i).filter((i) => i < top);
   if (mine >= top) {
     rows.length = top - 1;
@@ -106564,7 +106605,9 @@ function beginGame() {
       fb.click();
       return;
     }
-    ($("oAgain").hidden ? $("oMenu") : $("oAgain")).click();
+    // (v2.3.156: with nothing lit - a touch screen lights nothing - the same order as overFocus: CONTINUE first; it threw
+    //  the continue away for a fresh game when a keyboard or a pad's START was used after a tap)
+    (!$("oCont").hidden ? $("oCont") : $("oAgain").hidden ? $("oMenu") : $("oAgain")).click();
     return;
   }
   if (G.state !== "menu") {
@@ -107312,6 +107355,16 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.156",
+    title: "FINAL SCORE",
+    items: [
+      "GAME OVER: THE SCORE TABLE NO LONGER SHOWS THROUGH THE BUTTONS",
+      "GAME OVER ON A PHONE: TIDIER RESULTS AND BUTTONS THAT FIT",
+      "YOU'RE FIRED: THE BIG GAME OVER WAITS FOR THE MANAGER TO FINISH",
+      "ENTER OR START ON GAME OVER PICKS CONTINUE WHEN IT'S THERE",
+    ],
+  },
   {
     ver: "v2.3.155",
     title: "THE BIG PICTURE",
@@ -112961,8 +113014,16 @@ function skipSync() {
     HUDB.t = -9;
   }
 } // (the SKIP button only shows during a mini-game - and, v1.4.86, Bogdan's story)
+// (v2.3.156) GAME OVER'S PINNED BUTTONS HIDE WHAT SCROLLS UNDER THEM: on a tall screen the panel can scroll too (a long
+//  table), and score rows showed cut in half, in the gaps and through MENU and SHARE - the fade behind the buttons now
+//  comes wherever the panel scrolls (head.html #over.scrolls), not only on a short screen
+function overScrolls() {
+  const o = $("over");
+  if (o && !o.hidden) o.classList.toggle("scrolls", o.scrollHeight > o.clientHeight + 4);
+}
 setInterval(() => {
   skipSync();
+  overScrolls();
   let held = false;
   try {
     for (const gp of navigator.getGamepads ? navigator.getGamepads() : [])

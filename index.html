@@ -610,6 +610,9 @@ body.touch2p.tpOut1 #touch .tp1, body.touch2p.tpOut2 #touch .tp2 { opacity: 0.3;
 /* (v1.5.42) with SKIP showing (a bonus round, a mini-game, the story) the four corner buttons still covered the score on a
    phone 360-400 points wide - there FULL SCREEN steps aside until SKIP goes again (F still works, and it's in the menus) */
 @media (max-width: 420px) { #topbtns.withSkip #tFull { display: none; } }
+/* (v2.3.159) A TABLET'S CORNER BUTTONS A FINGER CAN HIT: on a sideways or upright tablet they kept the 34 px phone-and-mouse
+   height - a fingertip needs about 44. Touch screens 900 wide or more get the bigger buttons (phones keep theirs) */
+@media (pointer: coarse) and (min-width: 900px) and (min-height: 600px) { #topbtns button { min-height: 44px; padding: 8px 14px; } }
 /* (v1.5.42) a small phone held sideways (an iPhone SE: 667 x 375): the same compact corner buttons - at full size the three
    took up nearly half of the top edge, and the titles centred there (ON OUR WAY..., the mini-game's clock, the endings)
    ran in under "Full screen" */
@@ -9021,6 +9024,22 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  ["FINGER ROOM", "VINGERRUIMTE", "MIEJSCE NA PALEC"],
+  [
+    "TABLETS: THE CORNER BUTTONS AND THE CUPS' PEEK ARE BIG ENOUGH FOR A FINGER",
+    "TABLETTE: DIE HOEKKNOPPIES EN DIE KOPPIES SE LOER IS GROOT GENOEG VIR 'N VINGER",
+    "TABLETY: PRZYCISKI W ROGU I PODGLĄD POD KUBKAMI SĄ DOŚĆ DUŻE NA PALEC",
+  ],
+  [
+    "WITH BIG TEXT, A TWO-LINE STOP NAME NO LONGER RUNS INTO THE METERS UNDER IT",
+    "MET GROOT TEKS LOOP 'N HALTENAAM OOR TWEE REËLS NIE MEER IN DIE METERS ONDER HOM IN NIE",
+    "Z DUŻYM TEKSTEM DWUWIERSZOWA NAZWA PRZYSTANKU NIE WCHODZI JUŻ NA WSKAŹNIKI POD NIĄ",
+  ],
+  [
+    "NO MESSAGES SHOW BEHIND THE GAME OVER CARD",
+    "GEEN BOODSKAPPE WYS AGTER DIE SPEL VERBY-KAART NIE",
+    "ŻADNE KOMUNIKATY NIE POKAZUJĄ SIĘ ZA KARTĄ KOŃCA GRY",
   ],
   ["NEW IN TOWN", "NUUT IN DIE DORP", "NOWY W MIEŚCIE"],
   [
@@ -63045,7 +63064,10 @@ function kidHud(g, s, t, fD, sx, sy) {
     g.strokeStyle = "rgba(8,4,16,.85)"; // (and a dark edge - yellow over the gold frame was hard to read)
     g.strokeText(pt, px, py);
     g.fillText(pt, px, py);
-    HUDHIT.peek = [px - pw / 2 - 10 * s, py - 16 * s, pw + 20 * s, 32 * s];
+    // (v2.3.159) A PEEK TARGET A FINGER CAN HIT: on a sideways tablet 32*s came out about 28 px tall - under the 44 px
+    // a fingertip needs. At least 44 px now, still centred on the line
+    const pkH = Math.max(32 * s, 44);
+    HUDHIT.peek = [px - pw / 2 - 10 * s, py - pkH / 2, pw + 20 * s, pkH];
     // (v1.8.77) WHAT TO DO NOW: once the cups stop, nothing said to pick one - a new player waited for something to
     // happen. A line under the stage, the way your hands work
     if (bonus.duo)
@@ -98319,7 +98341,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.158",
+const GAME_VERSION = "v2.3.159",
   GAME_DATE = "17.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -99165,6 +99187,10 @@ function drawHud(fps) {
       g.globalAlpha = a;
     };
   let subLines = 1; // (v1.5.38: how many lines the level line took - the meters go below them all)
+  // (v2.3.159: and their spacing and the strip's half-height below the last one - with BIG/HUGE text the lines and
+  //  strips are taller than the fixed 15/16 px, and the line ran into the meters' plate and the "0/32" beside them)
+  let subLh = 15 * s,
+    subBelow = 16 * s;
   if (subNow.length) {
     const c = subNow[0], // (v1.4.83: the first in line - they take turns now, see update.ts)
       k = c.life / c.max,
@@ -99238,8 +99264,10 @@ function drawHud(fps) {
     } else if (wd > room) g.font = fB((fpx = (13 * room) / wd), 700);
     const lw = Math.max(...lines.map((l) => g.measureText(l).width));
     if (lw > room) g.font = fB((fpx * room) / lw, 700);
-    const lh = 15 * s;
+    const lh = Math.max(15 * s, fpx * s * TXT() * 1.15);
     subLines = lines.length;
+    subLh = lh;
+    subBelow = 16 * s + Math.max(0, ((fpx * TXT() - 13) * s) / 2); // (v2.3.159 review: exactly 16*s at normal text)
     // (v2.3.91: where it ends - the comedian's joke bubble steps below it, see stageHud)
     HUD_TOP.sub = lineY + (subLines - 0.5) * lh + 4 * s;
     HUD_TOP.subTop = lineY - 10 * s; // (review: and where its strip starts)
@@ -99304,7 +99332,7 @@ function drawHud(fps) {
       // (v1.5.38) CLEAR OF THE LINE ABOVE: the meters sat a fixed distance under the level line - on some screens less
       // than the height of the line's dark strip, so "NEW STICKER..." ran into their plate (and a fact broken onto two
       // lines ran right across them). Now they keep below the strip of the last line, with a small gap
-      by = Math.max(sy(62) + topDy, lineY + (subLines - 1) * 15 * s + 16 * s);
+      by = Math.max(sy(62) + topDy, lineY + (subLines - 1) * subLh + subBelow);
     // the SHAKE FEVER meter: fills as you serve and catch without a slip; full = fever time
     const fv = G.fever > 0,
       fk = Math.min(1, fv ? G.fever / FEVER_LEN : (G.streak || 0) / FEVER_AT), // (v1.4.76: a fed fever can run past full)
@@ -99926,6 +99954,8 @@ function drawHud(fps) {
     if (!c.world && !c.sub && c !== headBig) continue; // (only one big announcement at a time)
     if ((c.world && !liveW.has(c)) || (c.sub && !liveS.has(c))) continue;
     if (liveHud && !c.world) continue; // (while playing, those are up in the neon sign - see above)
+    // (v2.3.159: and none behind the GAME OVER card - "NEW: ACID DRIZZLE" and a DID YOU KNOW stuck out on both sides of it)
+    if (G.state === "over" && !c.world) continue;
     const k = c.life / c.max,
       a = Math.min(1, k * 3, (1 - k) * 10);
     g.globalAlpha = a;
@@ -107485,6 +107515,15 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.159",
+    title: "FINGER ROOM",
+    items: [
+      "TABLETS: THE CORNER BUTTONS AND THE CUPS' PEEK ARE BIG ENOUGH FOR A FINGER",
+      "WITH BIG TEXT, A TWO-LINE STOP NAME NO LONGER RUNS INTO THE METERS UNDER IT",
+      "NO MESSAGES SHOW BEHIND THE GAME OVER CARD",
+    ],
+  },
   {
     ver: "v2.3.158",
     title: "NEW IN TOWN",

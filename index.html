@@ -122,6 +122,9 @@ body.calm .panel { animation: none; }
 /* (v2.3.72) A BIG SCREEN, BIGGER SIDE PANELS: on a large tablet or monitor the trophy room was a 420 px strip of two
    columns to scroll, with two thirds of the screen the bar behind it */
 @media (min-width: 1200px) and (min-height: 900px) { .panel.side { width: min(640px, 40vw); } }
+/* (v2.3.153) A SIDEWAYS PHONE'S SHOP AND TROPHY ROOM WIDER: at 46vw their cards were about 130 px - "SKOMMELLE-GENDE",
+   "WÊRELDREISIGER" split, and two rows of trophies showed (they have no dancing bartender to keep in view) */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) { #shop.panel.side, #trophies.panel.side { width: min(560px, 64vw); } }
 #sbList, #wdHats, #wdPets, #shItems, #shDecor, #trList { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* (v2.3.72 review: the columns after the two-column rule, or it won; the shop only from 1600 wide - under that its
    names, with the price beside them, broke mid-word in three columns) */
@@ -232,6 +235,9 @@ body.txt1 .panel button b, body.txt2 .panel button b { overflow-wrap: break-word
 #shItems .nm, #shDecor .nm { padding-right: 58px; }
 #shItems .price, #shDecor .price { position: absolute; right: 8px; top: 7px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; color: var(--amber, #ffc34d); background: rgba(255,195,77,.14); white-space: nowrap; }
 #shDecor .price.own { color: #5ff5c8; background: rgba(95,245,200,.14); }
+/* (v2.3.153) ON A PHONE THE PRICE SITS ABOVE THE NAME: beside it the name had about 75 px, and Polish names broke
+   mid-word ("DODATKOW E ŻYCIE", "ROŚLINY W DONICZKAC H") - and on a sideways phone "LUCKY CHAR M" in every language */
+@media (max-width: 520px), (max-height: 520px) and (max-width: 700px) { #shItems .nm, #shDecor .nm { padding-right: 0; margin-top: 15px; } }
 /* the game-over results, as a small table (v1.2.0) */
 .stats { display: grid; grid-template-columns: auto auto auto; gap: 3px 14px; justify-content: center; align-items: baseline; margin: 4px 0 8px; font-size: 13px; }
 .stats .lbl { text-align: right; opacity: .72; letter-spacing: .06em; font-weight: 700; }
@@ -7407,7 +7413,7 @@ const DICT_ROWS                             = [
   ["CALM MODE", "RUSTIGE MODUS", "TRYB SPOKOJNY"],
   ["CONTINUE AFTER GAME OVER", "GAAN VOORT NA SPEL VERBY", "KONTYNUACJA PO KOŃCU GRY"],
   // (v2.0.0) THE STOP SPECIALS - something new at every stop (specials.ts)
-  ["TONIGHT", "VANAAND", "DZIŚ WIECZOREM"],
+  ["TONIGHT", "VANAAND", "DZIŚ"], // (v2.3.153 review: the arrival card's line - see the TONIGHT pattern)
   ["BALLOON POP", "BALLONBARS", "PĘKAJĄCE BALONY"],
   // (v2.3.88: the hint says what pops it - a serve nearer the taps never did)
   [
@@ -7558,7 +7564,7 @@ const DICT_ROWS                             = [
   [
     "Every stop has its own <b>specials</b> tonight - the arrival screen says which (TONIGHT: ...). Pop the <b>balloon</b> by serving someone on its bar, run over a <b>shooting star</b> or a <b>lost parcel</b> to collect it, serve quickly on the bar where the <b>bell</b> rings, wake a <b>sleepyhead</b> with a shake, and serve <b>gift</b>, <b>mystery</b> and <b>birthday</b> guests for a surprise. During <b>tip rain</b> and <b>happy hour</b> every serve pays extra. A <b>×2</b> customer comes back for a second shake, tonight's <b>flavour</b> scores extra, and when the taps glow gold your next serve is a <b>golden shake</b>. Catch a <b>runaway donut</b> before it rolls off, and serve from the bar whose <b>tap sparkles</b>. They never cost a life.",
     "Elke halte het vanaand sy eie <b>spesiales</b> - die aankomsskerm sê watter (VANAAND: ...). Laat die <b>ballon</b> bars deur iemand by sy toonbank te bedien, hardloop oor 'n <b>vallende ster</b> of 'n <b>verlore pakkie</b> om dit op te tel, bedien gou by die toonbank waar die <b>klok</b> lui, maak 'n <b>laksman</b> met 'n skommel wakker, en bedien <b>geskenk</b>-, <b>geheim</b>- en <b>verjaardag</b>gaste vir 'n verrassing. Tydens <b>fooitjiereën</b> en die <b>gelukkige uur</b> betaal elke bediening ekstra. 'n <b>×2</b>-klant kom terug vir 'n tweede skommel, vanaand se <b>geur</b> tel ekstra, en as die krane goud gloei, is jou volgende bediening 'n <b>goue skommel</b>. Vang 'n <b>wegloop-donut</b> voor hy afrol, en bedien by die toonbank waar die <b>kraan vonkel</b>. Hulle kos nooit 'n lewe nie.",
-    "Każdy przystanek ma dziś własne <b>atrakcje</b> - ekran przylotu mówi, jakie (DZIŚ WIECZOREM: ...). Przebij <b>balon</b>, obsługując kogoś przy jego ladzie, przebiegnij przez <b>spadającą gwiazdę</b> albo <b>zgubioną paczkę</b>, żeby ją zebrać, szybko obsłuż kogoś przy ladzie, nad którą dzwoni <b>dzwonek</b>, obudź <b>śpiocha</b> koktajlem i obsługuj gości z <b>prezentem</b>, <b>tajemniczych</b> i <b>urodzinowych</b> - czeka niespodzianka. Podczas <b>deszczu napiwków</b> i <b>szczęśliwej godziny</b> każde obsłużenie daje więcej. Klient <b>×2</b> wraca po drugi koktajl, dzisiejszy <b>smak</b> daje dodatkowe punkty, a gdy krany świecą na złoto, następne obsłużenie to <b>złoty koktajl</b>. Złap <b>uciekającego pączka</b>, zanim spadnie, i obsługuj przy ladzie, nad którą <b>kran się skrzy</b>. Nigdy nie kosztują życia.",
+    "Każdy przystanek ma dziś własne <b>atrakcje</b> - ekran przylotu mówi, jakie (DZIŚ: ...). Przebij <b>balon</b>, obsługując kogoś przy jego ladzie, przebiegnij przez <b>spadającą gwiazdę</b> albo <b>zgubioną paczkę</b>, żeby ją zebrać, szybko obsłuż kogoś przy ladzie, nad którą dzwoni <b>dzwonek</b>, obudź <b>śpiocha</b> koktajlem i obsługuj gości z <b>prezentem</b>, <b>tajemniczych</b> i <b>urodzinowych</b> - czeka niespodzianka. Podczas <b>deszczu napiwków</b> i <b>szczęśliwej godziny</b> każde obsłużenie daje więcej. Klient <b>×2</b> wraca po drugi koktajl, dzisiejszy <b>smak</b> daje dodatkowe punkty, a gdy krany świecą na złoto, następne obsłużenie to <b>złoty koktajl</b>. Złap <b>uciekającego pączka</b>, zanim spadnie, i obsługuj przy ladzie, nad którą <b>kran się skrzy</b>. Nigdy nie kosztują życia.",
   ],
   // (v2.0.2) two more STOP SPECIALS
   ["RUNAWAY DONUT", "WEGLOOP-DONUT", "UCIEKAJĄCY PĄCZEK"],
@@ -8987,6 +8993,27 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  ["WORD FOR WORD", "WOORD VIR WOORD", "SŁOWO W SŁOWO"],
+  [
+    "THE SHOP'S NAMES NO LONGER BREAK IN THE MIDDLE OF A WORD ON A PHONE",
+    "DIE WINKEL SE NAME BREEK NIE MEER IN DIE MIDDEL VAN 'N WOORD OP 'N FOON NIE",
+    "NAZWY W SKLEPIE NIE ŁAMIĄ SIĘ JUŻ W ŚRODKU SŁOWA NA TELEFONIE",
+  ],
+  [
+    "A WIDER SHOP AND TROPHY ROOM ON A PHONE HELD SIDEWAYS",
+    "'N BREËR WINKEL EN TROFEEKAMER OP 'N FOON WAT SYWAARTS GEHOU WORD",
+    "SZERSZY SKLEP I SALA TROFEÓW NA TELEFONIE TRZYMANYM POZIOMO",
+  ],
+  [
+    "THE HATS & PETS AND STICKER BOOK TITLES SHOW IN FULL",
+    "DIE HOEDE & TROETELDIERE- EN PLAKBOEK-TITELS WYS HEELTEMAL",
+    "TYTUŁY CZAPEK I ZWIERZAKÓW ORAZ ALBUMU NAKLEJEK WIDAĆ W CAŁOŚCI",
+  ],
+  [
+    "POWER-UPS STEP OUT FROM UNDER A LONG WARNING",
+    "KRAGTE STAP UIT ONDER 'N LANG WAARSKUWING",
+    "WZMOCNIENIA WYCHODZĄ SPOD DŁUGIEGO OSTRZEŻENIA",
   ],
   ["OUT OF THE WAY", "UIT DIE PAD", "Z DROGI"],
   [
@@ -18347,7 +18374,7 @@ const DICT_PAT                             = [
   [/^JACKPOT!  \+(\d+) COINS$/, "BOERPOT!  +$1 MUNTE", "JACKPOT!  +$1 MONET"],
   [/^A FREE (.+)!$/, "'N GRATIS $1!", "$1 ZA DARMO!"],
   [/^FREE: (.+)!$/, "GRATIS: $1!", "ZA DARMO: $1!"], // (v2.3.28: the stop's gift - "A FREE ROCKET SHOES!")
-  [/^SAVING UP FOR: (.+)$/, "SPAAR VIR: $1", "ODKŁADASZ NA: $1"],
+  [/^SAVING UP FOR: (.+)$/, "SPAAR VIR: $1", "CEL: $1"], // (v2.3.153: shorter in Polish - it was squeezed)
   [/^(\d+) COINS TO GO$/, "NOG $1 MUNTE", "BRAKUJE $1 MONET"],
   [/^1 COIN TO GO$/, "NOG 1 MUNT", "BRAKUJE 1 MONETY"], // (v1.5.36)
   // (v1.8.93) TEXTS BUILT IN PLAY: each of these came out in English (found by a sweep of every text joined from parts).
@@ -18389,7 +18416,7 @@ const DICT_PAT                             = [
   // (v1.8.94: moved up from below - standing alone, "ZOE IS THE CHAMPION!" was caught by the catch-all first)
   [/^(.+) IS THE CHAMPION!$/, "$1 IS DIE KAMPIOEN!", "$1 ZOSTAJE MISTRZEM!"],
   // (v2.0.0: the STOP SPECIALS - "TONIGHT: A & B", and any "A & B" put together from translated pieces)
-  [/^TONIGHT: (.+)$/, "VANAAND: $1", "DZIŚ WIECZOREM: $1"],
+  [/^TONIGHT: (.+)$/, "VANAAND: $1", "DZIŚ: $1"], // (v2.3.153: "DZIŚ" - the arrival card's line shrank to 10 px in Polish)
   [/^FIRST SIGHTING!  (\d+) OF (\d+)$/, "EERSTE WAARNEMING!  $1 VAN $2", "PIERWSZA OBSERWACJA!  $1 Z $2"], // (v2.1.0)
   [
     /^A WORMHOLE!  A CUSTOMER SLIPS TO BAR (\d+)$/,
@@ -62964,7 +62991,13 @@ function openStickers() {
   sfx("click");
   setTimeout(() => {
     const el = $k("sbList").children[SB.sel] || $k("sbList").children[0];
-    if (el) el.focus();
+    if (el) {
+      el.focus({ preventScroll: true }); // (v2.3.153: the book's title was half scrolled away)
+      // (review: but a selection far down the list still comes into view - only the list scrolls, not the panel)
+      const l = $k("sbList"),
+        d = el.getBoundingClientRect().top - l.getBoundingClientRect().top;
+      if (d < 0 || d + el.offsetHeight > l.clientHeight) l.scrollTop += d - 8;
+    }
   }, 30);
 }
 function closeStickers() {
@@ -63046,7 +63079,8 @@ function openWard() {
   sfx("click");
   setTimeout(() => {
     const el = $k("wdHats").children[0];
-    if (el) el.focus();
+    // (v2.3.153: without scrolling - on a phone held upright the first hat scrolled "HOEDE &" / "CZAPKI I" out of sight)
+    if (el) el.focus({ preventScroll: true });
   }, 30);
 }
 function closeWard() {
@@ -98056,7 +98090,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.152",
+const GAME_VERSION = "v2.3.153",
   GAME_DATE = "17.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -98078,7 +98112,7 @@ const HUDHIT
 // (v1.4.78) the bottom of the HUD's top band this frame, and the floating words already placed this frame
 // (v2.3.150: the boss's / big eater's SHAKES pill this frame - the stage's LIVE caption and HOLO-SHOW keep off it)
 const BOSS_PILL = { box: null                                                                      };
-const HUD_TOP = { low: 0, plate: 0, sub: 0, subTop: 0 }, // (v1.5.63: "plate" - where the meters' plate starts, see stageHud)
+const HUD_TOP = { low: 0, plate: 0, sub: 0, subTop: 0, subL: 1e9 }, // (v1.5.63: "plate" - where the meters' plate starts, see stageHud)
   WBOX                                                    = [];
 // (v1.4.78) OTHER WORDS ON THE SCREEN THE FLOATING WORDS STEER AROUND: name tags, the coach's tip bubble, the stage's
 // "LIVE:" caption, a sign over a customer. Each puts its box in here as it's drawn (hudObs), and the floating words keep
@@ -98174,6 +98208,9 @@ const HUDB = {
   holyY: 0,
   holyT: -9, // (v1.9.0: when the HOLY row was last drawn)
   flawDown: -9, // (v1.9.0: when FLAWLESS last moved under the HI line)
+  crampB: 0, // (v2.3.153: the bottom of an announcement's plate on its own full-width row, and when - see pwDown)
+  crampT: -9,
+  crampL: 0,
   teamR: 0, // (v1.8.89: the right end of the two players' TEAM / VERSUS line)
 };
 let signX = 0,
@@ -98300,6 +98337,24 @@ function hudBounce(g, x, y, k, fn) {
   fn(0, 0);
   g.restore();
 }
+// (v2.3.153) THE POWER-UP ROWS UNDER A LOW ANNOUNCEMENT: on a phone held upright an announcement on a row of its own
+//  under the buttons (the whole width, or the stop's dropped row) is at the same height as the power-up rows, and "MAGNEET" / "POTRÓJNY STRZAŁ"
+//  sat inside its plate (Afrikaans and Polish go to two lines far more often). While the plate is up (drawn earlier this
+//  frame), the rows' first line steps just under it
+function pwDown(y, s) {
+  if (!(G.time - HUDB.crampT < 0.1 && HUDB.crampL < 160 * s && y - 12 * s < HUDB.crampB)) return y;
+  // (and under the level line too when it starts over at the left - the plate pushes it down to the rows' height)
+  // (v2.3.153 review: and under a sub line there - the level line isn't drawn while one shows, and the rows landed on it)
+  const L = HUDB.lvl;
+  return (
+    Math.max(
+      HUDB.crampB,
+      HUD_TOP.sub && HUD_TOP.subL < 160 * s ? HUD_TOP.sub : 0,
+      L && L.at === G.time && L.l < 160 * s ? L.y + 8 * s : 0
+    ) +
+    12 * s
+  );
+}
 function drawHud(fps) {
   {
     const now = performance.now();
@@ -98311,6 +98366,7 @@ function drawHud(fps) {
   HUD_TOP.plate = 0;
   HUD_TOP.sub = 0; // (v2.3.91)
   HUD_TOP.subTop = 0;
+  HUD_TOP.subL = 1e9; // (v2.3.153 review: where the sub line starts - see pwDown)
   HUD_OBS.prev = HUD_OBS.cur;
   HUD_OBS.cur = [];
   const g = hg;
@@ -98734,6 +98790,9 @@ function drawHud(fps) {
         px0 = cx - pw / 2,
         py0 = y0 - ((lines.length - 1) / 2) * lh - 5 * s,
         rr = Math.min(ph / 2, 12 * s);
+      // (v2.3.153: the power-up rows step under it - on its own row under the buttons, full width or on the stop's
+      //  dropped row, it reaches down to them)
+      if (sgY) ((HUDB.crampB = py0 + ph), (HUDB.crampL = px0), (HUDB.crampT = G.time));
       g.save();
       g.shadowBlur = 0;
       g.globalAlpha = a * 0.78;
@@ -98952,6 +99011,7 @@ function drawHud(fps) {
     // (v2.3.91: where it ends - the comedian's joke bubble steps below it, see stageHud)
     HUD_TOP.sub = lineY + (subLines - 0.5) * lh + 4 * s;
     HUD_TOP.subTop = lineY - 10 * s; // (review: and where its strip starts)
+    HUD_TOP.subL = cx - Math.max(...lines.map((l) => g.measureText(l).width)) / 2;
     // (v1.8.76: all the dark strips first, then the words - each line's strip is taller than the line spacing, and the
     //  second line's strip was drawn over the bottom of the first line's letters)
     lines.forEach((l, i) => backing(l, cx, lineY + i * lh, al));
@@ -99406,15 +99466,18 @@ function drawHud(fps) {
           //  timers were written right over "TIME ATTACK  13 / 50")
           // (v2.3.41 review: and the daily line on a sideways phone - dailyTopL, kids.ts)
           y =
-            pad +
-            (twoP() ? 104 : 72) * s +
-            (holyOn ? 20 * s : 0) +
-            (modesTxt()
-              ? (ghostDiff() !== null || endBestOn() ? 36 : 20) * s
-              : dailyTopL()
-                ? dailyTopH() * s
-                : 0) +
-            (G.time - (HUDB.flawDown ?? -9) < 0.5 ? 16 * s : 0) + // (v1.9.0: under FLAWLESS when it moved down - coach.ts)
+            pwDown(
+              pad +
+                (twoP() ? 104 : 72) * s +
+                (holyOn ? 20 * s : 0) +
+                (modesTxt()
+                  ? (ghostDiff() !== null || endBestOn() ? 36 : 20) * s
+                  : dailyTopL()
+                    ? dailyTopH() * s
+                    : 0) +
+                (G.time - (HUDB.flawDown ?? -9) < 0.5 ? 16 * s : 0), // (v1.9.0: under FLAWLESS when it moved down - coach.ts)
+              s
+            ) +
             row * 22 * s;
         // (v1.9.7: in versus a power-up that's one player's own is drawn in their colour - whose SHIELD was running?)
         const pc =
@@ -99452,15 +99515,18 @@ function drawHud(fps) {
       //  Zzz over his head - and it quietly turns TURBO off. One player: its name and seven seconds running down
       if (!twoP() && P1.tired > 0) {
         const y =
-          pad +
-          72 * s +
-          (holyOn ? 20 * s : 0) +
-          (modesTxt()
-            ? (ghostDiff() !== null || endBestOn() ? 36 : 20) * s
-            : dailyTopL()
-              ? dailyTopH() * s
-              : 0) +
-          (G.time - (HUDB.flawDown ?? -9) < 0.5 ? 16 * s : 0) +
+          pwDown(
+            pad +
+              72 * s +
+              (holyOn ? 20 * s : 0) +
+              (modesTxt()
+                ? (ghostDiff() !== null || endBestOn() ? 36 : 20) * s
+                : dailyTopL()
+                  ? dailyTopH() * s
+                  : 0) +
+              (G.time - (HUDB.flawDown ?? -9) < 0.5 ? 16 * s : 0),
+            s
+          ) +
           row * 22 * s;
         g.fillStyle = POWERS.decaf.hud || POWERS.decaf.c; // (v2.3.91: the lighter row colour)
         g.font = fD(10);
@@ -107079,6 +107145,16 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.153",
+    title: "WORD FOR WORD",
+    items: [
+      "THE SHOP'S NAMES NO LONGER BREAK IN THE MIDDLE OF A WORD ON A PHONE",
+      "A WIDER SHOP AND TROPHY ROOM ON A PHONE HELD SIDEWAYS",
+      "THE HATS & PETS AND STICKER BOOK TITLES SHOW IN FULL",
+      "POWER-UPS STEP OUT FROM UNDER A LONG WARNING",
+    ],
+  },
   {
     ver: "v2.3.152",
     title: "OUT OF THE WAY",

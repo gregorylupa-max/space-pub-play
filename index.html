@@ -8994,6 +8994,27 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
+  ["STAND TALL", "STAAN REGOP", "STÓJ PROSTO"],
+  [
+    "TABLETS HELD UPRIGHT: THE MIXER'S RULE KEEPS OFF ITS RECIPE CARD",
+    "TABLETTE REGOP GEHOU: DIE MENGER SE REËL BLY WEG VAN SY RESEPKAART",
+    "TABLETY TRZYMANE PIONOWO: ZASADA MIKSERA OMIJA KARTĘ PRZEPISU",
+  ],
+  [
+    "THE CUPS ROUND'S TITLE NO LONGER RUNS UNDER FULL SCREEN",
+    "DIE BEKERRONDE SE TITEL LOOP NIE MEER ONDER VOLSKERM IN NIE",
+    "TYTUŁ RUNDY Z KUBKAMI NIE WCHODZI JUŻ POD PEŁNY EKRAN",
+  ],
+  [
+    "THE STOP'S NAME ON THE MAP KEEPS OFF THE SUN'S NAME",
+    "DIE STOP SE NAAM OP DIE KAART BLY WEG VAN DIE SON SE NAAM",
+    "NAZWA PRZYSTANKU NA MAPIE OMIJA NAZWĘ SŁOŃCA",
+  ],
+  [
+    "A TIDIER PAUSE SCREEN ON TABLETS",
+    "'N NETTER POUSESKERM OP TABLETTE",
+    "SCHLUDNIEJSZY EKRAN PAUZY NA TABLETACH",
+  ],
   ["WORD FOR WORD", "WOORD VIR WOORD", "SŁOWO W SŁOWO"],
   [
     "THE SHOP'S NAMES NO LONGER BREAK IN THE MIDDLE OF A WORD ON A PHONE",
@@ -78470,7 +78491,9 @@ function drawMini(t) {
     // (v1.4.77) on a tall screen the signs hang up in the open sky above the field, further in - at the sides they were
     // cut in half by the screen's edges, and the cherry sat behind the recipe card
     const tallS = MINI_TALL(),
-      sdy = tallS ? -390 : 46; // (and on a wide screen a little lower - clear of the recipe card above the cherry)
+      // (v2.3.154: -330 on a tablet, was -390 - held upright the milkshake sign's glass sat under Pause / Skip; a phone
+      //  keeps -390, lower they sat beside the game's name)
+      sdy = tallS ? (cssW >= 700 ? -330 : -390) : 46; // (and on a wide screen a little lower - clear of the recipe card above the cherry)
     for (const [nx, kind] of [
       [tallS ? 270 : 150, "cherry"],
       [tallS ? 690 : 810, "shake"],
@@ -80453,12 +80476,36 @@ function funHud(g, s, t, fD, sx, sy) {
       const sR = M.kind === "stork" && !VERT ? fitCssX(storkX() + 150) : 0,
         hx = sR ? (sR + cssW) / 2 : cssW / 2,
         hw = sR ? Math.min(cssW * 0.28, (cssW - sR) / 2 - 16 * s) : (cssW * (VERT ? 0.86 : 0.56)) / 2;
+      let ruleB = 0; // (v2.3.154 review: where the rule's last line ends - GET READY and the countdown stay under it)
       wrapLines(
         g,
         T(miniCardHelp(M)), // (v2.3.97: see miniCardHelp)
         hw * 2
       ).forEach((ln, i, a) => {
-        g.fillText(ln, hx, cssH * 0.42 + (i - (a.length - 1) / 2) * 19 * s * TXT());
+        // (v2.3.154) THE MIXER'S RULE OFF ITS RECIPE CARD in the tall view: on a tablet held upright the card (world
+        //  y 84-154) is at this height, and the rule ran right across it and its three ingredients - it ends just above
+        //  the card when there's room under the game's name, or else starts just under it (there it touched GET READY)
+        // (v2.3.154 review: "above" needs room for the name's real half-height, 11 px, not 22; and when it goes below and
+        //  there isn't room for it, GET READY and the 3 over the cocktail card - a 320-wide phone, two players, HUGE text -
+        //  its lines get smaller, to 60% at least)
+        const lh0 = 19 * s * TXT(),
+          tallMix = M.kind === "mixer" && MINI_TALL() && fitCssY(154) > cssH * 0.42 - (a.length / 2) * lh0,
+          up = fitCssY(84) - 10 * s - ((a.length - 1) / 2 + 0.6) * lh0,
+          upOk = up - ((a.length - 1) / 2 + 0.6) * lh0 > cssH * 0.32 + 11 * s,
+          top = fitCssY(154) + 12 * s,
+          kB =
+            tallMix && !upOk
+              ? clamp((cssH * 0.74 - 90 * s - 13.5 * s * TXT() - top) / (a.length * lh0), 0.6, 1)
+              : 1,
+          lh = lh0 * kB,
+          yc = tallMix
+            ? upOk
+              ? Math.min(cssH * 0.42, up)
+              : Math.max(cssH * 0.42, top + (a.length / 2) * lh)
+            : cssH * 0.42;
+        if (kB < 1) g.font = "600 " + Math.round(15 * s * TXT() * kB) + "px " + FB;
+        g.fillText(ln, hx, yc + (i - (a.length - 1) / 2) * lh);
+        ruleB = Math.max(ruleB, yc + (i - (a.length - 1) / 2) * lh + 0.5 * lh);
         // (v2.2.8) WHOSE KEYS: with two storks or two glasses, a line under the card saying which keys are whose - a
         //  pair at one keyboard had to guess (touch: the pads say it; controllers: one each)
         if (M.gl && !M.team && i === a.length - 1 && !G.demo) {
@@ -80482,6 +80529,7 @@ function funHud(g, s, t, fD, sx, sy) {
           }
         }
       }); // (wrapped to fit the screen)
+      g.font = "600 " + Math.round(15 * s * TXT()) + "px " + FB; // (v2.3.154 review: back to full size after a smaller rule)
       // (v1.4.95) the countdown, big and bouncing: 3... 2... 1...
       // (v2.3.5: on a first showing's longer card the 3 waits until the last 3.2 s - M.firstT)
       const rem = Math.min(2.999, (M.firstT ?? 3.2) - M.t),
@@ -80540,15 +80588,19 @@ function funHud(g, s, t, fD, sx, sy) {
         g.fillStyle = "#fff3e2";
         g.font = "600 " + Math.round(15 * s * TXT()) + "px " + FB; // (v1.8.65)
       }
+      // (v2.3.154 review) GET READY AND THE COUNTDOWN UNDER THE RULE: with HUGE text the mixer's rule (below its card on an
+      //  upright tablet or phone) ran through GET READY and the big 3 - they step down, the 3 kept above the cards
+      const gry = Math.max(cssH * 0.5, ruleB + 0.9 * 15 * s * TXT()),
+        cdy = Math.max(cssH * 0.62, Math.min(gry + 50 * s, cssH * 0.74 - 40 * s));
       if (cd > 0) {
-        g.fillText("GET READY...", cssW / 2, cssH * 0.5);
+        g.fillText("GET READY...", cssW / 2, gry);
         g.globalAlpha = Math.min(1, (1 - fr) * 4);
         // (v2.3.78: calm mode - no zoom on each digit, as GET READY's GO! since v2.3.63)
         neon2(
           g,
           String(cd),
           cssW / 2,
-          cssH * 0.62,
+          cdy,
           (46 + (COMFORT.calm ? 0 : 26 * Math.max(0, 1 - fr * 4))) * s,
           "#ffe066"
         );
@@ -94336,6 +94388,7 @@ function drawGalaxyMap(
     const tw = g.measureText(s).width;
     return tw > w * 0.47 ? Math.max(8, Math.floor((px * w * 0.47) / tw)) : px;
   };
+  const lmBox                                                       = []; // (v2.3.154: their names' boxes - see the stop's name)
   const title = (txt, sub, fr, up) => {
     g.textAlign = "center";
     g.textBaseline = "middle";
@@ -94343,13 +94396,23 @@ function drawGalaxyMap(
     g.fillStyle = "#e8ecff";
     const y = up ? fr.y - fr.R * 1.08 : fr.y + fr.R * 1.08;
     g.fillText(txt, fr.x, y);
+    // (v2.3.154 review: the galaxies' names and subtitles are boxes the stop's name keeps off too - sent to the stop's
+    //  other side it landed on "THE ANDROMEDA GALAXY" at stop 36)
+    const f1 = parseFloat(g.font.replace(/^\d+ /, "")) || 12,
+      w1 = g.measureText(txt).width;
+    lmBox.push({ x0: fr.x - w1 / 2 - 2, x1: fr.x + w1 / 2 + 2, y0: y - f1 * 0.6, y1: y + f1 * 0.6 });
     g.font = "600 " + fit("600", Math.round(Math.max(9, rN * 1.9)), sub) + "px " + FB;
     g.fillStyle = "#9fb0d8";
-    g.fillText(sub, fr.x, y + Math.max(12, rN * 2.7));
+    const y2 = y + Math.max(12, rN * 2.7),
+      f2 = parseFloat(g.font.replace(/^\d+ /, "")) || 9,
+      w2 = g.measureText(sub).width;
+    g.fillText(sub, fr.x, y2);
+    lmBox.push({ x0: fr.x - w2 / 2 - 2, x1: fr.x + w2 / 2 + 2, y0: y2 - f2 * 0.6, y1: y2 + f2 * 0.6 });
   };
   title("THE MILKY WAY", "OUR HOME GALAXY", F.mw, true);
   title("THE ANDROMEDA GALAXY", "2.5 MILLION LIGHT-YEARS AWAY", F.m31, F.wide);
   // the Sun and PA-99-N2: two stars, each with its system's name
+  // (v2.3.154: lmBox - their names' boxes - is declared above, with the galaxies' names)
   for (const [p, c, name, above] of [
     [L.sun, "#ffd870", "THE SUN", true],
     [L.pa, "#ffb0e0", "PA-99-N2", false],
@@ -94365,6 +94428,12 @@ function drawGalaxyMap(
     g.fillStyle = c;
     g.textAlign = "center";
     g.fillText(name, p[0], p[1] + (above ? -1 : 1) * rN * 8.5);
+    {
+      const nw = g.measureText(name).width,
+        fh = Math.max(10, rN * 1.6),
+        ny = p[1] + (above ? -1 : 1) * rN * 8.5;
+      lmBox.push({ x0: p[0] - nw / 2 - 2, x1: p[0] + nw / 2 + 2, y0: ny - fh, y1: ny + fh * 0.6 });
+    }
   }
   // the route: dotted ahead, solid gold where you've been - and the great jump between the galaxies
   g.lineCap = "round";
@@ -94406,6 +94475,13 @@ function drawGalaxyMap(
           ? Math.max(my + bend * 0.55, subB(F.mw) + lp * 0.7, subB(F.m31) + lp * 0.7)
           : my + bend * 0.55;
       g.fillText("2.5 MILLION LIGHT-YEARS", F.wide ? mx : mx + bend * 0.55, F.wide ? ly : my);
+      {
+        // (v2.3.154: its box too - the stop's name keeps off it; at stop 32 moved above the stop it covered "LIGHT-Y")
+        const lw2 = g.measureText(T("2.5 MILLION LIGHT-YEARS")).width,
+          lx = F.wide ? mx : mx + bend * 0.55,
+          lyy = F.wide ? ly : my;
+        lmBox.push({ x0: lx - lw2 / 2 - 2, x1: lx + lw2 / 2 + 2, y0: lyy - lp, y1: lyy + lp * 0.6 });
+      }
       continue;
     }
     g.moveTo(P[i][0], P[i][1]);
@@ -94485,8 +94561,15 @@ function drawGalaxyMap(
     const tw = g.measureText(txt + stars).width,
       bh = Math.max(16, rN * 3.6),
       bx = clamp(x - tw / 2 - 8, 4, w - tw - 20),
-      by0 = y + rN * 2.6 + bh > lim ? y - rN * 2.6 - bh : y + rN * 2.6,
-      by = clamp(by0, 4, Math.max(4, lim - bh));
+      by0 = y + rN * 2.6 + bh > lim ? y - rN * 2.6 - bh : y + rN * 2.6;
+    let by = clamp(by0, 4, Math.max(4, lim - bh));
+    // (v2.3.154) OFF THE SUN'S AND PA-99-N2'S NAMES: at stops 13-20 the label under the stop covered "THE SUN" (and
+    //  "PA-99-N2" at stops 18, 32 and 38, a stray "2" poking out) - then it goes on the stop's other side, if that's clear
+    const onLm = (yy) => lmBox.some((b) => bx < b.x1 && bx + tw + 16 > b.x0 && yy < b.y1 && yy + bh > b.y0);
+    if (onLm(by)) {
+      const alt = clamp(by0 < y ? y + rN * 2.6 : y - rN * 2.6 - bh, 4, Math.max(4, lim - bh));
+      if (!onLm(alt)) by = alt;
+    }
     GM_PILL.box = { x: bx, y: by, w: tw + 16, h: bh }; // (v2.3.152: the road line steps off it - see gmRoadLine)
     g.fillStyle = "rgba(10,6,20,.88)";
     rbox(g, bx, by, tw + 16, bh, bh / 2); // (v1.4.65: a rounded label)
@@ -98090,7 +98173,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.153",
+const GAME_VERSION = "v2.3.154",
   GAME_DATE = "17.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -98632,6 +98715,9 @@ function drawHud(fps) {
     // the zoomed camera and a long venue name ran off the left side of a phone
     const half = Math.min(wd, room) / 2 + 6 * s;
     signX = Math.max(half, Math.min(cssW - half, signX));
+    // (v2.3.154) AND LEFT OF THE CORNER BUTTONS on a screen 700-900 wide (an iPad mini held upright): there the wide
+    //  layout leaves almost no gap between the score and the LIVES, and "BONUS · FIND THE ALIEN" ran in under "Full screen"
+    if (!drop && !btnL && btnAt > 0) signX = Math.max(half, Math.min(signX, btnAt - half));
   }
   // ANNOUNCEMENTS NEVER COVER THE BARS: while playing, the big call-outs (and READY / GO) take over the neon sign at the top,
   // and the small ones take the LEVEL line under it - then the venue's name and the level line come back
@@ -99965,7 +100051,7 @@ function drawHud(fps) {
   // (v1.4.81: and no longer while you play - the graphics card's name and the frame rate are for the curious, not for
   //  the middle of a game; they're there when you pause)
   //  (and only when paused - on the menu and the final score the panel covers that corner anyway)
-  const techLine = !ATTRACT.on && G.state === "paused";
+  const techLine = !ATTRACT.on && G.state === "paused" && !pauseLow(); // (v2.3.154: not under a tall pause panel)
   // (v1.4.52) THE TUNE'S NAME, ALWAYS: down in the bottom strip next to the version, where it covers nothing
   const songTxt =
     MY.mode === "mine" && MY.now
@@ -100009,7 +100095,7 @@ function drawHud(fps) {
   g.fillStyle = "rgba(185,168,184,.85)";
   // (v1.4.83) the version and date only where they're any use - on the menu, the pause screen and the final score - not
   // over every game (in a phone held sideways they floated in the middle of the right-hand side); the tune's name stays
-  const showVer = !inGame || ["paused", "over"].includes(G.state),
+  const showVer = (!inGame || ["paused", "over"].includes(G.state)) && !pauseLow(), // (v2.3.154)
     verW = showVer ? g.measureText(VERSION_TEXT).width + 16 : 0;
   if (showVer) g.fillText(VERSION_TEXT, cssW - 20 - glW, cssH - 11 - lift);
   // (v2.3.103: not while playing with the touch buttons - lifted above them, it sat across the 4th filling machine
@@ -100017,7 +100103,17 @@ function drawHud(fps) {
   // (v2.3.149) NOT UNDER THE STOP-CLEAR MAP: its window reaches down to the bottom strip on a small phone held sideways,
   //  and the road line in its corner ("15 STOPS TO THE GRAND FESTIVAL · COCKTAILS: 1/40") ran into the tune's name
   const mapUp = gmClearShown() && G.starsT > 1.7;
-  if (songTxt && songW < cssW * 0.45 && !(lift > 0 && G.state === "play") && !mapUp) {
+  // (v2.3.154: and not twice while paused - the big tune label says it already; nor under a tall pause panel)
+  const pausedLabel =
+    G.state === "paused" && NOWPLAY && curTrack >= 0 && NOWPLAY.i === curTrack && !!TRACKS[curTrack];
+  if (
+    songTxt &&
+    songW < cssW * 0.45 &&
+    !(lift > 0 && G.state === "play") &&
+    !mapUp &&
+    !pausedLabel &&
+    !pauseLow()
+  ) {
     g.fillStyle = "rgba(255,195,77,.85)";
     g.fillText(songTxt, cssW - 20 - glW - verW, cssH - 11 - lift);
   }
@@ -100986,6 +101082,34 @@ function roundRect(g, x, y, w, h, r) {
 
 // (v1.4.51) NOW PLAYING: when a tune starts, its name fades in at the bottom right for a few seconds - and it stays there
 // while the game is paused - so you always know what's playing
+// (v2.3.154) THE PAUSE PANEL REACHES THE BOTTOM: on a tablet held upright (an iPad mini) it is taller than the screen,
+//  and the bottom strip's graphics line, version and tune name, and the big tune label, showed through under its last
+//  lines - while it does, they stay hidden (the panel is checked once a second)
+const PAUSE_LOW = { t: -9, low: false };
+function pauseLow() {
+  if (G.state !== "paused") return false;
+  const now = performance.now();
+  if (now - PAUSE_LOW.t > 1000) {
+    const el = document.getElementById("pause");
+    PAUSE_LOW.t = now;
+    // (v2.3.154 review: by what's IN it, and only near the screen's sides - the panel is a full-height column almost
+    //  everywhere, so its own bottom hid the tune, the version and the graphics line on every screen, a PC's too)
+    let low = false;
+    if (el && !el.hidden) {
+      const r = el.getBoundingClientRect();
+      let b = 0;
+      for (const ch of Array.from(el.children)) {
+        const q = ch.getBoundingClientRect();
+        if (q.height > 0) b = Math.max(b, q.bottom);
+      }
+      low =
+        (b > innerHeight - 40 || el.scrollHeight > el.clientHeight + 2) &&
+        (r.left < 260 || r.right > innerWidth - 260);
+    }
+    PAUSE_LOW.low = low;
+  }
+  return PAUSE_LOW.low;
+}
 function nowPlayingHud(g, s) {
   // (v1.4.53) the full-screen scenes (the trips between planets, the island, the mini-games, the shows) have no bottom
   // strip - so the tune's name sits quietly in their bottom-right corner instead, small and out of the way
@@ -101010,6 +101134,7 @@ function nowPlayingHud(g, s) {
   }
   // (v1.4.52: the big label only while paused - the name is always in the bottom strip now, where it covers nothing)
   if (G.state !== "paused" || !NOWPLAY || curTrack < 0 || NOWPLAY.i !== curTrack || !TRACKS[curTrack]) return;
+  if (pauseLow()) return; // (v2.3.154)
   const a = 1;
   if (a <= 0.01) return;
   const tr = TRACKS[curTrack],
@@ -107145,6 +107270,16 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.154",
+    title: "STAND TALL",
+    items: [
+      "TABLETS HELD UPRIGHT: THE MIXER'S RULE KEEPS OFF ITS RECIPE CARD",
+      "THE CUPS ROUND'S TITLE NO LONGER RUNS UNDER FULL SCREEN",
+      "THE STOP'S NAME ON THE MAP KEEPS OFF THE SUN'S NAME",
+      "A TIDIER PAUSE SCREEN ON TABLETS",
+    ],
+  },
   {
     ver: "v2.3.153",
     title: "WORD FOR WORD",

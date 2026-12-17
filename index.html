@@ -409,6 +409,8 @@ body.lefty #touch #tFlav { order: -1; }
 #gmPlay { hyphens: manual; -webkit-hyphens: manual; }
 .profRow > #gmBack { flex: 1; align-self: center; }
 #profCode { min-height: 70px; width: 100%; box-sizing: border-box; font: 12px monospace; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: rgba(10,6,20,.7); color: var(--ink); resize: vertical; word-break: break-all; user-select: text; -webkit-user-select: text; }
+/* (v2.3.155: the empty box's hint breaks between words - "press IMPORT" read "p / ress IMPORT") */
+#profCode:placeholder-shown { word-break: normal; overflow-wrap: anywhere; }
 #galmap, #cup { width: min(1000px, 96vw); max-height: 96vh; overflow-y: auto; box-sizing: border-box; }
 #gmCanvas { width: 100%; aspect-ratio: 16 / 8; display: block; border-radius: 12px; margin: 6px 0 12px; touch-action: none; }
 @media (max-aspect-ratio: 9/10) { #gmCanvas { aspect-ratio: 3 / 4; } }
@@ -2978,12 +2980,23 @@ const canBuzz = () => {
 const TXT_SIZES = [1, 1.2, 1.4],
   TXT_NAMES = ["NORMAL", "BIG", "HUGE"],
   TXT = () => TXT_SIZES[COMFORT.txt] || 1;
+// (v2.3.155) BIGGER MENUS ON A BIG SCREEN: the panels were a 640-px card with 11-15 px words at 1920x1080 and 2560x1440
+//  (the game's own drawing grows with the screen). There the panels take the BIG (1920 x 1000 and up) or HUGE (2400 x
+//  1300 and up) zoom - with all its fit-the-screen rules - unless TEXT SIZE asks for more; the game's own text is unchanged
+function bigUi() {
+  const w = innerWidth,
+    h = innerHeight;
+  return w >= 2400 && h >= 1300 ? 2 : w >= 1800 && h >= 1000 ? 1 : 0;
+}
 function comfortBody() {
-  document.body.classList.toggle("txt1", COMFORT.txt === 1);
-  document.body.classList.toggle("txt2", COMFORT.txt === 2);
+  // (v2.3.155 review: the big-screen step adds to TEXT SIZE - with a floor, BIG looked like it did nothing on a 1920x1080)
+  const z = Math.min(2, COMFORT.txt + bigUi());
+  document.body.classList.toggle("txt1", z === 1);
+  document.body.classList.toggle("txt2", z === 2);
   document.body.classList.toggle("lefty", COMFORT.lefty);
   document.body.classList.toggle("calm", COMFORT.calm); // (v1.5.63) CALM MODE KEEPS THE MENUS STILL: no panel fade-in (head.html)
 }
+window.addEventListener("resize", () => comfortBody()); // (v2.3.155: the big-screen zoom follows the window's size)
 // the comfort settings, read once (they're switched in the menu)
 const COMFORT = {
   // (v2.3.24: CALM MODE starts on when the device asks for reduced motion and nothing was chosen here - the setting
@@ -8993,6 +9006,27 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  ["THE BIG PICTURE", "DIE GROOT PRENTJIE", "SZEROKI PLAN"],
+  [
+    "BIG PC SCREENS: THE MENUS AND PANELS GROW WITH THE SCREEN",
+    "GROOT REKENAARSKERMS: DIE KIESLYSTE EN PANELE GROEI SAAM MET DIE SKERM",
+    "DUŻE EKRANY PC: MENU I PANELE ROSNĄ RAZEM Z EKRANEM",
+  ],
+  [
+    "THE ARRIVAL CARD'S FACT IS EASIER TO READ ON A BIG SCREEN",
+    "DIE AANKOMSKAART SE FEIT IS MAKLIKER OM OP 'N GROOT SKERM TE LEES",
+    "CIEKAWOSTKĘ NA KARCIE PRZYLOTU ŁATWIEJ PRZECZYTAĆ NA DUŻYM EKRANIE",
+  ],
+  [
+    "THE STOP-CLEAR MAP'S NAMES GROW WITH THE SCREEN TOO",
+    "DIE NAME OP DIE KAART NÁ 'N HALTE GROEI OOK SAAM MET DIE SKERM",
+    "NAZWY NA MAPIE PO PRZYSTANKU TEŻ ROSNĄ RAZEM Z EKRANEM",
+  ],
+  [
+    "FLOATING WORDS KEEP OFF THE HOLY WATER BOTTLES",
+    "SWEWENDE WOORDE BLY WEG VAN DIE WYWATERBOTTELS",
+    "LATAJĄCE NAPISY OMIJAJĄ BUTELKI WODY ŚWIĘCONEJ",
   ],
   ["STAND TALL", "STAAN REGOP", "STÓJ PROSTO"],
   [
@@ -81182,7 +81216,8 @@ function funHud(g, s, t, fD, sx, sy) {
       g.globalAlpha = Math.max(0, Math.min(a, fa));
       const bw = Math.min(cssW - 24, 820 * s),
         bx = (cssW - bw) / 2,
-        fs = Math.max(11, Math.min(15 * s, 15)) * TXT(); // (v1.8.42: and the TEXT SIZE setting - the box grows to fit)
+        // (v2.3.155: no 15-px cap - on a 2560-wide screen the fact was 15 px in a 1640-px box under a 29-px heading)
+        fs = Math.max(11, 15 * s) * TXT(); // (v1.8.42: and the TEXT SIZE setting - the box grows to fit)
       g.font = "600 " + Math.round(fs) + "px " + FB;
       const ls = wrapText(g, v.fact, bw - 28),
         lh = fs * 1.35,
@@ -94335,8 +94370,12 @@ function drawGalaxyMap(
   cur,
   hop,
   t,
-  opts                                                                    = {}
+  opts                                                                                = {}
 ) {
+  // (v2.3.155) THE LABELS GROW WITH A BIG SCREEN: the map's words have floors in pixels (12 / 9 / 10) - on the stop-clear
+  //  screen of a 2560-wide monitor its window is 2300 px wide and "OUR HOME GALAXY" stayed 12 px. The floors follow the
+  //  screen's scale there (never below them on a phone)
+  const ks = Math.max(1, opts.s || 1);
   const L = gmLayout(w, h),
     P = L.pts,
     F = L.F,
@@ -94392,7 +94431,7 @@ function drawGalaxyMap(
   const title = (txt, sub, fr, up) => {
     g.textAlign = "center";
     g.textBaseline = "middle";
-    g.font = "700 " + fit("700", Math.round(Math.max(12, rN * 2.7)), txt) + "px " + FB;
+    g.font = "700 " + fit("700", Math.round(Math.max(12 * ks, rN * 2.7)), txt) + "px " + FB;
     g.fillStyle = "#e8ecff";
     const y = up ? fr.y - fr.R * 1.08 : fr.y + fr.R * 1.08;
     g.fillText(txt, fr.x, y);
@@ -94401,9 +94440,9 @@ function drawGalaxyMap(
     const f1 = parseFloat(g.font.replace(/^\d+ /, "")) || 12,
       w1 = g.measureText(txt).width;
     lmBox.push({ x0: fr.x - w1 / 2 - 2, x1: fr.x + w1 / 2 + 2, y0: y - f1 * 0.6, y1: y + f1 * 0.6 });
-    g.font = "600 " + fit("600", Math.round(Math.max(9, rN * 1.9)), sub) + "px " + FB;
+    g.font = "600 " + fit("600", Math.round(Math.max(9 * ks, rN * 1.9)), sub) + "px " + FB;
     g.fillStyle = "#9fb0d8";
-    const y2 = y + Math.max(12, rN * 2.7),
+    const y2 = y + Math.max(12 * ks, rN * 2.7),
       f2 = parseFloat(g.font.replace(/^\d+ /, "")) || 9,
       w2 = g.measureText(sub).width;
     g.fillText(sub, fr.x, y2);
@@ -94424,13 +94463,13 @@ function drawGalaxyMap(
     g.beginPath();
     g.arc(p[0], p[1], rN * 3, 0, 6.283);
     g.fill();
-    g.font = "700 " + Math.round(Math.max(10, rN * 1.6)) + "px " + FB; // (v2.3.101: at least 10 - 8 on every screen)
+    g.font = "700 " + Math.round(Math.max(10 * ks, rN * 1.6)) + "px " + FB; // (v2.3.101: at least 10 - 8 on every screen)
     g.fillStyle = c;
     g.textAlign = "center";
     g.fillText(name, p[0], p[1] + (above ? -1 : 1) * rN * 8.5);
     {
       const nw = g.measureText(name).width,
-        fh = Math.max(10, rN * 1.6),
+        fh = Math.max(10 * ks, rN * 1.6),
         ny = p[1] + (above ? -1 : 1) * rN * 8.5;
       lmBox.push({ x0: p[0] - nw / 2 - 2, x1: p[0] + nw / 2 + 2, y0: ny - fh, y1: ny + fh * 0.6 });
     }
@@ -94456,7 +94495,7 @@ function drawGalaxyMap(
       else g.quadraticCurveTo(mx + bend, my, P[i + 1][0], P[i + 1][1]);
       g.stroke();
       g.setLineDash([]);
-      let lp = Math.round(Math.max(10, rN * 1.5));
+      let lp = Math.round(Math.max(10 * ks, rN * 1.5));
       g.font = "700 " + lp + "px " + FB; // (v2.3.101: at least 10)
       // (v2.3.148 review) ON A NEARLY SQUARE MAP IT FITS THE GAP BETWEEN THE GALAXIES: pushed down under the arc's
       //  peak it ran onto Andromeda's stop markers - now it shrinks to 40% of the width (8 px at least) and sits just
@@ -94470,7 +94509,8 @@ function drawGalaxyMap(
       g.fillStyle = "rgba(255,200,240,.85)";
       g.textAlign = "center";
       // (v2.3.148) BELOW THE SUBTITLES ON A NEARLY SQUARE MAP: there it sat on both galaxies' subtitles
-      const subB = (fr) => fr.y - fr.R * 1.08 + Math.max(12, rN * 2.7) + Math.max(9, rN * 1.9) * 0.6,
+      const subB = (fr) =>
+          fr.y - fr.R * 1.08 + Math.max(12 * ks, rN * 2.7) + Math.max(9 * ks, rN * 1.9) * 0.6,
         ly = sq
           ? Math.max(my + bend * 0.55, subB(F.mw) + lp * 0.7, subB(F.m31) + lp * 0.7)
           : my + bend * 0.55;
@@ -94557,9 +94597,9 @@ function drawGalaxyMap(
       stars = st[i] ? "  " + "★".repeat(st[i]) + "☆".repeat(3 - st[i]) : "";
     // (v2.3.82: kept above the info band in the map panel - over the stop when there's no room under it)
     const lim = h - (opts.panel ? gmBandH(g, w) : 0) - 4;
-    g.font = "700 " + Math.round(Math.max(10, rN * 2)) + "px " + FB;
+    g.font = "700 " + Math.round(Math.max(10 * ks, rN * 2)) + "px " + FB;
     const tw = g.measureText(txt + stars).width,
-      bh = Math.max(16, rN * 3.6),
+      bh = Math.max(16 * ks, rN * 3.6),
       bx = clamp(x - tw / 2 - 8, 4, w - tw - 20),
       by0 = y + rN * 2.6 + bh > lim ? y - rN * 2.6 - bh : y + rN * 2.6;
     let by = clamp(by0, 4, Math.max(4, lim - bh));
@@ -94874,7 +94914,7 @@ function gmClearHud(g, s) {
   else g.rect(0, 0, w, h);
   g.fill();
   g.restore();
-  drawGalaxyMap(g, w, h, tourStop(), clamp((G.starsT - 2.3) / 1.1, 0, 1), G.time, { alpha: k, round: rr });
+  drawGalaxyMap(g, w, h, tourStop(), clamp((G.starsT - 2.3) / 1.1, 0, 1), G.time, { alpha: k, round: rr, s }); // (v2.3.155: s - its words grow with the screen)
   g.globalAlpha = k;
   g.lineWidth = 1.5 * s;
   g.strokeStyle = "rgba(159,176,255,.45)";
@@ -98173,7 +98213,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.154",
+const GAME_VERSION = "v2.3.155",
   GAME_DATE = "17.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -99540,6 +99580,8 @@ function drawHud(fps) {
       HUDB.holyY = y0; // (v1.8.76: and its height - a "DID YOU KNOW?" keeps clear of it, see keepRightOf)
       HUDB.holyT = G.time; // (v1.9.0: when it was last drawn - FLAWLESS steps under it only while it's there)
       HUDB.holyR = x0; // (v1.5.33: where the HOLY row ends on the right - an announcement on a phone keeps clear of it)
+      // (v2.3.155: and floating words and icons step round it - with two players a "×2" and a clock sat on the bottles)
+      hudObs((pad + x0) / 2, y0 + 5 * s, x0 - pad + 8 * s, 22 * s);
     }
     // active power-ups: icon colour, name and a shrinking timer bar
     if (G.pw) {
@@ -107270,6 +107312,16 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.155",
+    title: "THE BIG PICTURE",
+    items: [
+      "BIG PC SCREENS: THE MENUS AND PANELS GROW WITH THE SCREEN",
+      "THE ARRIVAL CARD'S FACT IS EASIER TO READ ON A BIG SCREEN",
+      "THE STOP-CLEAR MAP'S NAMES GROW WITH THE SCREEN TOO",
+      "FLOATING WORDS KEEP OFF THE HOLY WATER BOTTLES",
+    ],
+  },
   {
     ver: "v2.3.154",
     title: "STAND TALL",

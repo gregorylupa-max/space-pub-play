@@ -9022,6 +9022,27 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
+  ["NEW IN TOWN", "NUUT IN DIE DORP", "NOWY W MIEŚCIE"],
+  [
+    "THE FIRST TOUR'S STOP-CLEAR SCREEN GIVES YOU TIME TO READ YOUR REWARDS",
+    "DIE EERSTE TOER SE HALTE-KLAAR-SKERM GEE JOU TYD OM JOU BELONINGS TE LEES",
+    "EKRAN UKOŃCZENIA PRZYSTANKU W PIERWSZEJ TRASIE DAJE CZAS NA PRZECZYTANIE NAGRÓD",
+  ],
+  [
+    "NO LAST ORDERS CALL AFTER THE STOP IS ALREADY OVER",
+    "GEEN LAASTE BESTELLINGS-ROEP NÁ DIE HALTE AL VERBY IS NIE",
+    "ŻADNEGO WOŁANIA O OSTATNIE ZAMÓWIENIA PO KOŃCU PRZYSTANKU",
+  ],
+  [
+    "THE PRESENT NO LONGER SAYS YOU'RE SAVING UP FOR WHAT IT JUST GAVE YOU",
+    "DIE GESKENK SÊ NIE MEER JY SPAAR VIR WAT DIT JOU NETNOU GEGEE HET NIE",
+    "PREZENT NIE MÓWI JUŻ, ŻE ZBIERASZ NA TO, CO WŁAŚNIE CI DAŁ",
+  ],
+  [
+    "A DEVIL'S RULE COMES UNDER ITS HEADLINE, AND JOKES ARE EASIER TO READ",
+    "'N DUIWEL SE REËL KOM ONDER SY OPSKRIF, EN GRAPPE IS MAKLIKER OM TE LEES",
+    "ZASADA DIABŁA POJAWIA SIĘ POD JEGO NAGŁÓWKIEM, A ŻARTY ŁATWIEJ PRZECZYTAĆ",
+  ],
   ["STEP BY STEP", "STAP VIR STAP", "KROK PO KROKU"],
   [
     "ESC GOES BACK ONE SCREEN AT A TIME, EVEN WHEN HELD",
@@ -23821,6 +23842,13 @@ function subPick(list, head) {
     list.find((c) => c.life > 0 && subOk(c, head))
   );
 }
+// (v2.3.158) THE FIRST TOUR'S CLEAR SCREEN TAKES ITS TIME: a new player's first stop clear was gone in 4.7 s - LEVEL
+//  CLEAR's coins up 0.8 s, a trophy 0.6 s, "UNLOCKED: ..." 2.4 s for two lines - the reward lines are hurried less
+//  (x1.25, not x1.8) and the screen waits until each has been up 1.8 s (12 s at most, as before); POUR still moves on
+// (v2.3.158 review: and the reward lines - kept and coin lines - aren't hurried at all there: at x1.25 the coins' 1.6 s
+//  line could never reach its hold, and the first clear only went from 4.9 to 5.2 s)
+const clrSlow = () => G.state === "clear" && !G.demo && !G.clearSkip && !laterTour();
+const clrHold = () => (clrSlow() ? 1.8 : 1);
 function update(dt) {
   // (v1.5.3) HIT-STOP: for a split second after a big hit (a demon banished) everything moves in slow motion
   // (v1.6.15: the screen flash fades on real time - in the slow motion it lingered four times as long)
@@ -23966,7 +23994,11 @@ function update(dt) {
                 ? 1.4
                 : 1
               : big.length > 1
-                ? 1.8
+                ? clrSlow()
+                  ? c.keep || c.coinClr
+                    ? 1
+                    : 1.25
+                  : 1.8
                 : 1,
         subK = kidPlay ? (subs.length > 2 ? 1.2 : 1) : subs.length > 1 ? 1.4 : 1;
       // (v2.3.54: a headline stays up while its own rule is being read - the rule ran on under the next headline)
@@ -24072,7 +24104,7 @@ function update(dt) {
       G.clearT <= 0 &&
       !G.demo &&
       (G.clearEl || 0) < 12 &&
-      G.callouts.some((c) => !c.world && !c.sub && c.keep && c.life > 0 && (c.shown || 0) < 1)
+      G.callouts.some((c) => !c.world && !c.sub && c.keep && c.life > 0 && (c.shown || 0) < clrHold())
     )
       G.clearT = 0.05;
     // (v2.3.135 review) THE STOP'S COINS GET THEIR SECOND: they wait behind the reward lines, and a busy stop's rewards
@@ -24082,7 +24114,7 @@ function update(dt) {
       !G.demo &&
       !G.clearSkip &&
       (G.clearEl || 0) < 9 &&
-      G.callouts.some((c) => c.coinClr && c.life > 0 && (c.shown || 0) < 0.8)
+      G.callouts.some((c) => c.coinClr && c.life > 0 && (c.shown || 0) < clrHold() * 0.8)
     )
       G.clearT = 0.05;
     if (G.clearT <= 0) {
@@ -24798,19 +24830,22 @@ function update(dt) {
           2.6
         ); // (v2.3.115: the rule the first three times - ruleOnce)
     }
+    // (v2.3.158: the evil one's headline, so a devil's or vampire's rule line waits under it - the rule showed a second
+    //  before its headline on a busy stop 2)
+    let evilHead = null;
     if (!demo && type.evil && !G.evilIntro) {
       G.evilIntro = true;
       // (v2.3.9: calloutKeep - the only line that names the cross and holy-water keys; the queue used to drop it)
       // (v1.8.96: ONE-BUTTON mode has no cross or holy water key - it's told what happens instead)
       if (oneBtn())
-        calloutKeep(
+        evilHead = calloutKeep(
           "A " + type.kind.toUpperCase() + "! THE CROSS GOES UP BY ITSELF - DON'T POUR FOR IT",
           "#ff3b4f",
           3.4
         );
       // (v2.3.16: two players on one touch screen have no cross button on their pads - the cross isn't offered)
       else if (twoP() && lastDev === "touch" && document.body.classList.contains("touch2p"))
-        calloutKeep(
+        evilHead = calloutKeep(
           // (v2.3.137: no "(HOLY)" after HOLY WATER - the button's own name, said twice)
           "A " + type.kind.toUpperCase() + "! TAP HOLY OR RUN UP TO IT",
           "#ff3b4f",
@@ -24819,9 +24854,13 @@ function update(dt) {
       // (v2.3.137: on a touch screen the buttons are named CROSS and HOLY - "SHOW THE CROSS (CROSS), SEND HOLY WATER
       //  (HOLY)" named each twice)
       else if (lastDev === "touch")
-        calloutKeep("A " + type.kind.toUpperCase() + "! TAP CROSS OR HOLY, OR RUN UP TO IT", "#ff3b4f", 3.4);
+        evilHead = calloutKeep(
+          "A " + type.kind.toUpperCase() + "! TAP CROSS OR HOLY, OR RUN UP TO IT",
+          "#ff3b4f",
+          3.4
+        );
       else
-        calloutKeep(
+        evilHead = calloutKeep(
           "A " +
             type.kind.toUpperCase() +
             "! SHOW THE CROSS (" +
@@ -24849,6 +24888,7 @@ function update(dt) {
         G.callouts.push({
           text: "A VAMPIRE! HOLY WATER MAKES HIM HUMAN AGAIN",
           keep: true, // (v2.3.0: the rule for this new face - kept in the queue)
+          with: evilHead || undefined, // (v2.3.158)
           c: "#ff7aa8",
           life: 2.6,
           max: 2.6,
@@ -24862,6 +24902,7 @@ function update(dt) {
         G.callouts.push({
           text: "HOLY WATER TURNS THE DEVIL INTO AN ANGEL!",
           keep: true, // (v2.3.0: the rule for this new face - kept in the queue)
+          with: evilHead || undefined, // (v2.3.158)
           c: "#ffe070",
           life: 2.6,
           max: 2.6,
@@ -31968,7 +32009,8 @@ function burst(x, y, c) {
 function ringBell(n, demo) {
   G.bell = { t: 0, n, rung: 0 };
   // (v2.3.139: not in ENDLESS - it has said its own "LAST ORDERS! THEN THE CAFE MOVES ON" a moment before)
-  if (!demo && n >= 3 && !G.endless)
+  // (v2.3.158: nor on the stop-clear screen - the stop is over, and it landed among the rewards there; the bell rings)
+  if (!demo && n >= 3 && !G.endless && G.state !== "clear")
     G.callouts.push({ text: "DING DING DING - LAST ORDERS!", c: "#ffd24d", life: 2.2, max: 2.2, sub: true });
 }
 function updateBell(dt) {
@@ -77043,7 +77085,7 @@ function giftPick() {
       I = inv();
     I[it.id] = (I[it.id] || 0) + 1;
     store.set("inv", I);
-    gift = { kind: "item", n: 0, text: "FREE: " + it.name + "!", small: it.line.toUpperCase() }; // (v2.3.28: "A FREE ROCKET SHOES!")
+    gift = { kind: "item", n: 0, text: "FREE: " + it.name + "!", small: it.line.toUpperCase(), id: it.id }; // (v2.3.28: "A FREE ROCKET SHOES!")
   } else {
     const n = hv(6 + Math.floor(Math.random() * 7) + stars * 3);
     gift = { kind: "coins", n, text: "+" + n + " COINS" };
@@ -77055,8 +77097,11 @@ function giftPick() {
 function giftGoal() {
   const c = fCoins(),
     D = decor(),
+    // (v2.3.158: not the thing the present just gave - "FREE: LUCKY CHARM!" had "SAVING UP FOR: LUCKY CHARM" under it)
+    gid = G.gift && G.gift.kind === "item" ? G.gift.id : "",
     next = SHOP_ITEMS.concat(DECOR       )
       .filter((it) => !(DECOR         ).includes(it) || !D[it.id])
+      .filter((it) => it.id !== gid)
       .filter((it) => it.price > c)
       .sort((a, b) => a.price - b.price)[0];
   return next ? { name: next.name, left: next.price - c, f: c / next.price } : null;
@@ -89190,7 +89235,7 @@ function stageHud(g, s, t, fD, sx, sy) {
             : joke.includes("? ")
               ? parts.slice(1).join("? ")
               : joke; // the set-up... then the punchline
-      g.font = fD(9);
+      g.font = fD(Math.max(9, 9 / s)); // (v2.3.158: 9 px at least - 8 px on a sideways phone)
       // (v1.5.41) THE JOKE SHOWS IN A MIRRORED PUB TOO: where the bars run the other way round (the doors on the right),
       // the screen runs right-to-left over the stage, so this width came out negative - the joke's letters were never
       // drawn (a negative widest-allowed) and its bubble was drawn backwards as a long empty white bar over the stage
@@ -89208,7 +89253,7 @@ function stageHud(g, s, t, fD, sx, sy) {
         if (best > 0) lines = [line1.slice(0, best), line1.slice(best + 1)];
       }
       const w = Math.min(Math.max(...lines.map((l) => g.measureText(l).width)) + 16 * s, maxW),
-        lh = 12 * s,
+        lh = Math.max(12 * s, Math.max(9, 9 / s) * s * TXT() + 2), // (v2.3.158 review: the lines apart at the 9-px floor)
         bh = 20 * s + (lines.length - 1) * lh,
         bx = cx,
         by = wy(44); // (low enough to keep clear of the level line above the stage)
@@ -98274,7 +98319,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.157",
+const GAME_VERSION = "v2.3.158",
   GAME_DATE = "17.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -107440,6 +107485,16 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.158",
+    title: "NEW IN TOWN",
+    items: [
+      "THE FIRST TOUR'S STOP-CLEAR SCREEN GIVES YOU TIME TO READ YOUR REWARDS",
+      "NO LAST ORDERS CALL AFTER THE STOP IS ALREADY OVER",
+      "THE PRESENT NO LONGER SAYS YOU'RE SAVING UP FOR WHAT IT JUST GAVE YOU",
+      "A DEVIL'S RULE COMES UNDER ITS HEADLINE, AND JOKES ARE EASIER TO READ",
+    ],
+  },
   {
     ver: "v2.3.157",
     title: "STEP BY STEP",

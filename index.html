@@ -9025,6 +9025,27 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
+  ["TIME TO READ", "TYD OM TE LEES", "CZAS NA CZYTANIE"],
+  [
+    "A RULE OR FACT UNDER THE SIGN STAYS UP UNTIL YOU'VE HAD TIME TO READ IT",
+    "'N REËL OF FEIT ONDER DIE BORD BLY OP TOT JY TYD GEHAD HET OM DIT TE LEES",
+    "ZASADA LUB CIEKAWOSTKA POD SZYLDEM ZOSTAJE, AŻ ZDĄŻYSZ JĄ PRZECZYTAĆ",
+  ],
+  [
+    "SHAKE FEVER AND THE SKY'S PICTURES ARE EASIER TO READ",
+    "SKOMMELKOORS EN DIE LUG SE PRENTE IS MAKLIKER OM TE LEES",
+    "GORĄCZKA SZEJKÓW I OBRAZKI NA NIEBIE SĄ CZYTELNIEJSZE",
+  ],
+  [
+    "THE STAGE'S LIVE CAPTION GOES FAINT OVER A CUSTOMER'S FACE",
+    "DIE VERHOOG SE LIVE-OPSKRIF VERVAAG OOR 'N KLANT SE GESIG",
+    "NAPIS LIVE NAD SCENĄ BLEDNIE NAD TWARZĄ KLIENTA",
+  ],
+  [
+    "FLOATING WORDS STAY OFF THE CHALLENGE COLUMN",
+    "SWEWENDE WOORDE BLY UIT DIE UITDAGINGKOLOM",
+    "UNOSZĄCE SIĘ NAPISY NIE WCHODZĄ NA KOLUMNĘ WYZWANIA",
+  ],
   ["FINGER ROOM", "VINGERRUIMTE", "MIEJSCE NA PALEC"],
   [
     "TABLETS: THE CORNER BUTTONS AND THE CUPS' PEEK ARE BIG ENOUGH FOR A FINGER",
@@ -23855,8 +23876,13 @@ function subOk(c, head) {
 }
 // (v2.3.54) and the rule of the headline showing goes before the other small lines waiting (a NEW STICKER line held it
 //  back two seconds)
+// (v2.3.160) A SMALL LINE BEING READ ISN'T CUT OFF: a headline's own rule took the place of the line showing - HEAVY
+//  GRAVITY's rule (told once, ruleOnce) was up 0.6 s and then trimmed for good, a DID YOU KNOW came in four pieces.
+//  The line showing keeps its place until it has had 1.5 s plus a little per letter (or its own time, if shorter)
+const subRead = (c) => Math.min(c.max || 4, 1.5 + 0.05 * String(c.text || "").length);
 function subPick(list, head) {
   return (
+    list.find((c) => c.life > 0 && c.text && c.shown > 0 && c.shown < subRead(c)) ||
     (head && list.find((c) => c.life > 0 && c.text && c.with === head)) ||
     list.find((c) => c.life > 0 && subOk(c, head))
   );
@@ -23994,7 +24020,8 @@ function update(dt) {
     // queue), and no more than four ever wait
     const subs = G.callouts.filter((c) => c.sub && c.life > 0);
     if (subs.length > 4)
-      for (const c of subs.slice(1, subs.length - 3)) if (!c.keep && c !== subPick(subs, head)) c.life = 0; // (v2.3.54 review: never the one showing)
+      for (const c of subs.slice(1, subs.length - 3))
+        if (!c.keep && !(c.shown > 0) && c !== subPick(subs, head)) c.life = 0; // (v2.3.54 review: never the one showing)
     const subHead = subPick(subs, head); // (v2.3.54: a rule waits for its own headline - and goes first under it)
     for (let i = G.callouts.length - 1; i >= 0; i--) {
       const c = G.callouts[i];
@@ -24021,7 +24048,9 @@ function update(dt) {
                 : 1,
         subK = kidPlay ? (subs.length > 2 ? 1.2 : 1) : subs.length > 1 ? 1.4 : 1;
       // (v2.3.54: a headline stays up while its own rule is being read - the rule ran on under the next headline)
-      const holdH = c === head && subHead && subHead.with === head && c.life < c.max * 0.34;
+      // (v2.3.160 review: ...and while its own rule is still waiting - a line being read now keeps its place for up to 4 s,
+      //  and HEAVY GRAVITY! was gone before its rule came up)
+      const holdH = c === head && subs.some((x) => x.with === head && x.life > 0) && c.life < c.max * 0.34;
       // (v2.3.131) NOT UNDER READY? / GO!: the sign shows those instead of the headline, while its rule ran on beneath -
       //  so "NEW: RING RAIN"'s rule was gone by the time its headline came up. Both wait for GO now
       if (G.state === "play" && G.readyT > 0 && (c === head || (c === subHead && head && c.with === head)))
@@ -85565,8 +85594,13 @@ function evHud(g, s, sx, sy, icon, bob, headIcon) {
   // (v2.3.150) ...GENTLY: it went straight from full to a quarter, so a whale note bobbing across a word's edge
   //  blinked about once a second - each picture (key) now eases in or out over about a sixth of a second
   const faint = (x, y, w, h, a, key) => {
+    // (v2.3.160) ...AND OVER THE FLOATING WORDS: the eclipse's sun and moon, the sparkles and the donut sat at full
+    //  strength on "+450" and "THANK YOU... I AM AT PEACE" (stops 15-33 on a PC) - those are in WBOX (hud.ts), marked w
     const over = HUD_OBS.cur
-        .concat(HUD_OBS.prev)
+        .concat(
+          HUD_OBS.prev,
+          WBOX.filter((b) => b.w)
+        )
         .some((b) => Math.abs(b.x - x) < b.hw + w / 2 && Math.abs(b.y - y) < (b.h + h) / 2),
       F = EV_FAINT[key] || (EV_FAINT[key] = { k: over ? 1 : 0, t: G.time }),
       dt = clamp(G.time - F.t, 0, 0.1);
@@ -89133,6 +89167,7 @@ const STAGE_CAP = {
   joke: null                                                                     , // (v1.9.2: the comedian's bubble)
 };
 // ---- the words: the name of tonight's act on a board at the front of the stage, the Shaolin shouts, the comedian's jokes ----
+const CAP_FADE = { k: 0, t: 0 }; // (v2.3.160: how faint the stage's LIVE caption is now - over a face)
 function stageHud(g, s, t, fD, sx, sy) {
   if (!["play", "lost", "clear"].includes(G.state)) return;
   // (v1.9.3) THE PLAIN SCREEN MAPPING, KEPT: orderBubbleBox places a bubble itself (vpt/projL) - it needs these, not
@@ -89190,10 +89225,28 @@ function stageHud(g, s, t, fD, sx, sy) {
       Math.abs(bp.y - ny) < bp.h / 2 + 7 * s;
   const capped = HUD_TOP.low > ny0 - 9 * s && HUD_TOP.low + 9 * s > ny0 + (VERT ? 40 : 21) * s;
   if (!onOrder && !capped && !onPill) {
+    // (v2.3.160) FAINT OVER A FACE: on a PC the caption sat across the faces of customers walking the top bar (a rock
+    //  golem's, a jellyfish's) for 10-27% of stops 15-33 at 1366x768. Over the head (the top 30%) of a customer you can
+    //  see it fades to a third, easing in and out over about a sixth of a second so it doesn't blink at a head's edge
+    const onHead =
+        ["play", "lost"].includes(G.state) &&
+        customers.some((c) => {
+          if (!custSeen(c)) return false;
+          const r = custBox(c, sxScr, syScr),
+            hb = r[1] + (r[3] - r[1]) * 0.3;
+          return r[0] < cx + nw / 2 && r[2] > cx - nw / 2 && r[1] < ny + 7 * s && hb > ny - 7 * s;
+        }),
+      now = performance.now(),
+      cdt = Math.min(0.1, Math.max(0, (now - (CAP_FADE.t || now)) / 1000));
+    CAP_FADE.t = now;
+    CAP_FADE.k = Math.max(0, Math.min(1, CAP_FADE.k + (onHead ? 1 : -1) * cdt * 6));
+    g.save();
+    g.globalAlpha *= 1 - CAP_FADE.k * 0.67;
     g.fillStyle = "rgba(20,8,24,.85)";
     g.fillRect(cx - nw / 2, ny - 7 * s, nw, 14 * s);
     g.fillStyle = "#ffe8a0";
     g.fillText(nm, cx, ny);
+    g.restore();
     hudObs(cx, ny, nw, 14 * s); // (v1.4.78: the floating words keep clear of the caption)
     STAGE_CAP.box = { x: cx, y: ny, hw: nw / 2, h: 14 * s, t: performance.now() }; // (v1.5.78: for the name tags - kids2.ts)
   }
@@ -98341,7 +98394,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.159",
+const GAME_VERSION = "v2.3.160",
   GAME_DATE = "17.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -98364,7 +98417,7 @@ const HUDHIT
 // (v2.3.150: the boss's / big eater's SHAKES pill this frame - the stage's LIVE caption and HOLO-SHOW keep off it)
 const BOSS_PILL = { box: null                                                                      };
 const HUD_TOP = { low: 0, plate: 0, sub: 0, subTop: 0, subL: 1e9 }, // (v1.5.63: "plate" - where the meters' plate starts, see stageHud)
-  WBOX                                                    = [];
+  WBOX                                                                = []; // (v2.3.160: w - a floating word)
 // (v1.4.78) OTHER WORDS ON THE SCREEN THE FLOATING WORDS STEER AROUND: name tags, the coach's tip bubble, the stage's
 // "LIVE:" caption, a sign over a customer. Each puts its box in here as it's drawn (hudObs), and the floating words keep
 // clear of last frame's boxes (they hardly move from one frame to the next, and some are drawn after the words)
@@ -99407,6 +99460,12 @@ function drawHud(fps) {
       // (review: inside save/restore - the score and the lines after it are drawn with the baseline left here)
       g.save();
       g.textBaseline = "top";
+      // (v2.3.160) A DARK EDGE: in the blue part of its colour turn the label vanished against the dancers on the
+      //  stage behind it (seen at stops 15-28 on a PC) - outlined now, the way the cups' PEEK line is
+      g.lineJoin = "round";
+      g.lineWidth = 3 * s;
+      g.strokeStyle = "rgba(8,5,20,.8)";
+      g.strokeText("SHAKE FEVER  x2", sx(PW / 2), fy + 5 * s);
       g.fillText("SHAKE FEVER  x2", sx(PW / 2), fy + 5 * s);
       g.restore();
     }
@@ -99919,6 +99978,15 @@ function drawHud(fps) {
   let subY = 0;
   WBOX.length = 0; // (v1.4.78: where this frame's floating words have gone - see below)
   for (const o of HUD_OBS.prev) WBOX.push(o); // (and the other words on the screen - name tags, tips, captions)
+  // (v2.3.160 review: and the challenge column at the right, so the free / least-covered search keeps off it first -
+  //  the move left of it below is the last resort)
+  if (typeof SPEC_COL !== "undefined" && G.time - SPEC_COL.t < 0.25)
+    WBOX.push({
+      x: (SPEC_COL.x + cssW) / 2,
+      y: (SPEC_COL.y0 + SPEC_COL.y1) / 2,
+      hw: (cssW - SPEC_COL.x) / 2,
+      h: SPEC_COL.y1 - SPEC_COL.y0,
+    });
   // (v2.1.6) AND NEVER ON A BARTENDER OR A FACE: a word at your tap (PERFECT, FULL!, TURBO!) rose up to the height of the
   //  bar above - onto the bartender there, in co-op your partner - and the words over the bars landed on customers'
   //  heads. Each bartender in play (with their P1 / P2 tag, with two) and the head of every customer you can see are
@@ -100051,9 +100119,21 @@ function drawHud(fps) {
         yE = Math.max(topY, want + offE);
       if (free(yE)) cyw = yE;
       c._wo = cyw - want;
-      WBOX.push({ x: cxw, y: cyw, hw, h: tall });
+      // (v2.3.160) NEVER ON THE CHALLENGE COLUMN: when every place was taken the least-covered one could still be on the
+      //  column at the right - "HIGH FIVE x5! +1500" sat right on "RETURN 2 PARCELS 0/2" (1920x1080, two players).
+      //  A word at the column's height moves left of it, as the Shaolin shouts do (stage.ts offCol)
+      let cxD = cxw;
+      if (
+        typeof SPEC_COL !== "undefined" &&
+        G.time - SPEC_COL.t < 0.25 &&
+        cyw + tall / 2 > SPEC_COL.y0 &&
+        cyw - tall / 2 < SPEC_COL.y1 &&
+        cxw + hw > SPEC_COL.x - 6 * s
+      )
+        cxD = Math.max(hw + tagW, SPEC_COL.x - 6 * s - hw);
+      WBOX.push({ x: cxD, y: cyw, hw, h: tall, w: 1 }); // (v2.3.160: marked - the sky pictures fade over words)
       g.save();
-      g.translate(cxw, cyw);
+      g.translate(cxD, cyw);
       g.scale(pop, pop);
       g.strokeStyle = "rgba(10,6,20,.85)";
       g.lineWidth = 4 * s;
@@ -100631,6 +100711,9 @@ function drawSigns(g, s, t, sx, sy) {
       );
       // (v2.3.150) UPRIGHT, NEVER ON THE HUD: on the top bar of the tall view the 14-px cap held it up inside the HUD -
       //  over the stop count, SHAKE FEVER and the LIVE caption at every boss stop (10-14 s at stops 20 and 40)
+      // (v2.3.160 review: tried in the wide view too, where the pill sat on the stop line and the SERVED count for 8% of
+      //  the fight at stop 28 on a 1366x768 PC - but there HUD_TOP.low is 70-170 px down and the pill dropped onto the
+      //  customers' heads for up to 65% of the fight. Upright only, as before - the wide view's overlap is left open)
       if (VERT && bY - lh / 2 < (HUD_TOP.low || 0)) bY = (HUD_TOP.low || 0) + lh / 2 + 3 * s;
       BOSS_PILL.box = { x: bx, y: bY, hw: lw / 2, h: lh, t: G.time };
       g.fillStyle = "rgba(14,6,24,.82)";
@@ -100760,8 +100843,13 @@ function drawSigns(g, s, t, sx, sy) {
     // with an oversized placard), so "BRING BACK BANANAS!" can be read on a phone too
     let tx = sx(x); // (v1.5.47: where the words go across - see below)
     let ty = sy(y); // (v1.5.64: and up and down - a big card can be held up above another, see above)
-    if (px < 7) {
-      px = 7;
+    // (v2.3.160) A BIT BIGGER WITH A MOUSE OR KEYS: the 7-px floor was made for phones - on a 1366x768 PC the placards
+    //  sat at 7-8 px through most of stops 15-33. With no touch screen in use the floor is 6.5 px per unit (about 9 px)
+    // (v2.3.160 review: but the wider cards stacked, climbed into the HUD and were skipped - 39% of the marchers at
+    //  1366x768 showed no words at all, against 16% before. Back to 7 px everywhere; a bigger PC floor is left open)
+    const pxMin = 7;
+    if (px < pxMin) {
+      px = pxMin;
       g.font = "800 " + px + "px " + FB;
       const cw = Math.max(...lines.map((l) => g.measureText(l).width)) + 6,
         ch = lines.length * px * 1.05 + 4;
@@ -107515,6 +107603,16 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.160",
+    title: "TIME TO READ",
+    items: [
+      "A RULE OR FACT UNDER THE SIGN STAYS UP UNTIL YOU'VE HAD TIME TO READ IT",
+      "SHAKE FEVER AND THE SKY'S PICTURES ARE EASIER TO READ",
+      "FLOATING WORDS STAY OFF THE CHALLENGE COLUMN",
+      "THE STAGE'S LIVE CAPTION GOES FAINT OVER A CUSTOMER'S FACE",
+    ],
+  },
   {
     ver: "v2.3.159",
     title: "FINGER ROOM",

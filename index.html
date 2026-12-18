@@ -9047,6 +9047,22 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
+  ["GOOD SPORTS", "SPORTIEWE SPELERS", "DOBRZY KOMPANI"], // (v2.3.165)
+  [
+    "MINI-GAMES WITH TWO PLAYERS: THE PLAYER TAGS AND NAMES STAY CLEAR OF THE GRAVITY CARD AND THE RECIPE",
+    "MINISPELETJIES MET TWEE SPELERS: DIE SPELERSETIKETTE EN NAME BLY WEG VAN DIE SWAARTEKRAGKAART EN DIE RESEP",
+    "MINIGRY DLA DWÓCH GRACZY: ETYKIETY I NAZWY GRACZY NIE ZASŁANIAJĄ JUŻ KARTY GRAWITACJI ANI PRZEPISU",
+  ],
+  [
+    "THE CHERRY AND SHAKE SIGNS FADE WHILE A MINI-GAME'S RULES ARE UP",
+    "DIE KERSIE- EN MELKSKOMMELBORDE VERVAAG TERWYL 'N MINISPELETJIE SE REËLS WYS",
+    "NEONY Z WISIENKĄ I KOKTAJLEM BLEDNĄ, GDY WIDAĆ ZASADY MINIGRY",
+  ],
+  [
+    "THE CUPS ROUND AND THE ENDING: NO MORE LINES HIDDEN UNDER THE TOUCH PADS, THE SCORE OR THE CROWD",
+    "DIE KOPPIESRONDE EN DIE EINDE: GEEN REËLS MEER VERSTEEK ONDER DIE RAAKBLOKKE, DIE TELLING OF DIE SKARE NIE",
+    "RUNDA Z KUBKAMI I ZAKOŃCZENIE: ŻADNYCH NAPISÓW UKRYTYCH POD PANELAMI DOTYKOWYMI, WYNIKIEM ANI TŁUMEM",
+  ],
   ["ELBOW ROOM", "ELMBOOGRUIMTE", "MIEJSCE NA ŁOKCIE"], // (v2.3.164)
   [
     "TWO PLAYERS ON A SIDEWAYS PHONE: THE BARS MOVE OVER, SO PLAYER 1'S PAD NO LONGER COVERS THE DOORS",
@@ -12525,7 +12541,7 @@ const DICT_ROWS                             = [
     "KARTY MINIGIER DLA DWOJGA MÓWIĄ, CZYJE KLAWISZE SĄ CZYJE",
   ],
   ["EACH ON YOUR OWN CONTROLLER", "ELKEEN OP JOU EIE BEHEERDER", "KAŻDY NA SWOIM KONTROLERZE"],
-  ["P1: W S  ·  P2: ↑ ↓", "P1: W S  ·  P2: ↑ ↓", "P1: W S  ·  P2: ↑ ↓"],
+  ["P1: W S  ·  P2: ▲ ▼", "P1: W S  ·  P2: ▲ ▼", "P1: W S  ·  P2: ▲ ▼"], // (v2.3.165: was ↑ ↓)
   ["P1: A D  ·  P2: ◀ ▶", "P1: A D  ·  P2: ◀ ▶", "P1: A D  ·  P2: ◀ ▶"],
   // (v2.2.7) A CLEAN GLASS
   ["A CLEAN GLASS", "'N SKOON GLAS", "CZYSTA SZKLANKA"],
@@ -77911,7 +77927,17 @@ function storkBump(M, b, it, bx) {
   G.shake = Math.max(G.shake || 0, kidReal() ? 3 : 5); // (v2.3.59: a gentler shake in kid mode)
   M.fx.push({ kind: "bump", x: it.x, y: it.y, t: 0, r: it.r });
   // (v2.3.59: kid mode - no "SHIELD GONE!" scolding, just the bonk)
-  if (!kidReal()) miniPop(M, bx, b.y - 70, "SHIELD GONE!"); // (over its head, not across it)
+  // (v2.3.165: under it when the other stork's P tag is just there - over its head it covered "P2" half the time)
+  // (v2.3.165 review: each tag where drawTags puts it - under the lower stork when the two are within 90 - and under
+  //  only when that hits neither tag and stays above the pads' reach)
+  const tagAt = (k, o) => (Math.abs(k.y - o.y) < 90 && k.y > o.y ? k.y + 54 : k.y - 62),
+    ob = M.gl && M.gl.find((o) => o !== b),
+    hits = (y) => !!ob && Math.abs(ob.x - b.x) < 90 && Math.abs(tagAt(ob, b) - y) < 40,
+    popY =
+      hits(b.y - 70) && !hits(b.y + 60) && !(ob && tagAt(b, ob) > b.y) && b.y + 60 < 440
+        ? b.y + 60
+        : b.y - 70;
+  if (!kidReal()) miniPop(M, bx, popY, "SHIELD GONE!"); // (over its head, not across it)
   return true;
 }
 // (v2.2.9) THE STORKS STAY ABOVE THE TOUCH PADS: on a phone held sideways, two players' pads cover the bottom of the
@@ -78832,11 +78858,13 @@ function drawMini(t) {
       push();
       translate(0, sdy);
       // (v1.4.46) the signs burn STEADY now - no more fast strobe-blink; just a slow, soft breathing of the glow
-      const br = 0.5 + 0.5 * Math.sin(t * 1.3 + nx * 0.01),
+      // (v2.3.165: faint while the intro card is up in the wide view - its rule ran over both signs on a sideways phone)
+      const dimS = !tallS && G.mini && G.mini.phase === "intro" ? 0.3 : 1,
+        br = 0.5 + 0.5 * Math.sin(t * 1.3 + nx * 0.01),
         nc = col(kind === "cherry" ? "#ff3a5a" : "#5ff5c8"),
-        w = (c0) => withA(c0, 0.92);
+        w = (c0) => withA(c0, 0.92 * dimS);
       R.setAdd(true);
-      glow(nx, 200, 70, withA(nc, 0.11 + 0.04 * br));
+      glow(nx, 200, 70, withA(nc, (0.11 + 0.04 * br) * dimS));
       R.setAdd(false);
       if (kind === "cherry") {
         arc(nx - 12, 220, 14, 0, 6.283, 3, w(nc), 20);
@@ -80715,7 +80743,15 @@ function funHud(g, s, t, fD, sx, sy) {
     g.restore();
   }
   // (v2.3.141: not in KID MODE - "PRESS ESC TO SKIP" sat under the real instruction the whole round)
-  if (G.state === "bonus" && bonus && bonus.phase !== "reveal" && !kidReal()) {
+  // (v2.3.165: and not under two players' touch pads, like the mini-game's line - upright it lay between both pads'
+  //  arrows, unreadable; the SKIP button in the corner is there)
+  if (
+    G.state === "bonus" &&
+    bonus &&
+    bonus.phase !== "reveal" &&
+    !kidReal() &&
+    !(twoP() && document.body.classList.contains("touch2p") && touchWanted())
+  ) {
     g.save();
     g.font = "600 " + Math.round(12 * s * TXT()) + "px " + FB;
     g.fillStyle = "rgba(255,243,226,.6)";
@@ -80737,7 +80773,8 @@ function funHud(g, s, t, fD, sx, sy) {
   if (G.state === "mini" && G.mini) {
     const M = G.mini;
     // (v1.5.95) the cherry duel: "P1" and "P2" on the counter under the glasses, in pink and blue
-    if (M.gl)
+    // (v2.3.165: drawn after the intro card's gravity pill when there is one - upright the pill covered the tags' halves)
+    const drawTags = () => {
       for (const gl of M.gl) {
         g.globalAlpha = gl.wrong || gl.crashed ? 0.45 : 1;
         // (v2.2.2) the counter tags kept above the SKIP line (on a small screen they ran into it); a stork's tag goes
@@ -80758,6 +80795,8 @@ function funHud(g, s, t, fD, sx, sy) {
         );
         g.globalAlpha = 1;
       }
+    };
+    if (M.gl && !(M.phase === "intro" && M.grav)) drawTags();
     // (v1.6.10: not under two players' touch pads - the SKIP button at the top is there)
     if (M.phase !== "done" && !(twoP() && document.body.classList.contains("touch2p") && touchWanted())) {
       g.save();
@@ -80777,17 +80816,27 @@ function funHud(g, s, t, fD, sx, sy) {
       neon2(g, miniCardName(M), cssW / 2, cssH * 0.32, 22 * s, "#ffc34d");
       // (v1.5.90) whose turn it is, with two players - (v1.5.95) or, in the cherry duel, the two of you head to head
       if (M.gl) {
-        const hy = cssH * 0.13,
-          off = Math.min(cssW * 0.22, 130 * s);
+        let hy = cssH * 0.13;
+        const off = Math.min(cssW * 0.22, 130 * s);
         // (v2.2.9) THE ROW KEPT CLEAR OF THE CORNER BUTTONS AS ONE: on a phone held sideways "PLAYER 2" reached the
         //  buttons and neon2 slid it left - onto the VS. Now the whole row moves left together when it has to
         g.font = Math.round(16 * s) + "px " + FD;
         topBtns();
+        // (v2.3.165) ...OR DROPS UNDER THEM: moved left, "PLAYER 1" lay on the mixer's recipe card and the row sat
+        //  off-centre under MINI-GAME!; when there's room under the buttons above MINI-GAME!, it goes there, centred
         const lw = g.measureText(T("PLAYER 2")).width + 16 * s * 0.4,
+          hit = NEON_TB.l > 0 && hy - 16 * s * 0.6 < NEON_TB.b,
+          // (review: the title's real size - it grows with TEXT SIZE, and at HUGE the row touched it)
+          room =
+            hit &&
+            NEON_TB.b + 10 * s + 16 * s * 1.2 <
+              cssH * 0.22 - 30 * s * Math.min(TXT(), cssW / (420 * s)) * 0.55,
+          // (review: and never off the left edge - at 568x320 only "R 1" of PLAYER 1 showed)
           cx0 =
-            NEON_TB.l > 0 && hy - 16 * s * 0.6 < NEON_TB.b
-              ? Math.min(cssW / 2, NEON_TB.l - 12 - off - lw / 2)
+            hit && !room
+              ? Math.max(off + lw / 2 + 8 * s, Math.min(cssW / 2, NEON_TB.l - 12 - off - lw / 2))
               : cssW / 2;
+        if (room) hy = NEON_TB.b + 10 * s + 16 * s * 0.6;
         neon2(g, "PLAYER 1", cx0 - off, hy, 16 * s, "#ff5fa8");
         neon2(g, M.team || (M.kind === "stork" && coopOn()) ? "&" : "VS", cx0, hy, 16 * s, "#fff3e2"); // (v1.5.97: a team, not a duel) (v2.2.8: the co-op storks too)
         neon2(g, "PLAYER 2", cx0 + off, hy, 16 * s, "#5fb0ff");
@@ -80846,7 +80895,7 @@ function funHud(g, s, t, fD, sx, sy) {
               : lastDev === "touch" || coarse
                 ? ""
                 : M.kind === "stork"
-                  ? "P1: W S  ·  P2: ↑ ↓"
+                  ? "P1: W S  ·  P2: ▲ ▼" // (v2.3.165: ▲ ▼ - the display font drew ↑ ↓ as tiny arrows)
                   : "P1: A D  ·  P2: ◀ ▶"; // (v2.2.8 review: ◀ ▶ - the display font draws ← → as two tiny dashes)
           if (kl) {
             const f0 = g.font,
@@ -80888,6 +80937,7 @@ function funHud(g, s, t, fD, sx, sy) {
           14 * s * Math.min(1.3, TXT()),
           g.fillStyle
         );
+        if (M.gl) drawTags(); // (v2.3.165: over the pill - see drawTags)
         g.fillStyle = "#fff3e2";
         g.font = "600 " + Math.round(15 * s * TXT()) + "px " + FB; // (v1.8.65)
       }
@@ -98573,7 +98623,7 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-−]?\d/;
-const GAME_VERSION = "v2.3.164",
+const GAME_VERSION = "v2.3.165",
   GAME_DATE = "18.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -99245,7 +99295,9 @@ function drawHud(fps) {
         : sgY || sy(10);
     // (v1.4.79) a two-line announcement is wider than the venue name it replaces - keep it clear of the score on the left
     // and on the screen ("NUWE GESIG: 'N GORILLA!" ran into the score in Boss Rush)
-    const wNow = Math.max(...lines.map((l) => g.measureText(l).width)) / 2 + 6 * s,
+    // (v2.3.165: on its glass plate it reaches 15 px past the letters, not 6 - the cups round's two-player title plate
+    //  lay over the 1UP score at 667x375)
+    const wNow = Math.max(...lines.map((l) => g.measureText(l).width)) / 2 + (plate ? 15 : 6) * s,
       // (v1.4.80: two lines reach down beside the "CO-OP  HI" line, with two players - keep right of that too)
       leftEdge =
         lines.length > 1 && twoP() && !sgY
@@ -101366,7 +101418,24 @@ function drawEndingHud(g, s, fD, fB) {
     };
     button(cx - bw - gap / 2, "PLAY ON", pad2 ? "A BUTTON" : "ENTER", "#5ff5c8", "play");
     button(cx + gap / 2, "MAIN MENU", pad2 ? "B BUTTON" : "ESC", "#ffd24d", "menu");
-    small("A NEW TOUR, FASTER - OR BACK TO THE MENU?", y - 20 * s, "#fff3e2", 13, 0.9);
+    // (v2.3.165) THE QUESTION ON ITS OWN DARK PILL: on a sideways phone it sat on the dancing crowd's legs and read
+    //  poorly; on one line only (when it splits in two on a narrow screen, it sits higher, clear of the crowd)
+    {
+      const q = "A NEW TOUR, FASTER - OR BACK TO THE MENU?";
+      g.font = fB(13, 700);
+      const qw = g.measureText(T(q)).width;
+      if (qw <= colW || colW / qw >= 0.8) {
+        const fs = parseFloat((/([\d.]+)px/.exec(g.font) || [0, "13"])[1]) * Math.min(1, colW / qw),
+          pw = Math.min(colW, qw) + 22 * s,
+          ph = fs * 1.75;
+        g.globalAlpha = 0.72 * dimK;
+        g.fillStyle = "rgba(10,6,20,.9)";
+        rbox(g, cx - pw / 2, y - 20 * s - ph / 2, pw, ph, ph / 2);
+        g.fill();
+        g.globalAlpha = 1;
+      }
+      small(q, y - 20 * s, "#fff3e2", 13, 0.9);
+    }
   } else if (et > 2)
     small(
       // (v2.3.123 review: one press on tour 2 and later)
@@ -107836,6 +107905,15 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.165",
+    title: "GOOD SPORTS",
+    items: [
+      "MINI-GAMES WITH TWO PLAYERS: THE PLAYER TAGS AND NAMES STAY CLEAR OF THE GRAVITY CARD AND THE RECIPE",
+      "THE CHERRY AND SHAKE SIGNS FADE WHILE A MINI-GAME'S RULES ARE UP",
+      "THE CUPS ROUND AND THE ENDING: NO MORE LINES HIDDEN UNDER THE TOUCH PADS, THE SCORE OR THE CROWD",
+    ],
+  },
   {
     ver: "v2.3.164",
     title: "ELBOW ROOM",

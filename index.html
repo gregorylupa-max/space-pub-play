@@ -9027,6 +9027,22 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
+  ["FAR AND WIDE", "WYD EN SYD", "WSZERZ I WZDŁUŻ"],
+  [
+    "PHONES: THE STOP-CLEAR HEADLINE IS BIGGER ON MID-SIZE PHONES HELD UPRIGHT",
+    "FOONE: DIE HALTE-KLAAR-OPSKRIF IS GROTER OP MIDDELGROOT FOONE WAT REGOP GEHOU WORD",
+    "TELEFONY: NAPIS UKOŃCZENIA PRZYSTANKU JEST WIĘKSZY NA ŚREDNICH TELEFONACH TRZYMANYCH PIONOWO",
+  ],
+  [
+    "THE JOURNEYS TO ANDROMEDA AND THE CORE: CAPTIONS WRAP INSTEAD OF SHRINKING, AND THE SKIP HINT STANDS ALONE",
+    "DIE REISE NA ANDROMEDA EN DIE KERN: ONDERSKRIFTE BREEK OOR REËLS IN PLAAS VAN OM KLEINER TE WORD, EN DIE OORSLAAN-WENK STAAN ALLEEN",
+    "PODRÓŻE DO ANDROMEDY I DO JĄDRA: PODPISY ŁAMIĄ SIĘ NA WIERSZE ZAMIAST MALEĆ, A PODPOWIEDŹ POMINIĘCIA STOI OSOBNO",
+  ],
+  [
+    "THE MINI-GAMES' BEST SCORE READS CLEARLY OVER THE GLASS",
+    "DIE MINI-SPELETJIES SE BESTE TELLING IS DUIDELIK LEESBAAR OOR DIE GLAS",
+    "NAJLEPSZY WYNIK W MINIGRACH JEST CZYTELNY NAD SZKLANKĄ",
+  ],
   ["BACK AND FORTH", "HEEN EN WEER", "TAM I Z POWROTEM"],
   [
     "THE SOLAR SYSTEM TOUR FROM PLAY MORE GOES BACK TO PLAY MORE",
@@ -68781,7 +68797,10 @@ function interHud(g, s) {
   // the big title, and the light-years left to go
   if (j < 4) {
     g.globalAlpha = clamp(Math.min(j * 2, (4 - j) * 2), 0, 1);
-    neon2(g, "TO ANDROMEDA!", cx, cssH * 0.12, 30 * s * Math.min(TXT(), cssW / (420 * s)), "#ff8fd0"); // (v1.9.5: TEXT SIZE, within the width)
+    // (v2.3.163: on a short sideways phone (667x375) lower down - at the top it ran into the ship's ASTRO CAFÉ sign)
+    //  (review: below the ship's bottom - at 0.24 it lay across the ship's hull; the captions start at 0.7 at the most)
+    const tY = cssH < 420 && cssW > cssH ? cssH * 0.38 : cssH * 0.12;
+    neon2(g, "TO ANDROMEDA!", cx, tY, 30 * s * Math.min(TXT(), cssW / (420 * s)), "#ff8fd0"); // (v1.9.5: TEXT SIZE, within the width)
     g.globalAlpha = 1;
   }
   if (j > 11 && j < 25) {
@@ -69042,7 +69061,10 @@ function capFit(g, txt, s, maxPx = 15, minPx = 11) {
     fitPx = (lines) =>
       Math.min(maxPx, ...lines.map((ln) => (maxPx * maxW) / Math.max(1, widthAt(ln, maxPx))));
   let lines = [txt];
-  for (let n = 2; n <= 3 && fitPx(lines) < minPx; n++) {
+  // (v2.3.163) THE FLOOR ON THE SCREEN: the test was on the size before the scale, so on a 390-wide phone (s about 0.8)
+  //  "OUR GALAXY, THE MILKY WAY: ABOUT 100,000 LIGHT-YEARS ACROSS" stayed on one line at 9 px - on small screens it now
+  //  wraps until it is 11 px as drawn (big screens wrap as before)
+  for (let n = 2; n <= 3 && fitPx(lines) * Math.min(1, s) < minPx; n++) {
     const words = txt.split(" "),
       per = Math.ceil(txt.length / n),
       out = [""];
@@ -81123,7 +81145,14 @@ function funHud(g, s, t, fD, sx, sy) {
       g.globalAlpha = 1;
       g.font = fD(14);
       g.fillStyle = M.newBest ? "#5ff5c8" : "rgba(255,243,226,.8)";
-      g.fillText(M.newBest ? "NEW BEST: " + M.best + "!" : "YOUR BEST: " + M.best, cssW / 2, cssH * 0.61);
+      // (v2.3.163) A DARK EDGE: on a phone held sideways (667x375) the line sat right on the glass's red cross - outlined
+      //  now, so it reads over it
+      const bestT = M.newBest ? "NEW BEST: " + M.best + "!" : "YOUR BEST: " + M.best;
+      g.lineJoin = "round";
+      g.lineWidth = 4 * s;
+      g.strokeStyle = "rgba(8,5,20,.85)";
+      g.strokeText(bestT, cssW / 2, cssH * 0.61);
+      g.fillText(bestT, cssW / 2, cssH * 0.61);
     }
   }
   if (G.state === "story" && G.story) {
@@ -98464,7 +98493,7 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.162",
+const GAME_VERSION = "v2.3.163",
   GAME_DATE = "18.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -99104,8 +99133,20 @@ function drawHud(fps) {
     // (v1.9.8) NEVER TINY: dropped under the corner buttons on an upright phone, with HUGE text the gap between the score
     //  and the LIVES grew so narrow that urgent warnings ("A DEMON! SHOW THE CROSS...") came out at 5 pixels. Below 10
     //  pixels it takes the whole width of the screen instead, below the score's corner (see y0)
+    // (v2.3.163) ...AND NOT SMALL EITHER: on a 390x844 or 414x896 phone "LEVEL 32 CLEAR! +25500" came out at 8-11 px
+    //  squeezed between HOLY and LIVES, while a narrower phone got 14-15 px on the row of its own. Under 13 px (as the
+    //  cramp rule's) it takes the wide row too - when that is really bigger
+    //  (review: on the stop-clear screen only - in play with BIG/HUGE text every short warning jumped to it at 2-3x and
+    //  pushed the stop line and the challenge line down onto the doors)
     let wideRow = false;
-    if (plate && sgY && !cramp && parseFloat(g.font) < 10) {
+    const wideF = Math.min(px, (px * (cssW - 40 * s)) / wMax) * s * TXT();
+    if (
+      plate &&
+      sgY &&
+      !cramp &&
+      (parseFloat(g.font) < 10 ||
+        (parseFloat(g.font) < 13 && G.state === "clear" && wideF > parseFloat(g.font) + 2))
+    ) {
       g.font = fD(Math.min(px, (px * (cssW - 40 * s)) / wMax)); // (its glass 30 px wider - all of it on the screen)
       wideRow = true;
     }
@@ -101466,7 +101507,16 @@ function nowPlayingHud(g, s) {
   const core = G.state === "jump" && G.jump && G.jump.core,
     scene = G.state === "castaway" || ["approach", "story", "mini"].includes(G.state) || core;
   // (v2.3.103: not over the touch buttons - in a two-player mini-game it sat on player 2's pad)
-  if (scene && MY.mode !== "off" && curTrack >= 0 && TRACKS[curTrack] && !touchTops()) {
+  // (v2.3.163) ...AND NOT INTO THE SKIP HINT: on a narrow phone (390 wide) the core dive's "TAP TWICE TO SKIP" ran
+  //  right into it - "SKIP♪HEART OF ANDROMEDA". Under 600 wide the dive leaves the tune's name out
+  if (
+    scene &&
+    MY.mode !== "off" &&
+    curTrack >= 0 &&
+    TRACKS[curTrack] &&
+    !touchTops() &&
+    !(core && cssW < 600)
+  ) {
     g.save();
     g.font = "500 " + Math.round(12 * Math.max(s, 0.8)) + "px " + FB;
     g.textAlign = "right";
@@ -107681,6 +107731,15 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.163",
+    title: "FAR AND WIDE",
+    items: [
+      "PHONES: THE STOP-CLEAR HEADLINE IS BIGGER ON MID-SIZE PHONES HELD UPRIGHT",
+      "THE JOURNEYS TO ANDROMEDA AND THE CORE: CAPTIONS WRAP INSTEAD OF SHRINKING, AND THE SKIP HINT STANDS ALONE",
+      "THE MINI-GAMES' BEST SCORE READS CLEARLY OVER THE GLASS",
+    ],
+  },
   {
     ver: "v2.3.162",
     title: "BACK AND FORTH",

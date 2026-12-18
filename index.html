@@ -727,7 +727,7 @@ body.touch2p.tpOut1 #touch .tp1, body.touch2p.tpOut2 #touch .tp2 { opacity: 0.3;
   <div class="buttons">
     <button id="bStart" class="primary">▶ START <kbd>Enter</kbd></button>
     <button id="bCont" class="wide" hidden>▶ CONTINUE: <b id="vCont"></b></button>
-    <h3 class="sec">YOUR GAME <small class="hint">TAP TO CHANGE</small></h3>
+    <h3 class="sec">YOUR GAME <small class="hint" id="hintChg">TAP TO CHANGE</small></h3>
     <button id="bProf" class="opt"><span>PLAYING AS</span><b id="vProf"></b></button>
     <button id="bPlayers" class="opt"><span>PLAYERS</span><b id="vPlayers">1 PLAYER</b><kbd>2</kbd></button>
     <button id="bDiff" class="opt"><span>DIFFICULTY</span><b id="vDiff">NORMAL</b></button>
@@ -7404,6 +7404,8 @@ const DICT_ROWS                             = [
   ["▶ START", "▶ BEGIN", "▶ START"],
   ["YOUR GAME", "JOU SPEL", "TWOJA GRA"],
   ["TAP TO CHANGE", "TIK OM TE VERANDER", "STUKNIJ, BY ZMIENIĆ"],
+  ["CLICK TO CHANGE", "KLIK OM TE VERANDER", "KLIKNIJ, BY ZMIENIĆ"], // (v2.3.162)
+  ["PRESS A TO CHANGE", "DRUK A OM TE VERANDER", "NACIŚNIJ A, BY ZMIENIĆ"], // (v2.3.162)
   ["PLAYING AS", "SPEEL AS", "GRASZ JAKO"],
   ["PLAYERS", "SPELERS", "GRACZE"],
   ["BARTENDER", "KROEGMAN", "BARMAN"],
@@ -9024,6 +9026,22 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  ["BACK AND FORTH", "HEEN EN WEER", "TAM I Z POWROTEM"],
+  [
+    "THE SOLAR SYSTEM TOUR FROM PLAY MORE GOES BACK TO PLAY MORE",
+    "DIE SONNESTELSEL-TOER VANAF SPEEL MEER GAAN TERUG NA SPEEL MEER",
+    "PODRÓŻ PRZEZ UKŁAD SŁONECZNY Z WIĘCEJ GRANIA WRACA DO WIĘCEJ GRANIA",
+  ],
+  [
+    "THE MENU SAYS CLICK, TAP OR PRESS A TO CHANGE - WHICHEVER YOU USE",
+    "DIE KIESLYS SÊ KLIK, TIK OF DRUK A OM TE VERANDER - WAT JY OOK AL GEBRUIK",
+    "MENU MÓWI KLIKNIJ, STUKNIJ LUB NACIŚNIJ A, BY ZMIENIĆ - ZALEŻNIE OD TEGO, CZEGO UŻYWASZ",
+  ],
+  [
+    "AFTER CHANGING LANGUAGE WITH KEYS OR A CONTROLLER, YOU'RE STILL ON THE LANGUAGE BUTTONS",
+    "NÁ 'N TAALVERANDERING MET SLEUTELS OF 'N BEHEERDER IS JY STEEDS BY DIE TAALKNOPPIES",
+    "PO ZMIANIE JĘZYKA KLAWISZAMI LUB PADEM NADAL JESTEŚ PRZY PRZYCISKACH JĘZYKA",
   ],
   ["WAIT YOUR TURN", "WAG JOU BEURT", "CZEKAJ NA SWOJĄ KOLEJ"],
   [
@@ -22270,8 +22288,18 @@ function setDev(d) {
   lastDev = d;
   // (v2.3.33: a body class for the device in use - the menus' key badges (Enter, Esc, M...) hide for a controller player)
   document.body.classList.toggle("devpad", d === "pad");
+  chgHint();
   if (typeof showPanels === "function") showPanels();
   resize();
+}
+// (v2.3.162) THE MENU'S "TAP TO CHANGE" FOLLOWS YOUR HANDS: on a PC it said TAP, with a controller too - it reads CLICK
+//  with a mouse or keys and PRESS A with a controller now (set at start-up and on every change of device)
+function chgHint() {
+  const el = document.getElementById("hintChg");
+  if (!el) return;
+  const t =
+    lastDev === "touch" ? "TAP TO CHANGE" : lastDev === "pad" ? "PRESS A TO CHANGE" : "CLICK TO CHANGE";
+  el.textContent = typeof T === "function" ? T(t) : t;
 }
 // a little feedback in your hands: controller rumble, or a buzz on phones
 function buzz(kind) {
@@ -82159,8 +82187,10 @@ function funPanelsInit() {
   $k("bSolar").onclick = () => {
     if (G.state !== "menu") return;
     sfx("click");
+    const fromMore = !!FP.more; // (v2.3.162: the PLAY MORE button, not the menu's ☉ one)
     closeFP("more");
     startPlanetTour();
+    ATTRACT.fromMore = fromMore;
   }; // (v1.4.1) the Solar System tour, the Sun to Pluto
   $k("bSolar2").onclick = $k("bSolar").onclick;
   // (v1.7.2) THE STORY, AGAIN: the opening of the tour (see INTRO_LINES), watched from PLAY MORE - and back to the menu
@@ -96999,6 +97029,7 @@ let lastInput = performance.now();
 function noteInput() {
   const now = performance.now();
   lastInput = now;
+  if (!ATTRACT.on) ATTRACT.moreBack = false; // (v2.3.162 review: someone is there - PLAY MORE stays as they left it)
   if (ATTRACT.on && ATTRACT.quiet) {
     ATTRACT.quiet = false;
     ATTRACT.soundAt = ATTRACT.wakeT = now;
@@ -97048,6 +97079,9 @@ function attractQuietTick() {
   }
 }
 function startAttract(quiet = true) {
+  // (v2.3.162 review: a fresh show is never the Solar tour from PLAY MORE - two paths end a show without stopAttract)
+  ATTRACT.tour = false;
+  ATTRACT.fromMore = false;
   ATTRACT.quiet = quiet;
   ATTRACT.on = true;
   ATTRACT.n = 0;
@@ -97055,6 +97089,19 @@ function startAttract(quiet = true) {
   showPanels();
 } // (it opens with the deep-space show, then dives down into the diner)
 function stopAttract() {
+  // (v2.3.162) BACK WHERE YOU STARTED IT: the Solar System tour from PLAY MORE ended on the main menu, and the player had
+  //  to open PLAY MORE again to pick the next thing there - it goes back to PLAY MORE now, with its button focused
+  //  (after the wake key's own START focus; not when a key started a game)
+  const backMore = !!(ATTRACT.tour && ATTRACT.fromMore);
+  ATTRACT.fromMore = false;
+  if (backMore)
+    setTimeout(() => {
+      if (G.state !== "menu" || ATTRACT.on) return;
+      openFP("more");
+      ATTRACT.moreBack = true; // (review: so the show can still start by itself a minute later - see the idle check)
+      const b = $("bSolar");
+      if (b && lastDev !== "touch") b.focus();
+    }, 60);
   ATTRACT.on = false;
   ATTRACT.tour = false;
   ATTRACT.phase = "";
@@ -97315,10 +97362,17 @@ function attractTick(dt) {
       !CS.open &&
       !SB.open &&
       !WD.open &&
-      !fpAny() &&
+      // (v2.3.162 review: or PLAY MORE reopened by the Solar tour's end with nobody there since - it closes for the show)
+      (!fpAny() || (ATTRACT.moreBack && FP.more)) &&
       $("bye").hidden // (v1.4.43: not behind the goodbye screen)
-    )
+    ) {
+      if (ATTRACT.moreBack) {
+        ATTRACT.moreBack = false;
+        fpClearAll();
+        showPanels();
+      }
       startAttract();
+    }
     return;
   }
   if (!G.demo) {
@@ -98410,8 +98464,8 @@ function levelOfTour(of) {
     inTour = ((lv - 1) % LAST_LEVEL) + 1;
   return (tour > 1 ? "TOUR " + tour + "  ·  " : "") + "LEVEL " + inTour + of + LAST_LEVEL;
 }
-const GAME_VERSION = "v2.3.161",
-  GAME_DATE = "17.12.2026",
+const GAME_VERSION = "v2.3.162",
+  GAME_DATE = "18.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
 let FD = '"Bungee", "Impact", sans-serif';
@@ -107628,6 +107682,15 @@ profWire();
 // =====================================================================================
 const NEWS = [
   {
+    ver: "v2.3.162",
+    title: "BACK AND FORTH",
+    items: [
+      "THE SOLAR SYSTEM TOUR FROM PLAY MORE GOES BACK TO PLAY MORE",
+      "THE MENU SAYS CLICK, TAP OR PRESS A TO CHANGE - WHICHEVER YOU USE",
+      "AFTER CHANGING LANGUAGE WITH KEYS OR A CONTROLLER, YOU'RE STILL ON THE LANGUAGE BUTTONS",
+    ],
+  },
+  {
     ver: "v2.3.161",
     title: "WAIT YOUR TURN",
     items: [
@@ -113637,10 +113700,22 @@ window.addEventListener(
   true
 ); // F8: hard reset, whatever is going on
 langPage(); // (Afrikaans or Polski: the translator goes in before anything is drawn)
+chgHint(); // (v2.3.162: the menu's TAP / CLICK / PRESS A TO CHANGE for the device in use - input.ts)
 // LANGUAGE: three buttons - pick one (the one in use is lit); a new one restarts the game in that language
 for (const b of document.querySelectorAll("#langRow button")                                 ) {
   b.classList.toggle("on", b.dataset.lang === LANG);
-  b.onclick = () => setLang(b.dataset.lang);
+  b.onclick = (e) => {
+    // (v2.3.162) PICKED WITH KEYS OR A CONTROLLER: remembered, so the language button has the focus again after the
+    //  restart - Settings came back with nothing focused and the next arrow press started from the top (a mouse or
+    //  finger click has detail 1 and leaves it as it was)
+    try {
+      // (review: only when it really restarts - the language in use doesn't, and a stale key focused it later)
+      if (e.detail === 0 && b.dataset.lang !== LANG)
+        sessionStorage.setItem("reopenFocus", b.dataset.lang || "");
+      else sessionStorage.removeItem("reopenFocus");
+    } catch (err) {}
+    setLang(b.dataset.lang);
+  };
 }
 $("bVoice").onclick = toggleVoice;
 comfortBody();
@@ -113661,8 +113736,21 @@ try {
   reopenAt = sessionStorage.getItem("reopen") || "";
   sessionStorage.removeItem("reopen");
 } catch (e) {} // (no session storage - the demo, as before)
-if (reopenAt === "settings") openFP("settings");
-else startAttract(); // the cabinet wakes up in demo mode; the menu comes when you touch it
+if (reopenAt === "settings") {
+  openFP("settings");
+  // (v2.3.162: and the language button picked with keys or a pad gets the focus back - see the buttons above)
+  try {
+    const lf = sessionStorage.getItem("reopenFocus");
+    sessionStorage.removeItem("reopenFocus");
+    if (lf)
+      setTimeout(() => {
+        const lb = document.querySelector(
+          '#langRow button[data-lang="' + lf + '"]'
+        )                            ;
+        if (lb && lb.offsetParent) lb.focus();
+      }, 60);
+  } catch (e) {}
+} else startAttract(); // the cabinet wakes up in demo mode; the menu comes when you touch it
 requestAnimationFrame(frame);
 // LOADING: the splash that covers the page while it starts up fades away once the first picture is drawn
 const BOOT_EL = document.getElementById("boot");

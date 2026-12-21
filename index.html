@@ -598,6 +598,7 @@ body.txt1 #touch .tp .who { font-size: 13px; } body.txt2 #touch .tp .who { font-
 body.touch2p #touch .tp button small.tpL { display: block; margin: -2px 0 0; font: 700 8px var(--disp, sans-serif); letter-spacing: .5px; opacity: .8; line-height: 1; }
 body.touch2p.txt1 #touch .tp button small.tpL { font-size: 9px; } body.touch2p.txt2 #touch .tp button small.tpL { font-size: 10px; }
 @media (min-width: 900px) and (min-height: 600px) { body.touch2p #touch .tp button small.tpL { font-size: 10px; } }
+body.touch2p.tpStorkUp #touch .tp button.u, body.touch2p.tpStorkUp #touch .tp button.d { opacity: 0.25; filter: grayscale(1); } /* (v2.3.167: the turned stork sky steers with ◀ ▶ only) */
 body.touch2p.tpMiniG #touch .tp small.tpL, body.touch2p.tpCups #touch .tp small.tpL { visibility: hidden; } /* (review: tpMiniG - tpMini is also set at stop 1 and in kid mode, to dim HOLY) */
 /* (v2.3.166) THE CORNER BUTTONS' FINGER ROOM: on a phone they are 30-34 px tall - with two players' pads the only way to
    pause; an invisible ring makes the touch area about 44 px without changing how they look or where they sit */
@@ -644,6 +645,8 @@ body.touch2p.tpMiniG #touch .tp small.tpL, body.touch2p.tpCups #touch .tp small.
 /* (v2.3.159) A TABLET'S CORNER BUTTONS A FINGER CAN HIT: on a sideways or upright tablet they kept the 34 px phone-and-mouse
    height - a fingertip needs about 44. Touch screens 900 wide or more get the bigger buttons (phones keep theirs) */
 @media (pointer: coarse) and (min-width: 900px) and (min-height: 600px) { #topbtns button { min-height: 44px; padding: 8px 14px; } }
+/* (v2.3.167 audit: an upright iPad mini / Air (768-820 wide) missed the 900-px rule - its corner buttons were phone-sized) */
+@media (pointer: coarse) and (min-width: 740px) and (min-height: 900px) { #topbtns button { min-height: 44px; padding: 8px 14px; } }
 /* (v1.5.42) a small phone held sideways (an iPhone SE: 667 x 375): the same compact corner buttons - at full size the three
    took up nearly half of the top edge, and the titles centred there (ON OUR WAY..., the mini-game's clock, the endings)
    ran in under "Full screen" */
@@ -9058,6 +9061,22 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
+  ["SKYWARD", "HEMELWAARTS", "KU NIEBU"], // (v2.3.167)
+  [
+    "BOGDAN'S SPACE DELIVERY ON AN UPRIGHT PHONE OR TABLET: THE STORK NOW FLIES UP THE SCREEN",
+    "BOGDAN SE RUIMTE-AFLEWERING OP 'N REGOP FOON OF TABLET: DIE OOIEVAAR VLIEG NOU OP TEEN DIE SKERM",
+    "KOSMICZNA DOSTAWA BOGDANA NA PIONOWYM TELEFONIE LUB TABLECIE: BOCIAN LECI TERAZ W GÓRĘ EKRANU",
+  ],
+  [
+    "STEER IT LEFT AND RIGHT - ROCKS AND STARS COME DOWN FROM THE TOP",
+    "STUUR HOM LINKS EN REGS - ROTSE EN STERRE KOM VAN BO AF",
+    "STERUJ W LEWO I W PRAWO - SKAŁY I GWIAZDY SPADAJĄ Z GÓRY",
+  ],
+  [
+    "A PHONE OR TABLET HELD SIDEWAYS, AND A COMPUTER, KEEP THE SIDEWAYS FLIGHT",
+    "'N FOON OF TABLET WAT DWARS GEHOU WORD, EN 'N REKENAAR, HOU DIE SYWAARTSE VLUG",
+    "TELEFON LUB TABLET TRZYMANY POZIOMO ORAZ KOMPUTER ZACHOWUJĄ LOT W BOK",
+  ],
   ["ROOM TO TAP", "RUIMTE OM TE TIK", "MIEJSCE NA STUKNIĘCIE"], // (v2.3.166)
   [
     "THE INSTALLED APP ON AN IPHONE: THE SCORE NO LONGER SITS UNDER THE CLOCK",
@@ -12673,6 +12692,42 @@ const DICT_ROWS                             = [
     "Up and down to fly. Collect the stars! Your feather shield takes one bump - the second asteroid ends the delivery.",
     "Op en af om te vlieg. Versamel die sterre! Jou veerskild vang een stamp - die tweede asteroïde beëindig die aflewering.",
     "W górę i w dół, by lecieć. Zbieraj gwiazdy! Twoja tarcza z piór wytrzyma jedno uderzenie - druga asteroida kończy dostawę.",
+  ],
+  // (v2.3.167) the turned stork sky's cards (an upright phone)
+  [
+    "Drag left and right to steer. Collect the stars! Your feather shield takes one bump - the second asteroid ends the delivery.",
+    "Sleep links en regs om te stuur. Versamel die sterre! Jou veerskild vang een stamp - die tweede asteroïde beëindig die aflewering.",
+    "Przeciągaj w lewo i w prawo, by sterować. Zbieraj gwiazdy! Twoja tarcza z piór wytrzyma jedno uderzenie - druga asteroida kończy dostawę.",
+  ],
+  [
+    "Left and right to steer. Collect the stars! Your feather shield takes one bump - the second asteroid ends the delivery.",
+    "Links en regs om te stuur. Versamel die sterre! Jou veerskild vang een stamp - die tweede asteroïde beëindig die aflewering.",
+    "W lewo i w prawo, by sterować. Zbieraj gwiazdy! Twoja tarcza z piór wytrzyma jedno uderzenie - druga asteroida kończy dostawę.",
+  ],
+  [
+    "Steer left and right. Get the stars!",
+    "Stuur links en regs. Kry die sterre!",
+    "Steruj w lewo i w prawo. Zbieraj gwiazdki!",
+  ],
+  [
+    "Hold the button to steer left, let go to drift right. Collect the stars!",
+    "Hou die knoppie in om links te stuur, los dit om regs te dryf. Versamel die sterre!",
+    "Trzymaj przycisk, by skręcać w lewo, puść, by dryfować w prawo. Zbieraj gwiazdki!",
+  ],
+  [
+    "Two storks: pink is player 1, blue is player 2. Left and right to steer - the most stars wins! Each feather shield takes one bump; the second asteroid ends that delivery.",
+    "Twee ooievaars: pienk is speler 1, blou is speler 2. Links en regs om te stuur - die meeste sterre wen! Elke veerskild vang een stamp; die tweede asteroïde beëindig daardie aflewering.",
+    "Dwa bociany: różowy to gracz 1, niebieski to gracz 2. W lewo i w prawo, by sterować - kto zbierze więcej gwiazdek, wygrywa! Każda tarcza z piór wytrzyma jedno uderzenie; druga asteroida kończy tę dostawę.",
+  ],
+  [
+    "Two storks: pink is player 1, blue is player 2. Left and right to steer and collect the stars together! A feather shield takes one bump, and a crashed stork flies back in.",
+    "Twee ooievaars: pienk is speler 1, blou is speler 2. Links en regs om te stuur en versamel die sterre saam! 'n Veerskild vang een stamp, en 'n neergestorte ooievaar vlieg weer in.",
+    "Dwa bociany: różowy to gracz 1, niebieski to gracz 2. W lewo i w prawo, by sterować - zbierajcie gwiazdki razem! Tarcza z piór wytrzyma jedno uderzenie, a rozbity bocian wraca do gry.",
+  ],
+  [
+    "Two storks: pink is player 1, blue is player 2. Steer left and right. Get the stars!",
+    "Twee ooievaars: pienk is speler 1, blou is speler 2. Stuur links en regs. Kry die sterre!",
+    "Dwa bociany: różowy to gracz 1, niebieski to gracz 2. Steruj w lewo i w prawo. Zbieraj gwiazdki!",
   ],
   [
     "Two storks: pink is player 1, blue is player 2. Up and down to fly - the most stars wins! Each feather shield takes one bump; the second asteroid ends that delivery.",
@@ -23462,6 +23517,8 @@ function bindPointer(canvas) {
       wx = MIRW ? PW - wx0 : wx0, // (a mirror bar: the pointer is turned round with it)
       wy = (e.clientY - r.top) / u - oy - cam[1],
       F = miniFit(); // (a mini-game or the bonus round fitted on a tall screen: into its own units)
+    // (v2.3.167: the turned stork sky - a finger's left/right is the stork's up/down)
+    if (F && F.rot) return [(F.y - wy) / F.s, (wx - F.x) / F.s];
     return F ? [(wx - F.x) / F.s, (wy - F.y) / F.s] : [wx, wy];
   };
   canvas.addEventListener("contextmenu", (e) => {
@@ -32673,10 +32730,34 @@ const glassTilt = (s) =>
 // are shown WHOLE: the wide play area (PW x PH) scaled to the screen's width and set in the middle, with the background
 // filling the rest. (The normal tall camera would crop their sides and squash them up at the top.) Taps go through the
 // same camera, so they land where you see things. FITV: the camera while it's in use (for viewBox below).
-let FITV                                             = null;
+let FITV                                                                         = null;
+// (v2.3.167) BOGDAN FLIES UP ON AN UPRIGHT PHONE: the owner asked - flying across a 390-wide sky, the stars and rocks
+//  came into view half a second before they reached him, with most of the tall screen empty. Upright, the stork's
+//  sky is turned a quarter round: he flies up, things come down from the top, and you steer left and right (a finger
+//  or the arrows). rot: the world's x runs up the screen and its y to the right - screen x = F.x + y*s, screen y =
+//  F.y - x*s (drawing units); sx is where the stork flies (its world x), above the touch buttons and the SKIP line.
+//  Sideways phones, tablets and PCs keep the side-on flight
+function storkUp() {
+  const VS = G.state === "paused" ? G.prev : G.state;
+  return VERT && VS === "mini" && !!G.mini && G.mini.kind === "stork";
+}
 function miniFit() {
   const VS = G.state === "paused" ? G.prev : G.state;
   if (!VERT || !((VS === "mini" && G.mini) || (VS === "bonus" && bonus))) return null;
+  if (storkUp()) {
+    // (the sky's height - its y, 0..540 - across the screen's width; its x up the screen, 1000 just above the top)
+    // (v2.3.167 audit: an upright tablet (3:4) used only half its width - its height set the scale; it may go up to
+    // H/950 there, and with no pads (one player) only 15% is kept free below the stork (the SKIP line), not 20%)
+    // (review: only a really upright screen - a wide one with the TALL layout picked kept H/1150 and 20%)
+    const tab = cssH > cssW && cssH / Math.max(1, cssW) < 1.5,
+      s = Math.min((W - 10) / (PH - 20), H / (tab ? 950 : 1150)),
+      x = W / 2 - ox - (PH / 2) * s,
+      y = -oy + 960 * s,
+      tb = typeof touchTops === "function" ? touchTops() : null,
+      padTop = tb ? Math.min(tb.l, tb.r) / u - oy - 80 : 1e9,
+      yS = Math.min(H - oy - H * (tab && !tb ? 0.15 : 0.2), padTop);
+    return { s, x, y, rot: true, sx: Math.max(40, (y - yS) / s) };
+  }
   // (the play area's far edges - 50 each side - are only scenery: they may go off the screen, so it can be bigger)
   // (v1.4.74: the mini-games narrow their playing field on a tall screen - see MINI_TALL - so they can be shown bigger)
   // (v1.4.77: the bonus round's cloches only fill the middle of its stage - so on a tall screen it's shown bigger too,
@@ -32688,6 +32769,13 @@ function miniFit() {
 function fitCssY(ly) {
   const F = miniFit();
   return F ? (F.y + oy + ly * F.s) * u : (ly + oy) * u;
+}
+// (v2.3.167) a point in the fitted play area on the screen (CSS pixels) - the turned stork sky needs both coordinates
+//  (fitCssX / fitCssY take one each; they're for the games that aren't turned)
+function fitPt(lx, ly) {
+  const F = miniFit();
+  if (F && F.rot) return [(F.x + ox + ly * F.s) * u, (F.y + oy - lx * F.s) * u];
+  return [fitCssX(lx), fitCssY(ly)];
 }
 // (v1.5.95) ...and where a point across it is (the "+1"s over the mini-games used the pub's mapping, so on an upright
 // phone they floated up far from the glass - and the cherry duel's P1 / P2 tags need it too)
@@ -32701,6 +32789,7 @@ function withFit(fn) {
   FITV = F;
   push();
   translate(F.x, F.y);
+  if (F.rot) rotate(-Math.PI / 2); // (v2.3.167: the turned stork sky - world x up the screen)
   scaleBy(F.s);
   try {
     fn();
@@ -32713,6 +32802,14 @@ function withFit(fn) {
 function viewBox(pad = 20) {
   const F = FITV;
   if (!F) return { L: -ox - pad, Rr: W - ox + pad, T: -oy - pad, B: H - oy + pad };
+  // (v2.3.167: turned - the screen's bottom is the world's left, its left edge the world's top)
+  if (F.rot)
+    return {
+      L: (F.y - (H - oy + pad)) / F.s,
+      Rr: (F.y - (-oy - pad)) / F.s,
+      T: (-ox - pad - F.x) / F.s,
+      B: (W - ox + pad - F.x) / F.s,
+    };
   return {
     L: (-ox - pad - F.x) / F.s,
     Rr: (W - ox + pad - F.x) / F.s,
@@ -77644,6 +77741,7 @@ const MINI_TALL = () => VERT;
 // starts further right), his tail and a wing cut off all round - he keeps 150 units clear of the screen's left edge
 const storkX = () => {
   const F = typeof miniFit === "function" ? miniFit() : null; // (the tall view's own camera for the mini-games, draw.ts)
+  if (F && F.rot) return F.sx; // (v2.3.167: the turned sky - above the touch buttons, draw.ts miniFit)
   return F ? Math.max(200, PW / 2 - W / (2 * F.s) + 150) : 200;
 };
 const MINI_KINDS = ["cherry", "stork", "mixer"],
@@ -77686,7 +77784,27 @@ function miniCardName(M) {
         : "CHERRY DUEL"
     : MINI_NAMES[M.kind];
 }
+// (v2.3.167) THE TURNED STORK SKY'S CARDS: on an upright phone Bogdan flies up and steers left and right - each stork
+//  card has its own words for that (lang.ts rows), picked by the plain card's text
+const STORK_UP_HELP = {
+  "Drag up and down to fly. Collect the stars! Your feather shield takes one bump - the second asteroid ends the delivery.":
+    "Drag left and right to steer. Collect the stars! Your feather shield takes one bump - the second asteroid ends the delivery.",
+  "Up and down to fly. Collect the stars! Your feather shield takes one bump - the second asteroid ends the delivery.":
+    "Left and right to steer. Collect the stars! Your feather shield takes one bump - the second asteroid ends the delivery.",
+  "Fly up and down. Get the stars!": "Steer left and right. Get the stars!",
+  "Hold the button to fly up, let go to sink. Collect the stars!":
+    "Hold the button to steer left, let go to drift right. Collect the stars!",
+  [STORK_RACE_HELP]:
+    "Two storks: pink is player 1, blue is player 2. Left and right to steer - the most stars wins! Each feather shield takes one bump; the second asteroid ends that delivery.",
+  [STORK_COOP_HELP]:
+    "Two storks: pink is player 1, blue is player 2. Left and right to steer and collect the stars together! A feather shield takes one bump, and a crashed stork flies back in.",
+  [STORK_KID2_HELP]: "Two storks: pink is player 1, blue is player 2. Steer left and right. Get the stars!",
+};
 function miniCardHelp(M) {
+  const h = miniCardHelp0(M);
+  return M.kind === "stork" && storkUp() ? STORK_UP_HELP[h] || h : h;
+}
+function miniCardHelp0(M) {
   return M.gl
     ? M.kind === "stork"
       ? kidReal()
@@ -77946,6 +78064,9 @@ function miniOne(M, inp) {
 }
 function miniInp(inp) {
   if (!VERT) return inp;
+  // (v2.3.167: the turned stork sky - the tall view's left / right already come as up / down, which is the way he steers
+  //  there: left on the screen is up in his sky)
+  if (storkUp()) return { ...inp, up: false, down: false };
   const flip = mirrorPlay();
   return {
     ...inp,
@@ -78000,13 +78121,15 @@ function storkBump(M, b, it, bx) {
       hits(b.y - 70) && !hits(b.y + 60) && !(ob && tagAt(b, ob) > b.y) && b.y + 60 < 440
         ? b.y + 60
         : b.y - 70;
-  if (!kidReal()) miniPop(M, bx, popY, "SHIELD GONE!"); // (over its head, not across it)
+  // (v2.3.167 review: the turned sky - world y is across the screen there, so the pop goes above him: up his sky)
+  if (!kidReal()) miniPop(M, storkUp() ? bx + 90 : bx, storkUp() ? b.y : popY, "SHIELD GONE!"); // (over its head, not across it)
   return true;
 }
 // (v2.2.9) THE STORKS STAY ABOVE THE TOUCH PADS: on a phone held sideways, two players' pads cover the bottom of the
 //  sky - a stork low down flew under player 1's buttons and low rocks came in under player 2's. With the pads showing,
 //  the lowest a stork flies (and a star or rock comes in) is kept 45 px above the higher of the pads' tops
 function storkHi() {
+  if (typeof storkUp === "function" && storkUp()) return 480; // (v2.3.167: turned, the pads are below him, not beside)
   const tb = typeof touchTops === "function" ? touchTops() : null;
   if (!tb) return 480;
   const top = Math.min(tb.l, tb.r),
@@ -78029,7 +78152,7 @@ function storkItem(M, star) {
     x: 1000,
     y,
     r: star ? 12 : rnd(18, 34),
-    vx: (-rnd(220, 320) - M.t * 6) * (MINI_TALL() ? 0.85 : 1),
+    vx: (-rnd(220, 320) - M.t * 6) * (MINI_TALL() && !storkUp() ? 0.85 : 1), // (v2.3.167: turned, the warning is long - full speed)
     rot: rnd(0, 6),
   };
 }
@@ -78131,7 +78254,8 @@ function funMiniUpdate(dt) {
       M.spin = (M.spin || 0) + dt * 9;
     } else M.vy += ((up ? -1 : 0) + (dn ? 1 : 0)) * 1400 * dt; // (after a crash he tumbles down)
     M.vy *= Math.exp(-dt * (M.crashed ? 0.5 : 4));
-    M.y = clamp(M.y + M.vy * dt, 60, M.crashed ? 620 : storkHi()); // (v2.2.9: storkHi)
+    // (v2.3.167 review: in the turned sky a crash tumbled off the right edge - he spins where he is, on the screen)
+    M.y = clamp(M.y + M.vy * dt, 60, M.crashed ? (storkUp() ? 500 : 620) : storkHi()); // (v2.2.9: storkHi)
     M.fx = (M.fx || []).filter((f) => (f.t += dt) < 0.9);
     M.spawn -= dt;
     if (M.spawn <= 0 && M.endIn === undefined) {
@@ -78362,7 +78486,8 @@ function storkDuelStep(M, dt, inp0) {
       b.spin += dt * 9;
     } else b.vy += ((up ? -1 : 0) + (dn ? 1 : 0)) * 1400 * dt;
     b.vy *= Math.exp(-dt * (b.crashed ? 0.5 : 4));
-    b.y = clamp(b.y + b.vy * dt, 60, b.crashed ? 620 : storkHi()); // (v2.2.9: storkHi)
+    // (v2.3.167 review: in the turned sky a crash tumbled off the right edge - he spins where he is, on the screen)
+    b.y = clamp(b.y + b.vy * dt, 60, b.crashed ? (storkUp() ? 500 : 620) : storkHi()); // (v2.2.9: storkHi)
     b.hurt = Math.max(0, b.hurt - dt);
     // (v2.2.4) BACK IN THE SKY: in co-op a crashed stork flies back in after 3 seconds (blinking - nothing hits it for
     //  a second and a half), without a shield; the round goes on while either is up
@@ -80853,11 +80978,16 @@ function funHud(g, s, t, fD, sx, sy) {
             fitCssY(M.kind === "stork" ? (under ? gl.y + 54 : gl.y - 62) : MINI_GY + 30),
             cssH - (VERT ? 40 : 30) * s - 16 * s * TXT()
           ); // (a stork's too - under one low down it reached the SKIP line)
+        // (v2.3.167: in the turned stork sky the tag goes under each stork - below it on the screen)
+        const up = storkUp(),
+          // (v2.3.167 review: two storks side by side within 50 - player 2's tag goes above his stork, or the tags met)
+          near2 = up && gl.id === 1 && !!ot && Math.abs(gl.y - ot.y) < 50,
+          tp = up ? fitPt(gl.x + (near2 ? 72 : -72), gl.y) : null;
         neon2(
           g,
           "P" + (gl.id + 1),
-          fitCssX(gl.x),
-          tagY, // (v1.5.96: over a stork's head)
+          tp ? tp[0] : fitCssX(gl.x),
+          tp ? Math.min(tp[1], cssH - (VERT ? 40 : 30) * s - 16 * s * TXT()) : tagY, // (v1.5.96: over a stork's head)
           15 * s,
           gl.id ? "#5fb0ff" : "#ff5fa8"
         );
@@ -80963,7 +81093,9 @@ function funHud(g, s, t, fD, sx, sy) {
               : lastDev === "touch" || coarse
                 ? ""
                 : M.kind === "stork"
-                  ? "P1: W S  ·  P2: ▲ ▼" // (v2.3.165: ▲ ▼ - the display font drew ↑ ↓ as tiny arrows)
+                  ? storkUp()
+                    ? "P1: A D  ·  P2: ◀ ▶" // (v2.3.167 review: the turned sky steers left and right - a narrow PC window)
+                    : "P1: W S  ·  P2: ▲ ▼" // (v2.3.165: ▲ ▼ - the display font drew ↑ ↓ as tiny arrows)
                   : "P1: A D  ·  P2: ◀ ▶"; // (v2.2.8 review: ◀ ▶ - the display font draws ← → as two tiny dashes)
           if (kl) {
             const f0 = g.font,
@@ -81081,12 +81213,15 @@ function funHud(g, s, t, fD, sx, sy) {
           "      TIME: " +
           Math.ceil(M.len - M.t),
         cssW / 2,
-        VERT ? Math.max(70 * s, fitCssY(0) - 14 * s) : Math.max(64 * s, topBtns().b + 14 * s) // (tall screen: just above the play area, clear of the buttons) (v1.5.42: and on a short one, below the corner buttons - with SKIP showing it ran in under "Full screen")
+        VERT && !storkUp() ? Math.max(70 * s, fitCssY(0) - 14 * s) : Math.max(64 * s, topBtns().b + 14 * s) // (tall screen: just above the play area, clear of the buttons) (v1.5.42: and on a short one, below the corner buttons - with SKIP showing it ran in under "Full screen")
       );
       // (v1.4.94) THE TIME LEFT AS A BAR under the score - green, then orange, then red for the last few seconds
       {
         const ty =
-            (VERT ? Math.max(70 * s, fitCssY(0) - 14 * s) : Math.max(64 * s, topBtns().b + 14 * s)) + 18 * s,
+            (VERT && !storkUp()
+              ? Math.max(70 * s, fitCssY(0) - 14 * s)
+              : Math.max(64 * s, topBtns().b + 14 * s)) +
+            18 * s,
           bw = Math.min(260 * s, cssW * 0.6),
           f = clamp(1 - M.t / M.len, 0, 1),
           left = M.len - M.t;
@@ -81107,7 +81242,8 @@ function funHud(g, s, t, fD, sx, sy) {
       // (v2.2.10) ASTEROID AHEAD: a rock that hasn't come into view yet shows a small red arrow at the right edge, at its
       //  height, for the last second and a half before it does - on a phone held upright the sky is narrow and rocks
       //  came in with little warning
-      if (M.kind === "stork" && M.phase === "go") {
+      // (v2.3.167: not in the turned sky - things come in from the top there, with a long warning)
+      if (M.kind === "stork" && M.phase === "go" && !storkUp()) {
         const edge = cssW - 4 * s;
         for (const it of M.items) {
           if (it.kind !== "rock" || it.dead) continue;
@@ -81145,19 +81281,13 @@ function funHud(g, s, t, fD, sx, sy) {
         const pfs = (COMFORT.calm ? 20 : 16 + 8 * Math.min(1, p.t * 6)) * s;
         g.font = Math.round(pfs) + "px " + FD;
         const phw = g.measureText(T(p.txt)).width / 2 + 8 * s;
-        neon2(
-          g,
-          p.txt,
-          Math.max(phw, Math.min(cssW - phw, fitCssX(p.x))),
-          fitCssY(p.y) - p.t * 46 * s,
-          pfs,
-          "#ffe066"
-        );
+        const pp = fitPt(p.x, p.y); // (v2.3.167: both coordinates - the stork sky can be turned)
+        neon2(g, p.txt, Math.max(phw, Math.min(cssW - phw, pp[0])), pp[1] - p.t * 46 * s, pfs, "#ffe066");
         g.globalAlpha = 1;
       }
       // (v1.4.78) where the messages go: on a tall screen in the middle of the play area - at 40% of the screen they
       // landed on the CAUGHT / TIME line
-      const msgY = VERT ? fitCssY(250) : cssH * 0.4;
+      const msgY = VERT && !storkUp() ? fitCssY(250) : cssH * 0.4; // (v2.3.167: the turned stork sky - the middle)
       if (M.yuck > 0) {
         neon2(g, "YUCK! START AGAIN", cssW / 2, msgY, (VERT ? 20 : 24) * s, "#ff5fa8");
         const yn =
@@ -81220,7 +81350,7 @@ function funHud(g, s, t, fD, sx, sy) {
               neon2(
                 g,
                 ot,
-                Math.max(hw, Math.min(cssW - hw, fitCssX(gl.x))),
+                Math.max(hw, Math.min(cssW - hw, storkUp() ? cssW / 2 : fitCssX(gl.x))), // (v2.3.167: turned - centred)
                 msgY + gl.id * 24 * s, // (a row each - the two glasses can stand close together)
                 fs,
                 gl.id ? "#5fb0ff" : "#ff5fa8"
@@ -98693,7 +98823,7 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-−]?\d/;
-const GAME_VERSION = "v2.3.166",
+const GAME_VERSION = "v2.3.167",
   GAME_DATE = "21.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -106282,6 +106412,9 @@ function padIdle() {
     cu = on && st === "bonus";
   if (b.contains("tpMini") !== mi) b.toggle("tpMini", mi);
   if (b.contains("tpCups") !== cu) b.toggle("tpCups", cu);
+  // (v2.3.167: in the turned stork sky (an upright phone) only ◀ ▶ steer - ▲ ▼ are dimmed)
+  const su = on && st === "mini" && storkUp();
+  if (b.contains("tpStorkUp") !== su) b.toggle("tpStorkUp", su);
   // (v2.3.166 review: a mini-game only - the pads' BAR / RUN words hide there; tpMini also covers stop 1 and kid mode)
   const mg = on && st === "mini";
   if (b.contains("tpMiniG") !== mg) b.toggle("tpMiniG", mg);
@@ -107981,6 +108114,15 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.167",
+    title: "SKYWARD",
+    items: [
+      "BOGDAN'S SPACE DELIVERY ON AN UPRIGHT PHONE OR TABLET: THE STORK NOW FLIES UP THE SCREEN",
+      "STEER IT LEFT AND RIGHT - ROCKS AND STARS COME DOWN FROM THE TOP",
+      "A PHONE OR TABLET HELD SIDEWAYS, AND A COMPUTER, KEEP THE SIDEWAYS FLIGHT",
+    ],
+  },
   {
     ver: "v2.3.166",
     title: "ROOM TO TAP",

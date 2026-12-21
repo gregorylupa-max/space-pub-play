@@ -738,6 +738,24 @@ body.touch2p.tpMiniG #touch .tp small.tpL, body.touch2p.tpCups #touch .tp small.
 #touch button small { display: block; margin-top: 3px; }
 #touch button.holy small { display: inline; margin: 0 0 0 5px; }
 #touch .row2 button.holy small, body.touch2p #touch .tp button.holy small { display: block; margin: 0; }
+/* (v2.3.171) TOUCH TARGETS 44 PX ON PHONES: an upright phone has the room, so its buttons grow (1-6 px each - DONE,
+   RESUME, PLAY AGAIN / MENU / SHARE, the menu's small row, the sticker and bartender cards were 38-43 px tall) */
+@media (pointer: coarse) and (max-width: 520px) {
+  button, .add { min-height: 44px; }
+  #menu .minor button, #sbTabs button, #sbList button, #csList button { min-height: 44px; }
+  #topbtns button::after { top: -7px; bottom: -7px; } /* (review: the 32-px corner buttons' v2.3.166 ring reached 42.5 upright) */ /* (review: not .profRow input - content-box, it came out 64 px and stretched its row) */
+}
+/* (v2.3.171) ...a short sideways phone keeps its tight layout (v2.3.46 fitted more options on screen there) - an
+   invisible ring enlarges only the touch area: the pinned DONE and RESUME were 36 px, GAME OVER's buttons 40, the
+   sticker cells 36. The sticky DONE buttons (.panel > button.primary:last-child) already anchor their ring - a
+   position: relative would undo the sticky */
+@media (pointer: coarse) and (max-height: 460px) {
+  #pResume, #setBack, #moreBack, #bStart, #over > .buttons button, #sbList button, #trList button { position: relative; }
+  .panel > button.primary:last-child::after, #pResume::after, #setBack::after, #moreBack::after, #sbList button::after, #trList button::after {
+    content: ""; position: absolute; left: 0; right: 0; top: -5px; bottom: -5px; } /* (review: from inside the 1-px border - -4 gave 42.5) */
+  #bStart::after, #over > .buttons button::after { content: ""; position: absolute; left: 0; right: 0; top: -3px; bottom: -3px; }
+}
+@media (pointer: coarse) and (max-height: 420px) { #topbtns button::after { top: -7px; bottom: -9px; } } /* (review: the top is cut at the screen's edge - the bottom gives the room) */ /* (the corner buttons' v2.3.166 ring: 42 -> 44 px at 667x375) */
 </style>
 
 <div id="boot"><b>ASTRO CAFÉ</b><i></i><span id="bootTxt">LOADING…</span></div>
@@ -9062,6 +9080,22 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  ["EASY TAPS", "MAKLIKE TIKKE", "ŁATWE STUKNIĘCIA"], // (v2.3.171)
+  [
+    "PHONES: DONE, RESUME, PLAY AGAIN AND THE OTHER MENU BUTTONS ARE A FULL FINGERTIP TALL",
+    "FONE: KLAAR, GAAN VOORT, SPEEL WEER EN DIE ANDER KIESLYSKNOPPIES IS 'N VOLLE VINGERPUNT HOOG",
+    "TELEFONY: GOTOWE, WZNÓW, ZAGRAJ JESZCZE RAZ I INNE PRZYCISKI MENU MAJĄ WYSOKOŚĆ CAŁEGO OPUSZKA PALCA",
+  ],
+  [
+    "A PHONE HELD SIDEWAYS KEEPS ITS LAYOUT - ONLY THE AREA YOU CAN TAP GROWS",
+    "'N FOON WAT DWARS GEHOU WORD, HOU SY UITLEG - NET DIE AREA WAT JY KAN TIK, GROEI",
+    "TELEFON TRZYMANY POZIOMO ZACHOWUJE UKŁAD - ROŚNIE TYLKO OBSZAR DO STUKNIĘCIA",
+  ],
+  [
+    "THE STICKER BOOK'S STICKERS ARE EASIER TO TAP ON A PHONE",
+    "DIE PLAKBOEK SE PLAKKERS IS MAKLIKER OM OP 'N FOON TE TIK",
+    "NAKLEJKI W ALBUMIE ŁATWIEJ STUKNĄĆ NA TELEFONIE",
   ],
   ["PHOTO FINISH", "FOTO-EINDSTREEP", "FOTOFINISZ"], // (v2.3.170)
   [
@@ -98919,7 +98953,7 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-−]?\d/;
-const GAME_VERSION = "v2.3.170",
+const GAME_VERSION = "v2.3.171",
   GAME_DATE = "21.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -108281,6 +108315,15 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.171",
+    title: "EASY TAPS",
+    items: [
+      "PHONES: DONE, RESUME, PLAY AGAIN AND THE OTHER MENU BUTTONS ARE A FULL FINGERTIP TALL",
+      "A PHONE HELD SIDEWAYS KEEPS ITS LAYOUT - ONLY THE AREA YOU CAN TAP GROWS",
+      "THE STICKER BOOK'S STICKERS ARE EASIER TO TAP ON A PHONE",
+    ],
+  },
   {
     ver: "v2.3.170",
     title: "PHOTO FINISH",

@@ -9063,6 +9063,22 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
+  ["PHOTO FINISH", "FOTO-EINDSTREEP", "FOTOFINISZ"], // (v2.3.170)
+  [
+    "TIME ATTACK, BOSS RUSH AND ENDLESS ON A PHONE: THE STOP'S NAME NO LONGER RUNS THROUGH YOUR TIME",
+    "TYDJAG, BAAS-STORMLOOP EN EINDLOSE SPEL OP 'N FOON: DIE HALTE SE NAAM LOOP NIE MEER DEUR JOU TYD NIE",
+    "NA CZAS, SZTURM NA BOSSÓW I BEZ KOŃCA NA TELEFONIE: NAZWA PRZYSTANKU NIE PRZECINA JUŻ TWOJEGO CZASU",
+  ],
+  [
+    "THE GHOST LINE IS EASIER TO READ ON AN UPRIGHT PHONE",
+    "DIE SPOOKLYN IS MAKLIKER OM OP 'N REGOP FOON TE LEES",
+    "LINIA DUCHA JEST CZYTELNIEJSZA NA PIONOWYM TELEFONIE",
+  ],
+  [
+    "ENDLESS: THE RESULTS COUNT EVERY CUSTOMER YOU SERVED",
+    "EINDLOSE SPEL: DIE UITSLAE TEL ELKE KLANT WAT JY BEDIEN HET",
+    "BEZ KOŃCA: WYNIKI LICZĄ KAŻDEGO OBSŁUŻONEGO KLIENTA",
+  ],
   ["TWO AT THE TAPS", "TWEE BY DIE KRANE", "DWOJE PRZY NALEWAKACH"], // (v2.3.169)
   [
     "TWO PLAYERS ON ONE SCREEN HELD SIDEWAYS: THE BARS SIT ABOVE BOTH PLAYERS' BUTTONS",
@@ -31271,7 +31287,13 @@ function gameOver() {
     const R0 = store.get("records", {}),
       served0 = (G.servedAll || 0) - (G.runServed0 ?? 0),
       // (v2.3.51: a time attack's count stops at its fifty - the 3 s finish kept counting, "SERVED 51" under "50 SERVED")
-      served = G.ta && G.ta.served >= TA_GOAL ? Math.min(served0, TA_GOAL) : served0,
+      // (v2.3.170: ENDLESS counts at the serve, as its GAME OVER line does - customers still sliding out when the last
+      //  life went were left out of the row, "SERVED 47" over "SERVED 46")
+      served = G.endless
+        ? Math.max(served0, G.endServed || 0)
+        : G.ta && G.ta.served >= TA_GOAL
+          ? Math.min(served0, TA_GOAL)
+          : served0,
       now = { perf: G.runPerf || 0, combo: G.runCombo || 0, served },
       R1 = { ...R0 },
       rows                                      = [
@@ -96249,7 +96271,7 @@ function modesHud(g, s, fD) {
         : gd < 0
           ? "BEHIND YOUR GHOST BY " + -gd
           : "LEVEL WITH YOUR GHOST";
-    g.font = fD(10);
+    g.font = fD(Math.max(10, 9 / (s * TXT()))); // (v2.3.170: never under 9 px - 8 px on an upright phone)
     g.fillStyle = g.shadowColor = gd > 0 ? "#5ff5a0" : gd < 0 ? "#ffa05f" : "#cfe8ff";
     g.fillText(gt, 14 * s, 14 * s + (twoP() ? 96 : 66) * s + 18 * s, cssW * 0.5);
   }
@@ -96257,7 +96279,7 @@ function modesHud(g, s, fD) {
   //  green once you're past it (one player, not kid mode - the runs that can set it)
   if (endBestOn()) {
     const past = G.endServed > (G.endBest0 || 0);
-    g.font = fD(10);
+    g.font = fD(Math.max(10, 9 / (s * TXT()))); // (v2.3.170: never under 9 px - 8 px on an upright phone)
     g.fillStyle = g.shadowColor = past ? "#5ff5a0" : "#cfe8ff";
     g.fillText(
       past ? "NEW ENDLESS BEST!" : "BEST " + G.endBest0,
@@ -98897,7 +98919,7 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-−]?\d/;
-const GAME_VERSION = "v2.3.169",
+const GAME_VERSION = "v2.3.170",
   GAME_DATE = "21.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -99597,8 +99619,21 @@ function drawHud(fps) {
           : dailyTopL()
             ? dailyTopH() * s
             : 0),
+      // (v2.3.170) ...AND A CENTRED PLATE THAT REACHES DOWN BESIDE THE MODES LINE: on an upright phone the two-line
+      //  "TIME ATTACK! SERVE 50..." lay over "TIME ATTACK · 0 / 50" for its first seconds
+      modesHit = (() => {
+        const mt = modesTxt();
+        if (!plate || !mt) return false; // (review: sgY is set on every phone - its own row - so not tested here)
+        const f0 = g.font;
+        g.font = fD(12);
+        const mR = 14 * s + Math.min(cssW * 0.5, g.measureText(T(mt)).width) + 8 * s;
+        g.font = f0;
+        // (review: where the plate really ends - half the lines' spread, the letters, and the glass's own 7 px)
+        const pBot = y00 + ((lines.length - 1) / 2) * lh + parseFloat(g.font) + 7 * s;
+        return cx - wNow < mR && pBot > 14 * s + (twoP() ? 96 : 66) * s - 4 * s;
+      })(),
       y0 =
-        plate && sgY && cx - wNow < Math.max(HUDB.scoreW, G.level >= 2 ? HUDB.holyR : 0)
+        (plate && sgY && cx - wNow < Math.max(HUDB.scoreW, G.level >= 2 ? HUDB.holyR : 0)) || modesHit
           ? Math.max(y00, leftBot + 5 * s + ((lines.length - 1) / 2) * lh)
           : y00;
     // (v1.5.12) AN ANNOUNCEMENT ON ITS OWN GLASS PLATE: a dark see-through panel with a thin neon edge in the
@@ -99776,7 +99811,10 @@ function drawHud(fps) {
     // right of it rather than running across it
     // (and with two players, the two scores and the "CO-OP  HI" line take that corner too)
     const keepRightOf = (mx1, my0, my1) => {
-      if (lineY + 10 * s > my0 && lineY - 10 * s < my1 && cx - Math.min(wd0, room) / 2 < mx1) {
+      // (v2.3.170: and its second row when it will wrap - on an upright phone "50 AS FAST AS YOU CAN" lay over the
+      //  TIME ATTACK line while the first row cleared it)
+      const bot = lineY + 10 * s + (wd0 > room ? 15 * s * TXT() : 0);
+      if (bot > my0 && lineY - 10 * s < my1 && cx - Math.min(wd0, room) / 2 < mx1) {
         room = Math.min(room, cssW - mx1 - 12 * s);
         cx = mx1 + room / 2;
       }
@@ -99880,22 +99918,58 @@ function drawHud(fps) {
     if (!subNow.length) {
       // (v1.4.92) THE PLANET OR STAR YOU ARE ON, AND WHICH STOP OF ITS GALAXY - always in sight, under the neon sign
       // (and under an announcement when one takes the sign)
-      const lt = fitLine(
+      let lt = fitLine(
         // (v1.5.71: nor has ENDLESS - its "of how many" is a billion, and the line read "SERVED 21 / 1000000000")
         // (v2.3.19: ENDLESS shows just where you are - its run's count is top left; this one started again every bar)
         G.endless
           ? whereLine()
-          : G.ta || G.free // (v1.8.72: and RELAX - its "of how many" is a billion too) (v1.4.76: Time Attack has no "of how many" - its customers keep coming, so just the count)
-            ? whereLine() + "   ·   SERVED " + G.served
-            : whereLine() + "   ·   SERVED " + G.served + " / " + G.total
+          : G.ta && modesTxt() // (v2.3.170: the TIME ATTACK line top left already counts them - n / 50)
+            ? whereLine()
+            : G.ta || G.free // (v1.8.72: and RELAX - its "of how many" is a billion too) (v1.4.76: Time Attack has no "of how many" - its customers keep coming, so just the count)
+              ? whereLine() + "   ·   SERVED " + G.served
+              : whereLine() + "   ·   SERVED " + G.served + " / " + G.total
       );
-      backing(lt, sx(PW / 2), lineY, 1);
-      g.globalAlpha = 1;
-      g.fillStyle = "rgba(255,243,226,.9)";
-      g.fillText(lt, sx(PW / 2), lineY);
-      // (v2.3.64: where it is - FLAWLESS steps below it, coach.ts)
-      const lw = g.measureText(lt).width;
-      HUDB.lvl = { l: sx(PW / 2) - lw / 2, r: sx(PW / 2) + lw / 2, y: lineY, at: G.time };
+      // (v2.3.170) RIGHT OF THE MODES LINE: in Time Attack / Boss Rush / Endless on a phone this centred line ran
+      //  through "TIME ATTACK · 26 / 50 · 0:52.3" and the ghost line under it - now it keeps to the room right of them,
+      //  smaller if it must, and is left out when that would be under 9 px
+      let lx = sx(PW / 2),
+        lw = g.measureText(lt).width,
+        lOk = true;
+      const mt = modesTxt();
+      if (mt) {
+        const my0 = 14 * s + (twoP() ? 96 : 66) * s,
+          my1 = my0 + (ghostDiff() !== null || endBestOn() ? 30 : 16) * s,
+          f0 = g.font;
+        g.font = fD(12);
+        const mR = 14 * s + Math.min(cssW * 0.5, g.measureText(T(mt)).width) + 12 * s;
+        g.font = f0;
+        if (lineY + 8 * s > my0 && lineY - 8 * s < my1 && lx - lw / 2 < mR) {
+          const room = cssW - mR - 12 * s,
+            // (review: from the size fitLine left it at - it may already be under 12)
+            base = parseFloat((/([\d.]+)px/.exec(g.font) || [0, "12"])[1]) / (s * TXT()) || 12, // (the px - g.font starts with the weight, "700 9px ...")
+            k = Math.min(1, room / Math.max(1, lw));
+          if (base * k * s * TXT() < 9) {
+            // (review: BOSS RUSH on an upright phone lost its only "SERVED n / 10" with it - the count alone, then)
+            lt = G.ta || G.endless || G.free || !G.total ? "" : G.served + " / " + G.total;
+            g.font = fB(12, 700);
+            lw = g.measureText(lt).width;
+            lOk = !!lt && lw <= room;
+            lx = mR + room / 2;
+          } else {
+            if (k < 1) g.font = fB(base * k, 700);
+            lw = g.measureText(lt).width;
+            lx = mR + room / 2;
+          }
+        }
+      }
+      if (lOk) {
+        backing(lt, lx, lineY, 1);
+        g.globalAlpha = 1;
+        g.fillStyle = "rgba(255,243,226,.9)";
+        g.fillText(lt, lx, lineY);
+        // (v2.3.64: where it is - FLAWLESS steps below it, coach.ts)
+        HUDB.lvl = { l: lx - lw / 2, r: lx + lw / 2, y: lineY, at: G.time };
+      }
     }
     const bw = 220 * s,
       bx = sx(PW / 2) - bw / 2,
@@ -108207,6 +108281,15 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.170",
+    title: "PHOTO FINISH",
+    items: [
+      "TIME ATTACK, BOSS RUSH AND ENDLESS ON A PHONE: THE STOP'S NAME NO LONGER RUNS THROUGH YOUR TIME",
+      "THE GHOST LINE IS EASIER TO READ ON AN UPRIGHT PHONE",
+      "ENDLESS: THE RESULTS COUNT EVERY CUSTOMER YOU SERVED",
+    ],
+  },
   {
     ver: "v2.3.169",
     title: "TWO AT THE TAPS",

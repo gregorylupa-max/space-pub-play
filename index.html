@@ -1180,6 +1180,7 @@ const PROFILE_KEYS = new Set([
   "rushBest10",
   "rushBest14", // (v1.4.76: all fourteen bosses - the sea creatures too)
   "rushQuick", // (v2.3.8: Boss Rush with ten-customer stops - a new record book)
+  "rushClk", // (v2.3.172: Boss Rush with the clock stopped on the clear screens - see modesUpdate)
   "rushGulp", // (v2.3.37: Boss Rush since a boss swallows one shake at a time - the old times aren't comparable)
   "gulpHow", // (v2.3.37: how many times the ONE SHAKE PER GULP line has shown)
   "vipHow", // (v2.3.113: and the golden VIP's rule)
@@ -9081,6 +9082,29 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
+  ["FAIR CLOCKS", "REGVERDIGE HORLOSIES", "UCZCIWE ZEGARY"], // (v2.3.172)
+  [
+    "BOSS RUSH: THE BOSS'S SHAKES COUNT NO LONGER COVERS YOUR TIME",
+    "BAAS-STORMLOOP: DIE BAAS SE SKOMMELTELLING BEDEK NIE MEER JOU TYD NIE",
+    "SZTURM NA BOSSÓW: LICZNIK SHAKE'ÓW BOSSA NIE ZASŁANIA JUŻ TWOJEGO CZASU",
+  ],
+  [
+    "BOSS RUSH: EACH CLEAR SCREEN NAMES THE BOSS YOU BEAT, AND THE CLOCK WAITS THERE - A NEW RECORD BOOK",
+    "BAAS-STORMLOOP: ELKE KLAAR-SKERM NOEM DIE BAAS WAT JY VERSLAAN HET, EN DIE HORLOSIE WAG DAAR - 'N NUWE REKORDBOEK",
+    "SZTURM NA BOSSÓW: KAŻDY EKRAN KOŃCA PRZYSTANKU PODAJE POKONANEGO BOSSA, A ZEGAR TAM CZEKA - NOWA KSIĘGA REKORDÓW",
+  ],
+  [
+    "TIME ATTACK AND BOSS RUSH: THE RESULTS SHOW YOUR TIME, AND TIME ATTACK STOPS SCORING AT FIFTY",
+    "TYDJAG EN BAAS-STORMLOOP: DIE UITSLAE WYS JOU TYD, EN TYDJAG HOU OP OM PUNTE TE TEL BY VYFTIG",
+    "NA CZAS I SZTURM NA BOSSÓW: WYNIKI POKAZUJĄ TWÓJ CZAS, A TRYB NA CZAS PRZESTAJE LICZYĆ PUNKTY PRZY PIĘĆDZIESIĘCIU",
+  ],
+  [
+    "THE DAILY CHALLENGE NO LONGER GIVES A '5 STOPS DONE' LIFE AFTER ONE STOP",
+    "DIE DAAGLIKSE UITDAGING GEE NIE MEER 'N '5 STOPS KLAAR'-LEWE NA EEN STOP NIE",
+    "WYZWANIE DNIA NIE DAJE JUŻ ŻYCIA ZA '5 PRZYSTANKÓW' PO JEDNYM PRZYSTANKU",
+  ],
+  ["TIME", "TYD", "CZAS"], // (v2.3.172: the time attack / boss rush results row)
+  ["NEW BEST TIME!", "NUWE BESTE TYD!", "NOWY NAJLEPSZY CZAS!"],
   ["EASY TAPS", "MAKLIKE TIKKE", "ŁATWE STUKNIĘCIA"], // (v2.3.171)
   [
     "PHONES: DONE, RESUME, PLAY AGAIN AND THE OTHER MENU BUTTONS ARE A FULL FINGERTIP TALL",
@@ -18264,6 +18288,13 @@ const DICT_PAT                             = [
   ],
   [/^BEST (\d+:[\d.]+)$/, "BESTE $1", "REKORD $1"],
   [/^RECORD (\d+)$/, "REKORD $1", "REKORD $1"],
+  // (v2.3.172) Boss Rush's clear screen: "BOSS 5 OF 14 BEATEN!   +7000   PERFECT SERVICE!"
+  [
+    /^BOSS (\d+) OF (\d+) BEATEN!(\s+\+\d+)(\s+)PERFECT SERVICE!$/,
+    "BAAS $1 VAN $2 VERSLAAN!$3$4PERFEKTE DIENS!",
+    "BOSS $1 Z $2 POKONANY!$3$4PERFEKCYJNA OBSŁUGA!",
+  ],
+  [/^BOSS (\d+) OF (\d+) BEATEN!(.*)$/, "BAAS $1 VAN $2 VERSLAAN!$3", "BOSS $1 Z $2 POKONANY!$3"],
   [
     /^LEVEL (\d+) CLEAR!(\s+\+\d+)(\s+)PERFECT SERVICE!$/,
     "VLAK $1 KLAAR!$2$3PERFEKTE DIENS!",
@@ -22358,6 +22389,7 @@ function startGame() {
   // (v2.3.139) ENDLESS TAKES ITS OWN ROAD: from stop 1 every run opened Mercury, Venus, the Moon, Mars - now one of the
   //  first ten at random (a stop picked on the map is kept); its speed follows G.endLvl, not the stop, so bests stay fair
   if (G.endless && !G.demo && fromLevel === 1) G.level = 1 + Math.floor(Math.random() * 10);
+  G.runLv0 = G.level; // (v2.3.172: the stop this game began at - the Daily's milestone counts stops played from it, update.ts)
   G.fromStart = fromLevel === 1; // (v1.8.59: a tour begun at the first stop - only that one earns GALACTIC CHAMPION, endgame.ts)
   G.callouts = [];
   G.eventSaid = false; // (v2.3.67: resetGame's unseen first startLevel had "said" the holiday, and the list was cleared)
@@ -25066,6 +25098,8 @@ function update(dt) {
   //  of fifty spawn intervals - serving at once (93-99 s) beat deliberately slow play (110-113 s) by only 15%, and the
   //  spread was luck. With nobody walking in, the next one comes at once
   if (G.ta && !G.ta.endT && !customers.some((c) => c.state === "walk")) G.spawnT = Math.min(G.spawnT, 0.3);
+  // (v2.3.172: and nobody new during the 3-s finish - two more were served and scored after FIFTY SERVED)
+  if (G.ta && G.ta.endT) G.spawnT = Math.max(G.spawnT, 1);
   // (v2.0.4: a customer beamed up by a UFO is still to come - specials.ts G.ev.away)
   const remaining =
     G.total -
@@ -27739,8 +27773,13 @@ function update(dt) {
       levelClearMech(demo); // (v2.3.135: after this stop's bonus - see above)
       sfx("clear");
       // (v2.3.14 review: kept - a busy clear (co-op, the Bistro won, UNLOCKED, a trophy) dropped it unseen)
+      // (v2.3.172) BOSS RUSH NAMES ITS BOSS: its clear screen said "LEVEL 5 CLEAR!" - the run is bosses, not levels
       const clr = calloutKeep(
-        (G.endless ? "ON TO THE NEXT BAR!   +" : "LEVEL " + G.level + " CLEAR!   +") +
+        (G.endless
+          ? "ON TO THE NEXT BAR!   +"
+          : G.brush
+            ? "BOSS " + (G.brush.i + 1) + " OF " + RUSH_LEVELS.length + " BEATEN!   +"
+            : "LEVEL " + G.level + " CLEAR!   +") +
           (gotPts || bonusPts) +
           (G.perfect ? "   PERFECT SERVICE!" : ""),
         "#5ff5c8",
@@ -27771,9 +27810,12 @@ function update(dt) {
         // (v1.8.84: see above)
         store.set("unlock", Math.min(LAST_LEVEL, G.level + 1));
       // (v1.8.47: and not in BOSS RUSH - its bosses gave the tour's milestone lives, more on NORMAL than on EASY)
+      // (v2.3.172) THE DAILY COUNTS STOPS PLAYED: it starts mid-tour (stop 5...), so one stop played said "5 STOPS
+      //  DONE · +1 LIFE" (review: only from the fifth stop it really played - G.runLv0, setup.ts startGame)
       if (
         !G.endless &&
         !G.brush &&
+        (!G.daily || G.level - (G.runLv0 || 1) >= 4) &&
         G.level % (difficulty === "easy" ? 20 : 5) === 0 &&
         G.level < LAST_LEVEL
       ) {
@@ -30523,6 +30565,12 @@ const nearestTo = (lane) =>
     return db < da || (db === da && Math.abs(b.x - TAPX) < Math.abs(a.x - TAPX)) ? b : a;
   }, active()[0] || P1);
 function lose(why, lane, x) {
+  // (v2.3.172 review) NO LOSS AFTER THE FIFTIETH: in the time attack's 3-s finish a customer still walking in could
+  //  reach your end (the bar's shakes are cleared there) and LOST covered "FIFTY SERVED IN ..."
+  if (G.ta && G.ta.endT && !G.demo) {
+    LOSER = null;
+    return;
+  }
   // (v1.8.32: in versus the shield only saves the player who picked it up - it used to be used up on the other
   //  player's mistake)
   if (hasPw("shield") && !G.demo && (!G.versus || !LOSER || LOSER === pwOwner("shield"))) {
@@ -31334,16 +31382,47 @@ function gameOver() {
         ["HIGH SCORE", String(G.hi).padStart(6, "0"), best ? "NEW HIGH SCORE!" : "", best],
         // (v1.9.1: and which tour - "LEVEL 12" on tour 2 read as worse than stop 39 on the first)
         // (v2.3.79: not in ENDLESS - it goes round the stops, and the bar it ended on means nothing; SERVED is below)
-        ...((G.endless
-          ? []
-          : [
+        // (v2.3.172) TIME ATTACK AND BOSS RUSH SHOW THEIR TIME: they said "LEVEL 1 · Mercury Sunside Grill" and the time,
+        //  the whole point, only in the small line above. A best only for a finished run (as modesServed/rushNext)
+        ...((G.ta || G.brush
+          ? [
               [
-                "LEVEL",
-                (G.loop ? "TOUR " + (G.loop + 1) + "  ·  " : "") + G.level + "  ·  " + titleCase(here().name),
-                "",
-                false,
+                "TIME",
+                fmtTime(G.ta ? G.ta.t : G.brush.t),
+                (G.ta ? G.ta.nb : G.brush.nb)
+                  ? "NEW BEST TIME!"
+                  : (G.ta ? G.ta.served >= TA_GOAL : G.brush.done) &&
+                      !twoP() &&
+                      !DF().kid && // (review: as modesGameOver - the solo best means nothing with two or in kid mode)
+                      store.get(G.ta ? "taQuick" : "rushClk", 0)
+                    ? "BEST " + fmtTime(store.get(G.ta ? "taQuick" : "rushClk", 0))
+                    : "",
+                !!(G.ta ? G.ta.nb : G.brush.nb),
               ],
-            ])                                       ),
+              ...(G.brush
+                ? [
+                    [
+                      "BOSSES",
+                      Math.min(G.brush.i, RUSH_LEVELS.length) + " / " + RUSH_LEVELS.length,
+                      "",
+                      false,
+                    ],
+                  ]
+                : []),
+            ]
+          : G.endless
+            ? []
+            : [
+                [
+                  "LEVEL",
+                  (G.loop ? "TOUR " + (G.loop + 1) + "  ·  " : "") +
+                    G.level +
+                    "  ·  " +
+                    titleCase(here().name),
+                  "",
+                  false,
+                ],
+              ])                                       ),
       ];
     for (const [k, label] of [
       ["perf", "PERFECT STREAK"],
@@ -31478,6 +31557,9 @@ function gameOver() {
 //  a bonus can say what you really got: "LONG SLIDE! +300" in a fever, not "+150" next to a separate "+300")
 function addScore(n, x , y ) {
   if (G.demo || G.state === "menu") return 0;
+  // (v2.3.172) NO POINTS AFTER THE FIFTIETH: the time attack's 3-s finish kept serving and scoring (53,650 at FIFTY
+  //  SERVED, 55,150 in the table)
+  if (G.ta && G.ta.endT) return 0;
   const who = SCORER || P1; // (v2.3.128 review: first - the FLAWLESS multiplier is the one of whoever gets the points)
   if (n > 0)
     n =
@@ -96209,6 +96291,9 @@ function modesServed() {
     );
     sfx("clear");
     G.ta.endT = 3; // (a moment to enjoy it - then the results)
+    // (v2.3.172: the shakes still on the bars go - they served more customers ("PERFEK x51") after the fiftieth)
+    shakes = [];
+    empties = [];
   }
 }
 function modesUpdate(dt) {
@@ -96218,7 +96303,9 @@ function modesUpdate(dt) {
     G.ta.t += dt;
     ghostRecord(dt);
   }
-  if (G.brush && playing && !G.brush.done) G.brush.t += dt; // (v2.3.51: not after the finish - see rushNext)
+  // (v2.3.172) THE BOSS RUSH CLOCK STOPS ON THE CLEAR SCREEN: each one added 8-10 s (more with trophies and reward
+  //  lines, so a newer player's time was padded most) - and its line isn't shown there. A new record book, "rushClk"
+  if (G.brush && playing && G.state !== "clear" && !G.brush.done) G.brush.t += dt; // (v2.3.51: not after the finish - see rushNext)
   if (G.brush && G.brush.endT > 0 && G.state !== "paused") {
     G.brush.endT -= dt;
     if (G.brush.endT <= 0 && G.state !== "over") {
@@ -96244,9 +96331,10 @@ function rushNext() {
     // (v2.3.8: a new record book, "rushQuick" - the stops are ten customers now, and the old 40-minute times compare
     //  with nothing)
     // (v2.3.37: and "rushGulp" since a boss swallows one shake at a time - the gulp makes the old times too quick)
-    const best = store.get("rushGulp", 0),
+    // (v2.3.172: "rushClk" since the clock stops on the clear screens - see modesUpdate)
+    const best = store.get("rushClk", 0),
       nb = (!best || +R0.t.toFixed(1) < best) && !twoP() && !DF().kid; // (v1.8.72: in tenths, as shown and saved) // (v1.8.47: as the time attack's)
-    if (nb) store.set("rushGulp", +R0.t.toFixed(1));
+    if (nb) store.set("rushClk", +R0.t.toFixed(1));
     R0.done = true;
     R0.nb = nb; // (v2.3.51: for the results - see modesGameOver)
     callout(
@@ -96283,6 +96371,9 @@ function modesTxt() {
 }
 // (v2.3.126 review: the one test for the BEST line - hud.ts moves the power-up rows down for it, as for the ghost's)
 const endBestOn = () => G.endless && !G.demo && !DF().kid && !twoP() && (G.endBest0 || 0) > 0;
+// (v2.3.172) WHERE THE MODES LINE WAS DRAWN (css px, with the ghost / endless-best row under it): the boss's SHAKES pill
+//  steps right of it (hud.ts drawSigns) - on the top bar by the doors it covered "BOSS RUSH · BOSS 1 / 14 · 0:12.9"
+const MODES_BOX = { l: 0, t: 0, r: 0, b: 0, at: -9 };
 function modesHud(g, s, fD) {
   const txt = modesTxt();
   if (!txt) return;
@@ -96297,6 +96388,16 @@ function modesHud(g, s, fD) {
   // (v2.3.51: at most half the screen wide - with HUGE text on a phone it ran into the stage's caption and the meters)
   g.fillText(txt, 14 * s, 14 * s + (twoP() ? 96 : 66) * s, cssW * 0.5);
   const gd = ghostDiff();
+  {
+    // (v2.3.172: see MODES_BOX - the size read with a regex, as g.font starts with the weight at times)
+    const px = +((/([\d.]+)px/.exec(g.font) || [])[1] || 12 * s),
+      top = 14 * s + (twoP() ? 96 : 66) * s;
+    MODES_BOX.l = 14 * s;
+    MODES_BOX.t = top;
+    MODES_BOX.r = 14 * s + Math.min(cssW * 0.5, g.measureText(T(txt)).width);
+    MODES_BOX.b = top + px * 1.2 + (gd !== null || endBestOn() ? 18 * s + px : 0);
+    MODES_BOX.at = G.time;
+  }
   if (gd !== null) {
     // (v1.4.76) the race against your ghost: ahead in green, level in white, behind in orange
     const gt =
@@ -96441,15 +96542,15 @@ function modesGameOver() {
             // (v2.3.51: the best to compare with, or that this was it - as the time attack's line)
             (G.brush.nb
               ? "  ·  A NEW BEST TIME!"
-              : store.get("rushGulp", 0) && !twoP() && !DF().kid
-                ? "  (BEST " + fmtTime(store.get("rushGulp", 0)) + ")"
+              : store.get("rushClk", 0) && !twoP() && !DF().kid
+                ? "  (BEST " + fmtTime(store.get("rushClk", 0)) + ")"
                 : "")
         : "BOSS RUSH: " + G.brush.i + " OF " + RUSH_LEVELS.length + " BOSSES BEATEN"
     );
 }
 function modesMenuText() {
   const ta = store.get("taQuick", 0),
-    ru = store.get("rushGulp", 0), // (v2.3.8: the new record book - see rushNext)
+    ru = store.get("rushClk", 0), // (v2.3.8: the new record book - see rushNext)
     a = document.getElementById("vTa"),
     b = document.getElementById("vRush");
   if (a) a.textContent = ta ? "BEST " + fmtTime(ta) : "";
@@ -98953,7 +99054,7 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-−]?\d/;
-const GAME_VERSION = "v2.3.171",
+const GAME_VERSION = "v2.3.172",
   GAME_DATE = "21.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -101341,7 +101442,7 @@ function drawSigns(g, s, t, sx, sy) {
         lh = 20 * s;
       // (v2.3.129) KEPT ON THE SCREEN: centred on a boss walking in by the door, "BOSS ·" was off the left edge of a
       //  sideways phone (by up to 46 px at 568x320)
-      const bx = Math.max(lw / 2 + 4 * s, Math.min(cssW - lw / 2 - 4 * s, sx(x)));
+      let bx = Math.max(lw / 2 + 4 * s, Math.min(cssW - lw / 2 - 4 * s, sx(x))); // (v2.3.172: let - see MODES_BOX below)
       // (v2.3.148) THE WHOLE PILL BELOW THE HUD: held by its centre, its top half covered SHAKE FEVER and the stop
       //  count on a phone held upright
       //  (review: no further down than the 14 px the other signs keep to - lower it came onto his order bubble)
@@ -101355,6 +101456,18 @@ function drawSigns(g, s, t, sx, sy) {
       //  the fight at stop 28 on a 1366x768 PC - but there HUD_TOP.low is 70-170 px down and the pill dropped onto the
       //  customers' heads for up to 65% of the fight. Upright only, as before - the wide view's overlap is left open)
       if (VERT && bY - lh / 2 < (HUD_TOP.low || 0)) bY = (HUD_TOP.low || 0) + lh / 2 + 3 * s;
+      // (v2.3.172) BESIDE THE BOSS RUSH LINE, NOT ON IT: on the top bar by the doors the pill covered the modes line
+      //  (7-11 px down, up to 200 px across on PCs and sideways phones) - it steps right of it (down would put it on
+      //  his order bubble, see v2.3.148). MODES_BOX is last frame's (modes.ts)
+      const M0 = MODES_BOX;
+      if (
+        G.time - M0.at < 0.25 &&
+        bx - lw / 2 < M0.r + 6 * s &&
+        bx + lw / 2 > M0.l &&
+        bY - lh / 2 < M0.b &&
+        bY + lh / 2 > M0.t
+      )
+        bx = Math.min(cssW - lw / 2 - 4 * s, M0.r + lw / 2 + 8 * s);
       BOSS_PILL.box = { x: bx, y: bY, hw: lw / 2, h: lh, t: G.time };
       g.fillStyle = "rgba(14,6,24,.82)";
       rbox(g, bx - lw / 2, bY - lh / 2, lw, lh, lh / 2);
@@ -108315,6 +108428,16 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.172",
+    title: "FAIR CLOCKS",
+    items: [
+      "BOSS RUSH: THE BOSS'S SHAKES COUNT NO LONGER COVERS YOUR TIME",
+      "BOSS RUSH: EACH CLEAR SCREEN NAMES THE BOSS YOU BEAT, AND THE CLOCK WAITS THERE - A NEW RECORD BOOK",
+      "TIME ATTACK AND BOSS RUSH: THE RESULTS SHOW YOUR TIME, AND TIME ATTACK STOPS SCORING AT FIFTY",
+      "THE DAILY CHALLENGE NO LONGER GIVES A '5 STOPS DONE' LIFE AFTER ONE STOP",
+    ],
+  },
   {
     ver: "v2.3.171",
     title: "EASY TAPS",

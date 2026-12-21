@@ -575,7 +575,9 @@ body.touch2p.tpOut1 #touch .tp1, body.touch2p.tpOut2 #touch .tp2 { opacity: 0.3;
 }
 /* (v2.3.164) TWO PADS ON A SIDEWAYS PHONE: 44-px buttons (the 9-px gap kept) - with 50 px player 1's pad sat on the
    doors of bars 3-4; setup.ts slides the diner by the pads' width now (LAYOUT_TWO) */
-@media (max-height: 480px) and (min-width: 341px) {
+/* (v2.3.169: up to 600 tall - at 740x500 the 60-px pads reached player 2's bartender at bar 4 even with the diner lifted;
+   review: 520 left a cliff at 521-590 - a 7-inch tablet sideways - where the lift couldn't clear 60-px pads) */
+@media (max-height: 600px) and (min-width: 341px) {
   body.touch2p #touch .tp { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 44px); }
   /* (v2.3.164 review: min-height too - the global 48-px button minimum won, the rows overlapped and the 9-px gap was 5) */
   body.touch2p #touch .tp button { width: 44px; height: 44px; min-height: 44px; font-size: 15px; }
@@ -9061,6 +9063,43 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
+  ["TWO AT THE TAPS", "TWEE BY DIE KRANE", "DWOJE PRZY NALEWAKACH"], // (v2.3.169)
+  [
+    "TWO PLAYERS ON ONE SCREEN HELD SIDEWAYS: THE BARS SIT ABOVE BOTH PLAYERS' BUTTONS",
+    "TWEE SPELERS OP EEN SKERM WAT DWARS GEHOU WORD: DIE KROEË SIT BO BEIDE SPELERS SE KNOPPIES",
+    "DWÓCH GRACZY NA JEDNYM EKRANIE TRZYMANYM POZIOMO: LADY SĄ NAD PRZYCISKAMI OBU GRACZY",
+  ],
+  [
+    "PLAYER 2'S BUTTONS NO LONGER STAND ON PLAYER 2 AT THE BOTTOM BAR",
+    "SPELER 2 SE KNOPPIES STAAN NIE MEER OP SPELER 2 BY DIE ONDERSTE KROEG NIE",
+    "PRZYCISKI GRACZA 2 NIE ZASŁANIAJĄ JUŻ GRACZA 2 PRZY DOLNEJ LADZIE",
+  ],
+  [
+    "THE BUTTONS FADE SOONER WHEN A BARTENDER IS UNDER THEM",
+    "DIE KNOPPIES VERVAAG GOUER AS 'N KROEGMAN ONDER HULLE IS",
+    "PRZYCISKI BLAKNĄ SZYBCIEJ, GDY POD NIMI STOI BARMAN",
+  ],
+  ["CURTAIN CALL", "BUIGING VOOR DIE GORDYN", "UKŁON NA ZAKOŃCZENIE"], // (v2.3.168)
+  [
+    "THE END OF THE TOUR: THE CREDITS STOP ABOVE THE CHEERING CROWD'S HEADS",
+    "DIE EINDE VAN DIE TOER: DIE KREDIETE STOP BO DIE JUIGENDE SKARE SE KOPPE",
+    "KONIEC TRASY: NAPISY KOŃCOWE ZATRZYMUJĄ SIĘ NAD GŁOWAMI WIWATUJĄCEGO TŁUMU",
+  ],
+  [
+    "PLAY ON AND MAIN MENU ARE EASIER TO TAP ON A PHONE",
+    "SPEEL VERDER EN HOOFKIESLYS IS MAKLIKER OM OP 'N FOON TE TIK",
+    "GRAJ DALEJ I MENU GŁÓWNE ŁATWIEJ STUKNĄĆ NA TELEFONIE",
+  ],
+  [
+    "AFRIKAANS AND POLISH: THE QUEEN AND CHEF GRUMBLO THANK ONE PLAYER OR TWO THE RIGHT WAY",
+    "AFRIKAANS EN POOLS: DIE KONINGIN EN SJEF GRUMBLO BEDANK EEN SPELER OF TWEE REG",
+    "AFRIKAANS I POLSKI: KRÓLOWA I SZEF GRUMBLO DZIĘKUJĄ JEDNEMU LUB DWÓM GRACZOM WE WŁAŚCIWEJ FORMIE",
+  ],
+  [
+    "THE QUEEN'S AND CHEF GRUMBLO'S SIGNS STAY ON THE SCREEN AT THE DOOR",
+    "DIE KONINGIN EN SJEF GRUMBLO SE BORDJIES BLY BY DIE DEUR OP DIE SKERM",
+    "TABLICZKI KRÓLOWEJ I SZEFA GRUMBLO ZOSTAJĄ NA EKRANIE PRZY DRZWIACH",
+  ],
   ["SKYWARD", "HEMELWAARTS", "KU NIEBU"], // (v2.3.167)
   [
     "BOGDAN'S SPACE DELIVERY ON AN UPRIGHT PHONE OR TABLET: THE STORK NOW FLIES UP THE SCREEN",
@@ -15482,30 +15521,55 @@ const DICT_ROWS                             = [
     "ZAKOŃCZENIE PAMIĘTA TERAZ KRÓLOWĄ ANDROMEDY I SZEFA GRUMBLO",
   ],
   [
-    "The Queen made you guests of honour - and even Chef Grumblo asked for your recipe!",
-    "Die Koningin het julle eregaste gemaak - en selfs Sjef Grumblo het vir jou resep gevra!",
-    "Królowa uczyniła was honorowymi gośćmi - a nawet Szef Grumblo poprosił o twój przepis!",
+    "The Queen made you her guest of honour - and even Chef Grumblo asked for your recipe!",
+    "Die Koningin het jou haar eregas gemaak - en selfs Sjef Grumblo het vir jou resep gevra!",
+    "Królowa uczyniła cię swoim honorowym gościem - a nawet Szef Grumblo poprosił o twój przepis!",
+  ],
+  [
+    "The Queen made you both her guests of honour - and even Chef Grumblo asked for your recipe!", // (v2.3.168: two players)
+    "Die Koningin het julle albei haar eregaste gemaak - en selfs Sjef Grumblo het vir julle resep gevra!",
+    "Królowa uczyniła was oboje swoimi honorowymi gośćmi - a nawet Szef Grumblo poprosił o wasz przepis!",
   ],
   // (v2.3.66) the ending when the Queen didn't get her mint
   [
     "The Queen loved your shakes - and even Chef Grumblo asked for your recipe!",
-    "Die Koningin was mal oor julle skommels - en selfs Sjef Grumblo het vir jou resep gevra!",
-    "Królowa pokochała wasze koktajle - a nawet Szef Grumblo poprosił o twój przepis!",
+    "Die Koningin was mal oor jou skommels - en selfs Sjef Grumblo het vir jou resep gevra!",
+    "Królowa pokochała twoje koktajle - a nawet Szef Grumblo poprosił o twój przepis!",
+  ],
+  [
+    "The Queen loved the shakes you both made - and even Chef Grumblo asked for your recipe!",
+    "Die Koningin was mal oor julle albei se skommels - en selfs Sjef Grumblo het vir julle resep gevra!",
+    "Królowa pokochała wasze koktajle - a nawet Szef Grumblo poprosił o wasz przepis!",
   ],
   [
     "The Queen of Andromeda loved your shakes!",
-    "Die Koningin van Andromeda was mal oor julle skommels!",
+    "Die Koningin van Andromeda was mal oor jou skommels!",
+    "Królowa Andromedy pokochała twoje koktajle!",
+  ],
+  [
+    "The Queen of Andromeda loved the shakes you both made!",
+    "Die Koningin van Andromeda was mal oor julle albei se skommels!",
     "Królowa Andromedy pokochała wasze koktajle!",
   ],
   [
-    "The Queen of Andromeda made you her guests of honour!",
-    "Die Koningin van Andromeda het julle haar eregaste gemaak!",
-    "Królowa Andromedy uczyniła was swoimi honorowymi gośćmi!",
+    "The Queen of Andromeda made you her guest of honour!",
+    "Die Koningin van Andromeda het jou haar eregas gemaak!",
+    "Królowa Andromedy uczyniła cię swoim honorowym gościem!",
+  ],
+  [
+    "The Queen of Andromeda made you both her guests of honour!",
+    "Die Koningin van Andromeda het julle albei haar eregaste gemaak!",
+    "Królowa Andromedy uczyniła was oboje swoimi honorowymi gośćmi!",
   ],
   [
     "Even Chef Grumblo of the Black Hole Bistro asked for your recipe!",
     "Selfs Sjef Grumblo van die Swartgat-Bistro het vir jou resep gevra!",
     "Nawet Szef Grumblo z Bistro Czarna Dziura poprosił o twój przepis!",
+  ],
+  [
+    "Even Chef Grumblo of the Black Hole Bistro asked you both for your recipe!",
+    "Selfs Sjef Grumblo van die Swartgat-Bistro het julle albei vir julle resep gevra!",
+    "Nawet Szef Grumblo z Bistro Czarna Dziura poprosił was oboje o wasz przepis!",
   ],
   // (v1.7.4) THE QUEEN OF ANDROMEDA
   ["THE QUEEN OF ANDROMEDA", "DIE KONINGIN VAN ANDROMEDA", "KRÓLOWA ANDROMEDY"],
@@ -19446,6 +19510,12 @@ function resize() {
     //  3-4 (29% of walking customers under it at 844x390, the pad faded 77% of the time) while player 2's covered nothing)
     if (touchUI && !VERT && !LAYOUT_MIRROR && !LAYOUT_MINI)
       ox = clamp((cssW - (LAYOUT_TWO ? 160 : 215)) / k - 905, cssW < 700 ? -110 : -60, ox);
+    // (v2.3.169) THE TWO PADS TAKE THE BOTTOM: the diner was centred, so on a short sideways screen player 2's pad sat
+    //  on player 2's bartender at bar 4 (93% of him at 740x500, 45% at 800x600) and on the catch end of the bar - now it
+    //  is lifted, up to the top edge, until the bottom bar's feet (about 510) clear the pads (about 126 / 158 css px tall
+    //  with their P label - measured; review: 44-px pads up to 600 tall, 521-590 was a cliff the lift couldn't clear)
+    if (touchUI && !VERT && LAYOUT_TWO && !LAYOUT_MINI)
+      oy = Math.max(0, Math.min(oy, (cssH - (cssH <= 600 ? 126 : 158)) / k - 510));
   }
   // the tall view: under the title and score at the top, above the touch buttons at the bottom
   {
@@ -50773,6 +50843,9 @@ function drawEnding(t) {
         );
     });
     E.podTopW = S.cy + podTop * S.u; // (v2.3.53: in world units - hud.ts maps it to the screen)
+    // (v2.3.168) THE CROWD'S HATS: about where the cheering crowd's heads reach (world units) - the credits panel in the
+    //  wide view stops above them (it crossed 8-9 heads on a sideways phone and a PC)
+    E.crowdTopW = S.cy + (fl - 150) * S.u;
   }
   pop();
   // fade in from the bar, and between the two halves
@@ -80830,7 +80903,8 @@ function touchFade(sx, sy) {
           ow = Math.max(0, Math.min(r[2], b[2]) - Math.max(r[0], b[0])),
           oh = Math.max(0, Math.min(r[3], b[3]) - Math.max(r[1], b[1])),
           ar = Math.max(1, (r[2] - r[0]) * (r[3] - r[1]));
-        if ((ow * oh) / ar > 0.25) {
+        // (v2.3.169: a bartender at a tenth - the pad stood on half of player 2 without fading)
+        if ((ow * oh) / ar > (isP ? 0.1 : 0.25)) {
           hid = true;
           break;
         }
@@ -98823,7 +98897,7 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-−]?\d/;
-const GAME_VERSION = "v2.3.167",
+const GAME_VERSION = "v2.3.169",
   GAME_DATE = "21.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -101213,9 +101287,12 @@ function drawSigns(g, s, t, sx, sy) {
       g.fillStyle = Math.sin(t * 4) > -0.5 ? "#ffd24d" : "#fff3c0";
       g.strokeStyle = "rgba(10,6,20,.85)";
       g.lineWidth = 3 * s;
-      g.strokeText("THE QUEEN", sx(x), sgY(y, x));
-      g.fillText("THE QUEEN", sx(x), sgY(y, x));
-      hudObs(sx(x), sgY(y, x), g.measureText("THE QUEEN").width + 8 * s, 16 * s);
+      // (v2.3.168: kept on the screen - coming in at the left door the sign began off the edge, "EF GRUMBLO")
+      const nw = g.measureText(T("THE QUEEN")).width / 2 + 4 * s,
+        nx = Math.max(nw, Math.min(cssW - nw, sx(x)));
+      g.strokeText("THE QUEEN", nx, sgY(y, x));
+      g.fillText("THE QUEEN", nx, sgY(y, x));
+      hudObs(nx, sgY(y, x), g.measureText("THE QUEEN").width + 8 * s, 16 * s);
     }
     // (v1.7.6) Chef Grumblo: a purple sign over his head
     if (c.grumblo && c.state === "walk") {
@@ -101224,9 +101301,12 @@ function drawSigns(g, s, t, sx, sy) {
       g.fillStyle = "#c69bff";
       g.strokeStyle = "rgba(10,6,20,.85)";
       g.lineWidth = 3 * s;
-      g.strokeText("CHEF GRUMBLO", sx(x), sgY(y, x));
-      g.fillText("CHEF GRUMBLO", sx(x), sgY(y, x));
-      hudObs(sx(x), sgY(y, x), g.measureText("CHEF GRUMBLO").width + 8 * s, 14 * s);
+      // (v2.3.168: kept on the screen - coming in at the left door the sign began off the edge, "EF GRUMBLO")
+      const nw = g.measureText(T("CHEF GRUMBLO")).width / 2 + 4 * s,
+        nx = Math.max(nw, Math.min(cssW - nw, sx(x)));
+      g.strokeText("CHEF GRUMBLO", nx, sgY(y, x));
+      g.fillText("CHEF GRUMBLO", nx, sgY(y, x));
+      hudObs(nx, sgY(y, x), g.measureText("CHEF GRUMBLO").width + 8 * s, 14 * s);
     }
     // (v1.5.85) the twins in co-op: a gold label over each, pulsing while the other has been served and the clock runs
     if (c.twin && c.state === "walk") {
@@ -101473,14 +101553,24 @@ function drawEndingHud(g, s, fD, fB) {
       fin && (G.queenDone || (G.rivalWins || 0) > 0)
         ? G.queenDone && G.rivalWins
           ? G.queenMint
-            ? "The Queen made you guests of honour - and even Chef Grumblo asked for your recipe!"
-            : "The Queen loved your shakes - and even Chef Grumblo asked for your recipe!"
+            ? two
+              ? "The Queen made you both her guests of honour - and even Chef Grumblo asked for your recipe!"
+              : "The Queen made you her guest of honour - and even Chef Grumblo asked for your recipe!"
+            : two
+              ? "The Queen loved the shakes you both made - and even Chef Grumblo asked for your recipe!"
+              : "The Queen loved your shakes - and even Chef Grumblo asked for your recipe!"
           : G.queenDone
             ? G.queenMint
-              ? "The Queen of Andromeda made you her guests of honour!"
-              : "The Queen of Andromeda loved your shakes!"
-            : "Even Chef Grumblo of the Black Hole Bistro asked for your recipe!"
-        : null;
+              ? two
+                ? "The Queen of Andromeda made you both her guests of honour!"
+                : "The Queen of Andromeda made you her guest of honour!"
+              : two
+                ? "The Queen of Andromeda loved the shakes you both made!"
+                : "The Queen of Andromeda loved your shakes!"
+            : two
+              ? "Even Chef Grumblo of the Black Hole Bistro asked you both for your recipe!"
+              : "Even Chef Grumblo of the Black Hole Bistro asked for your recipe!"
+        : null; // (v2.3.168: "you both" with two players - Afrikaans and Polish said it to one and two in one line)
     const podY = E.podTopW !== undefined ? (E.podTopW + oy) * u : Infinity,
       lh1 = 15 * s * TXT(),
       // (no room at all above them - a phone held sideways: under the stage, on the carpet above the skip line)
@@ -101549,9 +101639,12 @@ function drawEndingHud(g, s, fD, fB) {
       // choice waited. Now the roll stops with "THANK YOU FOR PLAYING!" resting in the middle of the panel. And in a
       // tall window the panel starts below the corner buttons (the lines rolled up under "Full screen")
       const top = tall ? Math.max(14 * s, (HUDB.b || 0) + 8 * s) : 14 * s,
-        bot = tall ? cssH * 0.42 : cssH * 0.56,
+        // (v2.3.168: in the wide view the panel stops above the crowd's heads - E.crowdTopW, ending.ts)
+        bot = tall
+          ? cssH * 0.42
+          : Math.min(cssH * 0.56, E.crowdTopW !== undefined ? (E.crowdTopW + oy) * u - 8 * s : Infinity),
         pw = tall ? cssW * 0.9 : Math.min(cssW * 0.3, 380 * s),
-        step = 30 * s, // they roll up through the sky, above the party
+        step = 30 * s * Math.max(1, TXT() * 0.85), // they roll up through the sky, above the party (v2.3.168: wider with TEXT SIZE - at HUGE the lines touched)
         y0 = Math.max(bot - (et - 25.5) * 55 * s, (top + bot) / 2 - (lines.length - 1) * step);
       cx = tall ? cssW / 2 : 18 * s + pw / 2;
       colW = pw - 24 * s;
@@ -101586,7 +101679,7 @@ function drawEndingHud(g, s, fD, fB) {
     const pad2 = lastDev === "pad",
       touch = lastDev === "touch",
       bw = Math.min(cssW * 0.42, 300 * s),
-      bh = 46 * s,
+      bh = Math.max(46 * s, touch ? 44 : 0), // (v2.3.168: a finger's 44 px - on phones PLAY ON / MAIN MENU were 35-39 tall)
       gap = 16 * s,
       y = cssH * 0.82,
       pulse = 0.75 + 0.25 * Math.sin(et * 4);
@@ -101653,7 +101746,7 @@ function drawEndingHud(g, s, fD, fB) {
         (lastDev === "pad" ? "  ·  B: MAIN MENU" : lastDev === "touch" ? "" : "  ·  ESC: MAIN MENU"),
       cssH - 46 * s,
       "rgba(255,243,226,.5)",
-      11
+      Math.max(11, 9 / (s * TXT())) // (v2.3.168: never under 9 px - 8 px at 740x500)
     );
   g.textBaseline = "top";
 }
@@ -108114,6 +108207,25 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.169",
+    title: "TWO AT THE TAPS",
+    items: [
+      "TWO PLAYERS ON ONE SCREEN HELD SIDEWAYS: THE BARS SIT ABOVE BOTH PLAYERS' BUTTONS",
+      "PLAYER 2'S BUTTONS NO LONGER STAND ON PLAYER 2 AT THE BOTTOM BAR",
+      "THE BUTTONS FADE SOONER WHEN A BARTENDER IS UNDER THEM",
+    ],
+  },
+  {
+    ver: "v2.3.168",
+    title: "CURTAIN CALL",
+    items: [
+      "THE END OF THE TOUR: THE CREDITS STOP ABOVE THE CHEERING CROWD'S HEADS",
+      "PLAY ON AND MAIN MENU ARE EASIER TO TAP ON A PHONE",
+      "AFRIKAANS AND POLISH: THE QUEEN AND CHEF GRUMBLO THANK ONE PLAYER OR TWO THE RIGHT WAY",
+      "THE QUEEN'S AND CHEF GRUMBLO'S SIGNS STAY ON THE SCREEN AT THE DOOR",
+    ],
+  },
   {
     ver: "v2.3.167",
     title: "SKYWARD",

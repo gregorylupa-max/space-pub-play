@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0a0610"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Astro Café"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><script>if('serviceWorker' in navigator && /^https?:/.test(location.protocol))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});</script></head><body>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0a0610"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Astro Café"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><script>if('serviceWorker' in navigator && /^https?:/.test(location.protocol))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});</script></head><body>
 <title>Astro Café: Cosmic Arcade</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -593,6 +593,17 @@ body.txt1 #touch .tp .who { font-size: 13px; } body.txt2 #touch .tp .who { font-
   body.touch2p.txt1 #touch .tp button.holy, body.touch2p.txt1 #touch .tp button.pour { font-size: 10px; }
   body.touch2p.txt2 #touch .tp button.holy, body.touch2p.txt2 #touch .tp button.pour { font-size: 11px; }
 }
+/* (v2.3.166) BAR / RUN UNDER THE PADS' ARROWS: the one-player buttons say which arrows change bar and which run, the
+   two pads showed bare arrows - and the two swap when the phone turns (menus.ts showPanels sets the words) */
+body.touch2p #touch .tp button small.tpL { display: block; margin: -2px 0 0; font: 700 8px var(--disp, sans-serif); letter-spacing: .5px; opacity: .8; line-height: 1; }
+body.touch2p.txt1 #touch .tp button small.tpL { font-size: 9px; } body.touch2p.txt2 #touch .tp button small.tpL { font-size: 10px; }
+@media (min-width: 900px) and (min-height: 600px) { body.touch2p #touch .tp button small.tpL { font-size: 10px; } }
+body.touch2p.tpMiniG #touch .tp small.tpL, body.touch2p.tpCups #touch .tp small.tpL { visibility: hidden; } /* (review: tpMiniG - tpMini is also set at stop 1 and in kid mode, to dim HOLY) */
+/* (v2.3.166) THE CORNER BUTTONS' FINGER ROOM: on a phone they are 30-34 px tall - with two players' pads the only way to
+   pause; an invisible ring makes the touch area about 44 px without changing how they look or where they sit */
+@media (pointer: coarse) { #topbtns button { position: relative; } #topbtns button::after { content: ""; position: absolute; left: -2px; right: -2px; top: -6px; bottom: -6px; } }
+/* (v2.3.166: sideways too - the scrolled menu's PLAYERS / START sat under Full screen and Start over on a phone) */
+@media (max-height: 460px) and (pointer: coarse) { body.menuScrolled #topbtns { display: none; } }
 #touch .tp.tfade { opacity: .55; } /* (v2.3.16 review: the two players' pads fade less - on some screens one is under a bartender most of the time) (v2.3.72: moved out of the phone-only block above - on a tablet they faded to .35) */
 #touch .row2 { display: flex; gap: 6px; } #touch .row2 button.holy { width: 53px; flex-direction: column; gap: 0; font-size: 12px; }
 #touch button.cross { border-color: rgba(255, 210, 77, .85); background: rgba(90, 60, 10, .55); font-size: 18px !important; }
@@ -1082,8 +1093,8 @@ body.txt1 #touch .tp .who { font-size: 13px; } body.txt2 #touch .tp .who { font-
 <div id="touch" hidden>
   <div class="grp"><button id="tLeft" aria-label="Left">◀<small id="tLeftL">RUN</small></button><button id="tRight" aria-label="Right">▶<small id="tRightL">RUN</small></button><button id="tFlav" aria-label="Change flavour">🍓<small>FLAVOUR</small></button></div>
   <!-- (v1.6.8) TWO PLAYERS ON ONE TOUCH SCREEN: a set of controls each - player 1 bottom left, player 2 bottom right -->
-  <div class="grp tp tp1" aria-label="Player 1 controls"><button id="t1Holy" class="holy" aria-label="Holy water">HOLY</button><button id="t1U" class="u" aria-label="Up">▲</button><button id="t1Pour" class="pour" aria-label="Pour">POUR</button><button id="t1L" class="l" aria-label="Left">◀</button><button id="t1D" class="d" aria-label="Down">▼</button><button id="t1R" class="r" aria-label="Right">▶</button><b class="who">P1</b></div>
-  <div class="grp tp tp2" aria-label="Player 2 controls"><button id="t2Holy" class="holy" aria-label="Holy water">HOLY</button><button id="t2U" class="u" aria-label="Up">▲</button><button id="t2Pour" class="pour" aria-label="Pour">POUR</button><button id="t2L" class="l" aria-label="Left">◀</button><button id="t2D" class="d" aria-label="Down">▼</button><button id="t2R" class="r" aria-label="Right">▶</button><b class="who">P2</b></div>
+  <div class="grp tp tp1" aria-label="Player 1 controls"><button id="t1Holy" class="holy" aria-label="Holy water">HOLY</button><button id="t1U" class="u" aria-label="Up">▲<small class="tpL tpV"></small></button><button id="t1Pour" class="pour" aria-label="Pour">POUR</button><button id="t1L" class="l" aria-label="Left">◀<small class="tpL tpH"></small></button><button id="t1D" class="d" aria-label="Down">▼<small class="tpL tpV"></small></button><button id="t1R" class="r" aria-label="Right">▶<small class="tpL tpH"></small></button><b class="who">P1</b></div>
+  <div class="grp tp tp2" aria-label="Player 2 controls"><button id="t2Holy" class="holy" aria-label="Holy water">HOLY</button><button id="t2U" class="u" aria-label="Up">▲<small class="tpL tpV"></small></button><button id="t2Pour" class="pour" aria-label="Pour">POUR</button><button id="t2L" class="l" aria-label="Left">◀<small class="tpL tpH"></small></button><button id="t2D" class="d" aria-label="Down">▼<small class="tpL tpV"></small></button><button id="t2R" class="r" aria-label="Right">▶<small class="tpL tpH"></small></button><b class="who">P2</b></div>
   <div class="grp"><div class="col"><button id="tUp" aria-label="Up">▲<small id="tUpL"></small></button><button id="tDown" aria-label="Down">▼<small id="tDownL"></small></button></div><div class="col"><div class="row2"><button id="tCross" class="holy cross" aria-label="Show the cross">✝<small>CROSS</small></button><button id="tHoly" class="holy" aria-label="Holy water">HOLY<small>WATER</small></button></div><button id="tPour" class="act" aria-label="Pour">POUR<small>SLIDE</small></button></div></div>
 </div>
 
@@ -9046,6 +9057,27 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  ["ROOM TO TAP", "RUIMTE OM TE TIK", "MIEJSCE NA STUKNIĘCIE"], // (v2.3.166)
+  [
+    "THE INSTALLED APP ON AN IPHONE: THE SCORE NO LONGER SITS UNDER THE CLOCK",
+    "DIE GEÏNSTALLEERDE TOEP OP 'N IPHONE: DIE TELLING SIT NIE MEER ONDER DIE HORLOSIE NIE",
+    "ZAINSTALOWANA APLIKACJA NA IPHONIE: WYNIK NIE CHOWA SIĘ JUŻ POD ZEGAREM",
+  ],
+  [
+    "PHONES: THE CORNER BUTTONS ARE EASIER TO TAP, AND THE TWO PLAYERS' ARROWS SAY BAR OR RUN",
+    "FONE: DIE HOEKKNOPPIES IS MAKLIKER OM TE TIK, EN DIE TWEE SPELERS SE PYLE SÊ KROEG OF LOOP",
+    "TELEFONY: PRZYCISKI W ROGU ŁATWIEJ STUKNĄĆ, A STRZAŁKI DWÓCH GRACZY MÓWIĄ LADA ALBO BIEG",
+  ],
+  [
+    "A SMALL PHONE HELD SIDEWAYS: THE BAR BUTTONS FADE WHEN THE BARTENDER IS UNDER THEM",
+    "'N KLEIN FOON OP SY SY: DIE TOONBANKKNOPPIES VERVAAG AS DIE KROEGMAN ONDER HULLE IS",
+    "MAŁY TELEFON BOKIEM: PRZYCISKI LAD BLEDNĄ, GDY BARMAN JEST POD NIMI",
+  ],
+  [
+    "A NEW TWIST'S RULE IS NEVER FIRST SHOWN AFTER THE STOP HAS ENDED",
+    "'N NUWE KINKEL SE REËL WYS NOOIT EERS NADAT DIE STOP VERBY IS NIE",
+    "ZASADA NOWEGO ZWROTU AKCJI NIGDY NIE POJAWIA SIĘ DOPIERO PO KOŃCU PRZYSTANKU",
   ],
   ["GOOD SPORTS", "SPORTIEWE SPELERS", "DOBRZY KOMPANI"], // (v2.3.165)
   [
@@ -27453,7 +27485,27 @@ function update(dt) {
       VOICE.q.length = 0;
       VOICE.urg.clear();
     }
-    if (!demo) G.callouts = G.callouts.filter((c) => c.keep || c.world || / COINS {2}· /.test(c.text || ""));
+    // (v2.3.166) A TWIST'S RULE ISN'T TAUGHT ON THE CLEAR SCREEN: a stop that ended before its NEW twist card came up
+    //  showed the rule over the celebration, after the twist was gone - now a play-only line not yet shown is dropped,
+    //  and the rule gives its telling back (c.undo: [store key, name]), so it is shown in play next time
+    if (!demo)
+      for (const c of G.callouts)
+        if (c.playOnly && !(c.shown > 0) && c.undo) {
+          const sv = store.get(c.undo[0], {}) || {};
+          if (sv[c.undo[1]] > 0) {
+            sv[c.undo[1]]--;
+            store.set(c.undo[0], sv);
+          }
+        }
+    // (review: and a NEW headline already shown whose rule is dropped - it stood alone on the clear screen)
+    const gone = (c) => c.playOnly && !(c.shown > 0);
+    if (!demo)
+      G.callouts = G.callouts.filter(
+        (c) =>
+          !gone(c) &&
+          !(c.playOnly && G.callouts.some((r) => r.with === c && gone(r))) &&
+          (c.keep || c.world || / COINS {2}· /.test(c.text || ""))
+      );
     // (v2.3.70: SHAKE FEVER ends with the stop - it only ran down in play, so a fever going as the last customer left
     //  doubled the clear screen, the cups round and, at stop 40, the whole galaxy prize)
     G.fever = 0;
@@ -27953,14 +28005,25 @@ function twistIntro(T) {
   }
   seen[T.name] = (seen[T.name] || 0) + 1;
   store.set("twSeen", seen);
-  const hd = { text: "NEW: " + T.name, c: "#ffd24d", life: 3.6, max: 3.6, keep: true }; // (v2.3.54 review: kept with its rule)
+  // (v2.3.166: playOnly - not carried onto the stop-clear screen unseen; the rule gives its telling back - update.ts)
+  const hd = { text: "NEW: " + T.name, c: "#ffd24d", life: 3.6, max: 3.6, keep: true, playOnly: true }; // (v2.3.54 review: kept with its rule)
   G.callouts.push(hd);
   // (v2.3.0: kept - the queue trimming threw the rule away unseen at most first stops; it's how the twist works)
   // (v2.3.54: and shown under its own headline - with)
   // (v2.3.71 review: KID MODE's monkey drops no peels - its rule mustn't promise them)
   const how =
     DF().kid && T.kind === "monkey" ? "Monkeys swing past on their vines - just watch them go" : T.how;
-  G.callouts.push({ text: how, c: "#fff3e2", life: 4.2, max: 4.2, sub: true, keep: true, with: hd });
+  G.callouts.push({
+    text: how,
+    c: "#fff3e2",
+    life: 4.2,
+    max: 4.2,
+    sub: true,
+    keep: true,
+    with: hd,
+    playOnly: true,
+    undo: ["twSeen", T.name],
+  });
   G.twSay = ["NEW: " + T.name, how]; // (v2.3.50: and its rule read out too, not only the name)
 }
 // (v2.3.9) THE FIRST POUR FIRST: on stop 1 a brand-new player got two NEW rule cards (the twist and the special) and the
@@ -80630,7 +80693,12 @@ function touchFade(sx, sy) {
     if (b && b[3] > b[1])
       // (v2.3.16 review: the bartenders only with the two players' pads - one player's buttons faded under their own
       //  bartender half the time on a small sideways phone)
-      for (const c of [...customers, ...(document.body.classList.contains("touch2p") ? active() : [])]) {
+      // (v2.3.166: and one player's own on a small sideways phone - under 700 wide the diner can't slide further, and ▲ BAR
+      //  / ▼ BAR stood on the bartender at bars 3-4 every moment he was there; faded they are still there to press)
+      for (const c of [
+        ...customers,
+        ...(document.body.classList.contains("touch2p") || (cssW < 700 && !VERT) ? active() : []),
+      ]) {
         const isP = PL.includes(c);
         if (!isP && !custSeen(c)) continue;
         const r = isP ? barkeepBox(c, sx, sy) : custBox(c, sx, sy),
@@ -80903,7 +80971,7 @@ function funHud(g, s, t, fD, sx, sy) {
             g.font = fD(15);
             g.fillStyle = "#5ff5c8";
             // (v2.2.8 review: over the gravity card when there is one - on a short sideways phone they touched)
-            g.fillText(kl, cssW / 2, M.grav ? cssH * 0.74 - 32 * s : cssH * 0.695); // (under the countdown - clear of GET READY and the gravity card)
+            g.fillText(kl, hx, M.grav ? cssH * 0.74 - 32 * s : cssH * 0.695); // (under the countdown - clear of GET READY and the gravity card)
             g.font = f0;
             g.fillStyle = c0;
           }
@@ -80973,14 +81041,16 @@ function funHud(g, s, t, fD, sx, sy) {
       //  upright tablet or phone) ran through GET READY and the big 3 - they step down, the 3 kept above the cards
       const gry = Math.max(cssH * 0.5, ruleB + 0.9 * 15 * s * TXT()),
         cdy = Math.max(cssH * 0.62, Math.min(gry + 50 * s, cssH * 0.74 - 40 * s));
+      // (v2.3.166: under the rule - beside the storks it's centred in the sky to their right, hx; GET READY, the 3 and
+      //  the keys line stayed in the middle of the screen, out of line with it)
       if (cd > 0) {
-        g.fillText("GET READY...", cssW / 2, gry);
+        g.fillText("GET READY...", hx, gry);
         g.globalAlpha = Math.min(1, (1 - fr) * 4);
         // (v2.3.78: calm mode - no zoom on each digit, as GET READY's GO! since v2.3.63)
         neon2(
           g,
           String(cd),
-          cssW / 2,
+          hx,
           cdy,
           (46 + (COMFORT.calm ? 0 : 26 * Math.max(0, 1 - fr * 4))) * s,
           "#ffe066"
@@ -98623,8 +98693,8 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-−]?\d/;
-const GAME_VERSION = "v2.3.165",
-  GAME_DATE = "18.12.2026",
+const GAME_VERSION = "v2.3.166",
+  GAME_DATE = "21.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
 let FD = '"Bungee", "Impact", sans-serif';
@@ -106212,6 +106282,9 @@ function padIdle() {
     cu = on && st === "bonus";
   if (b.contains("tpMini") !== mi) b.toggle("tpMini", mi);
   if (b.contains("tpCups") !== cu) b.toggle("tpCups", cu);
+  // (v2.3.166 review: a mini-game only - the pads' BAR / RUN words hide there; tpMini also covers stop 1 and kid mode)
+  const mg = on && st === "mini";
+  if (b.contains("tpMiniG") !== mg) b.toggle("tpMiniG", mg);
   // (v2.3.75: a versus player who's out has a dimmed pad - it stayed fully lit while they sat out)
   for (const p of PL) {
     const o = on && !!G.versus && p.alive === false && st === "play",
@@ -106284,6 +106357,9 @@ function showPanels() {
   layoutText();
   $("tLeftL").textContent = $("tRightL").textContent = VERT ? "BAR" : "RUN";
   $("tUpL").textContent = $("tDownL").textContent = VERT ? "RUN" : "BAR"; // (v2.3.69: sideways they change bar - say so)
+  // (v2.3.166: and on the two players' pads)
+  document.querySelectorAll("#touch .tp small.tpV").forEach((e) => (e.textContent = VERT ? "RUN" : "BAR"));
+  document.querySelectorAll("#touch .tp small.tpH").forEach((e) => (e.textContent = VERT ? "BAR" : "RUN"));
   // (v1.4.98) ↻ START OVER IS ALWAYS THERE: the corner buttons stay up everywhere now - on the menu, in the demo, on
   // Castaway Island, behind every panel - not just during a game; PAUSE only shows while there's a game to pause
   $("topbtns").hidden = false;
@@ -107905,6 +107981,16 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.166",
+    title: "ROOM TO TAP",
+    items: [
+      "THE INSTALLED APP ON AN IPHONE: THE SCORE NO LONGER SITS UNDER THE CLOCK",
+      "PHONES: THE CORNER BUTTONS ARE EASIER TO TAP, AND THE TWO PLAYERS' ARROWS SAY BAR OR RUN",
+      "A SMALL PHONE HELD SIDEWAYS: THE BAR BUTTONS FADE WHEN THE BARTENDER IS UNDER THEM",
+      "A NEW TWIST'S RULE IS NEVER FIRST SHOWN AFTER THE STOP HAS ENDED",
+    ],
+  },
   {
     ver: "v2.3.165",
     title: "GOOD SPORTS",

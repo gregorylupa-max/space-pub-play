@@ -665,6 +665,9 @@ body.touch2p.tpMiniG #touch .tp small.tpL, body.touch2p.tpCups #touch .tp small.
 /* (v2.3.72: and on a foldable, a netbook, a narrow window or an upright iPad Mini - they covered the panel's top-right
    corner there too) */
 @media (max-width: 900px), (max-height: 700px) { body.panelUp #topbtns { display: none; } }
+/* (v2.3.177: and on any touch tablet - on a big one (1024x1366, a sideways iPad) they sat on Settings, the galaxy map
+   and the Keys panel) */
+@media (pointer: coarse) and (hover: none) { body.panelUp #topbtns { display: none; } }
 /* (v2.3.46) a sideways phone: the pinned DONE and Pause's RESUME smaller, so more of the options show at once (with HUGE
    text only two rows of options were left between them) */
 @media (max-height: 420px) { .panel > button.primary:last-child, #pResume, #setBack, #moreBack { min-height: 36px; padding-top: 5px; padding-bottom: 5px; font-size: 15px; } }
@@ -700,6 +703,17 @@ body.touch2p.tpMiniG #touch .tp small.tpL, body.touch2p.tpCups #touch .tp small.
   #stickers.panel.side, #wardrobe.panel.side { max-height: 56%; }
   body.txt1 #stickers.panel.side, body.txt1 #wardrobe.panel.side { max-height: calc(56vh / 1.12); }
   body.txt2 #stickers.panel.side, body.txt2 #wardrobe.panel.side { max-height: calc(56vh / 1.25); }
+}
+/* (v2.3.177) AN UPRIGHT TABLET TOO, A LITTLE LESS: the sticker list was a 192-px window onto 2806 px on an iPad mini
+   (233 on an iPad) - 52% keeps the panel below the stage's caption (about y 490 of 1133 there) */
+@media (max-aspect-ratio: 1999/2100) and (min-width: 601px) and (max-width: 1100px) and (min-height: 1000px) {
+  #stickers.panel.side, #wardrobe.panel.side { max-height: 52%; }
+  body.txt1 #stickers.panel.side, body.txt1 #wardrobe.panel.side { max-height: calc(52vh / 1.12); }
+  body.txt2 #stickers.panel.side, body.txt2 #wardrobe.panel.side { max-height: calc(52vh / 1.25); }
+}
+/* (v2.3.177) TABLETS' STICKER TABS AND CELLS A FINGERTIP TALL: 38-px tabs and 42-px cells (v2.3.171 did phones) */
+@media (pointer: coarse) and (min-width: 700px) and (min-height: 600px) {
+  #sbTabs button, #sbList button { min-height: 44px; }
 }
 /* (v2.3.72: a 1024x600 netbook - the menu's bottom row was below the fold, with nothing to say so) */
 @media (max-height: 640px) and (min-height: 521px) { #menu .tag { display: none; } #menu { gap: 9px; }
@@ -4469,6 +4483,8 @@ const DICT_ROWS                             = [
     "BEDIEN 15 AGTEREEN SONDER OPHOU", // (v2.3.95: shorter for the daily line)
     "OBSŁUŻ 15 Z RZĘDU BEZ PRZERWY",
   ],
+  ["SERVE 15 WITHOUT LOSING A LIFE", "BEDIEN 15 SONDER 'N LEWE TE VERLOOR", "OBSŁUŻ 15 BEZ UTRATY ŻYCIA"], // (v2.3.176)
+  ["DAILY: THE RUN STARTS AGAIN", "VANDAG: DIE REEKS BEGIN WEER", "DZIŚ: SERIA OD NOWA"], // (v2.3.176)
   ["POUR 6 PERFECT SHAKES", "SKINK 6 PERFEKTE SKOMMELS", "NALEJ 6 IDEALNYCH KOKTAJLI"], // (v2.3.95: af shorter for the daily line)
   ["GET A COMBO OF 5", "KRY 'N KOMBO VAN 5", "ZRÓB KOMBO 5"],
   ["GET A COMBO OF 4", "KRY 'N KOMBO VAN 4", "ZRÓB KOMBO 4"], // (v2.3.29: the daily on stops 1-3)
@@ -9088,6 +9104,64 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  ["WHO WON?", "WIE HET GEWEN?", "KTO WYGRAŁ?"], // (v2.3.178)
+  [
+    "VERSUS: THE END OF A MATCH IS HEADED BY ITS WINNER, AND THE SHARE CARD SAYS WHO WON",
+    "TEENSTRYD: DIE EINDE VAN 'N WEDSTRYD KRY SY WENNER AS OPSKRIF, EN DIE DEELKAART SÊ WIE GEWEN HET",
+    "POJEDYNEK: KONIEC MECZU MA NAGŁÓWEK ZE ZWYCIĘZCĄ, A KARTA DO UDOSTĘPNIENIA MÓWI, KTO WYGRAŁ",
+  ],
+  [
+    "FAN PARTY, PROTEST OVER AND THE VISITORS' THANKS SHOW THE POINTS REALLY GIVEN",
+    "ONDERSTEUNERSPARTYTJIE, BETOGING VERBY EN DIE BESOEKERS SE DANK WYS DIE PUNTE WAT REGTIG GEGEE IS",
+    "IMPREZA KIBICÓW, KONIEC PROTESTU I PODZIĘKOWANIA GOŚCI POKAZUJĄ NAPRAWDĘ PRZYZNANE PUNKTY",
+  ],
+  [
+    "THE LEADER'S CROWN NO LONGER SITS ON THE SCORE, AND BACK IN IS EASIER TO READ",
+    "DIE LEIER SE KROON SIT NIE MEER OP DIE TELLING NIE, EN TERUG OOR IS MAKLIKER OM TE LEES",
+    "KORONA PROWADZĄCEGO NIE NACHODZI JUŻ NA WYNIK, A NAPIS WRACA ZA ŁATWIEJ PRZECZYTAĆ",
+  ],
+  [
+    "PLAYER 2'S FLAVOUR LINE SHOWS NO KEYBOARD KEY ON A TOUCH SCREEN",
+    "SPELER 2 SE GEURREËL WYS GEEN SLEUTELBORDSLEUTEL OP 'N RAAKSKERM NIE",
+    "LINIA SMAKU GRACZA 2 NIE POKAZUJE KLAWISZA NA EKRANIE DOTYKOWYM",
+  ],
+  ["ROOM TO READ", "PLEK OM TE LEES", "MIEJSCE DO CZYTANIA"], // (v2.3.177)
+  [
+    "AN UPRIGHT TABLET: LONG ANNOUNCEMENTS GET A ROW OF THEIR OWN INSTEAD OF SHRINKING TO TINY LETTERS",
+    "'N TABLET WAT REGOP STAAN: LANG AANKONDIGINGS KRY 'N EIE RY IN PLAAS VAN OM TOT KLEIN LETTERTJIES TE KRIMP",
+    "TABLET TRZYMANY PIONOWO: DŁUGIE OGŁOSZENIA DOSTAJĄ WŁASNY RZĄD ZAMIAST KURCZYĆ SIĘ DO MALUTKICH LITER",
+  ],
+  [
+    "ON A TOUCH TABLET THE CORNER BUTTONS STEP AWAY WHILE A PANEL IS OPEN",
+    "OP 'N RAAKSKERM-TABLET STAP DIE HOEKKNOPPIES WEG TERWYL 'N PANEEL OOP IS",
+    "NA TABLECIE DOTYKOWYM PRZYCISKI W ROGU ZNIKAJĄ, GDY OTWARTY JEST PANEL",
+  ],
+  [
+    "THE STICKER BOOK SHOWS MORE STICKERS ON AN UPRIGHT TABLET, AND ITS TABS ARE EASIER TO TAP",
+    "DIE PLAKKERBOEK WYS MEER PLAKKERS OP 'N TABLET WAT REGOP STAAN, EN SY OORTJIES IS MAKLIKER OM TE TIK",
+    "ALBUM Z NAKLEJKAMI POKAZUJE WIĘCEJ NAKLEJEK NA TABLECIE TRZYMANYM PIONOWO, A JEGO ZAKŁADKI ŁATWIEJ STUKNĄĆ",
+  ],
+  ["DAY BY DAY", "DAG VIR DAG", "DZIEŃ PO DNIU"], // (v2.3.176)
+  [
+    "TODAY'S CHALLENGE: THE COACH'S TIP BUBBLE NO LONGER COVERS THE DAILY GOAL ON A PHONE HELD SIDEWAYS",
+    "VANDAG SE UITDAGING: DIE AFRIGTER SE WENK-BORRELTJIE BEDEK NIE MEER DIE DAAGLIKSE DOEL OP 'N FOON WAT DWARS GEHOU WORD NIE",
+    "WYZWANIE DNIA: DYMEK Z PORADĄ TRENERA NIE ZASŁANIA JUŻ CELU NA TELEFONIE TRZYMANYM POZIOMO",
+  ],
+  [
+    "ON A TABLET THE DAILY GOAL SITS UNDER YOUR SCORE, NOT ON THE BOTTOM BAR",
+    "OP 'N TABLET SIT DIE DAAGLIKSE DOEL ONDER JOU TELLING, NIE OP DIE ONDERSTE TOONBANK NIE",
+    "NA TABLECIE CEL DNIA JEST POD TWOIM WYNIKIEM, NIE NA DOLNYM BARZE",
+  ],
+  [
+    "ON A PC IT NO LONGER RUNS INTO THE ORDER LINE IN THE CORNER",
+    "OP 'N REKENAAR LOOP DIT NIE MEER IN DIE BESTELLINGSREËL IN DIE HOEK IN NIE",
+    "NA KOMPUTERZE NIE ZLEWA SIĘ JUŻ Z LINIĄ ZAMÓWIENIA W ROGU",
+  ],
+  [
+    "SERVE 15 WITHOUT LOSING A LIFE - AND IT SAYS SO WHEN THE RUN STARTS AGAIN",
+    "BEDIEN 15 SONDER 'N LEWE TE VERLOOR - EN DIT SÊ SO WANNEER DIE REEKS WEER BEGIN",
+    "OBSŁUŻ 15 BEZ UTRATY ŻYCIA - I GRA MÓWI, GDY SERIA ZACZYNA SIĘ OD NOWA",
   ],
   ["MIND THE NOTCH", "PASOP VIR DIE KEEP", "UWAGA NA WCIĘCIE"], // (v2.3.175)
   [
@@ -18437,7 +18511,11 @@ const DICT_PAT                             = [
     "PRZYSTANKÓW DO WIELKIEGO FESTIWALU: $1",
   ], // (v1.7.2)
   // (v1.7.1) the festival stamps
-  [/^\+(\d+) ★ FROM DAILY CHALLENGES$/, "+$1 ★ UIT DAGLIKSE UITDAAGINGS", "+$1 ★ Z CODZIENNYCH WYZWAŃ"], // (v2.3.145)
+  [
+    /^\+(\d+) ★ FROM DAILY CHALLENGES$/,
+    "+$1 ★ UIT DAAGLIKSE UITDAGINGS" /* (v2.3.176: spelt as everywhere else) */,
+    "+$1 ★ Z CODZIENNYCH WYZWAŃ",
+  ], // (v2.3.145)
   [/^(\d+) OF (\d+) STOPS VISITED$/, "$1 VAN $2 HALTES BESOEK", "ODWIEDZONE PRZYSTANKI: $1 Z $2"], // (v2.3.145)
   [/^GRAVITY ([\d.]+) g$/, "SWAARTEKRAG $c1 g", "GRAWITACJA $c1 g"], // (v1.8.16: on the galaxy map)
   [/^HOUSE COCKTAIL: (.+)$/, "HUISKELKIE: $1", "KOKTAJL DOMU: $1"], // (v1.8.16)
@@ -18663,6 +18741,10 @@ const DICT_PAT                             = [
   [/^(\d+) \/ (\d+) SHAKES$/, "$1 / $2 SKOMMELS", "$1 / $2 KOKTAJLI"],
   [/^BOSS!  (.+) WANTS (\d+) SHAKES!$/, "BAAS!  $1 WIL $2 SKOMMELS HÊ!", "BOSS!  $1 CHCE $2 KOKTAJLI!"],
   [/^BOSS!  (.+)$/, "BAAS!  $1", "BOSS!  $1"],
+  // (v2.3.178: the group bonuses print what was really given)
+  [/^FAN PARTY!  \+(\d+)$/, "ONDERSTEUNERSPARTYTJIE!  +$1", "IMPREZA KIBICÓW!  +$1"],
+  [/^PROTEST OVER!  \+(\d+)$/, "BETOGING VERBY!  +$1", "KONIEC PROTESTU!  +$1"],
+  [/^THE VISITORS SAY THANK YOU!  \+(\d+)$/, "DIE BESOEKERS SÊ DANKIE!  +$1", "GOŚCIE DZIĘKUJĄ!  +$1"],
   [
     /^THE GALACTIC GLUTTON IS FULL!  \+(\d+)$/,
     "DIE GALAKTIESE VRAAT IS VERSADIG!  +$1",
@@ -26049,8 +26131,9 @@ function update(dt) {
       if (!F.group.some((c) => c.state === "walk" || c.state === "drink")) {
         // all served (or gone)
         if (!demo && F.group.every((c) => c.served)) {
-          splitBonus(1000, servedCounts(F.group)); // (v1.5.99: shared, with two players - twists.ts) (v2.3.90: by who served them, in versus)
-          callout("FAN PARTY!  +1000", "#5ff5c8", 2.4);
+          const got = splitBonus(1000, servedCounts(F.group)); // (v1.5.99: shared, with two players - twists.ts) (v2.3.90: by who served them, in versus)
+          // (v2.3.178: what was really given - difficulty and FLAWLESS change it; the P1/P2 line under it disagreed)
+          callout("FAN PARTY!  +" + got, "#5ff5c8", 2.4);
           vsShares(); // (v2.3.122)
           G.showT = 3.6;
           sfx("tip");
@@ -26140,8 +26223,9 @@ function update(dt) {
     if (!angry.length) {
       // everybody's calmed down (or gone): the protest is over
       if (!demo && pr.group.every((c) => c.protest.calm)) {
-        splitBonus(1000, servedCounts(pr.group)); // (v1.5.99: shared, with two players - twists.ts) (v2.3.90: by who calmed them, in versus)
-        callout("PROTEST OVER!  +1000", "#5ff5c8", 2.2);
+        const got = splitBonus(1000, servedCounts(pr.group)); // (v1.5.99: shared, with two players - twists.ts) (v2.3.90: by who calmed them, in versus)
+        // (v2.3.178: what was really given - difficulty and FLAWLESS change it; the P1/P2 line under it disagreed)
+        callout("PROTEST OVER!  +" + got, "#5ff5c8", 2.2);
         vsShares(); // (v2.3.122)
         sfx("tip");
         for (let i = 0; i < 20; i++) confetti(PW / 2 + rnd(-200, 200), 60, 1);
@@ -28602,10 +28686,11 @@ function ufoVisit(dt, demo) {
   if (!U.go && (done || U.t > UFO_WAIT)) {
     U.go = U.t;
     if (U.served === UFO_DROP.length && !demo) {
-      splitBonus(1000, servedCounts(U.vis), U.x, LY(U.lane, U.x) - 200); // (v1.5.99: shared, with two players) (v2.3.90: by who served them, in versus)
+      const got = splitBonus(1000, servedCounts(U.vis), U.x, LY(U.lane, U.x) - 200); // (v1.5.99: shared, with two players) (v2.3.90: by who served them, in versus)
       coins(U.lane, U.x + 30, LY(U.lane, U.x) - 60, 20);
       sfx("tip", U.x);
-      callout("THE VISITORS SAY THANK YOU!  +1000", "#9fffd0", 2.2);
+      // (v2.3.178: what was really given - difficulty and FLAWLESS change it; the P1/P2 line under it disagreed)
+      callout("THE VISITORS SAY THANK YOU!  +" + got, "#9fffd0", 2.2);
       vsShares(); // (v2.3.122)
     }
     sfx("ufo", U.x);
@@ -31443,7 +31528,17 @@ function gameOver() {
   // (v2.3.129) A FINISHED TIME ATTACK OR BOSS RUSH IS "WELL DONE!": all 50 served, or every boss beaten, was headed and
   //  read out GAME OVER over the fanfare
   const doneRun = !G.won && ((G.ta && G.ta.served >= TA_GOAL) || (G.brush && G.brush.done));
-  const head = G.won && !G.versus ? "YOU WON!" : doneRun ? "WELL DONE!" : "GAME OVER";
+  // (v2.3.178) A VERSUS MATCH IS HEADED BY ITS WINNER: "GAME OVER" with the winner's score big under it, and who won
+  //  only in the small grey line
+  const head = G.versus
+    ? P1.score === P2.score
+      ? "A draw!"
+      : "PLAYER " + (P1.score > P2.score ? 1 : 2) + " WINS!"
+    : G.won
+      ? "YOU WON!"
+      : doneRun
+        ? "WELL DONE!"
+        : "GAME OVER";
   say(head, true); // (v2.3.70 review: as the card's heading says)
   if (twoP()) G.score = G.versus ? Math.max(P1.score, P2.score) : P1.score + P2.score;
   // (v1.8.94: a cup match is a party game - it went into the high-score table, HI and YOUR RECORDS; leaving it out, as
@@ -31463,7 +31558,7 @@ function gameOver() {
   {
     const h = $("over").querySelector        ("h2");
     // (review: not in versus - its line says who won, and YOU read wrong over "PLAYER 2 WINS!")
-    if (h) h.textContent = head;
+    if (h) h.textContent = T(head); // (v2.3.178: translated - the versus winner's line)
   }
   // the headline: who won (two players), or the whole galaxy conquered - the numbers go in the table below
   // (v1.5.57) IN THE PLAYER'S LANGUAGE: each piece goes through the translation on its own (as one line, glued to the
@@ -62539,16 +62634,26 @@ function stickerCount() {
 // (v2.3.129 review: not in the tall view - up there the centred stop line runs almost the whole width, and below it
 //  are the doors; on an upright phone the line stays centred above the buttons)
 const dailyTopL = () =>
-  !!G.daily && G.state === "play" && !G.demo && !!touchTops() && !VERT && (cssH < 520 || cssH / cssW < 0.6);
+  !!G.daily &&
+  G.state === "play" &&
+  !G.demo &&
+  !!touchTops() &&
+  !VERT &&
+  (cssH < 520 || cssH / cssW < 0.6 || bigTouch());
+// (v2.3.176: a tablet held sideways too - above its buttons the line lay on the bottom bar, over shakes and customers)
+const bigTouch = () => cssW >= 900 && cssH >= 600;
 // (v2.3.129) HOW MANY LINES THE DAILY TAKES UP TOP: kidHud wraps a long goal there (it shrank to 5-7 px on a sideways
 //  phone) - hud.ts steps the power-up timers down by this
 // (v2.3.129 review: and its line step - unscaled px)
+// (v2.3.176: the top-left daily line's box last frame - the coach's tip bubble steps off it)
+const DAILY_BOX = { l: 0, r: 0, t: 0, b: 0, at: -9 };
 let DAILY_LINES = 1,
   DAILY_STEP = 13;
 const dailyTopH = () => (dailyTopL() ? 20 + DAILY_STEP * (DAILY_LINES - 1) : 0);
 // ---- the DAILY CHALLENGE ----
 const DAILY_GOALS = [
-  { id: "serve", n: 15, text: "SERVE 15 IN A ROW WITHOUT A BREAK" },
+  // (v2.3.176: "WITHOUT A BREAK" didn't say what breaks it - a lost life does, kidLose)
+  { id: "serve", n: 15, text: "SERVE 15 WITHOUT LOSING A LIFE" },
   { id: "perfect", n: 6, text: "POUR 6 PERFECT SHAKES" },
   { id: "combo", n: 5, text: "GET A COMBO OF 5" },
   { id: "tips", n: 2, text: "GRAB 2 TIPS" },
@@ -62753,8 +62858,20 @@ function kidTip(demo) {
 }
 function kidLose() {
   // (v2.3.89: the best run is kept - the last life's slip reset it before GAME OVER, so the card always read 0 / 15)
-  if (G.daily && !G.daily.done && G.daily.goal.id === "serve")
-    ((G.daily.best = Math.max(G.daily.best || 0, G.daily.prog)), (G.daily.prog = 0));
+  if (G.daily && !G.daily.done && G.daily.goal.id === "serve") {
+    // (v2.3.176) SAID WHEN IT GOES: the count just went back to 0 / 15 with no word of why
+    if (G.daily.prog > 0 && !G.demo)
+      // (v2.3.176 review: second in the queue, right behind what shows now - at the end it came after the LOST card)
+      G.callouts.splice(Math.min(1, G.callouts.length), 0, {
+        text: "DAILY: THE RUN STARTS AGAIN",
+        c: "#ff9fe0",
+        life: 2,
+        max: 2,
+        sub: true,
+      });
+    G.daily.best = Math.max(G.daily.best || 0, G.daily.prog);
+    G.daily.prog = 0;
+  }
 }
 function kidSpawn(c, demo) {
   hurrySpawn(c, demo);
@@ -63678,21 +63795,54 @@ function kidHud(g, s, t, fD, sx, sy) {
         step = Math.max(13 * s, 10.5); // (v2.3.129 review: a 9 px floor needs room between lines too)
       DAILY_STEP = step / s;
       let lw = 0;
+      // (v2.3.176) UNDER A CENTRED SUB LINE IT STEPS BACK: on a small sideways phone a rule / DID YOU KNOW / greeting
+      //  line under the headline crossed it (its dark strip hid all but "PPY") - while one is up there it fades
+      const lw0 = Math.max(...lines.map((l) => g.measureText(l).width));
+      if (
+        HUD_TOP.sub &&
+        HUD_TOP.subL < SAFE.l + 14 * s + lw0 &&
+        HUD_TOP.subTop < ty + lines.length * step &&
+        HUD_TOP.sub > ty
+      )
+        g.globalAlpha *= 0.2;
       lines.forEach((l, i) => {
         g.strokeText(l, SAFE.l + 14 * s, ty + i * step); // (v2.3.175 review: clear of the notch, under the score)
         g.fillText(l, SAFE.l + 14 * s, ty + i * step);
         lw = Math.max(lw, g.measureText(l).width);
       });
       hudObs(SAFE.l + 14 * s + lw / 2, ty + (lines.length * step) / 2, lw, lines.length * step); // (floating words keep off it)
+      // (v2.3.176: for the coach's tip bubble - coach.ts)
+      Object.assign(DAILY_BOX, {
+        l: SAFE.l + 14 * s,
+        r: SAFE.l + 14 * s + lw,
+        t: ty,
+        b: ty + lines.length * step,
+        at: G.time,
+      });
       g.restore();
     } else {
-      if (dw > cssW - 24) g.font = fD((11 * (cssW - 24)) / dw);
+      // (v2.3.176 review: never under 9 px - a long Afrikaans goal on a 320-360 px phone came out about 7.5)
+      if (dw > cssW - 24) g.font = fD(Math.max(9 / s / TXT(), (11 * (cssW - 24)) / dw));
       g.textAlign = "center";
       g.lineJoin = "round";
       g.lineWidth = 3 * s;
       g.strokeStyle = "rgba(8,4,16,.85)";
-      g.strokeText(dt0, cssW / 2, dy);
-      g.fillText(dt0, cssW / 2, dy);
+      // (v2.3.176) CLEAR OF THE CORNER'S ROWS: on a PC "ORDER ON THIS BAR: ... - SWITCH WITH E" is on the same row, and
+      //  the two read as one line ("...SWITCH WITH EMAKE 8 CUSTOMERS...") - the daily line steps up above them
+      const w1 = Math.min(dw, cssW - 24),
+        cb = CORNER.box;
+      let y1 = dy;
+      if (
+        cb &&
+        cb[0] < cssW / 2 + w1 / 2 + 8 &&
+        cb[2] > cssW / 2 - w1 / 2 - 8 &&
+        cb[1] < y1 + 8 * s &&
+        cb[3] > y1 - 10 * s
+      )
+        y1 = cb[1] - 12 * s;
+      g.strokeText(dt0, cssW / 2, y1);
+      g.fillText(dt0, cssW / 2, y1);
+      hudObs(cssW / 2, y1 - 5 * s, w1, 18 * s); // (v2.3.176: floating words keep off it, as in the top left)
     }
   }
   // kid mode: a friendly reminder
@@ -82223,7 +82373,14 @@ function funHud(g, s, t, fD, sx, sy) {
       const ft2 = twoP()
         ? "P2 FLAVOUR: " +
           FLAV_NAMES[P2.flav ?? 0] +
-          (autoFlav() ? "  (AUTO)" : lastDev === "pad" ? "  (SELECT)" : "  (')") // (v2.3.90: was R)
+          // (v2.3.178: no key on a touch screen, as player 1's line - it read "(')" on a phone)
+          (autoFlav()
+            ? "  (AUTO)"
+            : lastDev === "touch" || coarse
+              ? ""
+              : lastDev === "pad"
+                ? "  (SELECT)"
+                : "  (')") // (v2.3.90: was R)
         : "";
       if (twoP()) {
         const room = (tbs && p1y > tbs.r - 4 * s ? tbs.rx : cssW) - HUD_DX - 32 * s,
@@ -94931,6 +95088,20 @@ function coachHud(g, s, t, fD, sx, sy) {
       if (alt !== undefined) ty = alt;
     }
   }
+  // (v2.3.176) OFF THE DAILY LINE: on a sideways phone the daily goal sits in the top left under the score, and the
+  //  bubble for a tip on the top bar covered it for most of the stop (204 of 315 frames at 667x375) - it goes below the
+  //  arrow's target instead
+  const D = DAILY_BOX;
+  if (
+    !VERT &&
+    G.time - D.at < 0.1 &&
+    D.l < tx + w / 2 &&
+    D.r > tx - w / 2 &&
+    D.t < ty + 2 * s &&
+    D.b > ty - 22 * s &&
+    y + 52 * s < cssH - 8 * s
+  )
+    ty = y + 52 * s;
   g.fillStyle = "rgba(20,10,30,.85)";
   rbox(g, tx - w / 2, ty - 22 * s, w, 24 * s, 9 * s); // (v1.4.65: rounded)
   g.fill();
@@ -99260,7 +99431,7 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-−]?\d/;
-const GAME_VERSION = "v2.3.175",
+const GAME_VERSION = "v2.3.178",
   GAME_DATE = "23.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -99851,7 +100022,9 @@ function drawHud(fps) {
       cramp =
         plate &&
         !signY &&
-        HUDB.under &&
+        // (v2.3.177: and on an upright tablet - from 700 px wide the LIVES stay up top, and "BOSS! BIG BABY BLOB WANTS 7
+        //  SHAKES!" was squeezed into the ~140-px gap at 8-10 px on an iPad mini)
+        (HUDB.under || VERT) &&
         HUDB.b > 0 &&
         // (each half of it on two lines, at 18 points: about this wide - and squeezed into the gap, this big)
         ((18 * tight) / ((g.measureText(txt).width * 18) / 24 / 2) < 13 ||
@@ -99866,7 +100039,11 @@ function drawHud(fps) {
     // a long one ran in under "Full screen" ("DEMON! POKAŻ KRZYŻ..." with HUGE text on a computer)
     const gapTop =
         !sgY && HUDB.lives && HUDB.scoreW ? HUDB.lives - HUDB.scoreW - (plate ? 30 * s : 0) - 12 * s : 1e9,
-      room = cramp ? cssW - 24 * s : Math.max(120 * s, Math.min(tight, gapTop)),
+      // (v2.3.177 review: less the plate's own edges and the notch - on an upright tablet a long one-line warning filled
+      //  the whole width and its plate ran off the right edge)
+      room = cramp
+        ? cssW - 24 * s - (plate ? 30 * s : 0) - SAFE.l - SAFE.r
+        : Math.max(120 * s, Math.min(tight, gapTop)),
       wd = g.measureText(txt).width;
     // (v1.4.63) a long warning on a narrow phone shrank to tiny letters - now it breaks onto two lines instead
     const ws = txt.split(" ");
@@ -100510,7 +100687,10 @@ function drawHud(fps) {
         // (v2.3.122 review: measured - TEXT SIZE and the retro font widen the score - and drawn only where it fits: the
         //  lives move right for it, and on a narrow phone it gives way to the lives / BACK IN)
         const crownOn = G.versus && G.crown === p.id && (G.state === "play" || G.state === "clear"),
-          ce = crownOn ? pad + 46 * s + g.measureText(String(p.score).padStart(6, "0")).width + 3 * s : 0;
+          // (v2.3.178: x1.13 - the score swells by up to 13% as it rises, and the crown sat on its last digit)
+          ce = crownOn
+            ? pad + 46 * s + g.measureText(String(p.score).padStart(6, "0")).width * 1.13 + 3 * s
+            : 0;
         let crownW = 0;
         if (crownOn) {
           g.font = fB(12);
@@ -100549,6 +100729,13 @@ function drawHud(fps) {
             bt = fits ? long : "⟳ " + G.rejoinLeft,
             w = g.measureText(fits ? T(long) : bt).width,
             bx = fits ? Math.max(x0, Math.min(pad + 170 * s, lim - w - 4 * s)) : Math.min(x0, lim - w);
+          // (v2.3.178: a dark edge - pink 11-px letters over the wall's poster and garland were hard to read on a phone)
+          g.save();
+          g.lineWidth = 3 * s;
+          g.lineJoin = "round";
+          g.strokeStyle = "rgba(20,8,24,0.85)";
+          g.strokeText(bt, bx, y + 3 * s);
+          g.restore();
           g.fillText(bt, bx, y + 3 * s);
           crownAt(bx); // (v2.3.122)
           g.font = fD(18);
@@ -108768,6 +108955,35 @@ profWire();
 // =====================================================================================
 const NEWS = [
   {
+    ver: "v2.3.178",
+    title: "WHO WON?",
+    items: [
+      "VERSUS: THE END OF A MATCH IS HEADED BY ITS WINNER, AND THE SHARE CARD SAYS WHO WON",
+      "FAN PARTY, PROTEST OVER AND THE VISITORS' THANKS SHOW THE POINTS REALLY GIVEN",
+      "THE LEADER'S CROWN NO LONGER SITS ON THE SCORE, AND BACK IN IS EASIER TO READ",
+      "PLAYER 2'S FLAVOUR LINE SHOWS NO KEYBOARD KEY ON A TOUCH SCREEN",
+    ],
+  },
+  {
+    ver: "v2.3.177",
+    title: "ROOM TO READ",
+    items: [
+      "AN UPRIGHT TABLET: LONG ANNOUNCEMENTS GET A ROW OF THEIR OWN INSTEAD OF SHRINKING TO TINY LETTERS",
+      "ON A TOUCH TABLET THE CORNER BUTTONS STEP AWAY WHILE A PANEL IS OPEN",
+      "THE STICKER BOOK SHOWS MORE STICKERS ON AN UPRIGHT TABLET, AND ITS TABS ARE EASIER TO TAP",
+    ],
+  },
+  {
+    ver: "v2.3.176",
+    title: "DAY BY DAY",
+    items: [
+      "TODAY'S CHALLENGE: THE COACH'S TIP BUBBLE NO LONGER COVERS THE DAILY GOAL ON A PHONE HELD SIDEWAYS",
+      "ON A TABLET THE DAILY GOAL SITS UNDER YOUR SCORE, NOT ON THE BOTTOM BAR",
+      "ON A PC IT NO LONGER RUNS INTO THE ORDER LINE IN THE CORNER",
+      "SERVE 15 WITHOUT LOSING A LIFE - AND IT SAYS SO WHEN THE RUN STARTS AGAIN",
+    ],
+  },
+  {
     ver: "v2.3.175",
     title: "MIND THE NOTCH",
     items: [
@@ -114120,7 +114336,17 @@ function shareCard(kind                ) {
     );
     plain("★ " + totalStars() + " STARS  ·  " + who + "  ·  " + date, 840, 30, "#b9a8b8");
   }
-  plain("CAN YOU BEAT IT?", 940, 40, "#5ff5c8");
+  // (v2.3.178: a versus card says who won - the winner's score showed big, with only "VERSUS · P1 · P2" small)
+  plain(
+    kind !== "cup" && G.versus && twoP()
+      ? P1.score === P2.score
+        ? T("A draw!")
+        : T("PLAYER " + (P1.score > P2.score ? 1 : 2) + " WINS!")
+      : "CAN YOU BEAT IT?",
+    940,
+    40,
+    "#5ff5c8"
+  );
   return c;
 }
 async function shareNow(kind                ) {

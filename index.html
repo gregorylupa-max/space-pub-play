@@ -1213,6 +1213,7 @@ const PROFILE_KEYS = new Set([
   "rushGulp", // (v2.3.37: Boss Rush since a boss swallows one shake at a time - the old times aren't comparable)
   "gulpHow", // (v2.3.37: how many times the ONE SHAKE PER GULP line has shown)
   "vipHow", // (v2.3.113: and the golden VIP's rule)
+  "flavHow", // (v2.3.180 review: the flavour order's how-to - each profile's own)
   "hurryHow", // (v2.3.113: and the customer in a hurry's)
   "taGhost", // (v1.4.76: your best Time Attack run, to race against)
   "taQuick", // (v2.3.29: Time Attack's best and ghost since the arrivals follow your speed - the old ones aren't comparable)
@@ -9112,6 +9113,27 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  ["A GENTLE START", "'N SAGTE BEGIN", "ŁAGODNY POCZĄTEK"], // (v2.3.180)
+  [
+    "THE FIRST TOUR SAYS ONE NEW STICKER A STOP - THE REST STILL GO IN THE BOOK",
+    "DIE EERSTE TOER SÊ EEN NUWE PLAKKER PER STOP - DIE RES GAAN STEEDS IN DIE BOEK",
+    "PIERWSZA TRASA OGŁASZA JEDNĄ NOWĄ NAKLEJKĘ NA PRZYSTANEK - RESZTA I TAK TRAFIA DO ALBUMU",
+  ],
+  [
+    "THE FIRST FLAVOUR ORDERS SAY HOW TO SWITCH FLAVOUR",
+    "DIE EERSTE GEURBESTELLINGS SÊ HOE OM GEUR TE WISSEL",
+    "PIERWSZE ZAMÓWIENIA SMAKU MÓWIĄ, JAK ZMIENIĆ SMAK",
+  ],
+  [
+    "LONGER TWIST RULES STAY UP LONGER, AND NO GOLDEN VIP BEFORE YOUR FIRST SERVE",
+    "LANGER WENDING-REËLS BLY LANGER, EN GEEN GOUE BBP VOOR JOU EERSTE BEDIENING NIE",
+    "DŁUŻSZE ZASADY ZWROTÓW ZOSTAJĄ DŁUŻEJ, I ŻADNEGO ZŁOTEGO VIP-A PRZED PIERWSZYM PODANIEM",
+  ],
+  [
+    "YOUR FIRST DEVIL WAITS FOR A FEW SERVES, AND THE COACH'S TIP POINTER RESTS AFTER A WHILE",
+    "JOU EERSTE DUIWEL WAG VIR 'N PAAR BEDIENINGS, EN DIE AFRIGTER SE WENK-WYSER RUS NA 'N RUKKIE",
+    "TWÓJ PIERWSZY DIABEŁ CZEKA NA KILKA PODAŃ, A WSKAZÓWKA TRENERA ODPOCZYWA PO CHWILI",
   ],
   ["LARGE PRINT", "GROOT DRUK", "DUŻY DRUK"], // (v2.3.179)
   [
@@ -17151,6 +17173,22 @@ const DICT_ROWS                             = [
   ],
   // (v1.5.57) THE LAST MESSAGES WRITTEN STRAIGHT INTO THE PAGE: two players' results on the game-over screen, the
   // initials hint with a controller, the controller's hard reset and your own music's loading lines
+  // (v2.3.180: the first flavour orders say how)
+  [
+    "A FLAVOUR ORDER!  TAP FLAVOUR TO SWITCH",
+    "'N GEURBESTELLING!  TIK GEUR OM TE WISSEL",
+    "ZAMÓWIENIE SMAKU!  STUKNIJ SMAK, BY ZMIENIĆ",
+  ],
+  [
+    "A FLAVOUR ORDER!  SELECT SWITCHES FLAVOUR",
+    "'N GEURBESTELLING!  SELECT WISSEL DIE GEUR",
+    "ZAMÓWIENIE SMAKU!  SELECT ZMIENIA SMAK",
+  ],
+  [
+    "A FLAVOUR ORDER!  E SWITCHES FLAVOUR",
+    "'N GEURBESTELLING!  E WISSEL DIE GEUR",
+    "ZAMÓWIENIE SMAKU!  E ZMIENIA SMAK",
+  ],
   ["A draw!", "Gelykop!", "Remis!"],
   ["PLAYER 1 WINS!", "SPELER 1 WEN!", "WYGRYWA GRACZ 1!"],
   ["PLAYER 2 WINS!", "SPELER 2 WEN!", "WYGRYWA GRACZ 2!"],
@@ -25372,7 +25410,13 @@ function update(dt) {
     const lane = G.nextLane ?? pickLane();
     G.nextLane = null;
     const mix = !here().sol ? GALAXY_MIX : VENUE_MIX[venue()],
-      rs = Math.random();
+      // (v2.3.180 review: a roll that would bring a held-back first devil (see below) is rolled again past the angels and
+      //  the bishop - falling through, it made golden angels 2.5 times as common until the fourth serve)
+      rs0 = Math.random(),
+      rs =
+        rs0 < 0.12 && !(G.evilIntro || laterTour() || G.served >= 4 || demo)
+          ? 0.37 + Math.random() * 0.63
+          : rs0;
     const re = Math.random(),
       evilType = G.level >= 3 && re < 0.3 ? TYPE_OF.vampire : re < 0.65 ? SPIRITS.devil : SPIRITS.demon;
     let type =
@@ -25395,7 +25439,9 @@ function update(dt) {
               "docker",
             ][Math.floor(Math.random() * 14)]
           ]
-        : G.level >= 2 && rs < 0.12 && !DF().kid
+        : // (v2.3.180: a new player's first devil not among a stop's first four customers - on stop 2 it came 4 s after
+          //  GO, on top of the twist's rule, with CROSS and HOLY appearing at once)
+          G.level >= 2 && rs < 0.12 && !DF().kid
           ? evilType // (Afrikaners turn up on every level, from the very first)
           : G.level >= 2 && rs < 0.2
             ? SPIRITS.angel
@@ -28469,8 +28515,9 @@ function twistIntro(T) {
   G.callouts.push({
     text: how,
     c: "#fff3e2",
-    life: 4.2,
-    max: 4.2,
+    // (v2.3.180: longer for a longer rule - an 86-letter one was readable for about 2.5 s between its fades)
+    life: Math.max(4.2, 1.5 + 0.06 * how.length),
+    max: Math.max(4.2, 1.5 + 0.06 * how.length),
     sub: true,
     keep: true,
     with: hd,
@@ -62640,17 +62687,26 @@ function stickerCats()                                       {
   ];
 }
 let STK = null;
+const STK_LINE = { said: false }; // (v2.3.180: a new sticker said this stop - kidLevelStart clears it)
 const stk = () => STK || (STK = store.get("stickers", {}));
 function stick(key, loud ) {
   const s = stk();
   if (s[key]) return;
   s[key] = 1;
   store.set("stickers", s);
+  // (v2.3.180) ONE STICKER LINE A STOP ON THE FIRST TOUR: a new player got a "NEW STICKER: ..." line and a chime for
+  //  nearly everything they saw - 10 on stop 1, 67 in eight minutes - and they shared the rows with the real rules
+  //  (still stuck, and in the book; later tours, where few are new, say them all)
+  // (v2.3.180 review: not the bar's own sticker - stuck as the stop starts, it always took the slot, in the arrival's
+  //  crowd; and not in KID MODE, whose stickers are its rewards)
+  const quiet = loud && !G.demo && G.state === "play" && !laterTour() && !kidReal();
+  if (quiet && (key.startsWith("v:") || STK_LINE.said)) return;
   if (loud && !G.demo && G.state === "play") {
     const it = stickerCats()
       .flatMap((c) => c.items)
       .find((i) => i.key === key);
     if (it) {
+      if (quiet) STK_LINE.said = true; // (review: only once a line is really said)
       G.callouts.push({ text: "NEW STICKER: " + it.name, c: "#ff9fe0", life: 2, max: 2, sub: true });
       sfx("chime", undefined, 2);
     }
@@ -62836,6 +62892,7 @@ const bossFor = (lv) => {
 //    Andromeda: the giant planet PA-99-N2 b, the end of its system at the rogue planet, and the supernova shack)
 // ---- hooks called from the game ----
 function kidLevelStart() {
+  STK_LINE.said = false; // (v2.3.180)
   mechLevelStart();
   coopLevelStart(); // (v1.5.84: co-op's per-stop counts - twists.ts)
   kids2LevelStart();
@@ -62910,6 +62967,8 @@ function kidLose() {
 function kidSpawn(c, demo) {
   hurrySpawn(c, demo);
   if (!c || c.type.evil || c.type.glutton || c.fan || c.hurry) return;
+  // (v2.3.180: not before a new player's first serve - "A GOLDEN VIP!" came at GO, beside the coach's TAP POUR)
+  if (!demo && newbieHold()) return;
   // (v2.3.29: 20% while today's daily is SERVE A GOLDEN VIP - at 6% a whole stop went without one 8-17% of the time)
   const vipGoal = !demo && G.daily && !G.daily.done && G.daily.goal.id === "vip";
   if (Math.random() < (demo ? 0.04 : vipGoal ? 0.2 : 0.06)) {
@@ -77666,11 +77725,37 @@ function orderStreak(right, s) {
   sfx(n >= 8 ? "fanfare" : "bonus");
   if (!COMFORT.calm) for (let k = 0; k < Math.min(30, n * 3); k++) confetti(rnd(0, PW), -10, 1);
 }
+const FLAV_HOW = { t: -1e9 }; // (v2.3.180: when the flavour order's how-to was last said)
 function funSpawn(c, demo) {
   if (!c || c.type.evil || c.type.glutton) return;
   // (v2.3.31: not before a new player's first serve - "OOPS - WRONG FLAVOUR!" was the first serve's word 3 times in 7)
-  if (COMFORT.flav && !newbieHold() && Math.random() < (demo ? 0.3 : 0.38))
+  if (COMFORT.flav && !newbieHold() && Math.random() < (demo ? 0.3 : 0.38)) {
     c.want = Math.floor(Math.random() * 3); // (unless flavour orders are off)
+    // (v2.3.180) THE FIRST FLAVOUR ORDERS SAY HOW: nothing named the FLAVOUR button - on an upright phone the corner line
+    //  dropped its "SWITCH WITH FLAVOUR" for room, and a new player met "OOPS - WRONG FLAVOUR!" untold. The first two
+    //  orders on a profile say it (not where the flavour is picked for you)
+    const n = store.get("flavHow", 0);
+    // (and a minute apart - two orders in a row said it twice within 2 s)
+    if (!demo && n < 2 && !autoFlav() && G.state === "play" && !(Math.abs(G.time - FLAV_HOW.t) < 60)) {
+      FLAV_HOW.t = G.time;
+      store.set("flavHow", n + 1);
+      G.callouts.push({
+        text:
+          // (v2.3.180 review: a controller first - a phone with a pad was told to TAP; a touch laptop on its keys too)
+          lastDev === "pad"
+            ? "A FLAVOUR ORDER!  SELECT SWITCHES FLAVOUR"
+            : lastDev === "touch" || (coarse && lastDev !== "keys")
+              ? "A FLAVOUR ORDER!  TAP FLAVOUR TO SWITCH"
+              : "A FLAVOUR ORDER!  E SWITCHES FLAVOUR",
+        c: "#ffd24d",
+        life: 3.5,
+        max: 3.5,
+        sub: true,
+        keep: true,
+        playOnly: true,
+      });
+    }
+  }
 }
 // (v1.6.8: autoFlav - two players on one touch screen have no flavour buttons, so theirs is picked for them too)
 const autoFlav = () => oneBtn() || DF().kid || (twoP() && lastDev === "touch");
@@ -94920,6 +95005,14 @@ function coachOn() {
 }
 
 // the buttons, in the words of whatever you're playing with
+// (v2.3.180) THE TIP'S POINTER RETIRES AFTER 8 S A STOP: it was only marked done when a tip was picked up, so it stayed
+//  all stop and flipped between "RUN ▲ TO GRAB IT" and "GO TO THAT BAR" every time the bartender changed bar (14-30
+//  times a minute on stop 1) - mechLevelStart clears it
+const COACH_TIP = { t0: -1 };
+function coachTipFresh() {
+  if (COACH_TIP.t0 < 0) COACH_TIP.t0 = G.time;
+  return G.time - COACH_TIP.t0 < 8;
+}
 function coachKeys() {
   const tap = pourMode === "tap" || oneBtn();
   if (lastDev === "pad")
@@ -95050,7 +95143,7 @@ function coachHud(g, s, t, fD, sx, sy) {
       y: LY(m.lane, m.x) - 40,
       text: m.lane === P0.lane ? "CATCH THE EMPTY GLASS!" : "AN EMPTY GLASS! GO TO THAT BAR (" + K.bars + ")",
     };
-  } else if (!one && !d.tip && tips.length) {
+  } else if (!one && !d.tip && tips.length && coachTipFresh()) {
     const tp = tips[0];
     // (v1.9.6: on another bar it said RUN all the same - first the bar, as the empty glass's tip does)
     tip = {
@@ -95319,6 +95412,7 @@ function levelClearMech(demo) {
   }
 }
 function mechLevelStart() {
+  COACH_TIP.t0 = -1; // (v2.3.180)
   G.freeSaved = false;
   G.freeSaveN = 0; // (v2.2.5: two in co-op - see freeSave)
   G.assist = (G.assist || 0) * 0.5;
@@ -99496,7 +99590,7 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-−]?\d/;
-const GAME_VERSION = "v2.3.179",
+const GAME_VERSION = "v2.3.180",
   GAME_DATE = "23.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -109035,6 +109129,16 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.180",
+    title: "A GENTLE START",
+    items: [
+      "THE FIRST TOUR SAYS ONE NEW STICKER A STOP - THE REST STILL GO IN THE BOOK",
+      "THE FIRST FLAVOUR ORDERS SAY HOW TO SWITCH FLAVOUR",
+      "LONGER TWIST RULES STAY UP LONGER, AND NO GOLDEN VIP BEFORE YOUR FIRST SERVE",
+      "YOUR FIRST DEVIL WAITS FOR A FEW SERVES, AND THE COACH'S TIP POINTER RESTS AFTER A WHILE",
+    ],
+  },
   {
     ver: "v2.3.179",
     title: "LARGE PRINT",

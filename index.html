@@ -303,6 +303,14 @@ body.txt1 .panel button b, body.txt2 .panel button b { overflow-wrap: break-word
   /* (v2.3.156 review: and when the panel scrolls - #over.scrolls is more specific and brought the fade back) */
   #over.scrolls > .buttons { position: static; margin-bottom: 0; background: none; padding: 0; }
 }
+/* (v2.3.179) BUT A SIDEWAYS PHONE PINS ITS ONE ROW AGAIN: there the buttons are one row (57-77 px), and unpinned with
+   BIG or HUGE text no button was on the screen at all (they started at y 359 / 395 of 390)
+   (review: not while the initials box shows - at 640x360 with HUGE text CONTINUE lay over it and SAVE; without :has
+   the row simply stays unpinned, as before) */
+@media (max-height: 520px) and (min-aspect-ratio: 4/3) {
+  body.txt1 #over:has(#nameForm[hidden]) > .buttons, body.txt2 #over:has(#nameForm[hidden]) > .buttons { position: sticky; margin-bottom: -12px;
+    background: linear-gradient(rgba(14, 8, 28, 0), rgba(14, 8, 28, .92) 26%); }
+}
 /* (v1.4.84) GAME OVER: what took the last life, and a tip for next time */
 #overTip { display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(255, 195, 77, .45);
   background: rgba(255, 195, 77, .08); }
@@ -9104,6 +9112,27 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  ["LARGE PRINT", "GROOT DRUK", "DUŻY DRUK"], // (v2.3.179)
+  [
+    "BIG AND HUGE TEXT: THE SCORE'S TOP IS NO LONGER CUT OFF BY THE SCREEN'S EDGE",
+    "GROOT EN BAIE GROOT TEKS: DIE BOKANT VAN DIE TELLING WORD NIE MEER DEUR DIE SKERM SE RAND AFGESNY NIE",
+    "DUŻY I OGROMNY TEKST: GÓRA WYNIKU NIE JEST JUŻ UCIĘTA PRZEZ KRAWĘDŹ EKRANU",
+  ],
+  [
+    "GAME OVER ON A SIDEWAYS PHONE KEEPS ITS BUTTONS ON THE SCREEN",
+    "SPEL VERBY OP 'N FOON WAT DWARS GEHOU WORD HOU SY KNOPPIES OP DIE SKERM",
+    "KONIEC GRY NA TELEFONIE TRZYMANYM POZIOMO TRZYMA PRZYCISKI NA EKRANIE",
+  ],
+  [
+    "THE CUPS ROUND'S AND MINI-GAMES' LINES FIT ON A NARROW PHONE",
+    "DIE KOPPIE-RONDTE EN MINISPELETJIES SE REËLS PAS OP 'N SMAL FOON",
+    "NAPISY RUNDY Z KUBKAMI I MINIGIER MIESZCZĄ SIĘ NA WĄSKIM TELEFONIE",
+  ],
+  [
+    "RULE LINES KEEP RIGHT OF THE SCORE, AND THE STOP'S CHALLENGE STEPS UNDER THE STAGE'S CAPTION",
+    "REËLS BLY REGS VAN DIE TELLING, EN DIE STOP SE UITDAGING STAP ONDER DIE VERHOOG SE OPSKRIF IN",
+    "LINIE ZASAD TRZYMAJĄ SIĘ NA PRAWO OD WYNIKU, A WYZWANIE PRZYSTANKU SCHODZI POD PODPIS SCENY",
   ],
   ["WHO WON?", "WIE HET GEWEN?", "KTO WYGRAŁ?"], // (v2.3.178)
   [
@@ -31530,15 +31559,17 @@ function gameOver() {
   const doneRun = !G.won && ((G.ta && G.ta.served >= TA_GOAL) || (G.brush && G.brush.done));
   // (v2.3.178) A VERSUS MATCH IS HEADED BY ITS WINNER: "GAME OVER" with the winner's score big under it, and who won
   //  only in the small grey line
-  const head = G.versus
-    ? P1.score === P2.score
-      ? "A draw!"
-      : "PLAYER " + (P1.score > P2.score ? 1 : 2) + " WINS!"
-    : G.won
-      ? "YOU WON!"
-      : doneRun
-        ? "WELL DONE!"
-        : "GAME OVER";
+  // (v2.3.178 review: not a cup match - it says which named player goes through, and a tie isn't a draw there)
+  const head =
+    G.versus && !cupM
+      ? P1.score === P2.score
+        ? "A draw!"
+        : "PLAYER " + (P1.score > P2.score ? 1 : 2) + " WINS!"
+      : G.won
+        ? "YOU WON!"
+        : doneRun
+          ? "WELL DONE!"
+          : "GAME OVER";
   say(head, true); // (v2.3.70 review: as the card's heading says)
   if (twoP()) G.score = G.versus ? Math.max(P1.score, P2.score) : P1.score + P2.score;
   // (v1.8.94: a cup match is a party game - it went into the high-score table, HI and YOUR RECORDS; leaving it out, as
@@ -31566,9 +31597,12 @@ function gameOver() {
   $("overInfo").textContent =
     (twoP()
       ? G.versus
-        ? (P1.score === P2.score
-            ? T("A draw!") + " "
-            : T("PLAYER " + (P1.score > P2.score ? 1 : 2) + " WINS!") + "  ") +
+        ? // (v2.3.178 review: the heading says who won now - here only in a cup match, whose heading is GAME OVER)
+          (!cupM
+            ? ""
+            : P1.score === P2.score
+              ? T("A draw!") + " "
+              : T("PLAYER " + (P1.score > P2.score ? 1 : 2) + " WINS!") + "  ") +
           "P1 " +
           P1.score +
           " · P2 " +
@@ -63928,6 +63962,12 @@ function kidHud(g, s, t, fD, sx, sy) {
             ? "WHERE'S THE ALIEN?  TAP A CUP"
             : "WHERE'S THE ALIEN?  ◀ ▶, THEN SPACE"; // (v2.3.150: ◀ ▶ - the display font drew ← → as two tiny dashes)
       g.font = fD(15);
+      {
+        // (v2.3.179: shrunk to fit - in Afrikaans with HUGE text on a 390-px phone it ran off both edges)
+        const w = g.measureText(T(how)).width,
+          room = cssW - SAFE.l - SAFE.r - 24 * s;
+        if (w > room) g.font = fD((15 * room) / w);
+      }
       g.fillStyle = "#5ff5c8";
       const hy = py - 24 * s; // (just above the magnifying glass's line - below it, on a computer, was the skip line)
       g.strokeText(how, cssW / 2, hy);
@@ -81479,7 +81519,8 @@ function funHud(g, s, t, fD, sx, sy) {
     g.fillText(
       miniSkipText().replace(" (OR K)", "").replace("MINI-GAME", "BONUS ROUND"),
       cssW / 2,
-      cssH - (VERT ? 40 : 30) * s // (v1.4.78: an upright phone - clear of the song's name in the corner below)
+      // (v2.3.179: lifted as TEXT SIZE grows - with HUGE Polish it ran into the song's name)
+      cssH - (VERT ? 40 : 30) * s - (TXT() - 1) * 16 * s // (v1.4.78: an upright phone - clear of the song's name in the corner below)
     );
     g.restore();
   }
@@ -81520,7 +81561,14 @@ function funHud(g, s, t, fD, sx, sy) {
       g.save();
       g.font = "600 " + Math.round(12 * s * TXT()) + "px " + FB;
       g.fillStyle = M.phase === "intro" ? "rgba(255,243,226,.9)" : "rgba(255,243,226,.55)";
-      g.fillText(miniSkipText(), cssW / 2, cssH - (VERT ? 40 : 30) * s); // (v1.4.78: clear of the song's name)
+      // (v2.3.179: shrunk to fit, as the cups round's - in Afrikaans with HUGE text on a 390-px phone it ran off both
+      //  edges; and lifted as it grows, clear of the song's name)
+      {
+        const w = g.measureText(T(miniSkipText())).width,
+          room = cssW - SAFE.l - SAFE.r - 24 * s;
+        if (w > room) g.font = "600 " + Math.floor((12 * s * TXT() * room) / w) + "px " + FB;
+      }
+      g.fillText(miniSkipText(), cssW / 2, cssH - (VERT ? 40 : 30) * s - (TXT() - 1) * 16 * s); // (v1.4.78: clear of the song's name)
       g.restore();
     }
     if (M.phase === "intro") {
@@ -85787,6 +85835,23 @@ function specHud(g, s, sx, sy) {
     // (v2.0.3: on a phone held upright, below the stage's LIVE caption - the first line ran into it)
     const cap = STAGE_CAP.box;
     if (VERT && cap && performance.now() - cap.t < 500) y = Math.max(y, cap.y + cap.h / 2 + 12 * s);
+    // (v2.3.179) ...AND IN THE WIDE VIEW WHEN THEY MEET: with HUGE Polish on a PC "★ OBSŁUŻ 6 PRZY SZCZĘŚLIWYM KRANIE"
+    //  reached left over "NA ŻYWO: MISTRZOWIE SHAOLIN" for most of a stop - under it, when the column reaches the caption
+    // (v2.3.179 review: the whole column, not its first row - a second row still lay on the caption)
+    else if (
+      cap &&
+      performance.now() - cap.t < 500 &&
+      y - 9 * s < cap.y + cap.h / 2 + 3 * s &&
+      y + (wins.length - 1) * 18 * s + 9 * s > cap.y - cap.h / 2 - 3 * s
+    ) {
+      const ww0 = Math.max(
+        ...wins.map(
+          ([n, left]) =>
+            g.measureText(T(n) + "  " + (typeof left === "number" ? Math.ceil(left) : left)).width
+        )
+      );
+      if (xr - ww0 - 8 * s < cap.x + cap.hw) y = cap.y + cap.h / 2 + 12 * s;
+    }
     // (v2.2.0) ...AND BELOW THE COMEDIAN'S JOKE: on a phone held upright the joke's bubble goes just under that caption
     //  too, and it sat on "★ POP 3 BALLOONS" - while a joke is up and reaches this column, the lines go under it
     {
@@ -99431,7 +99496,7 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-−]?\d/;
-const GAME_VERSION = "v2.3.178",
+const GAME_VERSION = "v2.3.179",
   GAME_DATE = "23.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -100377,6 +100442,16 @@ function drawHud(fps) {
     }
     if (twoP() && inGame)
       keepRightOf(SAFE.l + 14 * s + Math.max(coopW(), 200 * s) + 12 * s, 0, 14 * s + 80 * s);
+    // (v2.3.179) AND RIGHT OF ONE PLAYER'S SCORE AND HI: with BIG or HUGE text a DID YOU KNOW, a rule line or the
+    //  Christmas greeting reached down to "REKORD 000000" / "BESTE 000000" and ran under it (PC and sideways phones)
+    else if (inGame) {
+      g.font = fD(22);
+      const scW = g.measureText("000000").width;
+      g.font = fB(13, 700);
+      const hiW = g.measureText(T("HI") + " 000000").width;
+      keepRightOf(SAFE.l + 14 * s + Math.max(scW, hiW) + 12 * s, 0, 14 * s + 30 * s + 10 * s * TXT());
+    }
+    g.font = fB(13, 700); // (v2.3.179: as it was measured above)
     // (v1.8.76: and right of the holy water and the cross - on a PC a long fact ran across the bottles)
     if (inGame && G.level >= 2 && G.state !== "bonus" && HUDB.holyR)
       keepRightOf(HUDB.holyR + 12 * s, HUDB.holyY - 8 * s, HUDB.holyY + 18 * s);
@@ -100715,7 +100790,10 @@ function drawHud(fps) {
           (G.state === "play" || G.state === "clear")
         ) {
           // (v2.3.75: clear of the score itself - "000000BACK IN 8" ran together on an upright phone)
-          const sEnd = pad + 46 * s + g.measureText(String(p.score).padStart(6, "0")).width + 10 * s + crownW; // (v2.3.122: + the crown)
+          // (v2.3.178 review: after the crown where it stands now - the x1.13 put it past this, and it stopped drawing)
+          const sEnd = crownW
+            ? ce + crownW + 7 * s
+            : pad + 46 * s + g.measureText(String(p.score).padStart(6, "0")).width + 10 * s; // (v2.3.122: + the crown)
           g.font = fB(11);
           g.globalAlpha = 1; // (bright, though the rest of an out player's line is faded)
           // (v2.3.52: pulled in clear of the corner buttons as the lives are - it sat under "Full screen" on a phone)
@@ -100803,7 +100881,10 @@ function drawHud(fps) {
       const roomL = HUDB.l > pad + dxL && !$("topbtns").hidden ? HUDB.l - dxL - 6 * s - pad : 1e9,
         sw0 = g.measureText("000000").width;
       if (sw0 > roomL) g.font = fD(22 * Math.max(0.6, roomL / sw0));
-      hudBounce(g, pad, pad, HUDJ.b[2], (x2, y2) => g.fillText(String(sv).padStart(6, "0"), x2, y2));
+      // (v2.3.179) THE SCORE'S TOP ON SCREEN: it is centred on pad, so with BIG or HUGE text (44 px at 1366x768) its
+      //  top was cut off by the screen's edge - it comes down by the half it grew
+      const sy0 = pad + Math.max(0, (TXT() - 1) * 11 * s);
+      hudBounce(g, pad, sy0, HUDJ.b[2], (x2, y2) => g.fillText(String(sv).padStart(6, "0"), x2, y2));
       g.shadowBlur = 0;
       g.font = fB(13, 700);
       {
@@ -100812,9 +100893,9 @@ function drawHud(fps) {
       }
       g.lineWidth = 3 * s;
       g.strokeStyle = "rgba(4,2,12,.8)";
-      g.strokeText("HI " + String(Math.max(G.hi, sv)).padStart(6, "0"), pad, pad + 30 * s);
-      g.fillStyle = "#e0d0e0"; // (v1.4.54: brighter, with a dark edge)
-      g.fillText("HI " + String(Math.max(G.hi, sv)).padStart(6, "0"), pad, pad + 30 * s);
+      g.strokeText("HI " + String(Math.max(G.hi, sv)).padStart(6, "0"), pad, sy0 + 30 * s);
+      g.fillStyle = "#e0d0e0"; // (v1.4.54: brighter, with a dark edge) (v2.3.179: the HI comes down with the score)
+      g.fillText("HI " + String(Math.max(G.hi, sv)).padStart(6, "0"), pad, sy0 + 30 * s);
     }
     g.translate(-dxL, 0);
     HUD_DX = 0;
@@ -108955,6 +109036,16 @@ profWire();
 // =====================================================================================
 const NEWS = [
   {
+    ver: "v2.3.179",
+    title: "LARGE PRINT",
+    items: [
+      "BIG AND HUGE TEXT: THE SCORE'S TOP IS NO LONGER CUT OFF BY THE SCREEN'S EDGE",
+      "GAME OVER ON A SIDEWAYS PHONE KEEPS ITS BUTTONS ON THE SCREEN",
+      "THE CUPS ROUND'S AND MINI-GAMES' LINES FIT ON A NARROW PHONE",
+      "RULE LINES KEEP RIGHT OF THE SCORE, AND THE STOP'S CHALLENGE STEPS UNDER THE STAGE'S CAPTION",
+    ],
+  },
+  {
     ver: "v2.3.178",
     title: "WHO WON?",
     items: [
@@ -114338,7 +114429,7 @@ function shareCard(kind                ) {
   }
   // (v2.3.178: a versus card says who won - the winner's score showed big, with only "VERSUS · P1 · P2" small)
   plain(
-    kind !== "cup" && G.versus && twoP()
+    kind !== "cup" && !G.overCup && G.versus && twoP() // (v2.3.178 review: a cup match's card is the cup's)
       ? P1.score === P2.score
         ? T("A draw!")
         : T("PLAYER " + (P1.score > P2.score ? 1 : 2) + " WINS!")

@@ -9148,6 +9148,27 @@ const DICT_ROWS                             = [
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
   ],
+  ["KIDS FIRST", "KINDERS EERSTE", "NAJPIERW DZIECI"], // (v2.3.184)
+  [
+    "A BOSS'S ARRIVAL AND ITS BEATEN! LINE ARE ALWAYS SHOWN - ON A BUSY STOP THEY WERE LOST",
+    "'N BAAS SE AANKOMS EN SY GEKLOP!-REËL WORD ALTYD GEWYS - OP 'N BESIGE STOP HET HULLE VERLORE GERAAK",
+    "PRZYBYCIE BOSSA I NAPIS POKONANY! ZAWSZE SIĘ POJAWIAJĄ - NA ZATŁOCZONYM PRZYSTANKU GINĘŁY",
+  ],
+  [
+    "KID MODE: NO SHIELD, LUCKY CHARM OR EXTRA LIFE - NO LIFE IS EVER LOST THERE",
+    "KINDERMODUS: GEEN SKILD, GELUKSBRING OF EKSTRA LEWE NIE - DAAR WORD NOOIT 'N LEWE VERLOOR NIE",
+    "TRYB DLA DZIECI: BEZ TARCZY, TALIZMANU I DODATKOWEGO ŻYCIA - TAM NIGDY NIE TRACI SIĘ ŻYCIA",
+  ],
+  [
+    "KID MODE: SHORTER POWER-UP AND SHAKE FEVER LINES, LESS TO READ",
+    "KINDERMODUS: KORTER KRAG- EN SKOMMELKOORS-REËLS, MINDER OM TE LEES",
+    "TRYB DLA DZIECI: KRÓTSZE NAPISY MOCY I GORĄCZKI KOKTAJLI, MNIEJ CZYTANIA",
+  ],
+  [
+    "KID MODE: STOP 1 WAITS FOR THE CHILD'S FIRST SERVE",
+    "KINDERMODUS: STOP 1 WAG VIR DIE KIND SE EERSTE BEDIENING",
+    "TRYB DLA DZIECI: PRZYSTANEK 1 CZEKA NA PIERWSZE PODANIE DZIECKA",
+  ],
   ["GRAND FINALE", "GROOT FINALE", "WIELKI FINAŁ"], // (v2.3.183)
   [
     "THE QUEEN AND CHEF GRUMBLO ARE ANNOUNCED BEFORE THEY WALK IN - HIS NEWS CAME AFTER HE HAD GONE",
@@ -24436,6 +24457,7 @@ function spawnPower() {
     (k === "life" && difficulty === "easy" ? 0.12 : 1) * // (v1.4.63: and halved again) (v2.1.4: and halved once more)
     (k === "life" && !lifeRoom(G.versus ? Math.min(P1.lives, P2.lives) : G.lives) ? 0 : 1) * // (v2.1.4: none when EASY's 9 are full)
     (k === "life" && !G.versus && (G.free || DF().kid) ? 0 : 1) * // (v1.9.9: none where lives are endless)
+    (k === "shield" && !G.versus && DF().kid ? 0 : 1) * // (v2.3.184: nor the shield - "ONE MISTAKE WON'T COST A LIFE" under LIVES ∞)
     (low
       ? { shield: 2.5, life: 3, slow: 1.8, decaf: 0.3 }[k] || 1
       : cruising
@@ -24514,7 +24536,8 @@ function updatePowers(dt, demo) {
       if (!demo) {
         calloutNow((twoP() ? "P" + (by.id + 1) + "  ·  " : "") + T(P0.name) + "!", P0.c, 1.8);
         const seen = store.get("pwSeen", {});
-        if (PW_WHAT[u.type] && !seen[u.type]) {
+        // (v2.3.184: not in KID MODE - a child gets the power-up's name, not a line of reading)
+        if (PW_WHAT[u.type] && !seen[u.type] && !kidReal()) {
           seen[u.type] = 1;
           store.set("pwSeen", seen);
           G.callouts[0].life = G.callouts[0].max = 2.6;
@@ -28953,11 +28976,13 @@ function updateTwist(dt, demo) {
     G.twIntroT = (G.twIntroT || 0) + dt;
     // (v2.3.54) ONE THING AT A TIME: released the instant the first shake was poured, the twist's card came with the new
     //  face, the special, the locals and the stickers - nine lines in nine seconds. Now 4 seconds after that first pour
-    if (!newbieHold() && G.twIntroT <= 20 && G.twIntroT > 0.5) {
+    // (v2.3.184 review: and in KID MODE past 20 s - the slow child's first serve still gets the 4-s gap)
+    if (!newbieHold() && (G.twIntroT <= 20 || kidReal()) && G.twIntroT > 0.5) {
       G.twRelT = (G.twRelT ?? 0) + dt;
       if (G.twRelT < 4) return;
     }
-    if (!newbieHold() || G.twIntroT > 20) {
+    if (!newbieHold() || (G.twIntroT > 20 && !kidReal())) {
+      // (v2.3.184: no 20-s limit in KID MODE)
       G.twIntroDue = false;
       if (W.def) twistIntro(W.def);
     } else return;
@@ -29628,7 +29653,7 @@ function feverAdd(k, demo, who ) {
     callout(
       // (v2.3.138: whose it is in versus - the rule translated whole first, its parts have no rows of their own)
       (vs ? "P" + (who.id + 1) + "  ·  " : "") +
-        T(G.feverTold <= 2 ? "SHAKE FEVER!  DOUBLE POINTS  ·  INSTANT POURS" : "SHAKE FEVER!"),
+        T(G.feverTold <= 2 && !kidReal() ? "SHAKE FEVER!  DOUBLE POINTS  ·  INSTANT POURS" : "SHAKE FEVER!"), // (v2.3.184: short for a child)
       "#ff5fd8",
       2.2
     );
@@ -63197,12 +63222,22 @@ function kidUpdate(dt, demo) {
         bornT: G.time,
       });
       sfx(DF().kid ? "boing" : "dragon", X0); // (v1.8.65: no dragon's roar for the little ones)
-      callout("BOSS!  " + NICE[bk] + " WANTS " + (T0.need - (G.bossFed || 0)) + " SHAKES!", "#ff5fd8", 3);
+      // (v2.3.184: kept - at a busy stop the queue's trim dropped it in half the fights, the gulp rule left with no boss)
+      // (review: a kept line never ages - an entrance still waiting from before a lost life, or when he's full, is taken
+      //  out, or the clear screen read "WANTS 5 SHAKES!" after the fight - bossDrop)
+      bossDrop();
+      G.bossLines = [
+        calloutKeep(
+          "BOSS!  " + NICE[bk] + " WANTS " + (T0.need - (G.bossFed || 0)) + " SHAKES!",
+          "#ff5fd8",
+          3
+        ),
+      ];
       // (v2.3.37) HOW TO FEED HIM, now that he swallows one at a time - the first three boss fights on a profile
       // (v2.3.37 review: not again when he's back after a lost life - three fights, not three entrances)
       if (!G.demo && G.boss !== "again" && store.get("gulpHow", 0) < 3) {
         store.set("gulpHow", store.get("gulpHow", 0) + 1);
-        calloutKeep("ONE SHAKE PER GULP - WAIT TILL HE SWALLOWS!", "#ffd24d", 2.6);
+        G.bossLines.push(calloutKeep("ONE SHAKE PER GULP - WAIT TILL HE SWALLOWS!", "#ffd24d", 2.6));
       }
       G.flash = 0.3;
       G.flashC = [1, 0.4, 0.9, 1];
@@ -63344,12 +63379,20 @@ function bossTricks(c, dt) {
   sfx("grumble", c.x);
   worldText("JUMP!", c, "#ffe04a");
 }
+// (v2.3.184 review: the boss's entrance lines that haven't shown yet leave the queue)
+function bossDrop() {
+  const L = G.bossLines || [];
+  if (L.length) G.callouts = G.callouts.filter((o) => !(L.includes(o) && !(o.shown > 0)));
+  G.bossLines = [];
+}
 function kidBossDone(c) {
   if (!c.type.boss) return;
   G.bossDone = true;
+  bossDrop(); // (v2.3.184 review)
   funBoss();
   const got = feedersBonus(c, 3000); // (v1.5.98: to whoever fed it, with two players - twists.ts)
-  callout(NICE[c.type.kind] + " IS FULL!  BOSS BEATEN  +" + got, "#ff5fd8", 2.6); // (v2.3.10: the real points)
+  // (v2.3.184: kept - in six fights it was queued and trimmed or cleared away unseen every time)
+  calloutKeep(NICE[c.type.kind] + " IS FULL!  BOSS BEATEN  +" + got, "#ff5fd8", 2.6); // (v2.3.10: the real points)
   for (let i = 0; i < 40; i++) confetti(rnd(0, PW), -10, 1);
   fireworks(4);
 }
@@ -78202,7 +78245,11 @@ function giftPick() {
   const hv = (n) => (G.free ? Math.ceil(n / 2) : n);
   if (r < 0.06) gift = { kind: "coins", n: hv(50), text: "JACKPOT!  +" + hv(50) + " COINS", big: true };
   else if (r < 0.24) {
-    const it = SHOP_ITEMS.filter((x) => x.id !== "life")[Math.floor(Math.random() * 3)],
+    // (v2.3.184: in KID MODE not the LUCKY CHARM either - "SAVES YOU ONCE" means nothing where no life is lost)
+    const pool = SHOP_ITEMS.filter((x) => x.id !== "life")
+        .slice(0, 3)
+        .filter((x) => !(kidReal() && x.id === "save")),
+      it = pool[Math.floor(Math.random() * pool.length)],
       I = inv();
     I[it.id] = (I[it.id] || 0) + 1;
     store.set("inv", I);
@@ -78223,6 +78270,7 @@ function giftGoal() {
     next = SHOP_ITEMS.concat(DECOR       )
       .filter((it) => !(DECOR         ).includes(it) || !D[it.id])
       .filter((it) => it.id !== gid)
+      .filter((it) => !(kidReal() && (it.id === "life" || it.id === "save"))) // (v2.3.184: nothing kid mode can't use)
       .filter((it) => it.price > c)
       .sort((a, b) => a.price - b.price)[0];
   return next ? { name: next.name, left: next.price - c, f: c / next.price } : null;
@@ -85463,7 +85511,8 @@ function specUpdate(dt) {
   // (v2.3.9 review: the special itself waits too - its balloon came with no card - and its card comes 6 s after the
   //  twist's, not on the same frame)
   if (!S.said) {
-    if (newbieHold() && S.t <= 20) {
+    // (v2.3.184: in KID MODE no 20-s limit - a child who hasn't served yet isn't hurried along)
+    if (newbieHold() && (S.t <= 20 || kidReal())) {
       S.held = true;
       return;
     }
@@ -99734,7 +99783,7 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-−]?\d/;
-const GAME_VERSION = "v2.3.183",
+const GAME_VERSION = "v2.3.184",
   GAME_DATE = "23.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -109341,6 +109390,16 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.184",
+    title: "KIDS FIRST",
+    items: [
+      "A BOSS'S ARRIVAL AND ITS BEATEN! LINE ARE ALWAYS SHOWN - ON A BUSY STOP THEY WERE LOST",
+      "KID MODE: NO SHIELD, LUCKY CHARM OR EXTRA LIFE - NO LIFE IS EVER LOST THERE",
+      "KID MODE: SHORTER POWER-UP AND SHAKE FEVER LINES, LESS TO READ",
+      "KID MODE: STOP 1 WAITS FOR THE CHILD'S FIRST SERVE",
+    ],
+  },
   {
     ver: "v2.3.183",
     title: "GRAND FINALE",

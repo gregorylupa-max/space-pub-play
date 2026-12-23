@@ -116,6 +116,10 @@ button.na:not(.navsel) { opacity: .45; border-style: dashed; filter: grayscale(.
 .panel:not([hidden]) { animation: panelIn .17s ease-out; }
 @keyframes panelIn { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
 body.calm .panel { animation: none; }
+/* (v2.3.174) CALM STILL FADES: calm mode dropped the fade with the slide, so its panels snapped in - a fade alone, no
+   movement (reduced-motion devices keep no animation at all) */
+body.calm .panel:not([hidden]) { animation: panelFade .17s ease-out; }
+@keyframes panelFade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .panel { animation: none !important; } }
 .panel.side { left: 16px; transform: translateY(-50%); width: min(420px, 46vw); }
 .panel.side h2 { font-size: 34px; } /* (v1.4.77: the narrow side panels - so a title and its count fit on one line) */
@@ -9081,6 +9085,48 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  ["SMOOTH MOVES", "GLADDE BEWEGINGS", "PŁYNNE RUCHY"], // (v2.3.174)
+  [
+    "FLOATING WORDS GLIDE ASIDE AND KEEP THEIR PLACE INSTEAD OF HOPPING ABOUT",
+    "SWEWENDE WOORDE GLY OPSY EN HOU HUL PLEK IN PLAAS VAN OM ROND TE SPRING",
+    "UNOSZĄCE SIĘ NAPISY PŁYNNIE SIĘ ODSUWAJĄ I TRZYMAJĄ MIEJSCA, ZAMIAST SKAKAĆ",
+  ],
+  [
+    "THE STOP-CLEAR SCREEN DIMS BEFORE THE NEXT SCENE, AND THE TRIP AND MINI-GAMES FADE IN",
+    "DIE STOP-KLAAR-SKERM VERDOWWE VOOR DIE VOLGENDE TONEEL, EN DIE REIS EN MINISPELETJIES VERSKYN STADIG",
+    "EKRAN KOŃCA PRZYSTANKU ŚCIEMNIA SIĘ PRZED NASTĘPNĄ SCENĄ, A PODRÓŻ I MINIGRY ŁAGODNIE SIĘ POJAWIAJĄ",
+  ],
+  [
+    "THE STOP'S NAME, THE LINE UNDER IT AND THE COACH'S TIPS FADE AND SLIDE INSTEAD OF SNAPPING",
+    "DIE STOP SE NAAM, DIE LYN DAARONDER EN DIE AFRIGTER SE WENKE VERVAAG EN GLY IN PLAAS VAN OM TE SPRING",
+    "NAZWA PRZYSTANKU, LINIJKA POD NIĄ I PODPOWIEDZI TRENERA ZANIKAJĄ I PRZESUWAJĄ SIĘ ZAMIAST SKAKAĆ",
+  ],
+  [
+    "A PHONE HELD UPRIGHT: THE BARTENDER SLIDES ACROSS TO THE NEXT BAR; CALM MODE'S MENUS FADE IN",
+    "'N FOON REGOP GEHOU: DIE KROEGMAN GLY OOR NA DIE VOLGENDE TOONBANK; KALM MODUS SE KIESLYSTE VERSKYN STADIG",
+    "TELEFON TRZYMANY PIONOWO: BARMAN PRZESUWA SIĘ DO NASTĘPNEGO BARU; MENU W TRYBIE SPOKOJNYM ŁAGODNIE SIĘ POJAWIA",
+  ],
+  ["IN TUNE", "IN DIE MAAT", "W HARMONII"], // (v2.3.173)
+  [
+    "THE BAR'S SOUNDS - POURS, CATCHES, THE PERFECT CHIME - RING CLEARER OVER THE MUSIC",
+    "DIE KROEG SE KLANKE - SKINK, VANG, DIE PERFEKTE KLOKKIE - KLINK HELDERDER BO DIE MUSIEK",
+    "DŹWIĘKI BARU - NALEWANIE, ŁAPANIE, DZWONEK ZA PERFEKCJĘ - SĄ WYRAŹNIEJSZE PONAD MUZYKĄ",
+  ],
+  [
+    "THE VOLUME SETTINGS CHANGE EVENLY AT EVERY STEP",
+    "DIE VOLUME-INSTELLINGS VERANDER EWEREDIG BY ELKE STAP",
+    "USTAWIENIA GŁOŚNOŚCI ZMIENIAJĄ SIĘ RÓWNO NA KAŻDYM KROKU",
+  ],
+  [
+    "A WRONG FLAVOUR GETS A SOFT SOUND, AND A TROPHY PLAYS ITS FANFARE WHEN ITS LINE SHOWS",
+    "'N VERKEERDE GEUR KRY 'N SAGTE KLANK, EN 'N TROFEE SPEEL SY FANFARE WANNEER SY LYN WYS",
+    "ZŁY SMAK DAJE CICHY DŹWIĘK, A TROFEUM GRA SWOJĄ FANFARĘ, GDY POJAWIA SIĘ JEGO NAPIS",
+  ],
+  [
+    "YOUR OWN SONGS FADE OUT INSTEAD OF CLICKING, AND THE MUSIC DIPS WHILE THE READING VOICE SPEAKS",
+    "JOU EIE LIEDJIES DOOF UIT IN PLAAS VAN OM TE KLIK, EN DIE MUSIEK SAK TERWYL DIE LEESSTEM PRAAT",
+    "TWOJE WŁASNE PIOSENKI CICHNĄ ZAMIAST TRZASKAĆ, A MUZYKA ŚCISZA SIĘ, GDY MÓWI LEKTOR",
   ],
   ["FAIR CLOCKS", "REGVERDIGE HORLOSIES", "UCZCIWE ZEGARY"], // (v2.3.172)
   [
@@ -24436,6 +24482,14 @@ function update(dt) {
       if (c.world && c.wOn === false && !WPOP.test(c.text) && (c.wWait = (c.wWait || 0) + dt) < 1.2) continue;
       if (c.world || (c === head && !holdH)) c.life -= dt * (c === head ? bigK : 1);
       else if (c.sub && c === subHead) c.life -= dt * subK;
+      // (v2.3.173) A LINE'S SOUND WHEN IT SHOWS: a TROPHY! or BARTENDER LEVEL line waiting on the clear screen played its
+      //  sound seconds before it came up (c.snd, set by fun.ts fCheck)
+      //  (review: once - taken off the line, as a frame with dt 0 left c.shown at 0 and played it again)
+      if ((c === head || c === subHead) && !(c.shown > 0) && c.snd) {
+        const sn = c.snd;
+        c.snd = null;
+        sfx(sn[0], undefined, sn[1]);
+      }
       if (c === head || c === subHead) c.shown = (c.shown || 0) + dt; // (v2.3.14 review: real time on screen - keyLeft)
       if (c.life <= 0) G.callouts.splice(i, 1);
     }
@@ -24530,6 +24584,7 @@ function update(dt) {
     if (
       G.clearT <= 0 &&
       !G.demo &&
+      G.outT === undefined && // (v2.3.174 review: not once the dim has begun - the screen sat three-quarters dark)
       (G.clearEl || 0) < 12 &&
       G.callouts.some((c) => !c.world && !c.sub && c.keep && c.life > 0 && (c.shown || 0) < clrHold())
     )
@@ -24539,12 +24594,27 @@ function update(dt) {
     if (
       G.clearT <= 0 &&
       !G.demo &&
+      G.outT === undefined && // (v2.3.174 review: as above)
       !G.clearSkip &&
       (G.clearEl || 0) < 9 &&
       G.callouts.some((c) => c.coinClr && c.life > 0 && (c.shown || 0) < clrHold() * 0.8)
     )
       G.clearT = 0.05;
+    // (v2.3.174) THE CLEAR SCREEN DIMS BEFORE IT GOES: it cut in one frame to the mini-game's card, the cups or black -
+    //  a fifth of a second's fade to dark first (hud.ts draws it from G.outT), then the next scene fades in from there
+    //  (review: never after the last boss of BOSS RUSH - rushNext leaves the clear screen up 3 s for the finish line, and
+    //  the dim started again every 0.2 s: a flashing screen)
+    if (
+      G.clearT <= 0 &&
+      !G.demo &&
+      G.outT === undefined &&
+      !(G.brush && (G.brush.done || G.brush.i + 1 >= RUSH_LEVELS.length))
+    ) {
+      G.outT = 0.2;
+      G.clearT = 0.2;
+    }
     if (G.clearT <= 0) {
+      G.outT = undefined; // (v2.3.174: see above - the next clear screen dims again)
       if (CUP.match && G.level >= CUP_LEVELS) {
         gameOver();
         return;
@@ -27685,6 +27755,7 @@ function update(dt) {
     !(G.queenAt > 0)
   ) {
     G.state = "clear";
+    G.outT = undefined; // (v2.3.174: this clear screen dims before it goes - a quit mid-dip left it set)
     // (v2.3.135) A CLEAN SLATE FOR THE CLEAR SCREEN: lines left over from play (HOUSE SPECIAL READY!, 25 IN A ROW!, even
     //  "SHAKE FEVER! DOUBLE POINTS" just after the fever ended) showed first, and LEVEL CLEAR came last for a second -
     //  only the kept ones (rules, trophies) stay
@@ -31864,6 +31935,7 @@ function startJump() {
   G.level++;
   if (G.endless && G.level > LAST_LEVEL) G.level = 1; // (v1.8.46: endless goes round the tour again, no ending)
   G.state = "jump";
+  G.fadeT = Math.max(G.fadeT || 0, 0.45); // (v2.3.174: the trip fades in from dark - it cut in at full brightness)
   // (the window cleaner's words: the next set each trip, starting somewhere different each game)
   JUMP_SAY_N = JUMP_SAY_N < 0 ? Math.floor(Math.random() * JUMP_SAYS.length) : JUMP_SAY_N + 1;
   G.jump = { t: 0, banged: false, out: false, say: JUMP_SAY_N, rocks: Math.random() < 0.65, hits: 0 };
@@ -45645,8 +45717,10 @@ function vpt(l, x, h, side = 0) {
 // (a MIRROR BAR in the tall view: everything ON the bars swaps ends - the taps far away at the top, the doors near at the
 //  bottom - while the room itself stays put)
 const vMx = (x) => (VERT && mirrorPlay() ? VNEAR + VFAR - x : x);
-function vAt(l, x, side, fn) {
-  const [px, py, sc] = vpt(l, vMx(x), 0, side);
+// (v2.3.174: `lv` - where to stand across the bars, part-way between two while the bartender changes bar; the bar's
+//  own height still comes from `l`)
+function vAt(l, x, side, fn, lv = l) {
+  const [px, py, sc] = vpt(lv, vMx(x), 0, side);
   push();
   translate(px, py);
   scaleBy(sc);
@@ -46055,14 +46129,28 @@ function drawVert(V, t) {
     list.push({
       x: x + 1,
       f: () => {
-        vAt(pl.lane, x, VSIDE.p, () => {
-          funPerks(pl, t);
-          P = pl;
-          drawPlayer(t);
-          playerCheer(pl, t); // (v1.5.6)
-          P = P1;
-          kidDrawPet(pl, t); // (v1.8.92: after the bartender - the pet sits in front, at the feet; see kidDrawPet)
-        });
+        // (v2.3.174) THE BARTENDER GLIDES ACROSS IN THE TALL VIEW TOO: he jumped a fifth of the screen sideways in one
+        //  frame (85 px at 420x820) - for the first 0.11 s he slides from the old bar's column, as the wide view's arc
+        //  (one bar apart only - a co-op wrap round the bars would fly across them all)
+        const lk = pl.laneT / 0.11,
+          lv =
+            pl.from !== undefined && Math.abs(pl.from - pl.lane) === 1 && pl.laneT < 0.11
+              ? pl.from + (pl.lane - pl.from) * lk * lk * (3 - 2 * lk)
+              : pl.lane;
+        vAt(
+          pl.lane,
+          x,
+          VSIDE.p,
+          () => {
+            funPerks(pl, t);
+            P = pl;
+            drawPlayer(t);
+            playerCheer(pl, t); // (v1.5.6)
+            P = P1;
+            kidDrawPet(pl, t); // (v1.8.92: after the bartender - the pet sits in front, at the feet; see kidDrawPet)
+          },
+          lv
+        );
         if (G.fire && clouded(pl)) vAt(pl.lane, pl.x, VSIDE.p, () => drawCloud(pl, t));
       },
     });
@@ -63458,7 +63546,9 @@ function kidHud(g, s, t, fD, sx, sy) {
         on = i < G.starsNow,
         x = cx + (i - 1) * 74 * s,
         y = cy - (i === 1 ? 14 * s : 0);
-      if (k > 0 && k < 0.2 && on && !G["starSnd" + i]) {
+      // (v2.3.173: not only in the first fifth of the pop - below ~20 fps a frame stepped past that 50 ms and the star
+      //  came up silent; starSnd already plays it once)
+      if (k > 0 && on && !G["starSnd" + i]) {
         G["starSnd" + i] = true;
         sfx("chime", undefined, i);
       }
@@ -63475,7 +63565,9 @@ function kidHud(g, s, t, fD, sx, sy) {
     g.fillStyle = "#fff3e2";
     mLines.forEach((l, i) => g.fillText(l, cx, cy + 46 * s + i * mlh));
     g.globalAlpha = 1;
-  } else for (let i = 0; i < 3; i++) G["starSnd" + i] = false;
+    // (v2.3.173 review: not while the clear screen is paused - the stars chimed again on RESUME)
+  } else if (!(G.state === "paused" && G.prev === "clear"))
+    for (let i = 0; i < 3; i++) G["starSnd" + i] = false;
   // the daily challenge, along the top
   if (G.daily && G.state === "play" && !G.demo) {
     const D = G.daily;
@@ -76344,8 +76436,10 @@ function fCheck() {
           changed = true;
           // (v2.3.42 review: in the menu quietly - no callout, no voice - only the coins)
           if (!G.demo && G.state !== "menu") {
-            calloutKeep("TROPHY!  " + T.name, "#ffd24d", 2.6); // (v2.3.26: kept - a stop clear's queue dropped it unseen)
-            sfx("tip");
+            const tl = calloutKeep("TROPHY!  " + T.name, "#ffd24d", 2.6); // (v2.3.26: kept - a stop clear's queue dropped it unseen)
+            // (v2.3.173: its sound when the line shows - update.ts c.snd; the bonus sting, not the coin's tick)
+            if (tl) tl.snd = ["bonus", 0];
+            else sfx("bonus");
             addCoinsQuiet(10, true);
           } else if (G.state === "menu") {
             store.set("coins", fCoins() + 10); // (v2.3.42 review: the menu runs as a demo - paid there too, now the room checks; addCoinsQuiet refuses the demo)
@@ -76364,8 +76458,10 @@ function fCheck() {
   if (lv > (store.get("blvl", 1) | 0)) {
     store.set("blvl", lv);
     if (!G.demo && G.state !== "menu") {
-      calloutKeep("BARTENDER LEVEL " + lv + "!  " + bTitle(lv), "#5ff5c8", 2.8); // (v2.3.26: kept, as the trophies)
-      sfx("chime", undefined, 3);
+      const bl = calloutKeep("BARTENDER LEVEL " + lv + "!  " + bTitle(lv), "#5ff5c8", 2.8); // (v2.3.26: kept, as the trophies)
+      if (bl)
+        bl.snd = ["chime", 3]; // (v2.3.173: when it shows - see the trophies above)
+      else sfx("chime", undefined, 3);
       const pk = PERKS.find((p) => p.lv === lv);
       if (pk) {
         const ln = {
@@ -76775,6 +76871,7 @@ function funServe(c, s, demo) {
       // (v2.3.13: not a TRIPLE SHOT's - its three shakes are all one flavour and land on three customers; the order streak
       //  broke on the ones behind, which you couldn't help - a careful player's best streak fell from ~20 to ~5)
       orderStreak(false, s);
+      sfx("nope", c.x); // (v2.3.173: see sound.ts)
       worldText(
         ["NOT MY FLAVOUR... BUT OK!", "HMM, I ORDERED " + FLAV_NAMES[c.want] + "!", "OOPS - WRONG FLAVOUR!"][
           Math.floor(Math.random() * 3)
@@ -78076,6 +78173,7 @@ const ING = {
 //  (review: not G.level, which counts on into tour 2 and endless)
 const miniPayK = () => 1 + tourStop() / 20;
 function startMiniGame() {
+  G.fadeT = Math.max(G.fadeT || 0, 0.45); // (v2.3.174: the mini-game's card fades in from dark - it cut in over the clear screen)
   // (v2.3.123: each tour starts the round of mini-games one further on - tour 2 had them all at the same stops again)
   const kind = MINI_KINDS[(Math.floor(G.level / 3 - 1) + (G.endless ? 0 : G.loop || 0)) % 3];
   // (v2.3.5: the first time this profile meets this kind, the card waits 7 s, not 3.2 - see funMiniUpdate)
@@ -94610,8 +94708,16 @@ function coachServed(c, s, demo) {
 }
 
 // THE COACH, drawn on top: one tip at a time, the most useful one first
+// (v2.3.174) THE TIP BUBBLE FADES: it came up and went in one frame ("PRESS SPACE TO POUR" was drawn for exactly one
+//  frame at times), and a change of tip swapped in place. A new tip shows once it has held for 0.2 s, and the bubble
+//  fades in and out over about 0.15 s (the last tip is drawn while it fades out)
+const COACH_F = { a: 0, tip: null       , cand: "", candT: 0 };
 function coachHud(g, s, t, fD, sx, sy) {
-  if (!coachOn()) return;
+  if (!coachOn()) {
+    COACH_F.a = 0;
+    COACH_F.tip = null;
+    return;
+  }
   const d = coachDone(),
     P0 = P1,
     K = coachKeys(),
@@ -94685,7 +94791,28 @@ function coachHud(g, s, t, fD, sx, sy) {
       text: "SOMEONE'S WAITING HERE! CHANGE BAR: " + K.bars,
     };
   }
-  if (!tip) return;
+  // (v2.3.174: see COACH_F)
+  {
+    const F = COACH_F,
+      dt = HUDJ.dt || 0;
+    if (tip && (!F.tip || tip.text !== F.tip.text)) {
+      if (F.cand !== tip.text) {
+        F.cand = tip.text;
+        F.candT = 0;
+      } else F.candT += dt;
+    } else F.cand = "";
+    if (tip && F.tip && tip.text === F.tip.text)
+      F.tip = tip; // (the same tip, following its glass or customer)
+    else if (tip && F.candT >= 0.2 && (!F.tip || F.a <= 0.05)) {
+      F.tip = tip;
+      F.a = 0;
+    }
+    const want = tip && F.tip && tip.text === F.tip.text;
+    F.a = clamp(F.a + (want ? dt : -dt) / 0.15, 0, 1);
+    if (F.a <= 0 && !want) F.tip = null;
+    if (!F.tip) return;
+    tip = F.tip;
+  }
   // (read out for the youngest players, when VOICE is on) (v1.8.50: once a stop - it was read again every six seconds)
   // (v2.3.143: each tip once a stop - with only the last one kept, walking between bars switched between "RUN ◀ TO GRAB
   //  IT" and "GO TO THAT BAR" and both were said again on every switch, 14 times in half a minute)
@@ -94699,6 +94826,7 @@ function coachHud(g, s, t, fD, sx, sy) {
   const [x, y] = at(tip.lane, tip.x, tip.y),
     b = Math.abs(Math.sin(t * 5)) * 10 * s;
   g.save();
+  g.globalAlpha = COACH_F.a; // (v2.3.174: see COACH_F)
   g.textAlign = "center";
   g.textBaseline = "bottom";
   g.fillStyle = "#ffd24d";
@@ -97662,7 +97790,7 @@ function attractQuietTick() {
       want = q && !keep ? 0 : VOL[which];
     if (Math.abs(QWANT[which] - want) > 0.001) {
       QWANT[which] = want;
-      n.gain.setTargetAtTime(want, AC.currentTime, q ? 0.4 : 0.15);
+      n.gain.setTargetAtTime(volGain(want), AC.currentTime, q ? 0.4 : 0.15); // (v2.3.173: volGain, sound.ts)
     }
   }
 }
@@ -99054,7 +99182,7 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-−]?\d/;
-const GAME_VERSION = "v2.3.172",
+const GAME_VERSION = "v2.3.174",
   GAME_DATE = "21.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -99156,6 +99284,8 @@ function touchTops() {
 //  is level with them (HUDB.right is the screen's edge on a narrow screen, where the one-player lives go under them))
 const vEdge = (y) => (HUDB.l > 0 && !$("topbtns").hidden && y - 6 < (HUDB.b || 0) ? HUDB.l - 6 : HUDB.right);
 const HUDB = {
+  signIn: 1, // (v2.3.174: the stop's neon name fading back in after an announcement - see drawHud)
+  lineE: null                 , // (v2.3.174: the stop line's eased height - see lineY)
   w: 0,
   lvl: null       , // (v2.3.64: the stop line's box - see coach.ts flawHud)
   t: -9,
@@ -99394,6 +99524,11 @@ function drawHud(fps) {
     g.textBaseline = "top";
     g.textAlign = "center";
     drawEggs(g, s);
+    // (v2.3.174 review: the trip's fade-in from dark - this returns before the fade at the end of drawHud)
+    if (G.fadeT > 0) {
+      g.fillStyle = "rgba(4,2,10," + Math.min(1, G.fadeT / 0.45).toFixed(3) + ")";
+      g.fillRect(0, 0, cssW, cssH);
+    }
     return; // (just the journey - no score bar)
   } else if (G.state === "jump" && G.jump) {
     // the hyperspace jump: where we're off to, then where we've arrived
@@ -99486,6 +99621,11 @@ function drawHud(fps) {
     g.textBaseline = "top";
     g.textAlign = "center";
     drawEggs(g, s);
+    // (v2.3.174 review: the trip's fade-in from dark - this returns before the fade at the end of drawHud)
+    if (G.fadeT > 0) {
+      g.fillStyle = "rgba(4,2,10," + Math.min(1, G.fadeT / 0.45).toFixed(3) + ")";
+      g.fillRect(0, 0, cssW, cssH);
+    }
     return;
   }
   // the neon sign with the venue's name
@@ -99849,6 +99989,10 @@ function drawHud(fps) {
     fn();
     g.restore();
   };
+  // (v2.3.174) THE NEON NAME COMES BACK GENTLY: after GO! or an announcement the stop's name was at full brightness the
+  //  very next frame - it fades back in over a quarter of a second (signIn, reset while anything else holds the sign)
+  if ((liveHud && G.state === "play" && G.resumeT > 0) || readyNow || bigNow) HUDB.signIn = 0;
+  else HUDB.signIn = Math.min(1, HUDB.signIn + HUDJ.dt * 4);
   if (liveHud && G.state === "play" && G.resumeT > 0) {
     // (v1.4.81) back from a pause
     const go = G.resumeT < 0.45;
@@ -99879,7 +100023,7 @@ function drawHud(fps) {
     g.fillStyle = neon;
     g.shadowColor = neon;
     g.shadowBlur = 18 * s * GLOW();
-    g.globalAlpha = flick;
+    g.globalAlpha = flick * HUDB.signIn; // (v2.3.174: signIn - see above)
     // (v2.3.120: not over the bartender picker or the wardrobe - the demo's stop name, "THE ANDROMEDA CORE", sat over
     //  the bartender a new player was choosing to start at Mercury)
     if ((!ATTRACT.on || ATTRACT.phase === "demo") && !ending && !CS.open && !WD.open) {
@@ -99911,7 +100055,15 @@ function drawHud(fps) {
     ? Math.max(sy(44) + (VERT ? Math.max(0, 54 - sy(44)) : 0), HUDB.b + 40 * s)
     : sy(44) + (VERT ? Math.max(0, 54 - sy(44)) : 0);
   // (v1.4.79) and below a two-line announcement, not across its second line (a long Polish one in Boss Rush)
-  const lineY = Math.max(lineY0, HUDB.signBot + 12 * s),
+  // (v2.3.174) EASED: it jumped 12-28 px in one frame whenever a two-line announcement came or went (the sticker line
+  //  under it too) - it glides there now; a big change (a resize, a new screen) is taken at once
+  const lineT = Math.max(lineY0, HUDB.signBot + 12 * s);
+  HUDB.lineE =
+    // (review: a move down - below a new two-line announcement - is taken at once, or it sat on the second line)
+    HUDB.lineE == null || Math.abs(lineT - HUDB.lineE) > cssH * 0.3 || lineT > HUDB.lineE
+      ? lineT
+      : HUDB.lineE + (lineT - HUDB.lineE) * Math.min(1, HUDJ.dt * 14);
+  const lineY = Math.abs(lineT - HUDB.lineE) < 0.5 ? lineT : HUDB.lineE,
     topDy = lineY - sy(44),
     backing = (txt, cx, y, a) => {
       const w = g.measureText(txt).width + 18 * s;
@@ -100826,7 +100978,12 @@ function drawHud(fps) {
         return a;
       };
       let cyw = want;
-      if (!free(want)) {
+      // (v2.3.174) A WORD KEEPS ITS PLACE: the search began again from `want` every frame, so a word swapped between two
+      //  equally good places ("LONG SLIDE! +110" hopped 163 -> 217 -> 159 -> 193 px over 50 frames) - the place it
+      //  stepped to last frame is kept while it's still free
+      const keepY = c._to !== undefined ? want + c._to : NaN;
+      if (c._to !== undefined && c._to !== 0 && keepY >= topY && free(keepY) && !free(want)) cyw = keepY;
+      else if (!free(want)) {
         let bestA = cover(want);
         for (let k = 1; k <= 12; k++) {
           const y = want + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * (tall + 2 * s);
@@ -100848,9 +101005,17 @@ function drawHud(fps) {
       // (only the step aside is eased - the word still rises with its own motion, without lagging behind it)
       // (and never onto another word on the way: if the in-between place would cover one, it goes straight there)
       const off = cyw - want,
-        offE = c._wo !== undefined && Math.abs(c._wo - off) < cssH * 0.5 ? c._wo + (off - c._wo) * 0.3 : off,
+        // (v2.3.174: and at most 18 px a frame - a long step aside was still a 60-px leap in its first frame)
+        offE =
+          c._wo !== undefined && Math.abs(c._wo - off) < cssH * 0.5
+            ? c._wo + clamp((off - c._wo) * 0.3, -18 * s, 18 * s)
+            : off,
         yE = Math.max(topY, want + offE);
-      if (free(yE)) cyw = yE;
+      c._to = off; // (v2.3.174: the place chosen - see keepY)
+      // (v2.3.174) ALWAYS GLIDING: "if the in-between place covers a word, go straight there" made most steps aside a
+      //  45-90 px jump in a busy bar (the in-between place nearly always touched something) - a moment's overlap on the
+      //  way reads better than a jump
+      cyw = yE;
       c._wo = cyw - want;
       // (v2.3.160) NEVER ON THE CHALLENGE COLUMN: when every place was taken the least-covered one could still be on the
       //  column at the right - "HIGH FIVE x5! +1500" sat right on "RETURN 2 PARCELS 0/2" (1920x1080, two players).
@@ -101121,6 +101286,18 @@ function drawHud(fps) {
     g.fillStyle = "rgba(4,2,10," + Math.min(1, G.fadeT / 0.45).toFixed(3) + ")";
     g.fillRect(0, 0, cssW, cssH);
   } // smooth fades between levels
+  // (v2.3.174) ...and out: the clear screen's last fifth of a second (update.ts G.outT), and the cups' reveal before
+  //  the trip (unless a press moved it on) fade to dark - the next scene's G.fadeT takes it up from black
+  const outA =
+    (G.state === "clear" || (G.state === "paused" && G.prev === "clear")) && G.outT !== undefined // (review: paused too)
+      ? 1 - clamp(G.clearT / 0.2, 0, 1)
+      : G.state === "bonus" && bonus && bonus.phase === "reveal" && !G.demo && bonus.t > 0 && bonus.t < 0.2
+        ? 1 - bonus.t / 0.2
+        : 0;
+  if (outA > 0) {
+    g.fillStyle = "rgba(4,2,10," + outA.toFixed(3) + ")";
+    g.fillRect(0, 0, cssW, cssH);
+  }
   if (crtOn && retroLook && !CRT_ACTIVE) drawScanlines(g); // (v1.4.54: never in SMOOTH HD - they striped the whole picture)
 }
 // ---- how to play, in the words of whatever you're holding (keyboard, controller or touch screen) ----
@@ -102333,17 +102510,24 @@ const VOL = {
   bg: clamp(+store.get("volBg", 1), 0, 1),
 };
 const VOL_KEY = { music: "volMusic", fx: "volFx", bg: "volBg" };
+// (v2.3.173) THE GAME'S SOUNDS OVER THE MUSIC: measured alone, the pour, the PERFECT chime and the FULL ding were 15-20
+//  dB under the stop's tune (the klaxon 8 dB) at the default volumes - the effects bus went from 0.5 to 1 and the
+//  music from 0.3 to MUS_LVL (8 dB between them; the loudest sum stays under 1)
+const MUS_LVL = 0.24;
+// (v2.3.173) EVEN VOLUME STEPS: the slider's 0 / 25 / 50 / 75 / 100% were the gain itself - 75% was only 2.5 dB down and
+//  most of the change was in the last step. Squared: -24, -12, -5, 0 dB (VOL keeps the slider's own value)
+const volGain = (v) => v * v;
 function setVol(which, v) {
   VOL[which] = clamp(v, 0, 1);
   store.set(VOL_KEY[which], VOL[which]);
   if (which === "bg") {
-    if (AC && bgBus) bgBus.gain.setTargetAtTime(VOL.bg, AC.currentTime, 0.03);
+    if (AC && bgBus) bgBus.gain.setTargetAtTime(volGain(VOL.bg), AC.currentTime, 0.03);
     return;
   }
   // (v2.3.133: effects at 0 stops the voice too, as SOUND OFF does - it read on to the end of its line)
   if (which === "fx" && VOL.fx <= 0 && typeof voiceHush === "function") voiceHush();
   const n = which === "music" ? musVol : fxVol;
-  if (AC && n) n.gain.setTargetAtTime(VOL[which], AC.currentTime, 0.03);
+  if (AC && n) n.gain.setTargetAtTime(volGain(VOL[which]), AC.currentTime, 0.03); // (v2.3.173: volGain)
   QWANT[which] = VOL[which];
 }
 // a background sound: played like any effect, but through the BACKGROUND SOUNDS knob
@@ -102399,15 +102583,15 @@ function audio() {
   comp.connect(AC.destination);
   // the two VOLUME settings (music, effects) - each its own knob between its sound and the speakers
   fxVol = AC.createGain();
-  fxVol.gain.value = VOL.fx;
+  fxVol.gain.value = volGain(VOL.fx); // (v2.3.173: volGain, as setVol)
   fxVol.connect(master);
   musVol = AC.createGain();
-  musVol.gain.value = VOL.music;
+  musVol.gain.value = volGain(VOL.music);
   musDuckG = AC.createGain(); // (v2.3.38: the dip - see musDuck)
   musVol.connect(musDuckG);
   musDuckG.connect(master);
   fxBus = AC.createGain();
-  fxBus.gain.value = 0.5;
+  fxBus.gain.value = 1; // (v2.3.173: was 0.5 - see MUS_LVL)
   // (v1.4.65) NO SHRILL TICKS: every sound effect passes a gentle low-pass at 4.2 kHz - the tiny high pings (coins,
   // glints, bell overtones) that cut through the music as short sharp sounds are rounded off; nothing else changes much
   {
@@ -102419,7 +102603,7 @@ function audio() {
     lp.connect(fxVol);
   }
   bgBus = AC.createGain();
-  bgBus.gain.value = VOL.bg;
+  bgBus.gain.value = volGain(VOL.bg);
   {
     const lp = AC.createBiquadFilter(); // (and the background's own noises are softer still: below 2 kHz)
     lp.type = "lowpass";
@@ -102429,7 +102613,7 @@ function audio() {
     lp.connect(fxBus);
   }
   musicBus = AC.createGain();
-  musicBus.gain.value = MY.mode === "original" ? 0.3 : 0;
+  musicBus.gain.value = MY.mode === "original" ? MUS_LVL : 0; // (v2.3.173: was 0.3)
   musLP = AC.createBiquadFilter();
   musLP.type = "lowpass";
   musLP.frequency.value = 20000;
@@ -102471,7 +102655,7 @@ function audio() {
       wet = AC.createGain();
     conv.buffer = makeReverb(1.5, 2.8);
     revSend = AC.createGain();
-    revSend.gain.value = 0.32;
+    revSend.gain.value = 0.64; // (v2.3.173 review: was 0.32 - doubled with the effects bus, so their echo keeps its share)
     wet.gain.value = 0.55;
     revSend.connect(conv);
     conv.connect(wet);
@@ -102506,7 +102690,7 @@ function audio() {
     }
     if (revSend) {
       const ms = AC.createGain();
-      ms.gain.value = 0.18;
+      ms.gain.value = 0.09; // (v2.3.173 review: was 0.18 - halved, as revSend doubled: the music's echo stays as it was)
       // (v2.3.38 review: from after the dip, so the music's echo dips with it)
       (musDuckG || musVol).connect(ms);
       ms.connect(revSend);
@@ -102591,7 +102775,7 @@ function fxOut(x, k = 1) {
   if (revSend) {
     if (bg) {
       const g = AC.createGain(); // (the echo of a background sound turns down with it, too)
-      g.gain.value = VOL.bg;
+      g.gain.value = volGain(VOL.bg); // (v2.3.173: volGain)
       out.connect(g);
       g.connect(revSend);
       echoG = g;
@@ -102681,8 +102865,29 @@ const SFX_DUCK                                   = {
   over: [0.45, 2],
   fanfare: [0.55, 1.4],
 };
-function musDuck(depth, sec) {
+// (v2.3.173 review) THE DEEPEST, LONGEST DIP WINS: the reading voice dips the music too now (voiceDuck) - MDUCK keeps
+//  the sound effects' dip, so the voice neither makes a fanfare's dip shallower nor lifts it early
+const MDUCK = { depth: 1, end: 0 };
+function voiceDuck(on) {
   if (!AC || !musDuckG) return;
+  const t = AC.currentTime,
+    fx = t < MDUCK.end; // (an effect's dip still running)
+  if (on) {
+    const g = musDuckG.gain;
+    try {
+      if (g.cancelAndHoldAtTime) g.cancelAndHoldAtTime(t);
+      else g.cancelScheduledValues(t);
+      g.setTargetAtTime(Math.min(0.6, fx ? MDUCK.depth : 1), t, 0.04);
+      g.setTargetAtTime(1, Math.max(t + 8, fx ? MDUCK.end : 0), 0.35); // (8 s at most, in case the end is never reported)
+    } catch (e) {}
+  } else if (!fx) musDuck(1, 0, true);
+}
+function musDuck(depth, sec, voice = false) {
+  if (!AC || !musDuckG) return;
+  if (!voice) {
+    MDUCK.depth = depth;
+    MDUCK.end = AC.currentTime + sec;
+  }
   const g = musDuckG.gain,
     t = AC.currentTime;
   try {
@@ -103369,6 +103574,12 @@ function sfx(name, x , kind ) {
       break;
     case "chime":
       ping(nf(["C6", "E6", "G6", "C7"][kind | 0] || "C6"), 1.2, 0.04, out, now);
+      break;
+    // (v2.3.173) A WRONG ORDER IS HEARD: the right one chimes, the wrong one was silent - two soft falling notes, gentle
+    //  enough for kid mode (fun.ts funServe)
+    case "nope":
+      tone("sine", 520, 440, 0.1, 0.05, out, now);
+      tone("sine", 415, 330, 0.16, 0.05, out, now + 0.09);
       break;
     case "harmony":
       for (const n of ["C6", "E6", "G6", "C7", "E7"]) {
@@ -106338,8 +106549,12 @@ let NOWPLAY                                   = null;
 // curve (it used to stop dead and leave a silence), then the new one starts and swells in on a matching curve. If the
 // old tune is wanted back while it's fading, it simply swells back up. (In the music box a pick changes quickly.)
 const MFADE                                    = { to: null, at: 0 };
+// (v2.3.173: scaled to MUS_LVL, sound.ts - the quieter tunes keep their place under the others)
 const musTarget = (tr) =>
-  tr >= 0 ? (tr === DEEP_TRACK ? 0.2 : tr === ORRERY_TRACK ? 0.24 : tr === CORE_TRACK ? 0.26 : 0.3) : 0;
+  tr >= 0
+    ? (tr === DEEP_TRACK ? 0.2 : tr === ORRERY_TRACK ? 0.24 : tr === CORE_TRACK ? 0.26 : 0.3) *
+      (MUS_LVL / 0.3)
+    : 0;
 function musRamp(from, to, start, dur) {
   if (!musicBus) return;
   const g = musicBus.gain,
@@ -106555,7 +106770,15 @@ function playStep(t0) {
     noise(1.2, 0.16, 8000, 3000, B2, t, "highpass");
 }
 // ---- YOUR OWN MUSIC: pick MP3s (or other songs); they play shuffled, at a matched loudness ----
-const MY = { songs: [], mode: store.get("musicMode", "original"), order: [], pos: 0, src: null, now: "" };
+const MY = {
+  songs: [],
+  mode: store.get("musicMode", "original"),
+  order: [],
+  pos: 0,
+  src: null,
+  gn: null, // (v2.3.173: the playing song's own gain - stopMine fades it)
+  now: "",
+};
 if (MY.mode === "mine") MY.mode = "original"; // your songs aren't kept between visits
 const MUSIC_NAMES = { original: "ORIGINAL", mine: "YOUR MUSIC", off: "OFF" };
 $("musicFiles").addEventListener("change", async (e) => {
@@ -106627,11 +106850,11 @@ function setMusicMode(m) {
     const gp = musicBus.gain,
       now = AC.currentTime;
     try {
-      gp.setTargetAtTime(m === "original" ? 0.3 : 0, now, 0.1);
+      gp.setTargetAtTime(m === "original" ? MUS_LVL : 0, now, 0.1); // (v2.3.173: MUS_LVL)
     } catch (e) {
       gp.cancelScheduledValues(now);
       gp.setValueAtTime(gp.value, now);
-      gp.setTargetAtTime(m === "original" ? 0.3 : 0, now, 0.1);
+      gp.setTargetAtTime(m === "original" ? MUS_LVL : 0, now, 0.1); // (v2.3.173: MUS_LVL)
     }
   }
   if (m === "mine") playMine();
@@ -106647,10 +106870,19 @@ function cycleMusic() {
 function stopMine() {
   if (MY.src) {
     MY.src.onended = null;
+    // (v2.3.173) NO CLICK: a song cut off mid-wave popped - a 60-ms fade first (as the records' recStop)
+    const now = AC ? AC.currentTime : 0,
+      gn = MY.gn;
     try {
-      MY.src.stop();
+      if (gn && AC) {
+        gn.gain.cancelScheduledValues(now);
+        gn.gain.setValueAtTime(gn.gain.value, now);
+        gn.gain.linearRampToValueAtTime(0.0001, now + 0.06);
+        MY.src.stop(now + 0.08);
+      } else MY.src.stop();
     } catch (e) {}
     MY.src = null;
+    MY.gn = null;
   }
   MY.now = "";
 }
@@ -106673,6 +106905,7 @@ function playMine() {
   };
   src.start();
   MY.src = src;
+  MY.gn = gn; // (v2.3.173: see stopMine)
   MY.now = song.name;
 }
 function toggleSound() {
@@ -108428,6 +108661,26 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.174",
+    title: "SMOOTH MOVES",
+    items: [
+      "FLOATING WORDS GLIDE ASIDE AND KEEP THEIR PLACE INSTEAD OF HOPPING ABOUT",
+      "THE STOP-CLEAR SCREEN DIMS BEFORE THE NEXT SCENE, AND THE TRIP AND MINI-GAMES FADE IN",
+      "THE STOP'S NAME, THE LINE UNDER IT AND THE COACH'S TIPS FADE AND SLIDE INSTEAD OF SNAPPING",
+      "A PHONE HELD UPRIGHT: THE BARTENDER SLIDES ACROSS TO THE NEXT BAR; CALM MODE'S MENUS FADE IN",
+    ],
+  },
+  {
+    ver: "v2.3.173",
+    title: "IN TUNE",
+    items: [
+      "THE BAR'S SOUNDS - POURS, CATCHES, THE PERFECT CHIME - RING CLEARER OVER THE MUSIC",
+      "THE VOLUME SETTINGS CHANGE EVENLY AT EVERY STEP",
+      "A WRONG FLAVOUR GETS A SOFT SOUND, AND A TROPHY PLAYS ITS FANFARE WHEN ITS LINE SHOWS",
+      "YOUR OWN SONGS FADE OUT INSTEAD OF CLICKING, AND THE MUSIC DIPS WHILE THE READING VOICE SPEAKS",
+    ],
+  },
   {
     ver: "v2.3.172",
     title: "FAIR CLOCKS",
@@ -113972,7 +114225,10 @@ function say(text, important = false, front = false) {
     if (v) u.voice = v;
     u.rate = 1.02;
     u.pitch = 1.1;
-    u.volume = clamp(VOL.fx, 0.3, 1);
+    u.volume = clamp(volGain(VOL.fx), 0.3, 1); // (v2.3.173 review: volGain, as the effects)
+    // (v2.3.173) THE MUSIC STEPS BACK FOR THE VOICE: a spoken rule competed with the tune at full level - dipped while it
+    //  speaks (8 s at most, in case the end is never reported), back up when nothing more is waiting
+    u.onstart = () => voiceDuck(true); // (review: voiceDuck, sound.ts - it keeps an effect's dip)
     u.onend = () => {
       // (v1.8.50: the next waiting line) (v2.3.97: but not one that waited over 8 s - "AN OWL!" read 10 s after the owl)
       let next = VOICE.q.shift();
@@ -113980,6 +114236,9 @@ function say(text, important = false, front = false) {
         next = VOICE.q.shift();
       if (!VOICE.q.length) VOICE.at.clear();
       if (next) setTimeout(() => say(next), 120);
+      // (v2.3.173: see onstart) (review: with a line waiting too - its say() can give up, and the dip stayed for 8 s;
+      //  the next line's onstart dips again)
+      voiceDuck(false);
     };
     speechSynthesis.speak(u);
   } catch (e) {
@@ -114039,6 +114298,7 @@ try {
 // (v1.8.50: pausing - or leaving the tab - stops the reading)
 function voiceHush() {
   VOICE.q.length = 0;
+  if (VOICE.on) voiceDuck(false); // (v2.3.173: the voice's dip ends with it - see say) (review: voiceDuck keeps a fanfare's dip)
   try {
     if ("speechSynthesis" in window) speechSynthesis.cancel();
   } catch (e) {}
@@ -116416,6 +116676,7 @@ function recElTick(i) {
     return;
   }
   // its volume follows the music channel: the fades, the slider, MUTE
+  // (v2.3.173 review: still / 0.3 - the records step down with the music (MUS_LVL 0.24, sound.ts) as the tunes do)
   const lvl = musicBus ? musicBus.gain.value / 0.3 : 1;
   // (v1.8.66: the music volume as it really is now - the quiet demo fades it to nothing; the slider alone played a record
   //  at full volume through the silent screensaver, in the downloaded copy opened from disk)
@@ -116423,7 +116684,7 @@ function recElTick(i) {
   const duck = musDuckG ? musDuckG.gain.value : 1;
   el.volume = muted
     ? 0
-    : clamp(lvl * (musVol ? musVol.gain.value : VOL.music) * duck * 0.5 * (r.trim || 1), 0, 1); // (v1.5.10: the per-record trim turns the lively ones down)
+    : clamp(lvl * (musVol ? musVol.gain.value : volGain(VOL.music)) * duck * 0.5 * (r.trim || 1), 0, 1); // (v1.5.10: the per-record trim turns the lively ones down)
 }
 // the music changed tune (music.ts schedule): the old record, now faded right down, stops; a new one starts
 function recSwitch(want) {

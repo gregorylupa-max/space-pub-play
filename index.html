@@ -88,6 +88,8 @@ body:not(.padnav) button:hover { border-color: var(--cyan); box-shadow: 0 0 14px
 #padReset .bar { height: 8px; margin-top: 10px; border-radius: 4px; background: #ff3b4f; transform-origin: left; }
 body.padnav button.on:not(.navsel) { box-shadow: none !important; }   /* (with a controller the chosen item keeps only its amber frame - the glow is for where you are) */
 #oCont b { color: #3a0a4a; }
+/* (v2.3.182: not on the dark unlit button of a controller/keyboard menu - the stop's number was 1.1:1 against it) */
+body.padnav #oCont:not(.navsel) b { color: inherit; }
 #bExit { border-color: rgba(255, 95, 95, .55); }
 #bExit.sure, #cupList button.sure { background: rgba(255, 70, 70, .35); }
 #bye { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: #07040f; color: #fff3e2; text-align: center; padding: 16px; }
@@ -6983,6 +6985,12 @@ const DICT_ROWS                             = [
   ["ONE FINGER!", "EEN VINGER!", "JEDEN PALEC!"],
   ["...ONE FINGER", "...EEN VINGER", "...JEDEN PALEC"],
   ["CASTAWAY ISLAND", "SKIPBREUKELINGEILAND", "WYSPA ROZBITKA"],
+  ["Space", "Spasie", "Spacja"], // (v2.3.182 review: the pause line's key in the tall view)
+  [
+    "SPACE: NEXT SCENE  ·  ESC: BACK",
+    "SPASIE: VOLGENDE TONEEL  ·  ESC: TERUG",
+    "SPACJA: NASTĘPNA SCENA  ·  ESC: WSTECZ",
+  ], // (v2.3.182)
   [
     "FIRE / TAP: NEXT SCENE  ·  ESC: BACK",
     "VUUR / TIK: VOLGENDE TONEEL  ·  ESC: TERUG",
@@ -9113,6 +9121,48 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  ["PRESS START", "DRUK START", "NACIŚNIJ START"], // (v2.3.182)
+  [
+    "TWO PLAYERS: THE PARTNER'S NEXT POUR NO LONGER ENDS THE PAUSE",
+    "TWEE SPELERS: DIE MAAT SE VOLGENDE SKINK BEËINDIG NIE MEER DIE POUSE NIE",
+    "DWÓCH GRACZY: NASTĘPNE NALANIE PARTNERA NIE KOŃCZY JUŻ PAUZY",
+  ],
+  [
+    "START AT LEVEL STEPS BOTH WAYS WITH LEFT AND RIGHT",
+    "BEGIN BY VLAK STAP BEIDE KANTE TOE MET LINKS EN REGS",
+    "ZACZNIJ OD POZIOMU PRZESUWA SIĘ W OBIE STRONY W LEWO I W PRAWO",
+  ],
+  [
+    "THE PAUSE SCREEN AND STILL THERE? NAME THE KEYS REALLY SET",
+    "DIE POUSESKERM EN NOG DAAR? NOEM DIE SLEUTELS WAT REGTIG GESTEL IS",
+    "EKRAN PAUZY I JESTEŚ TAM? PODAJĄ NAPRAWDĘ USTAWIONE KLAWISZE",
+  ],
+  [
+    "GAME OVER: THE STOP'S NUMBER ON CONTINUE IS READABLE WITH A CONTROLLER",
+    "SPEL VERBY: DIE STOP SE NOMMER OP GAAN VOORT IS LEESBAAR MET 'N BEHEERDER",
+    "KONIEC GRY: NUMER PRZYSTANKU NA KONTYNUUJ JEST CZYTELNY Z KONTROLEREM",
+  ],
+  ["MIXING DESK", "KLANKTAFEL", "STÓŁ MIKSERSKI"], // (v2.3.181)
+  [
+    "THE MUSIC COMES BACK RIGHT AFTER A FANFARE WITH A SPOKEN LINE - IT STAYED AT HALF FOR 8 SECONDS",
+    "DIE MUSIEK KOM DADELIK TERUG NA 'N FANFARE MET 'N GESPROKE REËL - DIT HET 8 SEKONDES OP DIE HELFTE GEBLY",
+    "MUZYKA WRACA OD RAZU PO FANFARZE Z WYPOWIEDZIANĄ LINIJKĄ - ZOSTAWAŁA NA POŁOWIE PRZEZ 8 SEKUND",
+  ],
+  [
+    "A WARNING DURING THE VOICE NO LONGER BRINGS THE MUSIC UP UNDER IT, AND IT DOESN'T SWELL BETWEEN LINES",
+    "'N WAARSKUWING TERWYL DIE STEM PRAAT BRING NIE MEER DIE MUSIEK ONDER DIT OP NIE, EN DIT SWEL NIE TUSSEN REËLS NIE",
+    "OSTRZEŻENIE W TRAKCIE GŁOSU NIE PODGŁAŚNIA JUŻ POD NIM MUZYKI, A ONA NIE NARASTA MIĘDZY LINIJKAMI",
+  ],
+  [
+    "THE POUR, THE PERFECT CHIME, READY AND THE FULL DING ARE A LITTLE LOUDER",
+    "DIE SKINK, DIE PERFEK-KLOKKIE, GEREED EN DIE VOL-KLINGEL IS 'N BIETJIE HARDER",
+    "NALEWANIE, DZWONEK IDEALNEGO, GOTOWI I DZWONEK PEŁNEJ SZKLANKI SĄ TROCHĘ GŁOŚNIEJSZE",
+  ],
+  [
+    "FEWER REPEATS: THE CHIME, THE FANS' CHANT AND THE BOOM DON'T PILE UP",
+    "MINDER HERHALINGS: DIE KLOKKIE, DIE ONDERSTEUNERS SE GESANG EN DIE DREUNING STAPEL NIE OP NIE",
+    "MNIEJ POWTÓREŃ: DZWONEK, PRZYŚPIEWKA KIBICÓW I HUK SIĘ NIE NAKŁADAJĄ",
   ],
   ["A GENTLE START", "'N SAGTE BEGIN", "ŁAGODNY POCZĄTEK"], // (v2.3.180)
   [
@@ -18808,6 +18858,17 @@ const DICT_PAT                             = [
   [/^(\d+) \/ (\d+) SHAKES$/, "$1 / $2 SKOMMELS", "$1 / $2 KOKTAJLI"],
   [/^BOSS!  (.+) WANTS (\d+) SHAKES!$/, "BAAS!  $1 WIL $2 SKOMMELS HÊ!", "BOSS!  $1 CHCE $2 KOKTAJLI!"],
   [/^BOSS!  (.+)$/, "BAAS!  $1", "BOSS!  $1"],
+  // (v2.3.182: the pause screen's keys and STILL THERE? name the keys really set)
+  [
+    /^STILL THERE\? The game paused itself so you don't lose a life while you're away\. Press (.+), an arrow or RESUME to carry on\.$/,
+    "NOG DAAR? Die spel het self gepouseer sodat jy nie 'n lewe verloor terwyl jy weg is nie. Druk $1, 'n pyltjie of GAAN VOORT.",
+    "JESTEŚ TAM? Gra sama się zatrzymała, żebyś nie stracił życia. Naciśnij $1, strzałkę lub WZNÓW, by grać dalej.",
+  ],
+  [
+    /^Keyboard: (\S+ \S+) or 1-4 bars · (\S+ \S+) run · (.+) pour · T pour mode · P resume\. Controller: D-pad or LB\/RB · A pour · Start resume\. Touch: tap or swipe the bars, POUR button\.$/,
+    "Sleutelbord: $1 of 1-4 toonbanke · $2 hardloop · $3 skink · T skinkmodus · P gaan voort. Beheerder: D-pad of LB/RB · A skink · Start gaan voort. Raak: tik of vee oor die toonbanke, SKINK-knoppie.",
+    "Klawiatura: $1 lub 1-4 lady · $2 bieg · $3 nalewa · T tryb nalewania · P wznawia. Kontroler: krzyżak lub LB/RB · A nalewa · Start wznawia. Dotyk: stuknij lub przesuń po ladach, przycisk NALEJ.",
+  ],
   // (v2.3.178: the group bonuses print what was really given)
   [/^FAN PARTY!  \+(\d+)$/, "ONDERSTEUNERSPARTYTJIE!  +$1", "IMPREZA KIBICÓW!  +$1"],
   [/^PROTEST OVER!  \+(\d+)$/, "BETOGING VERBY!  +$1", "KONIEC PROTESTU!  +$1"],
@@ -76545,7 +76606,7 @@ function castawayHud(g, s) {
             ? "A: NEXT SCENE  ·  B: BACK"
             : lastDev === "touch"
               ? "TAP: NEXT SCENE  ·  ◀ BACK: TOP RIGHT"
-              : "FIRE / TAP: NEXT SCENE  ·  ESC: BACK"
+              : "SPACE: NEXT SCENE  ·  ESC: BACK" // (v2.3.182: FIRE is no key)
         ),
         cssH * 0.94,
         10,
@@ -98469,7 +98530,10 @@ function attractTick(dt) {
         ? "STILL THERE? The game paused itself so you don't lose a life while you're away. Tap RESUME to carry on."
         : lastDev === "pad"
           ? "STILL THERE? The game paused itself so you don't lose a life while you're away. Press B or RESUME to carry on."
-          : "STILL THERE? The game paused itself so you don't lose a life while you're away. Press POUR, an arrow or RESUME to carry on."
+          : // (v2.3.182: the key itself - POUR named nothing on a keyboard)
+            "STILL THERE? The game paused itself so you don't lose a life while you're away. Press " +
+            keyFor(1, "pour") +
+            ", an arrow or RESUME to carry on."
     );
     $("pAfk").hidden = false;
     sfx("tick");
@@ -99590,7 +99654,7 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-−]?\d/;
-const GAME_VERSION = "v2.3.180",
+const GAME_VERSION = "v2.3.182",
   GAME_DATE = "23.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -103296,7 +103360,19 @@ const demoHush = () =>
 // played three bursts of pings on top of each other, and several customers crossing the line in one frame stacked
 // their klaxons into a harsh blast (a catch and a voice are left alone: two players' catches should both sound)
 const SFX_LAST                         = {},
-  SFX_ONCE = new Set(["tip", "danger", "dangertick", "clink", "grab", "boing", "tick", "spill"]);
+  // (v2.3.181: and the fans' chant and the boom - each was started twice in one frame)
+  SFX_ONCE = new Set([
+    "tip",
+    "danger",
+    "dangertick",
+    "clink",
+    "grab",
+    "boing",
+    "tick",
+    "spill",
+    "fanchant",
+    "boom",
+  ]);
 // (v2.3.38) LESS OF A WALL OF NOISE: in a busy co-op stop 16-19 sounds started within a tenth of a second (300-390
 //  sound voices a second; the sound audit). The chime (a PERFECT on nearly every pour), the bar-hop whoosh, the pour,
 //  the serve and the full glass now also play once per 40 ms; footsteps once per 120 ms (they're barely heard, and
@@ -103324,6 +103400,11 @@ const SFX_ONCE2 = new Set(["chime", "whoosh", "served", "pour"]),
 const SFX_LOUD = new Set(["smash", "slam", "fired", "throw", "boom", "thunder", "bump", "slip"]); // (v2.3.56: and the slip)
 function SFX_K(name) {
   if (name === "danger") return COMFORT.calm ? 1.2 : 2.2; // (v2.3.56: in CALM MODE the klaxon was the loudest sound of all)
+  // (v2.3.181) THE PLAYER'S OWN CUES A LITTLE LOUDER: measured alone against the stop's tune the pour was 13-15 dB under
+  //  it, the PERFECT chime 15-16, READY and the wrong-flavour "nope" 20 - while the crashes were 4-7 dB over it (a 27-dB
+  //  spread). These four up 4 dB, the FULL ding 3 (the master's peaks were 0.49 at most - room to spare)
+  if (name === "chime" || name === "pour" || name === "ready" || name === "nope") return 1.6;
+  if (name === "full") return 1.4;
   return COMFORT.calm && SFX_LOUD.has(name) ? 0.5 : 1;
 }
 // (v2.3.38: how deep and how long the music dips under each big moment)
@@ -103335,11 +103416,15 @@ const SFX_DUCK                                   = {
 };
 // (v2.3.173 review) THE DEEPEST, LONGEST DIP WINS: the reading voice dips the music too now (voiceDuck) - MDUCK keeps
 //  the sound effects' dip, so the voice neither makes a fanfare's dip shallower nor lifts it early
-const MDUCK = { depth: 1, end: 0 };
+// (v2.3.181: v - the voice is talking now; an effect's dip comes back to the voice's level, not to full, under it)
+// (review: vEnd - a time limit on it too; a line cancelled on a phone reports no end, and the music stayed down)
+const MDUCK = { depth: 1, end: 0, v: false, vEnd: 0 };
 function voiceDuck(on) {
   if (!AC || !musDuckG) return;
   const t = AC.currentTime,
     fx = t < MDUCK.end; // (an effect's dip still running)
+  MDUCK.v = !!on;
+  if (on) MDUCK.vEnd = t + 8;
   if (on) {
     const g = musDuckG.gain;
     try {
@@ -103348,7 +103433,26 @@ function voiceDuck(on) {
       g.setTargetAtTime(Math.min(0.6, fx ? MDUCK.depth : 1), t, 0.04);
       g.setTargetAtTime(1, Math.max(t + 8, fx ? MDUCK.end : 0), 0.35); // (8 s at most, in case the end is never reported)
     } catch (e) {}
-  } else if (!fx) musDuck(1, 0, true);
+  } else if (!fx) {
+    // (v2.3.181) THE VOICE'S DIP LINGERS 0.4 S: it swelled 0.6 -> 0.8 -> 0.6 between lines (the music was dipped 92% of
+    //  a busy stop with the voice on) - the next line's start cancels the swell before it is heard
+    const g = musDuckG.gain;
+    try {
+      if (g.cancelAndHoldAtTime) g.cancelAndHoldAtTime(t);
+      else g.cancelScheduledValues(t);
+      g.setTargetAtTime(1, t + 0.4, 0.35);
+    } catch (e) {}
+  } else {
+    // (v2.3.181) ...AND INSIDE AN EFFECT'S DIP, BACK WHEN THE EFFECT'S DIP ENDS: the voice's start replaced the effect's
+    //  release with its own 8-s one, and this did nothing - a WELL DONE over the clear fanfare left the music at half
+    //  for 8 s
+    const g = musDuckG.gain;
+    try {
+      if (g.cancelAndHoldAtTime) g.cancelAndHoldAtTime(t);
+      else g.cancelScheduledValues(t);
+      g.setTargetAtTime(1, MDUCK.end, 0.35);
+    } catch (e) {}
+  }
 }
 function musDuck(depth, sec, voice = false) {
   if (!AC || !musDuckG) return;
@@ -103362,14 +103466,17 @@ function musDuck(depth, sec, voice = false) {
     if (g.cancelAndHoldAtTime) g.cancelAndHoldAtTime(t);
     else g.cancelScheduledValues(t);
     g.setTargetAtTime(depth, t, 0.04);
-    g.setTargetAtTime(1, t + sec, 0.35);
+    // (v2.3.181: back to the voice's level while it talks - a klaxon mid-line lifted the music to full under the voice)
+    g.setTargetAtTime(!voice && MDUCK.v && t < MDUCK.vEnd ? 0.6 : 1, t + sec, 0.35);
   } catch (e) {}
 }
 function sfx(name, x , kind ) {
   // (v1.8.44: with SOUND off or the effects volume at 0, nothing is built at all - it was all made and then silenced)
   if (muted || (SFX_BG ? VOL.bg * VOL.fx : VOL.fx) === 0) return;
   if ((SFX_ONCE.has(name) || SFX_ONCE2.has(name) || name === "step") && AC) {
-    if (AC.currentTime - (SFX_LAST[name] ?? -9) < (name === "step" ? 0.12 : 0.04)) return;
+    // (v2.3.181: the chime once per 90 ms - it rang 27-31 times a stop 40-100 ms apart)
+    if (AC.currentTime - (SFX_LAST[name] ?? -9) < (name === "step" ? 0.12 : name === "chime" ? 0.09 : 0.04))
+      return;
     SFX_LAST[name] = AC.currentTime;
   }
   if (AC && !SFX_MUST.has(name)) {
@@ -107493,7 +107600,15 @@ function showPanels() {
       const want = T(
         document.body.classList.contains("touch2p") && lastDev === "touch"
           ? "Two players: each uses their own pad - ▲ ▼ ◀ ▶ move, POUR pours, HOLY sends holy water. The ❚❚ corner button pauses."
-          : "Keyboard: ↑ ↓ or 1-4 bars · ← → run · Space pour · T pour mode · P resume. Controller: D-pad or LB/RB · A pour · Start resume. Touch: tap or swipe the bars, POUR button."
+          : // (v2.3.182: the keys really set and the view's arrows - after a remap it said Space while Space moved a bar,
+            //  and on a tall view ↑ ↓ are the run, ← → the bars)
+            "Keyboard: " +
+              (VERT ? "← →" : "↑ ↓") +
+              " or 1-4 bars · " +
+              (VERT ? "↑ ↓" : "← →") +
+              " run · " +
+              (keyFor(1, "pour") === "SPACE" ? "Space" : keyFor(1, "pour")) +
+              " pour · T pour mode · P resume. Controller: D-pad or LB/RB · A pour · Start resume. Touch: tap or swipe the bars, POUR button."
       );
       if (el.textContent !== want) el.textContent = want;
     }
@@ -107533,6 +107648,7 @@ function pause(on) {
   if (on) for (const f of PRESS2_OFF) f();
   if (on && ["play", "lost", "clear", "bonus", "mini"].includes(G.state)) {
     voiceHush(); // (v1.8.50: the reading stops while paused)
+    PAUSE_AT.t = performance.now(); // (v2.3.182)
     G.prev = G.state;
     G.state = "paused";
     pauseWhere();
@@ -107634,6 +107750,8 @@ $("bCrt").onclick = toggleCrt;
 $("pCrt").onclick = toggleCrt;
 $("bStart").onclick = beginGame;
 $("bFrom").onclick = () => cycleFrom(false);
+// (v2.3.182: left / right step it either way with a controller or the keys - only forward before, 39 presses to go back one)
+($("bFrom")       ).volStep = (d) => (cycleFrom(d < 0), true);
 $("bFrom").oncontextmenu = (e) => {
   e.preventDefault();
   cycleFrom(true);
@@ -108679,8 +108797,13 @@ window.addEventListener("mousemove", (e) => {
     navMark(null);
   }
 });
+// (v2.3.182) A PARTNER'S POUR DOESN'T RESUME: with two players the focus goes to RESUME as the pause opens, and the
+//  other player's next Enter / A (still pouring) pressed it - the game went straight back to play. For a second after a
+//  pause, RESUME takes no Enter / A with two players (START, P and Esc still resume)
+const PAUSE_AT = { t: -1e9 };
 function navPress() {
   const a = document.activeElement          ;
+  if (a && a.id === "pResume" && twoP() && performance.now() - PAUSE_AT.t < 1000) return true;
   if (a && navButtons().includes(a)) {
     a.click();
     return true;
@@ -109129,6 +109252,26 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.182",
+    title: "PRESS START",
+    items: [
+      "TWO PLAYERS: THE PARTNER'S NEXT POUR NO LONGER ENDS THE PAUSE",
+      "START AT LEVEL STEPS BOTH WAYS WITH LEFT AND RIGHT",
+      "THE PAUSE SCREEN AND STILL THERE? NAME THE KEYS REALLY SET",
+      "GAME OVER: THE STOP'S NUMBER ON CONTINUE IS READABLE WITH A CONTROLLER",
+    ],
+  },
+  {
+    ver: "v2.3.181",
+    title: "MIXING DESK",
+    items: [
+      "THE MUSIC COMES BACK RIGHT AFTER A FANFARE WITH A SPOKEN LINE - IT STAYED AT HALF FOR 8 SECONDS",
+      "A WARNING DURING THE VOICE NO LONGER BRINGS THE MUSIC UP UNDER IT, AND IT DOESN'T SWELL BETWEEN LINES",
+      "THE POUR, THE PERFECT CHIME, READY AND THE FULL DING ARE A LITTLE LOUDER",
+      "FEWER REPEATS: THE CHIME, THE FANS' CHANT AND THE BOOM DON'T PILE UP",
+    ],
+  },
   {
     ver: "v2.3.180",
     title: "A GENTLE START",
@@ -114638,6 +114781,7 @@ document.addEventListener("visibilitychange", () => {
     } catch (e) {
       /* (nothing to stop) */
     }
+    voiceDuck(false); // (v2.3.181 review: a cancelled line reports no end on Chrome - the music's dip is let go here)
   }
 });
 const VOICE_LANG = { en: "en-GB", af: "af-ZA", pl: "pl-PL" };
@@ -114809,10 +114953,12 @@ function toggleVoice() {
     G.demo = false;
     say(LANG === "pl" ? "Głos włączony!" : LANG === "af" ? "Stem is aan!" : "Voice is on!", true);
     G.demo = was;
-  } else
+  } else {
     try {
       speechSynthesis.cancel();
     } catch (e) {}
+    voiceDuck(false); // (v2.3.181 review: as the hidden tab's)
+  }
 }
 
 // (v1.8.50) THE VOICE WAKES UP WITH THE FIRST TOUCH: phones only let a page speak after a tap, and the list of voices

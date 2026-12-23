@@ -8965,6 +8965,32 @@ const DICT_ROWS                             = [
     "TO JA - DEMON, KTÓREGO URATOWAŁEŚ. PRZYSZEDŁEM PODZIĘKOWAĆ",
   ],
   [
+    "MOTION CAPTURE: CMU · NUS MOCAP · MOCAPFLOW",
+    "BEWEGINGSVASLEGGING: CMU · NUS MOCAP · MOCAPFLOW",
+    "PRZECHWYTYWANIE RUCHU: CMU · NUS MOCAP · MOCAPFLOW",
+  ], // (v2.3.183)
+  // (v2.3.183: the thank-you visitors' lines on two rows)
+  ["REMEMBER ME? I WAS THE DEVIL", "ONTHOU JY MY? EK WAS DIE DUIWEL", "PAMIĘTASZ MNIE? BYŁEM DIABŁEM"],
+  ["NOW I'M BACK AS A FRIEND!", "NOU IS EK TERUG AS 'N VRIEND!", "TERAZ WRACAM JAKO PRZYJACIEL!"],
+  [
+    "IT'S ME - THE VAMPIRE YOU SAVED!",
+    "DIS EK - DIE VAMPIER WAT JY GERED HET!",
+    "TO JA - WAMPIR, KTÓREGO URATOWAŁEŚ!",
+  ],
+  ["JUST A MILKSHAKE, PLEASE", "NET 'N MELKSKOMMEL, ASSEBLIEF", "POPROSZĘ TYLKO KOKTAJL"],
+  [
+    "IT'S ME - THE WEREWOLF YOU CURED!",
+    "DIS EK - DIE WEERWOLF WAT JY GENEES HET!",
+    "TO JA - WILKOŁAK, KTÓREGO WYLECZYŁEŚ!",
+  ],
+  ["NO HOWLING, I PROMISE", "GEEN GEHUIL NIE, EK BELOWE", "ŻADNEGO WYCIA, OBIECUJĘ"],
+  [
+    "IT'S ME - THE DEMON YOU SAVED.",
+    "DIS EK - DIE DEMOON WAT JY GERED HET.",
+    "TO JA - DEMON, KTÓREGO URATOWAŁEŚ.",
+  ],
+  ["I'VE COME TO SAY THANK YOU", "EK KOM DANKIE SÊ", "PRZYSZEDŁEM PODZIĘKOWAĆ"],
+  [
     "YOU SAVED ME. I'LL NEVER FORGET IT!",
     "JY HET MY GERED. EK SAL DIT NOOIT VERGEET NIE!",
     "URATOWAŁEŚ MNIE. NIGDY TEGO NIE ZAPOMNĘ!",
@@ -9121,6 +9147,27 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  ["GRAND FINALE", "GROOT FINALE", "WIELKI FINAŁ"], // (v2.3.183)
+  [
+    "THE QUEEN AND CHEF GRUMBLO ARE ANNOUNCED BEFORE THEY WALK IN - HIS NEWS CAME AFTER HE HAD GONE",
+    "DIE KONINGIN EN SJEF GRUMBLO WORD AANGEKONDIG VOORDAT HULLE INSTAP - SY NUUS HET GEKOM NADAT HY WEG IS",
+    "KRÓLOWA I SZEF GRUMBLO SĄ ZAPOWIADANI, ZANIM WEJDĄ - JEGO WIADOMOŚĆ PRZYCHODZIŁA, GDY JUŻ POSZEDŁ",
+  ],
+  [
+    "THE ENDING'S CREDITS ROLL THANKS THE MOTION CAPTURE TOO, AND COMES TO REST LOWER",
+    "DIE EINDE SE KREDIETROL BEDANK OOK DIE BEWEGINGSVASLEGGING, EN KOM LAER TOT RUS",
+    "NAPISY KOŃCOWE DZIĘKUJĄ TEŻ ZA PRZECHWYTYWANIE RUCHU I ZATRZYMUJĄ SIĘ NIŻEJ",
+  ],
+  [
+    "THANK-YOU VISITORS SPEAK ON TWO ROWS - READABLE ON A PHONE",
+    "DANKIE-BESOEKERS PRAAT OP TWEE RYE - LEESBAAR OP 'N FOON",
+    "GOŚCIE Z PODZIĘKOWANIAMI MÓWIĄ W DWÓCH RZĘDACH - CZYTELNIE NA TELEFONIE",
+  ],
+  [
+    "TOUR 2: GRUMBLO'S RACE IS A FRIENDLY REMATCH - NO BLACK HOLES; ENDLESS NO LONGER CALLS STOP 40 THE FINAL BAR",
+    "TOER 2: GRUMBLO SE WEDLOOP IS 'N VRIENDELIKE HERKANSING - GEEN SWART GATE NIE; EINDELOOS NOEM STOP 40 NIE MEER DIE LAASTE KROEG NIE",
+    "TRASA 2: WYŚCIG Z GRUMBLO TO PRZYJACIELSKI REWANŻ - BEZ CZARNYCH DZIUR; BEZ KOŃCA NIE NAZYWA JUŻ PRZYSTANKU 40 OSTATNIM BAREM",
   ],
   ["PRESS START", "DRUK START", "NACIŚNIJ START"], // (v2.3.182)
   [
@@ -22619,16 +22666,19 @@ function startLevel() {
         sub: true,
         arr: true,
       });
-    if (G.level === LAST_LEVEL) {
+    // (v2.3.183: not Endless - at stop 40 it has no festival and no ending, and said both) (review: RELAX's last bar is
+    //  its final bar - only the festival's line follows envoyTour, where the Queen and Grumblo come)
+    if (G.level === LAST_LEVEL && !G.endless && !G.demo) {
       callout("THE FINAL BAR!", "#ff5fa8", 3);
       // (v1.7.0) the story of the trip: the last stop is the Grand Festival the Andromedans invited the café to
-      G.callouts.push({
-        text: "THE GRAND FESTIVAL AT THE HEART OF ANDROMEDA - SERVE THEM ALL!",
-        c: "#ffd24d",
-        life: 3.4,
-        max: 3.4,
-        sub: true,
-      });
+      if (envoyTour())
+        G.callouts.push({
+          text: "THE GRAND FESTIVAL AT THE HEART OF ANDROMEDA - SERVE THEM ALL!",
+          c: "#ffd24d",
+          life: 3.4,
+          max: 3.4,
+          sub: true,
+        });
     }
   }
   startTwist();
@@ -30802,17 +30852,17 @@ function thanksDue(demo) {
 }
 function thanksArrive(c, th) {
   c.thankful = th;
-  worldText(
+  // (v2.3.183) ON TWO ROWS: a 770-px line shrank to 7 px on an upright phone, and on a PC it never found a free place -
+  //  the greeting is the word, the rest its smaller note under it
+  const [a, b] =
     th.from === "devil"
-      ? "REMEMBER ME? I WAS THE DEVIL - NOW I'M BACK AS A FRIEND!"
+      ? ["REMEMBER ME? I WAS THE DEVIL", "NOW I'M BACK AS A FRIEND!"]
       : th.from === "vampire"
-        ? "IT'S ME - THE VAMPIRE YOU SAVED! JUST A MILKSHAKE, PLEASE"
+        ? ["IT'S ME - THE VAMPIRE YOU SAVED!", "JUST A MILKSHAKE, PLEASE"]
         : th.from === "werewolf"
-          ? "IT'S ME - THE WEREWOLF YOU CURED! NO HOWLING, I PROMISE"
-          : "IT'S ME - THE DEMON YOU SAVED. I'VE COME TO SAY THANK YOU",
-    c,
-    "#ffe070"
-  );
+          ? ["IT'S ME - THE WEREWOLF YOU CURED!", "NO HOWLING, I PROMISE"]
+          : ["IT'S ME - THE DEMON YOU SAVED.", "I'VE COME TO SAY THANK YOU"];
+  worldText(a, c, "#ffe070", b);
 }
 // served at last: their thank-you gift
 function thanksServed(c, demo) {
@@ -79909,6 +79959,8 @@ function cardSeen(level) {
 function startStory(level, then) {
   const intro = level === "intro"; // (v1.7.0: the opening - see INTRO_LINES)
   let lines = intro ? INTRO_LINES : STORY[level];
+  // (v2.3.183 review: no black-hole trick promised on tour 2 - the rematch has none)
+  if (!intro && lines && (G.loop || 0) > 0) lines = lines.filter((l) => !/BLACK HOLE TRICK/.test(l));
   // (v1.7.10) on the way to a race stop where the Bistro isn't racing (another mode), Bogdan leaves Grumblo out - and if
   // nothing is left to say, straight on to the arrival
   // (v1.8.21: and at the Grand Festival in a mode without the story - Grumblo never comes there)
@@ -80252,7 +80304,10 @@ function rivalUpdate(dt) {
     callout("THE BLACK HOLE BISTRO SERVED THEM FIRST!", "#c69bff", 2.6);
     sfx("laugh"); // (v1.8.14: Chef Grumblo laughs - it was a plain click)
     G.callouts.push({
-      text: pickFresh(RIVAL_LOSE_LINES, "RIVAL_LOSE_LINES"), // (v2.3.35: pickFresh - not the last line again)
+      text: pickFresh(
+        (G.loop || 0) > 0 ? RIVAL_LOSE_LINES.filter((l) => !/MY BLACK HOLE/.test(l)) : RIVAL_LOSE_LINES, // (v2.3.183 review)
+        "RIVAL_LOSE_LINES"
+      ), // (v2.3.35: pickFresh - not the last line again)
       c: "#e2ccff",
       life: 3.6,
       max: 3.6,
@@ -80270,7 +80325,8 @@ function rivalHole(dt) {
   if (!Rv) return;
   // (once the race is decided, a hole that's open just closes - it used to stay on the bar, frozen)
   if (Rv.won && Rv.hole) Rv.hole = null;
-  if (Rv.won || DF().kid) return;
+  // (v2.3.183: not on tour 2 - after "FRIENDS AT LAST" the race is a friendly rematch, no black holes on your bar)
+  if (Rv.won || DF().kid || (G.loop || 0) > 0) return;
   if (Rv.holeAt === undefined) Rv.holeAt = rnd(18, 32);
   if (!Rv.hole && !Rv.holeDone && Rv.el >= Rv.holeAt) {
     // (the bar with the most customers on it - the trick is meant to sting)
@@ -80492,6 +80548,26 @@ function rivalHud(g, s, fD, y) {
 // well into the crowd, the Queen herself walks in - the one the envoys and Bogdan's postcards kept talking about. She
 // wants a MINT shake (when flavour orders are on): serve her that for her royal thanks, a big bonus and fireworks; any
 // other shake still pleases her, for less. If a slip clears the bar before she's served, she comes back in again
+// (v2.3.183) THE FESTIVAL'S GUESTS ARE ANNOUNCED BEFORE THEY COME IN: stop 40's queue held ~25 lines, and calloutKeep put
+//  the news at its end - "LOOK WHO'S IN THE QUEUE: CHEF GRUMBLO!" showed after he had been served and gone, and the
+//  Queen's HAS ARRIVED 6.5 s after she walked in. The news and its rule now go right after the lines showing now, and the
+//  guest waits (4 s at most) until the news has been seen
+const FEST_HD      = { q: null, g: null };
+function festFront(hd) {
+  const q = G.callouts;
+  for (const line of [hd, ...q.filter((o) => hd && o.with === hd)]) {
+    const i = q.indexOf(line);
+    if (i < 0) continue;
+    q.splice(i, 1);
+    const head = q.findIndex((o) => !o.world && !!o.sub === !!line.sub && o.life > 0 && o.shown > 0);
+    q.splice(head < 0 ? 0 : head + 1, 0, line);
+  }
+}
+// (review: and its rule under it - the Queen's "SHE WANTS A MINT SHAKE" is why she waits)
+const festWait = (hd, at) =>
+  !!hd &&
+  G.time < at + 4 &&
+  [hd, ...G.callouts.filter((o) => o.with === hd)].some((l) => !(l.shown > 0) && l.life > 0);
 function queenUpdate() {
   if (G.queenDone || G.level !== LAST_LEVEL || !envoyTour() || G.state !== "play") return;
   if (!(G.total > 0) || G.served < G.total * 0.4) return;
@@ -80518,10 +80594,12 @@ function queenUpdate() {
       with: hd, // (v2.3.70 review: under its own headline)
       keep: true, // (v2.3.70)
     });
+    festFront(hd); // (v2.3.183)
+    FEST_HD.q = hd;
     sfx("fanfare", X0);
     return;
   }
-  if (G.time < G.queenAt) return;
+  if (G.time < G.queenAt || festWait(FEST_HD.q, G.queenAt)) return;
   G.queenAt = 0; // (if a slip clears the bar before she's served, the news comes again and she walks back in)
   const counts = [0, 0, 0, 0];
   for (const o of customers) if (o.state !== "out") counts[o.lane]++;
@@ -80630,9 +80708,11 @@ function grumbloUpdate() {
       with: hd, // (v2.3.70 review: under its own headline)
       keep: true, // (v2.3.70)
     });
+    festFront(hd); // (v2.3.183)
+    FEST_HD.g = hd;
     return;
   }
-  if (G.time < G.grumbloAt) return;
+  if (G.time < G.grumbloAt || festWait(FEST_HD.g, G.grumbloAt)) return;
   G.grumbloAt = 0;
   const counts = [0, 0, 0, 0];
   for (const o of customers) if (o.state !== "out") counts[o.lane]++;
@@ -99654,7 +99734,7 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-−]?\d/;
-const GAME_VERSION = "v2.3.182",
+const GAME_VERSION = "v2.3.183",
   GAME_DATE = "23.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -99924,6 +100004,7 @@ function pwDown(y, s) {
     12 * s
   );
 }
+const ROLL_DROP = { v: 0 }; // (v2.3.183 review: how much lower the ending roll's wrapped lines reached last frame)
 function drawHud(fps) {
   {
     const now = performance.now();
@@ -102560,6 +102641,9 @@ function drawEndingHud(g, s, fD, fB) {
         ["AND EVERY ALIEN, ROBOT, ANGEL, PILGRIM AND FAN", "#c8b8ff", 0],
         ["WHO EVER CAME IN FOR A SHAKE", "#c8b8ff", 0],
         ["", "", 0],
+        // (v2.3.183: the motion capture's credit in the roll too - it was only in the CREDITS panel)
+        ["MOTION CAPTURE: CMU · NUS MOCAP · MOCAPFLOW", "#c8b8ff", 0],
+        ["", "", 0],
         ["THANK YOU FOR PLAYING!", "#ffd24d", 1],
       ];
       // (v1.4.63) the credits used to roll straight over you and the trophy - now they roll up in a dark
@@ -102575,7 +102659,11 @@ function drawEndingHud(g, s, fD, fB) {
           : Math.min(cssH * 0.56, E.crowdTopW !== undefined ? (E.crowdTopW + oy) * u - 8 * s : Infinity),
         pw = tall ? cssW * 0.9 : Math.min(cssW * 0.3, 380 * s),
         step = 30 * s * Math.max(1, TXT() * 0.85), // they roll up through the sky, above the party (v2.3.168: wider with TEXT SIZE - at HUGE the lines touched)
-        y0 = Math.max(bot - (et - 25.5) * 55 * s, (top + bot) / 2 - (lines.length - 1) * step);
+        // (v2.3.183: at rest the last line sits near the panel's bottom, not its middle - the lower 40% stood empty on an
+        //  upright phone while FINAL SCORE and STARRING had rolled out of the top)
+        // (review: less the wrapped lines' extra depth, from the last frame - at bot - 24 s THANK YOU sat in the fade and
+        //  was never drawn on a PC; 40 s keeps it clear of the fade zone)
+        y0 = Math.max(bot - (et - 25.5) * 55 * s, bot - 40 * s - ROLL_DROP.v - (lines.length - 1) * step);
       cx = tall ? cssW / 2 : 18 * s + pw / 2;
       colW = pw - 24 * s;
       const pa = Math.min(1, (et - 25) * 2);
@@ -102599,6 +102687,7 @@ function drawEndingHud(g, s, fD, fB) {
         if (b) big(txt, y, c, 20, a);
         else drop += small(txt, y, c, 15, a) || 0;
       });
+      ROLL_DROP.v = drop; // (v2.3.183 review)
       cx = cssW / 2;
       colW = cssW * 0.92;
     }
@@ -109252,6 +109341,16 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.183",
+    title: "GRAND FINALE",
+    items: [
+      "THE QUEEN AND CHEF GRUMBLO ARE ANNOUNCED BEFORE THEY WALK IN - HIS NEWS CAME AFTER HE HAD GONE",
+      "THE ENDING'S CREDITS ROLL THANKS THE MOTION CAPTURE TOO, AND COMES TO REST LOWER",
+      "THANK-YOU VISITORS SPEAK ON TWO ROWS - READABLE ON A PHONE",
+      "TOUR 2: GRUMBLO'S RACE IS A FRIENDLY REMATCH - NO BLACK HOLES; ENDLESS NO LONGER CALLS STOP 40 THE FINAL BAR",
+    ],
+  },
   {
     ver: "v2.3.182",
     title: "PRESS START",

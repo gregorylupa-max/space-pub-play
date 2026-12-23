@@ -121,7 +121,7 @@ body.calm .panel { animation: none; }
 body.calm .panel:not([hidden]) { animation: panelFade .17s ease-out; }
 @keyframes panelFade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .panel { animation: none !important; } }
-.panel.side { left: 16px; transform: translateY(-50%); width: min(420px, 46vw); }
+.panel.side { left: calc(16px + env(safe-area-inset-left, 0px)); transform: translateY(-50%); width: min(420px, 46vw); } /* (v2.3.175: the notch) */
 .panel.side h2 { font-size: 34px; } /* (v1.4.77: the narrow side panels - so a title and its count fit on one line) */
 /* (v2.3.72) A BIG SCREEN, BIGGER SIDE PANELS: on a large tablet or monitor the trophy room was a 420 px strip of two
    columns to scroll, with two thirds of the screen the bar behind it */
@@ -637,14 +637,14 @@ body.touch2p.tpMiniG #touch .tp small.tpL, body.touch2p.tpCups #touch .tp small.
 #crash[hidden] { display: none; }
 #crash .box { max-width: 520px; margin: 16px; padding: 24px; display: flex; flex-direction: column; gap: 12px; background: var(--panel, #120c24); border: 1px solid var(--line, #5ff5c8); border-radius: 14px; }
 #crash h2 { margin: 0; color: var(--magenta, #ff5fa8); } #crash p { margin: 0; color: var(--ink, #fff3e2); } #crash small { color: #8a7a9a; font-size: 11px; word-break: break-word; }
-#topbtns { position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); right: 12px; display: flex; gap: 8px; z-index: 55; touch-action: manipulation; /* (v2.3.112: the gaps between them too) */ }
+#topbtns { position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(12px + env(safe-area-inset-right, 0px)); display: flex; gap: 8px; z-index: 55; touch-action: manipulation; /* (v2.3.112: the gaps between them too) */ }
 #topbtns button { min-height: 34px; padding: 6px 10px; font-size: 12px; background: rgba(12, 14, 32, .6); }
 /* (v1.4.77) a narrow phone held upright: smaller corner buttons - with Skip showing (a bonus round, a mini-game) the four
    of them used to stretch right across the top and cover the score */
 @media (max-width: 480px) { #topbtns { right: 8px; gap: 5px; } #topbtns button { min-height: 32px; padding: 5px 7px; font-size: 11px; } }
 /* (v1.5.45) A BIG SCREEN: the game's own words grow with the screen, but the corner buttons stayed their phone size - on
    a 1080p monitor "Full screen" was half the height of the LIVES beside it, and fiddly to hit. Now they grow a little too */
-@media (min-width: 1700px) and (min-height: 950px) { #topbtns { top: calc(14px + env(safe-area-inset-top, 0px)); right: 18px; gap: 10px; } #topbtns button { min-height: 44px; padding: 8px 15px; font-size: 16px; border-radius: 18px; } }
+@media (min-width: 1700px) and (min-height: 950px) { #topbtns { top: calc(14px + env(safe-area-inset-top, 0px)); right: calc(18px + env(safe-area-inset-right, 0px)); gap: 10px; } #topbtns button { min-height: 44px; padding: 8px 15px; font-size: 16px; border-radius: 18px; } }
 /* (v1.5.42) with SKIP showing (a bonus round, a mini-game, the story) the four corner buttons still covered the score on a
    phone 360-400 points wide - there FULL SCREEN steps aside until SKIP goes again (F still works, and it's in the menus) */
 @media (max-width: 420px) { #topbtns.withSkip #tFull { display: none; } }
@@ -656,7 +656,7 @@ body.touch2p.tpMiniG #touch .tp small.tpL, body.touch2p.tpCups #touch .tp small.
 /* (v1.5.42) a small phone held sideways (an iPhone SE: 667 x 375): the same compact corner buttons - at full size the three
    took up nearly half of the top edge, and the titles centred there (ON OUR WAY..., the mini-game's clock, the endings)
    ran in under "Full screen" */
-@media (max-height: 420px) and (max-width: 760px) { #topbtns { right: 8px; top: calc(6px + env(safe-area-inset-top, 0px)); gap: 5px; } #topbtns button { min-height: 30px; padding: 4px 7px; font-size: 11px; } }
+@media (max-height: 420px) and (max-width: 760px) { #topbtns { right: calc(8px + env(safe-area-inset-right, 0px)); top: calc(6px + env(safe-area-inset-top, 0px)); gap: 5px; } #topbtns button { min-height: 30px; padding: 4px 7px; font-size: 11px; } }
 /* (v2.3.46) ON A PHONE THE CORNER BUTTONS STEP ASIDE FOR SETTINGS AND PAUSE: they sat over the panel's top rows, and a
    tap on MUSIC VOLUME scrolled under them pressed Full screen. Pause has its own FULL SCREEN and START OVER, and
    Settings closes to the menu's FULL SCREEN (body.panelUp - main.ts frameWork) */
@@ -758,6 +758,9 @@ body.touch2p.tpMiniG #touch .tp small.tpL, body.touch2p.tpCups #touch .tp small.
   .panel > button.primary:last-child::after, #pResume::after, #setBack::after, #moreBack::after, #sbList button::after, #trList button::after {
     content: ""; position: absolute; left: 0; right: 0; top: -5px; bottom: -5px; } /* (review: from inside the 1-px border - -4 gave 42.5) */
   #bStart::after, #over > .buttons button::after { content: ""; position: absolute; left: 0; right: 0; top: -3px; bottom: -3px; }
+  /* (v2.3.172) the sticker book's tabs too: 41-42 px sideways (their 4-px gap keeps neighbours' rings apart) */
+  #sbTabs button { position: relative; }
+  #sbTabs button::after { content: ""; position: absolute; left: 0; right: 0; top: -2px; bottom: -2px; }
 }
 @media (pointer: coarse) and (max-height: 420px) { #topbtns button::after { top: -7px; bottom: -9px; } } /* (review: the top is cut at the screen's edge - the bottom gives the room) */ /* (the corner buttons' v2.3.166 ring: 42 -> 44 px at 667x375) */
 </style>
@@ -9085,6 +9088,32 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  ["MIND THE NOTCH", "PASOP VIR DIE KEEP", "UWAGA NA WCIĘCIE"], // (v2.3.175)
+  [
+    "AN IPHONE HELD SIDEWAYS: THE SCORE, HI, HOLY WATER AND COMBO KEEP CLEAR OF THE CAMERA NOTCH",
+    "'N IPHONE WAT DWARS GEHOU WORD: DIE TELLING, HOOGSTE, HEILIGE WATER EN KOMBO BLY WEG VAN DIE KAMERA-KEEP",
+    "IPHONE TRZYMANY POZIOMO: WYNIK, REKORD, WODA ŚWIĘCONA I COMBO OMIJAJĄ WCIĘCIE APARATU",
+  ],
+  [
+    "THE FLAVOUR, TEAM GOAL AND DAILY LINES MOVE IN FROM THE NOTCH TOO",
+    "DIE GEUR-, SPANDOEL- EN DAAGLIKSE REËLS SKUIF OOK WEG VAN DIE KEEP",
+    "LINIE SMAKU, CELU DRUŻYNY I WYZWANIA DNIA TEŻ ODSUWAJĄ SIĘ OD WCIĘCIA",
+  ],
+  [
+    "AN IPHONE HELD SIDEWAYS: THE CUPS ROUND'S PEEK BUTTON IS CLEAR OF THE NOTCH AND EASY TO TAP",
+    "'N IPHONE WAT DWARS GEHOU WORD: DIE BEKERSRONDTE SE LOER-KNOPPIE IS WEG VAN DIE KEEP EN MAKLIK OM TE TIK",
+    "IPHONE TRZYMANY POZIOMO: PRZYCISK PODGLĄDU W RUNDZIE Z KUBKAMI OMIJA WCIĘCIE I ŁATWO GO STUKNĄĆ",
+  ],
+  [
+    "THE SIDE PANELS - BARTENDERS, STICKERS, SHOP, TROPHIES - MOVE IN FROM THE NOTCH",
+    "DIE SYPANELE - KROEGMANNE, PLAKKERS, WINKEL, TROFEË - SKUIF WEG VAN DIE KEEP",
+    "PANELE BOCZNE - BARMANI, NAKLEJKI, SKLEP, TROFEA - ODSUWAJĄ SIĘ OD WCIĘCIA",
+  ],
+  [
+    "THE STICKER BOOK'S TABS ARE EASIER TO TAP ON A PHONE HELD SIDEWAYS",
+    "DIE PLAKKERBOEK SE OORTJIES IS MAKLIKER OM TE TIK OP 'N FOON WAT DWARS GEHOU WORD",
+    "ZAKŁADKI ALBUMU Z NAKLEJKAMI ŁATWIEJ STUKNĄĆ NA TELEFONIE TRZYMANYM POZIOMO",
   ],
   ["SMOOTH MOVES", "GLADDE BEWEGINGS", "PŁYNNE RUCHY"], // (v2.3.174)
   [
@@ -19604,7 +19633,28 @@ let LAYOUT_MINI = false;
 // (v2.3.164) TWO PADS SIDEWAYS: set by showPanels (menus.ts) with the touch2p class, and resize() is called when it
 //  changes - the two players' pads need less room on the right than the one-player button group
 let LAYOUT_TWO = false;
+// (v2.3.175) THE NOTCH: the screen's safe-area insets on the left and right (an iPhone held sideways - the camera
+//  notch / Dynamic Island and the round corners), read from a hidden probe whose padding is env(safe-area-inset-*).
+//  0 everywhere else, so nothing moves there. window.__SAFE_FAKE = {l, r} fakes them for probes (Chromium has none)
+const SAFE = { l: 0, r: 0 };
+function safeRead() {
+  if (!document.body) return;
+  let d                     = document.getElementById("safeProbe");
+  if (!d) {
+    d = document.createElement("div");
+    d.id = "safeProbe";
+    d.style.cssText =
+      "position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;" +
+      "padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)";
+    document.body.appendChild(d);
+  }
+  const f = (window       ).__SAFE_FAKE,
+    cs = getComputedStyle(d);
+  SAFE.l = Math.max(0, Math.min(80, f ? f.l : parseFloat(cs.paddingLeft) || 0));
+  SAFE.r = Math.max(0, Math.min(80, f ? f.r : parseFloat(cs.paddingRight) || 0));
+}
 function resize() {
+  safeRead();
   // (v2.3.48 review: counted, so the next frame draws the cleared canvases at once - main.ts frameWork; on the window,
   //  not a const, since resize can run while the page is still loading)
   (window       ).resizeN = ((window       ).resizeN || 0) + 1;
@@ -63629,11 +63679,11 @@ function kidHud(g, s, t, fD, sx, sy) {
       DAILY_STEP = step / s;
       let lw = 0;
       lines.forEach((l, i) => {
-        g.strokeText(l, 14 * s, ty + i * step);
-        g.fillText(l, 14 * s, ty + i * step);
+        g.strokeText(l, SAFE.l + 14 * s, ty + i * step); // (v2.3.175 review: clear of the notch, under the score)
+        g.fillText(l, SAFE.l + 14 * s, ty + i * step);
         lw = Math.max(lw, g.measureText(l).width);
       });
-      hudObs(14 * s + lw / 2, ty + (lines.length * step) / 2, lw, lines.length * step); // (floating words keep off it)
+      hudObs(SAFE.l + 14 * s + lw / 2, ty + (lines.length * step) / 2, lw, lines.length * step); // (floating words keep off it)
       g.restore();
     } else {
       if (dw > cssW - 24) g.font = fD((11 * (cssW - 24)) / dw);
@@ -63699,7 +63749,13 @@ function kidHud(g, s, t, fD, sx, sy) {
     }
     const pw = g.measureText(pt).width,
       // (v2.2.9: with the two pads showing, in the middle between them - at the left it ran under player 1's pad)
-      px = bonus.duo && touchWanted() ? cssW / 2 : Math.max(fitCssX(80), pw / 2 + 10 * s); // (v2.2.2: where the cups really are - fitted on an upright phone)
+      px =
+        bonus.duo && touchWanted()
+          ? cssW / 2
+          : Math.min(
+              Math.max(fitCssX(80), SAFE.l + pw / 2 + 10 * s),
+              Math.max(cssW / 2, cssW - SAFE.r - pw / 2 - 10 * s)
+            ); // (v2.3.175: the notch, both sides) // (v2.2.2: where the cups really are - fitted on an upright phone)
     g.lineJoin = "round";
     g.lineWidth = 3 * s;
     g.strokeStyle = "rgba(8,4,16,.85)"; // (and a dark edge - yellow over the gold frame was hard to read)
@@ -66043,7 +66099,7 @@ function nameTagsHud(g, s, sx, sy) {
     const hh = 9 * s * tk;
     g.font = "800 " + Math.round(12 * Math.max(s, 0.8) * tk) + "px " + FB;
     const w = g.measureText(txt).width + 14 * s;
-    const x = clamp(x0, w / 2 + 4, cssW - w / 2 - 4); // (v1.4.78: kept on the screen - near the edge of a narrow phone it poked off)
+    const x = clamp(x0, SAFE.l + w / 2 + 4, cssW - SAFE.r - w / 2 - 4); // (v2.3.175: and out of the notch) // (v1.4.78: kept on the screen - near the edge of a narrow phone it poked off)
     // (v1.5.40) up over a face or an order bubble it would cover (see above) - twice, in case that lifts it onto another
     for (let pass = 0; pass < 2; pass++) {
       for (const h of heads)
@@ -69610,7 +69666,7 @@ function capFit(g, txt, s, maxPx = 15, minPx = 11) {
   // (v1.9.5: TEXT SIZE reaches these captions too - the jump to Andromeda's and the galactic core's; they still wrap to fit)
   maxPx *= TXT();
   minPx *= TXT();
-  const maxW = cssW * 0.9,
+  const maxW = Math.min(cssW * 0.9, cssW - 2 * Math.max(SAFE.l, SAFE.r) - 24 * s), // (v2.3.175: the notch - centred)
     widthAt = (ln, px) => {
       g.font = Math.round(px * s) + "px " + FD;
       return g.measureText(ln).width;
@@ -80034,7 +80090,10 @@ function rivalHud(g, s, fD, y) {
     //  with HUGE text the race track could run off the right edge - now it fits the screen's width there as well
     // (v2.3.93: tested with the box's bottom - by the baseline, a line just above the pads let the track run under ▲ RUN)
     const room =
-        (tbs ? (y + 9 * s > tbs.r - 4 * s ? tbs.rx : cssW - 16 * s) : cssW - 16 * s) - 16 * s - 110 * s, // (v1.7.12: room for the race track too)
+        (tbs ? (y + 9 * s > tbs.r - 4 * s ? tbs.rx : cssW - 16 * s) : cssW - 16 * s) -
+        HUD_DX -
+        16 * s -
+        110 * s, // (v1.7.12: room for the race track too)
       ow = g.measureText(txt).width;
     // (v2.3.148) 9 PX AT LEAST: the floor was 7 before scaling - 5 px on an iPhone SE. Where even 9 px doesn't fit
     //  beside the little race track, the track gives its room to the line (it ran under ▲ RUN)
@@ -81023,6 +81082,7 @@ const storySz = (s) => Math.max(12, Math.min(19 * s, cssW / 34)) * TXT();
 // checked against every bartender in play, and while one is in it the words fade right down (and come back as they leave)
 const CORNER = { box: null                   , nb: null                   , a: 1, t: 0 };
 function cornerAdd(x, y, w, h) {
+  x += HUD_DX; // (v2.3.175)
   const b = CORNER.nb,
     r = [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
   CORNER.nb = b
@@ -81362,8 +81422,11 @@ function funHud(g, s, t, fD, sx, sy) {
       // (v2.2.8) THE CARD BESIDE THE STORKS, NOT ACROSS THEM: on a wide screen the help ran over player 1's stork -
       //  with storks it's centred in the open sky to their right
       const sR = M.kind === "stork" && !VERT ? fitCssX(storkX() + 150) : 0,
-        hx = sR ? (sR + cssW) / 2 : cssW / 2,
-        hw = sR ? Math.min(cssW * 0.28, (cssW - sR) / 2 - 16 * s) : (cssW * (VERT ? 0.86 : 0.56)) / 2;
+        // (v2.3.175) THE NOTCH: right of the storks the rule ran to 39 px from the edge - under a right-hand inset
+        hx = sR ? (sR + cssW - SAFE.r) / 2 : cssW / 2,
+        hw = sR
+          ? Math.min(cssW * 0.28, (cssW - SAFE.r - sR) / 2 - 16 * s)
+          : (cssW * (VERT ? 0.86 : 0.56)) / 2;
       let ruleB = 0; // (v2.3.154 review: where the rule's last line ends - GET READY and the countdown stay under it)
       wrapLines(
         g,
@@ -82125,7 +82188,11 @@ function funHud(g, s, t, fD, sx, sy) {
     g.globalAlpha = 1;
   }
   if (G.state === "play" && !G.demo) {
-    g.globalAlpha = cornerFade(sx, sy); // (v2.1.5: faded while a bartender is behind the corner's words)
+    g.globalAlpha = cornerFade(sx, sy);
+    // (v2.3.175) THE NOTCH: the bottom-left corner's words and the modes line are written SAFE.l further in
+    const dxC = SAFE.l;
+    g.translate(dxC, 0);
+    HUD_DX = dxC; // (v2.1.5: faded while a bartender is behind the corner's words)
     touchFade(sx, sy); // (v2.3.6: and the touch buttons over a customer)
     // your flavour, the endless counter
     if (COMFORT.flav) {
@@ -82142,7 +82209,7 @@ function funHud(g, s, t, fD, sx, sy) {
         p1y = twoP() ? fy : fy0; // (and with two, on the bottom row - the ORDER line's, one player only now)
       g.font = fD(12);
       g.textAlign = "left";
-      HUDHIT.flav = [8 * s, p1y - 10 * s, 260 * s, 22 * s]; // (click it - or right-click anywhere - to change flavour)
+      HUDHIT.flav = [dxC + 8 * s, p1y - 10 * s, 260 * s, 22 * s]; // (click it - or right-click anywhere - to change flavour)
       const ft =
         (twoP() ? "P1 FLAVOUR: " : "FLAVOUR: ") + // (v1.6.3: whose, with two players)
         FLAV_NAMES[f] +
@@ -82159,7 +82226,7 @@ function funHud(g, s, t, fD, sx, sy) {
           (autoFlav() ? "  (AUTO)" : lastDev === "pad" ? "  (SELECT)" : "  (')") // (v2.3.90: was R)
         : "";
       if (twoP()) {
-        const room = (tbs && p1y > tbs.r - 4 * s ? tbs.rx : cssW) - 32 * s,
+        const room = (tbs && p1y > tbs.r - 4 * s ? tbs.rx : cssW) - HUD_DX - 32 * s,
           w2 = g.measureText(ft).width + 18 * s + g.measureText(ft2).width;
         // (v2.3.105: the size it is drawn at, scaled and rounded down - through fD it was rounded up again, and on an
         //  upright phone "P2 FLAVOUR: STRAWBERRY (AUTO)" ran off the right edge)
@@ -82211,7 +82278,7 @@ function funHud(g, s, t, fD, sx, sy) {
           if (tbs) {
             // (v1.8.97: the whole width when the line is above both groups of buttons - left-handed on a phone held
             //  upright it shrank to 7 pixels for nothing; as the coach's line does)
-            const room = (fy > tbs.r - 4 * s ? tbs.rx : cssW) - 16 * s - 8 * s,
+            const room = (fy > tbs.r - 4 * s ? tbs.rx : cssW) - HUD_DX - 16 * s - 8 * s,
               ow = g.measureText(ot).width;
             // (v2.3.134) NEVER BELOW 9 PX: it shrank to 6-8 px on an upright phone, on the tops of the buttons - the
             //  "SWITCH WITH ..." part goes first (the FLAVOUR line just above says what you pour)
@@ -82308,6 +82375,8 @@ function funHud(g, s, t, fD, sx, sy) {
     g.textAlign = "center";
     modesHud(g, s, fD);
     freeHud(g, s, fD);
+    g.translate(-dxC, 0);
+    HUD_DX = 0;
   }
   g.textBaseline = "top";
 }
@@ -85556,7 +85625,7 @@ function specHud(g, s, sx, sy) {
   if (wins.length) {
     g.font = fDs(s, 12);
     g.textAlign = "right";
-    const xr = cssW - 14 * s;
+    const xr = cssW - SAFE.r - 14 * s;
     let y = Math.max(HUDB.b || 0, HUD_TOP.low || 0, 40 * s) + (HUDB.under ? 40 : 30) * s;
     // (v2.0.3: on a phone held upright, below the stage's LIVE caption - the first line ran into it)
     const cap = STAGE_CAP.box;
@@ -95053,7 +95122,7 @@ function flawHud(g, s, pad, fD) {
         G.versus // (v2.3.128: both players' own)
           ? "FLAWLESS  P1 x" + flawMul(P1).toFixed(1) + "  ·  P2 x" + flawMul(P2).toFixed(1)
           : "FLAWLESS x" + flawMul().toFixed(1),
-        HUDB.teamR + 14 * s,
+        HUDB.teamR - HUD_DX + 14 * s, // (v2.3.175 review: teamR is on the screen, this is drawn shifted by the notch)
         pad + 64 * s
       );
     return;
@@ -95066,16 +95135,18 @@ function flawHud(g, s, pad, fD) {
     y = pad + 24 * s;
   // (v1.9.0) CLEAR OF THE CORNER BUTTONS: on a phone held upright, at the biggest text size, it ran under Full screen /
   //  Pause - there it goes after the HOLY row instead, a line lower, at the left
-  if (HUDB.l && x + g.measureText(txt).width > HUDB.l - 6 * s && y < HUDB.b && modesTxt()) {
+  // (v2.3.175 review: drawn shifted by the notch (HUD_DX) - the corner buttons and the stop line are on the screen)
+  const bl = HUDB.l ? HUDB.l - HUD_DX : 0;
+  if (bl && x + g.measureText(txt).width > bl - 6 * s && y < HUDB.b && modesTxt()) {
     // (in TIME ATTACK, BOSS RUSH and ENDLESS their own line is down there - so it stays and is squeezed to fit instead)
     //  (never below three-quarters size - then just "x1.3", or nothing: the stop's clear still says it)
-    const room = HUDB.l - 6 * s - x,
+    const room = bl - 6 * s - x,
       tw = g.measureText(txt).width,
       short = "x" + flawMul().toFixed(1);
     if (tw * 0.75 <= room) g.font = fD((11 * room) / tw);
     else if (g.measureText(short).width <= room) return void g.fillText(short, x, y);
     else return;
-  } else if (HUDB.l && x + g.measureText(txt).width > HUDB.l - 6 * s && y < HUDB.b) {
+  } else if (bl && x + g.measureText(txt).width > bl - 6 * s && y < HUDB.b) {
     HUDB.flawDown = G.time; // (the power-up timers below make room - hud.ts)
     x = pad;
     y = pad + 24 * s + 16 * s * TXT(); // (under the HI line...)
@@ -95085,9 +95156,15 @@ function flawHud(g, s, pad, fD) {
   const L = HUDB.lvl,
     fw0 = g.measureText(txt).width;
   //  (v2.3.64 review: it says just "x1.1" there, or nothing - dropping a row put it on the power-up timers)
-  if (L && G.time - L.at < 0.5 && x < L.r && x + fw0 > L.l && Math.abs(y - L.y) < 14 * s * TXT()) {
+  if (
+    L &&
+    G.time - L.at < 0.5 &&
+    x + HUD_DX < L.r &&
+    x + HUD_DX + fw0 > L.l &&
+    Math.abs(y - L.y) < 14 * s * TXT()
+  ) {
     const short = "x" + flawMul().toFixed(1);
-    if (x + g.measureText(short).width < L.l - 4 * s) return void g.fillText(short, x, y);
+    if (x + HUD_DX + g.measureText(short).width < L.l - 4 * s) return void g.fillText(short, x, y);
     return;
   }
   g.fillText(txt, x, y);
@@ -96520,9 +96597,9 @@ function modesHud(g, s, fD) {
     // (v2.3.172: see MODES_BOX - the size read with a regex, as g.font starts with the weight at times)
     const px = +((/([\d.]+)px/.exec(g.font) || [])[1] || 12 * s),
       top = 14 * s + (twoP() ? 96 : 66) * s;
-    MODES_BOX.l = 14 * s;
+    MODES_BOX.l = HUD_DX + 14 * s; // (v2.3.175: on the screen - the notch shifts this line by HUD_DX)
     MODES_BOX.t = top;
-    MODES_BOX.r = 14 * s + Math.min(cssW * 0.5, g.measureText(T(txt)).width);
+    MODES_BOX.r = HUD_DX + 14 * s + Math.min(cssW * 0.5, g.measureText(T(txt)).width);
     MODES_BOX.b = top + px * 1.2 + (gd !== null || endBestOn() ? 18 * s + px : 0);
     MODES_BOX.at = G.time;
   }
@@ -98932,7 +99009,8 @@ window.addEventListener(
 );
 function eggTap(e) {
   // five quick taps on the little GL in the corner
-  if (e.clientX < cssW - 60 || e.clientY < cssH - 50) return;
+  // (v2.3.175 review: GL is SAFE.r in from the edge now - the notch - so the taps' corner follows it)
+  if (e.clientX < cssW - SAFE.r - 60 || e.clientY < cssH - 50) return;
   const now = performance.now() / 1000;
   EGG.glTaps = EGG.glTaps.filter((x) => now - x < 2.5);
   EGG.glTaps.push(now);
@@ -99182,8 +99260,8 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-−]?\d/;
-const GAME_VERSION = "v2.3.174",
-  GAME_DATE = "21.12.2026",
+const GAME_VERSION = "v2.3.175",
+  GAME_DATE = "23.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
 let FD = '"Bungee", "Impact", sans-serif';
@@ -99215,8 +99293,9 @@ const HUD_OBS = {
   cur: []                                                              ,
   owner: null       , // (v1.9.2: whose sign is being drawn - a name tag never steps aside for its own customer's sign)
 };
+let HUD_DX = 0; // (v2.3.175: the x shift of the block being written - the notch)
 function hudObs(x, y, w, h) {
-  HUD_OBS.cur.push({ x, y, hw: w / 2, h, c: HUD_OBS.owner });
+  HUD_OBS.cur.push({ x: x + HUD_DX, y, hw: w / 2, h, c: HUD_OBS.owner });
 }
 // (v1.5.41) WHERE THE TOUCH BUTTONS START, on each side of the screen (screen pixels from the top; the screen's height
 // when there are none on that side). The words along the bottom - your FLAVOUR on the left, the tune's name and GL on
@@ -99315,7 +99394,7 @@ function tourMap(g, s, a) {
   const n = VENUES.length,
     cur = tourStop(),
     half = MW_LAST > 0 ? MW_LAST : n,
-    w = Math.min(cssW * 0.94, 980 * s),
+    w = Math.min(cssW * 0.94, cssW - 2 * Math.max(SAFE.l, SAFE.r) - 16 * s, 980 * s), // (v2.3.175: the notch)
     x0 = (cssW - w) / 2,
     y = cssH * (cssH > cssW * 1.1 ? 0.68 : 0.8), // (v1.4.63: in a tall window it sits closer under the ship - no empty gap)
     gap = 34 * s;
@@ -99330,7 +99409,7 @@ function tourMap(g, s, a) {
   // (v1.4.1: every label is kept inside the screen - at the first and last stops it used to hang off the edge)
   const inside = (txt, x) => {
     const hw2 = g.measureText(txt).width / 2 + 10 * s;
-    return clamp(x, hw2, Math.max(hw2, cssW - hw2));
+    return clamp(x, SAFE.l + hw2, Math.max(SAFE.l + hw2, cssW - SAFE.r - hw2)); // (v2.3.175: and the notch)
   };
   const lbl = (txt, x, yy, c, px, maxW = 0) => {
     // (v2.3.101: never below 9 pixels - the tour track's labels were 7-8 on a phone)
@@ -99436,15 +99515,17 @@ function hudBounce(g, x, y, k, fn) {
 //  sat inside its plate (Afrikaans and Polish go to two lines far more often). While the plate is up (drawn earlier this
 //  frame), the rows' first line steps just under it
 function pwDown(y, s) {
-  if (!(G.time - HUDB.crampT < 0.1 && HUDB.crampL < 160 * s && y - 12 * s < HUDB.crampB)) return y;
+  if (!(G.time - HUDB.crampT < 0.1 && HUDB.crampL < 160 * s + SAFE.l && y - 12 * s < HUDB.crampB)) return y;
   // (and under the level line too when it starts over at the left - the plate pushes it down to the rows' height)
   // (v2.3.153 review: and under a sub line there - the level line isn't drawn while one shows, and the rows landed on it)
   const L = HUDB.lvl;
   return (
     Math.max(
       HUDB.crampB,
-      HUD_TOP.sub && HUD_TOP.subL < 160 * s ? HUD_TOP.sub : 0,
-      L && L.at === G.time && L.l < 160 * s ? L.y + 8 * s : 0
+      HUD_TOP.sub && HUD_TOP.subL < 160 * s + SAFE.l ? HUD_TOP.sub : 0,
+      L && L.at === G.time && L.l < 160 * s + SAFE.l // (v2.3.175 review: the rows start SAFE.l in)
+        ? L.y + 8 * s
+        : 0
     ) +
     12 * s
   );
@@ -99465,6 +99546,7 @@ function drawHud(fps) {
   HUD_OBS.cur = [];
   const g = hg;
   g.setTransform(hdpr, 0, 0, hdpr, 0, 0);
+  HUD_DX = 0; // (v2.3.175: a frame that threw inside a shifted block left it set)
   g.clearRect(0, 0, cssW, cssH);
   FD = retroLook ? '"Press Start 2P", "Courier New", monospace' : '"Bungee", "Impact", sans-serif';
   // (v2.3.32: 0.85 at least on a phone - every phone sat on the 0.7 floor, and the HUD's info rows came out 7-8 px)
@@ -99520,7 +99602,7 @@ function drawHud(fps) {
     g.textBaseline = "bottom";
     g.font = fD(20);
     g.fillStyle = "hsl(" + Math.round((t * 25) % 360) + " 90% 65%)";
-    g.fillText("GL", cssW - 12, cssH - 8);
+    g.fillText("GL", cssW - SAFE.r - 12, cssH - 8); // (v2.3.175: clear of the notch)
     g.textBaseline = "top";
     g.textAlign = "center";
     drawEggs(g, s);
@@ -99600,7 +99682,7 @@ function drawHud(fps) {
       g.lineWidth = 3.5 * s;
       g.strokeStyle = "rgba(8,4,16,.9)";
       lines.forEach((ln, i) => {
-        const lx = Math.max(8 * s, JUMP_PAL.x * u - 30 * s),
+        const lx = Math.max(SAFE.l + 8 * s, JUMP_PAL.x * u - 30 * s), // (v2.3.175: the notch)
           ly = JUMP_PAL.y * u - (lines.length - 1 - i) * 16 * s * jk;
         g.strokeText(ln, lx, ly);
         g.fillText(ln, lx, ly);
@@ -99613,11 +99695,11 @@ function drawHud(fps) {
     g.textBaseline = "bottom";
     g.font = fD(20);
     g.fillStyle = "hsl(" + Math.round((t * 25) % 360) + " 90% 65%)";
-    g.fillText("GL", cssW - 12, cssH - 8); // (GL and the version, always)
+    g.fillText("GL", cssW - SAFE.r - 12, cssH - 8); // (GL and the version, always) (v2.3.175: clear of the notch)
     const glW = g.measureText("GL").width;
     g.font = fB(12, 500);
     g.fillStyle = "rgba(185,168,184,.85)";
-    g.fillText(VERSION_TEXT, cssW - 20 - glW, cssH - 11);
+    g.fillText(VERSION_TEXT, cssW - SAFE.r - 20 - glW, cssH - 11);
     g.textBaseline = "top";
     g.textAlign = "center";
     drawEggs(g, s);
@@ -99658,7 +99740,7 @@ function drawHud(fps) {
       btnL = cssW < 700 ? btnAt : 0;
     // the lives sit just left of the buttons - or, on a narrow screen, in a row of their own just under them
     HUDB.under = !!btnL;
-    HUDB.right = HUDB.under ? cssW - 14 * s : (btnAt || cssW - 14 * s) - 12 * s;
+    HUDB.right = HUDB.under ? cssW - SAFE.r - 14 * s : (btnAt || cssW - SAFE.r - 14 * s) - 12 * s;
     // (and the sign stays left of the "LIVES 3" - v1.4.80: measured, "ŻYCIA 9" and "LEWENS 9" are wider)
     g.font = fD(17);
     const livesTxtW = G.versus ? 0 : g.measureText(T(livesWord()) + " 99").width + 20 * s;
@@ -99671,7 +99753,7 @@ function drawHud(fps) {
     // (and in CO-OP the two scores start further in, after "1UP" / "2UP" - about 116 units to the end of the digits)
     // (v2.3.32 review: 112, not 92, for one player - the six digits start at 14*s and end near 110*s, and with the bigger
     //  phone HUD the stop's name started on the last zero)
-    const scoreW = (G.versus ? 230 : twoP() ? 116 : 112) * s * TXT(); // (how much room the score block on the left takes)
+    const scoreW = SAFE.l + (G.versus ? 230 : twoP() ? 116 : 112) * s * TXT(); // (how much room the score block on the left takes)
     // (no room at all between the scores and the buttons - two players' scores on a phone: the sign drops to its own
     //  line just under the buttons)
     // (v1.4.77: the bonus round's long "BONUS · FIND THE ALIEN" too - with Skip showing there is hardly any room up there)
@@ -99694,14 +99776,14 @@ function drawHud(fps) {
     // (v2.3.32 review: and past the HI line, which is level with the dropped row and wider than the score - "REKORD
     //  000000" in Polish with HUGE text ran into the name)
     g.font = fB(13, 700);
-    const hiW = twoP() ? 0 : 14 * s + g.measureText(T("HI 000000")).width + 8 * s;
+    const hiW = twoP() ? 0 : SAFE.l + 14 * s + g.measureText(T("HI 000000")).width + 8 * s;
     g.font = fD(px);
     const dropL0 = Math.max(
         scoreW,
         hiW,
         G.level >= 2 && G.state !== "bonus" && HUDB.holyR ? HUDB.holyR + 8 * s : 0
       ), // (not in the bonus round - no holy row there)
-      teamL = twoP() && !G.versus ? 14 * s + coopW() + 8 * s : 0,
+      teamL = twoP() && !G.versus ? SAFE.l + 14 * s + coopW() + 8 * s : 0,
       dropL =
         teamL > dropL0 &&
         px * s * TXT() * Math.min(1, (cssW - teamL - livesW - 16 * s) / g.measureText(name).width) >= 9
@@ -99735,7 +99817,7 @@ function drawHud(fps) {
     // (v1.4.79) and never off the edge of the screen - in Time Attack, with the corner buttons hidden, the sign followed
     // the zoomed camera and a long venue name ran off the left side of a phone
     const half = Math.min(wd, room) / 2 + 6 * s;
-    signX = Math.max(half, Math.min(cssW - half, signX));
+    signX = Math.max(SAFE.l + half, Math.min(cssW - SAFE.r - half, signX));
     // (v2.3.154) AND LEFT OF THE CORNER BUTTONS on a screen 700-900 wide (an iPad mini held upright): there the wide
     //  layout leaves almost no gap between the score and the LIVES, and "BONUS · FIND THE ALIEN" ran in under "Full screen"
     if (!drop && !btnL && btnAt > 0) signX = Math.max(half, Math.min(signX, btnAt - half));
@@ -99777,7 +99859,7 @@ function drawHud(fps) {
           // text on a small phone held sideways a long warning ran in under "Full screen" there)
           (twoP() &&
             (g.measureText(txt).width * 18) / 24 / 2 + 30 * s >
-              (HUDB.l || cssW) - 6 * s - Math.max(HUDB.scoreW || 0, 14 * s + coopW() + 8 * s))),
+              (HUDB.l || cssW) - 6 * s - Math.max(HUDB.scoreW || 0, SAFE.l + 14 * s + coopW() + 8 * s))),
       sgY = signY || (cramp ? HUDB.b + 30 * s : 0);
     // (v1.5.82) ...and never wider than the real gap between the scores and the LIVES: the room above is centred on the
     // middle of the screen, but a wide score block (VERSUS with big text) pushes the announcement right of the middle, and
@@ -99872,7 +99954,7 @@ function drawHud(fps) {
       // (v1.4.80: two lines reach down beside the "CO-OP  HI" line, with two players - keep right of that too)
       leftEdge =
         lines.length > 1 && twoP() && !sgY
-          ? Math.max(HUDB.scoreW || 0, 14 * s + coopW() + 8 * s)
+          ? Math.max(HUDB.scoreW || 0, SAFE.l + 14 * s + coopW() + 8 * s)
           : HUDB.scoreW || 0,
       rightEdge =
         sgY || !HUDB.lives
@@ -99901,7 +99983,7 @@ function drawHud(fps) {
         if (!plate || !mt) return false; // (review: sgY is set on every phone - its own row - so not tested here)
         const f0 = g.font;
         g.font = fD(12);
-        const mR = 14 * s + Math.min(cssW * 0.5, g.measureText(T(mt)).width) + 8 * s;
+        const mR = SAFE.l + 14 * s + Math.min(cssW * 0.5, g.measureText(T(mt)).width) + 8 * s;
         g.font = f0;
         // (review: where the plate really ends - half the lines' spread, the letters, and the glass's own 7 px)
         const pBot = y00 + ((lines.length - 1) / 2) * lh + parseFloat(g.font) + 7 * s;
@@ -100110,9 +100192,14 @@ function drawHud(fps) {
     if (ml) {
       g.font = fD(12);
       const my0 = 14 * s + (twoP() ? 96 : 66) * s;
-      keepRightOf(14 * s + g.measureText(ml).width + 12 * s, my0, my0 + (ghostDiff() !== null ? 62 : 46) * s);
+      keepRightOf(
+        SAFE.l + 14 * s + g.measureText(ml).width + 12 * s,
+        my0,
+        my0 + (ghostDiff() !== null ? 62 : 46) * s
+      );
     }
-    if (twoP() && inGame) keepRightOf(14 * s + Math.max(coopW(), 200 * s) + 12 * s, 0, 14 * s + 80 * s);
+    if (twoP() && inGame)
+      keepRightOf(SAFE.l + 14 * s + Math.max(coopW(), 200 * s) + 12 * s, 0, 14 * s + 80 * s);
     // (v1.8.76: and right of the holy water and the cross - on a PC a long fact ran across the bottles)
     if (inGame && G.level >= 2 && G.state !== "bonus" && HUDB.holyR)
       keepRightOf(HUDB.holyR + 12 * s, HUDB.holyY - 8 * s, HUDB.holyY + 18 * s);
@@ -100228,7 +100315,7 @@ function drawHud(fps) {
           my1 = my0 + (ghostDiff() !== null || endBestOn() ? 30 : 16) * s,
           f0 = g.font;
         g.font = fD(12);
-        const mR = 14 * s + Math.min(cssW * 0.5, g.measureText(T(mt)).width) + 12 * s;
+        const mR = SAFE.l + 14 * s + Math.min(cssW * 0.5, g.measureText(T(mt)).width) + 12 * s;
         g.font = f0;
         if (lineY + 8 * s > my0 && lineY - 8 * s < my1 && lx - lw / 2 < mR) {
           const room = cssW - mR - 12 * s,
@@ -100381,6 +100468,10 @@ function drawHud(fps) {
       g.fillStyle = gr;
       g.fillRect(cx0 ? cssW - 250 * s : 0, 0, 250 * s, 250 * s);
     }
+    // (v2.3.175) THE NOTCH: the score corner is written SAFE.l further in (hudObs follows HUD_DX)
+    const dxL = SAFE.l;
+    g.translate(dxL, 0);
+    HUD_DX = dxL;
     g.textAlign = "left";
     g.font = fD(22);
     g.fillStyle = "#ff5fa8";
@@ -100451,7 +100542,8 @@ function drawHud(fps) {
           // (v2.3.75 review: measured as it's shown (T - Afrikaans is a fifth wider), and where the words don't fit between
           //  the score and the corner buttons, just "⟳ 8" - the corner button always wins)
           const x0 = Math.max(pad + 120 * s, sEnd),
-            lim = vEdge(y) ? vEdge(y) - 6 * s : Infinity,
+            // (v2.3.175 review: vEdge is on the screen - this block is shifted by the notch, dxL)
+            lim = vEdge(y) ? vEdge(y) - dxL - 6 * s : Infinity,
             long = "BACK IN " + G.rejoinLeft,
             fits = x0 + g.measureText(T(long)).width <= lim,
             bt = fits ? long : "⟳ " + G.rejoinLeft,
@@ -100460,12 +100552,12 @@ function drawHud(fps) {
           g.fillText(bt, bx, y + 3 * s);
           crownAt(bx); // (v2.3.122)
           g.font = fD(18);
-        } else if (G.versus && vEdge(y) && pad + 170 * s + 6 * 9 * s + 22 * s > vEdge(y)) {
+        } else if (G.versus && vEdge(y) && pad + 170 * s + 6 * 9 * s + 22 * s > vEdge(y) - dxL) {
           // (v1.9.6) LIVES THAT FIT: on a narrow phone held upright the bars ran under the "Full screen" button - there,
           //  one bar and "x3", pulled in to clear the corner buttons
           g.font = fB(11);
           const lt = "x" + Math.max(0, p.lives),
-            lx0 = Math.min(pad + 170 * s, vEdge(y) - g.measureText(lt).width - 10 * s);
+            lx0 = Math.min(pad + 170 * s, vEdge(y) - dxL - g.measureText(lt).width - 10 * s);
           if (p.lives > 0) g.fillRect(lx0, y + 4 * s, 6 * s, 12 * s); // (v2.3.75: no bar for "x0")
           g.fillText(lt, lx0 + 8 * s, y + 3 * s);
           crownAt(p.lives > 0 ? lx0 : lx0 + 8 * s); // (v2.3.122)
@@ -100497,7 +100589,7 @@ function drawHud(fps) {
         (G.versus ? "VERSUS" : "TEAM " + String(G.score).padStart(6, "0")) +
         "   HI " +
         String(hiNow).padStart(6, "0");
-      HUDB.teamR = pad + g.measureText(T(teamLine)).width; // (v1.8.89: where it ends - FLAWLESS goes after it, coach.ts)
+      HUDB.teamR = dxL + pad + g.measureText(T(teamLine)).width; // (v1.8.89: where it ends - FLAWLESS goes after it, coach.ts)
       g.save();
       g.lineWidth = 3 * s;
       g.lineJoin = "round";
@@ -100521,7 +100613,7 @@ function drawHud(fps) {
       const sv = hudRoll(2, G.score);
       // (v2.3.142) THE SCORE STAYS CLEAR OF THE CORNER BUTTONS: on a 320-wide phone with HUGE text the score and the
       //  HI ran under "Full screen" (the HI lost its last digits) - both shrink to the room left of the buttons
-      const roomL = HUDB.l > pad && !$("topbtns").hidden ? HUDB.l - 6 * s - pad : 1e9,
+      const roomL = HUDB.l > pad + dxL && !$("topbtns").hidden ? HUDB.l - dxL - 6 * s - pad : 1e9,
         sw0 = g.measureText("000000").width;
       if (sw0 > roomL) g.font = fD(22 * Math.max(0.6, roomL / sw0));
       hudBounce(g, pad, pad, HUDJ.b[2], (x2, y2) => g.fillText(String(sv).padStart(6, "0"), x2, y2));
@@ -100537,6 +100629,8 @@ function drawHud(fps) {
       g.fillStyle = "#e0d0e0"; // (v1.4.54: brighter, with a dark edge)
       g.fillText("HI " + String(Math.max(G.hi, sv)).padStart(6, "0"), pad, pad + 30 * s);
     }
+    g.translate(-dxL, 0);
+    HUD_DX = 0;
     // lives: little shakes, clear of the corner buttons. (v1.4.28) never over the score: if there are more lives than
     // there's room for (extra lives pile up), it shows as many as fit and then "x7"
     // (v1.4.51) and the NUMBER, in words - "LIVES 3" - or "LIVES \u221E" when they can't run out (free play, KID MODE).
@@ -100589,6 +100683,8 @@ function drawHud(fps) {
     const holyOn = G.state !== "bonus" && G.level >= 2 && !DF().kid;
     // (v2.3.59: a hidden row takes no room - the demo's last width stayed and pushed the stop name and facts aside)
     if (!holyOn) HUDB.holyR = 0;
+    g.translate(dxL, 0);
+    HUD_DX = dxL;
     if (holyOn) {
       const y0 = pad + (twoP() ? 80 : 50) * s;
       let x0 = pad;
@@ -100620,8 +100716,8 @@ function drawHud(fps) {
         }
         g.globalAlpha = 1;
         // (click: holy water) (v2.3.98: player 1's with two players too - the mouse is player 1's)
-        if (!twoP()) HUDHIT.holy = [holyX0 - 4 * s, y0 - 6 * s, x0 - holyX0 + 8 * s, 26 * s];
-        else if (p.id === 0) HUDHIT.holy = [pX0 - 4 * s, y0 - 6 * s, x0 - pX0 + 8 * s, 26 * s];
+        if (!twoP()) HUDHIT.holy = [dxL + holyX0 - 4 * s, y0 - 6 * s, x0 - holyX0 + 8 * s, 26 * s];
+        else if (p.id === 0) HUDHIT.holy = [dxL + pX0 - 4 * s, y0 - 6 * s, x0 - pX0 + 8 * s, 26 * s];
         x0 += 8 * s;
         // the cross: gold and glowing when it's ready, filling up while it recharges
         const cd = Math.max(0, p.crossCD || 0),
@@ -100645,12 +100741,12 @@ function drawHud(fps) {
         g.fillRect(cx0, cy0 + 3.5 * s, 9 * s, 3 * s);
         g.restore();
         g.shadowBlur = 0;
-        if (!twoP() || p.id === 0) HUDHIT.cross = [cx0 - 6 * s, cy0 - 6 * s, 22 * s, 28 * s]; // (click: show the cross) (v2.3.98: P1's with two)
+        if (!twoP() || p.id === 0) HUDHIT.cross = [dxL + cx0 - 6 * s, cy0 - 6 * s, 22 * s, 28 * s]; // (click: show the cross) (v2.3.98: P1's with two)
         x0 += 20 * s;
       }
       HUDB.holyY = y0; // (v1.8.76: and its height - a "DID YOU KNOW?" keeps clear of it, see keepRightOf)
       HUDB.holyT = G.time; // (v1.9.0: when it was last drawn - FLAWLESS steps under it only while it's there)
-      HUDB.holyR = x0; // (v1.5.33: where the HOLY row ends on the right - an announcement on a phone keeps clear of it)
+      HUDB.holyR = dxL + x0; // (v1.5.33: where the HOLY row ends on the right - an announcement on a phone keeps clear of it)
       // (v2.3.155: and floating words and icons step round it - with two players a "×2" and a clock sat on the bottles)
       hudObs((pad + x0) / 2, y0 + 5 * s, x0 - pad + 8 * s, 22 * s);
     }
@@ -100739,6 +100835,8 @@ function drawHud(fps) {
       }
     }
     flawHud(g, s, pad, fD);
+    g.translate(-dxL, 0);
+    HUD_DX = 0;
     if (G.combo >= 2 && t - G.lastCatch < 1.2) {
       // (v1.4.62) THE COMBO, ALIVE: it pops on every catch, warms up as it climbs - pink x2, orange x3, glowing gold x4 -
       // has a dark edge to read against any bar, and fades out instead of vanishing
@@ -100769,9 +100867,14 @@ function drawHud(fps) {
         return w;
       };
       let cxc =
-          cssW < 700
+          SAFE.l +
+          (cssW < 700
             ? pad
-            : Math.max(pad + 150 * s, pad + (HUDB.scoreW || 0) + 10 * s, pad + scoreTextW() + 18 * s),
+            : Math.max(
+                pad + 150 * s,
+                pad + (HUDB.scoreW || 0) - SAFE.l + 10 * s,
+                pad + scoreTextW() + 18 * s
+              )),
         // (v1.5.80: on a phone, never up in the lines under the sign - "KOMBO X3" sat across "NOWA NAKLEJKA: ..." with
         //  big letters - but just below the meters' plate, where the top of the HUD ends)
         cyc = cssW < 700 ? Math.max(pad + 96 * s, (HUD_TOP.low || 0) + 6 * s + 8 * s) : pad + 4 * s + 8 * s,
@@ -100788,13 +100891,13 @@ function drawHud(fps) {
           g.font = fD(22);
           const sw = g.measureText("000000").width * 1.13; // (v1.5.81: with its bounce)
           g.font = fNow;
-          const gl = pad + Math.max(HUDB.scoreW || 0, sw) + 18 * s, // (v1.5.81: a clear gap after the digits - 10 was tight)
+          const gl = SAFE.l + pad + Math.max((HUDB.scoreW || 0) - SAFE.l, sw) + 18 * s, // (v1.5.81: a clear gap after the digits - 10 was tight)
             gap = SB.l - 8 * s - gl;
           if (cssW >= 700 && gap >= cw * 0.75) {
             cxc = gl;
             fit = Math.min(1, gap / (cw * 1.3));
           } else {
-            cxc = pad;
+            cxc = SAFE.l + pad;
             cyc = Math.max(HUD_TOP.low, SB.b) + ch / 2 + 16 * s;
             const busy = (y) =>
               HUD_OBS.prev.some(
@@ -100946,8 +101049,8 @@ function drawHud(fps) {
         // (v1.4.79: allowing for the pop - a word popping in is a quarter wider and slipped off the edge for a moment)
         cxw = clamp(
           sx(c.x),
-          half * Math.max(1, pop) + (c.who !== undefined && twoP() && !G.demo ? 24 * s : 0), // (v2.1.7: room for the P1 / P2 on its left)
-          cssW - half * Math.max(1, pop)
+          SAFE.l + half * Math.max(1, pop) + (c.who !== undefined && twoP() && !G.demo ? 24 * s : 0), // (v2.1.7: room for the P1 / P2 on its left)
+          cssW - SAFE.r - half * Math.max(1, pop)
         ),
         fh = 15 * s * big * Math.max(1, pop), // (as big as it is right now - a word popping in is a quarter bigger)
         topY = (liveHud ? HUD_TOP.low : 0) + fh;
@@ -101123,7 +101226,8 @@ function drawHud(fps) {
       let fs = Math.min(72, cssW / 11 / s);
       g.font = fD(fs);
       const w0 = g.measureText("SPACEKOM LOAD SHEDDING").width;
-      if (w0 > cssW - 24) g.font = Math.floor((fs * s * (cssW - 24)) / w0) + "px " + FD;
+      const lsW = cssW - 2 * Math.max(SAFE.l, SAFE.r) - 24; // (v2.3.175: between the notch's insets)
+      if (w0 > lsW) g.font = Math.floor((fs * s * lsW) / w0) + "px " + FD;
       g.lineWidth = 8 * s;
       g.strokeStyle = "rgba(10,6,20,.9)";
       g.strokeText("SPACEKOM LOAD SHEDDING", cssW / 2, cssH * 0.3);
@@ -101221,7 +101325,7 @@ function drawHud(fps) {
     // (it never runs into the version and date in the other corner: on a narrow screen the graphics card's name is
     //  cut short, and on a very narrow one only the frame rate is left)
     g.font = fB(12, 500);
-    const room = cssW - 12 - g.measureText(VERSION_TEXT).width - 24 - 34 * s - 16 - songW,
+    const room = cssW - SAFE.l - SAFE.r - 12 - g.measureText(VERSION_TEXT).width - 24 - 34 * s - 16 - songW, // (v2.3.175: the notch)
       // (v1.8.63: AUTO QUALITY MEDIUM / LOW in the player's language - the line as a whole has no row)
       tail =
         "  ·  " +
@@ -101233,7 +101337,7 @@ function drawHud(fps) {
       d = d.slice(0, -4).replace(/[\s·,(…]+$/, "") + "…";
     let line = d + tail;
     if (g.measureText(line).width > room) line = fps + " FPS";
-    if (g.measureText(line).width <= room) g.fillText(line, 12, cssH - 10 - lift);
+    if (g.measureText(line).width <= room) g.fillText(line, SAFE.l + 12, cssH - 10 - lift);
   }
   g.textAlign = "right";
   g.font = fD(20);
@@ -101244,8 +101348,8 @@ function drawHud(fps) {
     const C = typeof SPEC_COL !== "undefined" ? SPEC_COL : null,
       gy1 = cssH - 8 - lift,
       gy0 = gy1 - 20 * s * TXT();
-    const hit = C && Math.abs(C.t - G.time) < 0.2 && C.x < cssW - 12 && C.y1 > gy0 && C.y0 < gy1;
-    if (!hit) g.fillText("GL", cssW - 12, cssH - 8 - lift);
+    const hit = C && Math.abs(C.t - G.time) < 0.2 && C.x < cssW - SAFE.r - 12 && C.y1 > gy0 && C.y0 < gy1;
+    if (!hit) g.fillText("GL", cssW - SAFE.r - 12, cssH - 8 - lift);
   }
   g.font = fB(12, 500);
   g.fillStyle = "rgba(185,168,184,.85)";
@@ -101253,7 +101357,8 @@ function drawHud(fps) {
   // over every game (in a phone held sideways they floated in the middle of the right-hand side); the tune's name stays
   const showVer = (!inGame || ["paused", "over"].includes(G.state)) && !pauseLow(), // (v2.3.154)
     verW = showVer ? g.measureText(VERSION_TEXT).width + 16 : 0;
-  if (showVer) g.fillText(VERSION_TEXT, cssW - 20 - glW, cssH - 11 - lift);
+  // (v2.3.175) THE NOTCH: the version and the tune's name keep left of GL, which is SAFE.r in (v2.3.175) - GL lay on them
+  if (showVer) g.fillText(VERSION_TEXT, cssW - SAFE.r - 20 - glW, cssH - 11 - lift);
   // (v2.3.103: not while playing with the touch buttons - lifted above them, it sat across the 4th filling machine
   //  on a tablet and beside the bars on a phone; the tune's name is there when you pause)
   // (v2.3.149) NOT UNDER THE STOP-CLEAR MAP: its window reaches down to the bottom strip on a small phone held sideways,
@@ -101271,7 +101376,7 @@ function drawHud(fps) {
     !pauseLow()
   ) {
     g.fillStyle = "rgba(255,195,77,.85)";
-    g.fillText(songTxt, cssW - 20 - glW - verW, cssH - 11 - lift);
+    g.fillText(songTxt, cssW - SAFE.r - 20 - glW - verW, cssH - 11 - lift);
   }
   kidHud(g, s, t, fD, sx, sy);
   giftHud(g, s, t, fD); // (v1.5.0: the surprise gift after a level)
@@ -101619,7 +101724,8 @@ function drawSigns(g, s, t, sx, sy) {
         lh = 20 * s;
       // (v2.3.129) KEPT ON THE SCREEN: centred on a boss walking in by the door, "BOSS ·" was off the left edge of a
       //  sideways phone (by up to 46 px at 568x320)
-      let bx = Math.max(lw / 2 + 4 * s, Math.min(cssW - lw / 2 - 4 * s, sx(x))); // (v2.3.172: let - see MODES_BOX below)
+      // (v2.3.172: let - see MODES_BOX below) (v2.3.175: and out of the notch - by the left door it started at x 11-21)
+      let bx = Math.max(SAFE.l + lw / 2 + 4 * s, Math.min(cssW - SAFE.r - lw / 2 - 4 * s, sx(x)));
       // (v2.3.148) THE WHOLE PILL BELOW THE HUD: held by its centre, its top half covered SHAKE FEVER and the stop
       //  count on a phone held upright
       //  (review: no further down than the 14 px the other signs keep to - lower it came onto his order bubble)
@@ -101644,7 +101750,7 @@ function drawSigns(g, s, t, sx, sy) {
         bY - lh / 2 < M0.b &&
         bY + lh / 2 > M0.t
       )
-        bx = Math.min(cssW - lw / 2 - 4 * s, M0.r + lw / 2 + 8 * s);
+        bx = Math.min(cssW - SAFE.r - lw / 2 - 4 * s, M0.r + lw / 2 + 8 * s); // (v2.3.175: SAFE.r - the notch)
       BOSS_PILL.box = { x: bx, y: bY, hw: lw / 2, h: lh, t: G.time };
       g.fillStyle = "rgba(14,6,24,.82)";
       rbox(g, bx - lw / 2, bY - lh / 2, lw, lh, lh / 2);
@@ -102371,7 +102477,7 @@ function nowPlayingHud(g, s) {
     g.fillStyle = "rgba(255,195,77,.75)";
     g.fillText(
       "\u266A " + (MY.mode === "mine" && MY.now ? MY.now : TRACKS[curTrack].title),
-      cssW - 12 - (core ? 40 * s : 0),
+      cssW - SAFE.r - 12 - (core ? 40 * s : 0),
       cssH - 10
     );
     g.restore();
@@ -108661,6 +108767,17 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.175",
+    title: "MIND THE NOTCH",
+    items: [
+      "AN IPHONE HELD SIDEWAYS: THE SCORE, HI, HOLY WATER AND COMBO KEEP CLEAR OF THE CAMERA NOTCH",
+      "THE FLAVOUR, TEAM GOAL AND DAILY LINES MOVE IN FROM THE NOTCH TOO",
+      "AN IPHONE HELD SIDEWAYS: THE CUPS ROUND'S PEEK BUTTON IS CLEAR OF THE NOTCH AND EASY TO TAP",
+      "THE SIDE PANELS - BARTENDERS, STICKERS, SHOP, TROPHIES - MOVE IN FROM THE NOTCH",
+      "THE STICKER BOOK'S TABS ARE EASIER TO TAP ON A PHONE HELD SIDEWAYS",
+    ],
+  },
   {
     ver: "v2.3.174",
     title: "SMOOTH MOVES",

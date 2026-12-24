@@ -168,6 +168,10 @@ body.calm .panel:not([hidden]) { animation: panelFade .17s ease-out; }
   #trList { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* (v2.3.77) and the title on one line: "TROPHY / ROOM" on two lines left a single row of trophies */
   #trophies #trTitle { font-size: 26px; margin-bottom: 2px; }
+  /* (v2.3.194) the sticker book's title too - "STICKER BOOK" on two lines (and af/pl's two rows of tabs) left 37-114 px
+     for the stickers at 667x375, and none at all in Polish with HUGE text; af/pl tabs shorter */
+  #stickers #sbTitle { font-size: 26px; margin-bottom: 2px; }
+  html:is([lang="af"], [lang="pl"]) #stickers #sbTabs button { min-height: 26px; font-size: 9px; padding: 2px; }
   #trList button, #sbList button { min-height: 36px; padding: 5px 7px; font-size: 12px; }
   #sbList button small { display: none; } /* (as on an upright phone - three across, the "not found yet" was cut) */
 }
@@ -791,6 +795,25 @@ body.touch2p.tpMiniG #touch .tp small.tpL, body.touch2p.tpCups #touch .tp small.
 
 <div id="boot"><b>ASTRO CAFÉ</b><i></i><span id="bootTxt">LOADING…</span></div>
 <script>try { var bl = JSON.parse(localStorage.getItem("craterrun.lang")); if (bl === "af") document.getElementById("bootTxt").textContent = "LAAI…"; else if (bl === "pl") document.getElementById("bootTxt").textContent = "WCZYTYWANIE…"; } catch (e) {}</script>
+<!-- (v2.3.198) A BOOT THAT FAILS SAYS SO: an error while the game was starting left LOADING… spinning for ever - now,
+     3 s after an error (or 25 s with no start at all) while the boot screen is still up, it says so; a tap tries again -->
+<script>(function () {
+  var said = false;
+  function fail() {
+    var b = document.getElementById("boot"), t = document.getElementById("bootTxt");
+    if (said || !b || !b.isConnected || !t || b.classList.contains("gone")) return;
+    if (document.hidden) return void setTimeout(fail, 3000); // (a tab in the background draws no frames - not a failure)
+    said = true;
+    var l = "en"; try { l = JSON.parse(localStorage.getItem("craterrun.lang")) || "en"; } catch (e) {}
+    t.textContent = l === "af" ? "KON NIE BEGIN NIE - TIK OM WEER TE PROBEER" : l === "pl" ? "NIE UDAŁO SIĘ URUCHOMIĆ - STUKNIJ, BY SPRÓBOWAĆ PONOWNIE" : "COULDN'T START - TAP TO TRY AGAIN";
+    b.style.cursor = "pointer";
+    t.style.cssText += ";text-align:center;padding:0 16px"; // (review: centred - it ran edge to edge at 320 wide)
+    var sp = b.querySelector("i"); if (sp) sp.style.display = "none"; // (and no spinner beside COULDN'T START)
+    b.addEventListener("click", function () { location.reload(); });
+  }
+  window.addEventListener("error", function () { setTimeout(fail, 5000); }); // (review: 5 s - a slow phone's start)
+  setTimeout(fail, 25000);
+})();</script>
 <div id="stage"><canvas id="hud"></canvas></div>
 
 <div id="topbtns" hidden>
@@ -898,12 +921,12 @@ body.touch2p.tpMiniG #touch .tp small.tpL, body.touch2p.tpCups #touch .tp small.
   <p class="info" id="gfxInfo"></p>
   <div class="controls" aria-label="Controls">
     <div><h3>KEYBOARD</h3><dl class="keys">
-      <dt>↑ ↓ or W S</dt><dd>jump to another counter</dd>
+      <dt>↑ ↓ or W S</dt><dd>jump to another counter - in the tall layout ← → (A D) change bar and ↑ ↓ (W S) run</dd><!-- (v2.3.195: the tall layout swaps them - input.ts) -->
       <dt>1 2 3 4</dt><dd>jump straight to that counter</dd>
       <dt>← → or A D</dt><dd>run along the counter (grab tips) - tap twice for a TURBO run</dd>
       <dt>MOUSE</dt><dd>press and hold up your bar to run there · hold at the taps to pour · click a bar to jump to it · right-click (or click FLAVOUR) to change flavour · click the HOLY bottles or the ✝ (top left)</dd>
       <dt>Space · Enter · X · Ctrl</dt><dd>pour - HOLD mode: hold, let go to slide · TAP mode: one press (T switches)</dd>
-      <dt>H · Q</dt><dd>send holy water · show the cross (devils, demons, vampires flee)</dd>
+      <dt>H · Q</dt><dd>send holy water · show the cross (devils, demons, vampires, werewolves flee)</dd>
       <!-- (v2.3.92) THE FLAVOUR KEYS: E and R were missing from every key list -->
       <dt>E · R</dt><dd>change flavour (R goes the other way round)</dd>
       <dt>P or Esc</dt><dd>pause · F, F11 or Alt+Enter full screen</dd>
@@ -1006,7 +1029,7 @@ body.touch2p.tpMiniG #touch .tp small.tpL, body.touch2p.tpCups #touch .tp small.
        words, it came out in pieces, so it stayed in English -->
   <div class="help">
     <h3>THE AIM</h3>
-    <p data-tr>Customers walk down the four bars towards you. Pour a shake and slide it to them: when one catches it, they slide back up the bar, drink it - and slide the empty glass back down to you. Serve everyone in the queue and the level is done; then it's off to the next stop of the tour.</p>
+    <p data-tr>Customers walk down the four bars towards you. Pour a shake and slide it to them: when one catches it, they slide back up the bar. Push them out of the door and they're served; if they stop short, they drink it, slide the empty glass back down to you and keep coming. Serve everyone in the queue and the level is done; then it's off to the next stop of the tour.</p>
     <h3>POURING AND SLIDING</h3>
     <p data-tr>Stand at the taps and <b>tap POUR</b>: the glass fills and slides down the bar by itself. In HOLD mode (SETTINGS, or T) you <b>hold POUR</b> to fill it and <b>let go</b> to slide it - let go just as it fills for a <b>PERFECT</b> pour (extra points).</p>
     <h3>YOU LOSE A LIFE WHEN</h3>
@@ -1019,27 +1042,27 @@ body.touch2p.tpMiniG #touch .tp small.tpL, body.touch2p.tpCups #touch .tp small.
     <h3>FLAVOURS</h3>
     <p data-tr>Some customers show the flavour they'd like in a bubble over their head - strawberry, chocolate or mint. Switch your flavour (<b>E</b> or <b>R</b> - player 2 <b>'</b> - a <b>right-click</b>, SELECT on a controller, or the FLAVOUR words / button) and serve the one they asked for: <b>+250</b>. The wrong flavour is still fine - just no bonus. Don't want to bother? Turn <b>FLAVOUR ORDERS</b> off in SETTINGS: then nobody asks, and there's just one flavour to pour. Colour-blind? The bubble always shows a shape too - strawberry is a heart, chocolate a square, mint a leaf - and <b>FLAVOUR SHAPES</b> in SETTINGS puts them on every glass.</p>
     <h3>SPECIAL GUESTS</h3>
-    <p data-tr>Don't serve <b>devils, demons or vampires</b>: run up the bar and show them the door, or send HOLY WATER (H) / show the CROSS (Q) - serving one costs 300 points and your combo. <b>Angels</b> are worth triple points. Customers with a <b>stopwatch</b> are in a hurry - serve them fast for a bonus. A <b>protest</b> calms down when you serve the marchers.</p>
+    <p data-tr>Don't serve <b>devils, demons, vampires or werewolves</b>: run up the bar and show them the door, or send HOLY WATER (H) / show the CROSS (Q) - serving one costs 300 points and your combo. <b>Angels</b> are worth triple points. Customers with a <b>stopwatch</b> are in a hurry - serve them fast for a bonus. A <b>protest</b> calms down when you serve the marchers.</p>
     <!-- (v1.6.9) TWO PLAYERS: how to play together, and what co-op has in it (all of it was only in the news) -->
     <h3>TWO PLAYERS</h3>
     <p data-tr>Choose <b>2 · CO-OP</b> (or VERSUS) on the menu. Player 1 plays on W A S D + Space, player 2 on the arrow keys + Enter - or a controller each, or a pad each on a touch screen. A friend can <b>join a game already going</b>: START on a second controller, or + PLAYER 2 JOINS in the pause menu.</p>
     <p data-tr>In co-op you share the lives and play as a team. Serve at the same moment for a <b>HIGH FIVE</b>; serve the <b>TWINS</b> on two bars together; run to a partner who slips for a <b>HELPING HAND</b>. Every stop has a <b>TEAM GOAL</b> (in the corner) - meet it stop after stop for a goal streak. Whoever is three serves ahead wears the <b>CROWN</b>, and the mini-games are played together: a cherry duel, a stork team flight and a team mixer.</p>
     <!-- (v1.8.12) GRAVITY and HOUSE COCKTAILS: the two new things of the cocktails/gravity run, explained -->
     <h3>GRAVITY</h3>
-    <p data-tr>Every stop has its own gravity - the arrival screen shows how strong it is. On a <b>light</b> world everyone floats, and a shake sends customers sailing further back - but they drift back in quicker. On a <b>heavy</b> world they plod in slowly - but a shake barely pushes them. In the mini-games things fall slowly or fast to match.</p>
+    <p data-tr>Every stop has its own gravity - the arrival screen shows how strong it is. On a <b>light</b> world everyone floats, and a shake sends customers sailing further back - but they drift back in quicker. On a <b>heavy</b> world they walk in a little slower - but a shake pushes them a little less far. In the mini-games things fall slowly or fast to match.</p>
     <h3>HOUSE COCKTAILS</h3>
     <p data-tr>Every stop has its own <b>HOUSE COCKTAIL</b>. Every 10 serves the house special is ready: your next pour comes out as the stop's cocktail. Whoever catches it tips big and leaves happy - land it on the customer with the gold <b>★ COCKTAIL</b> sign for double. Each new one goes into your <b>COCKTAIL MENU</b> in the Trophy Room.</p>
     <!-- (v2.0.1) THE STOP SPECIALS (specials.ts) -->
     <h3>STOP SPECIALS</h3>
-    <p data-tr>Every stop has its own <b>specials</b> tonight - the arrival screen says which (TONIGHT: ...). Pop the <b>balloon</b> by serving someone on its bar, run over a <b>shooting star</b> or a <b>lost parcel</b> to collect it, serve quickly on the bar where the <b>bell</b> rings, wake a <b>sleepyhead</b> with a shake, and serve <b>gift</b>, <b>mystery</b> and <b>birthday</b> guests for a surprise. During <b>tip rain</b> and <b>happy hour</b> every serve pays extra. A <b>×2</b> customer comes back for a second shake, tonight's <b>flavour</b> scores extra, and when the taps glow gold your next serve is a <b>golden shake</b>. Catch a <b>runaway donut</b> before it rolls off, and serve from the bar whose <b>tap sparkles</b>. They never cost a life.</p>
+    <p data-tr>Every stop has its own <b>specials</b> tonight - the arrival screen says which (TONIGHT: ...). Pop the <b>balloon</b> by sliding a shake under it, run over a <b>shooting star</b> or a <b>lost parcel</b> to collect it, serve quickly on the bar where the <b>bell</b> rings, wake a <b>sleepyhead</b> with a shake, and serve <b>gift</b>, <b>mystery</b> and <b>birthday</b> guests for a surprise. During <b>tip rain</b> and <b>happy hour</b> every serve pays extra. A <b>×2</b> customer comes back for a second shake, tonight's <b>flavour</b> scores extra, and when the taps glow gold your next serve is a <b>golden shake</b>. Catch a <b>runaway donut</b> before it rolls off, and serve from the bar whose <b>tap sparkles</b>. They never cost a life.</p>
     <!-- (v2.0.4) THE SPACE EVENTS (specials.ts) -->
     <h3>SPACE EVENTS</h3>
     <p data-tr>From stop 3 on, things happen out there too - every stop has its own event (the arrival screen says which), and others may come. A <b>UFO</b> may try to <b>abduct</b> a customer - serve them before the beam takes them (or they come back later, from space, with a big tip). Your <b>telepathy</b> turns every order to the flavour you're holding, a <b>comet</b> makes everyone stop and look, the <b>space whale</b> sings and the customers slow down to listen, a <b>hypno-wave</b> sends a bar's customers back a few steps, a <b>meteor shower</b> drops stars to catch, a tiny <b>black hole</b> swallows the empty glasses on its bar, a <b>satellite</b> drops a crate with a power-up, a <b>wormhole</b> moves a customer to another bar, a group of <b>alien tourists</b> wants serving together (a big bonus for the whole group), a <b>pulsar surge</b> makes the taps pour twice as fast, a <b>mind freeze</b> holds the customers still while you pour (not the bosses), a <b>mind swap</b> makes two customers swap bars, an <b>eclipse</b> doubles every tip for a while, and the little green visitors' saucer drops by.</p>
     <h3>POWER-UPS, STARS AND COINS</h3>
-    <p data-tr>A <b>power-up</b> beams onto a bar every 15-20 seconds and stays for 12 - run over it to grab it: SPEED FORCE, FREEZE RAY, TRIPLE SHOT, MAGNET, SLOW-MO, SHIELD or an EXTRA LIFE. Leave the sleepy <b>DECAF</b> cup alone - it slows you down. Each level gives up to three <b>stars</b>, and you earn <b>coins</b> to spend in the COIN SHOP (PLAY MORE). RELAX MODE has no losing and no hurry.</p>
+    <p data-tr>A <b>power-up</b> beams onto a bar every 13-21 seconds and stays for 12 - run over it to grab it: SPEED FORCE, FREEZE RAY, TRIPLE SHOT, MAGNET, SLOW-MO, SHIELD or an EXTRA LIFE. Leave the sleepy <b>DECAF</b> cup alone - it slows you down. Each level gives up to three <b>stars</b>, and you earn <b>coins</b> to spend in the COIN SHOP (PLAY MORE). RELAX MODE has no losing and no hurry.</p>
     <!-- (v2.3.92) SCORING: the fever, the score lives and FLAWLESS were never explained here -->
     <h3>SCORING</h3>
-    <p data-tr>About <b>24 serves and catches in a row</b> without a slip (a PERFECT pour counts extra) start <b>SHAKE FEVER</b>: double points and instant pours for a few seconds. Points earn <b>extra lives</b>: the first at 25,000, then every 40,000 on NORMAL and HARD (on EASY each one needs a much bigger score than the last). Clear a stop without losing a life and your <b>FLAWLESS</b> bonus grows by ×0.1, up to ×2 - lose a life and it starts again.</p>
+    <p data-tr>Serve and catch without a slip and the meter fills (a serve 1, an empty caught ½, a PERFECT pour 1 more) - about 16 customers with their empties start <b>SHAKE FEVER</b>: double points and four-times-faster pours for about 8 seconds. Points earn <b>extra lives</b>: the first at 25,000, then every 40,000 on NORMAL and HARD (on EASY each one needs a much bigger score than the last). Clear a stop without losing a life and your <b>FLAWLESS</b> bonus grows by ×0.1, up to ×2 - lose a life and it starts again.</p>
   </div>
   <button id="howBack" class="primary">DONE <kbd>Esc</kbd></button>
 </section>
@@ -3306,6 +3329,11 @@ const DICT_ROWS                             = [
   ["HUGE", "BAIE GROOT", "BARDZO DUŻY"],
   ["LEFT-HANDED:", "LINKSHANDIG:", "TRYB LEWORĘCZNY:"], // (v1.9.9: pl shorter)
   ["GAME OVER", "SPEL VERBY", "KONIEC GRY"],
+  [
+    "COULDN'T START - TAP TO TRY AGAIN",
+    "KON NIE BEGIN NIE - TIK OM WEER TE PROBEER",
+    "NIE UDAŁO SIĘ URUCHOMIĆ - STUKNIJ, BY SPRÓBOWAĆ PONOWNIE",
+  ], // (v2.3.198: the boot screen's own words, head.html - here for the language test)
   ["HOLIDAY:", "VAKANSIEDAG:", "ŚWIĘTO:"],
   ["BY DATE", "VOLGENS DATUM", "WG DATY"], // (v2.3.95 review: as with a holiday in brackets)
   ["BY DATE (CHRISTMAS)", "VOLGENS DATUM (KERSFEES)", "WG DATY (ŚWIĘTA)"], // (v2.3.186: pl "BOŻE NARODZENIE" split the word at 320 wide)
@@ -3379,6 +3407,11 @@ const DICT_ROWS                             = [
   ["YOU FOUND THE SPACE MOUSE!", "JY HET DIE RUIMTEMUIS GEVIND!", "ZNALAZŁEŚ KOSMICZNĄ MYSZ!"],
   ["THE SPACE MOUSE", "DIE RUIMTEMUIS", "KOSMICZNA MYSZ"],
   ["SPACE MOUSE", "RUIMTEMUIS", "KOSMICZNA MYSZ"],
+  [
+    "Save a vampire with holy water to meet him!",
+    "Red 'n vampier met wywater om hom te ontmoet!",
+    "Uratuj wampira wodą święconą, by go poznać!",
+  ], // (v2.3.194)
   [
     "It hides somewhere on every level...",
     "Dit kruip op elke vlak êrens weg...",
@@ -4115,6 +4148,11 @@ const DICT_ROWS                             = [
   // ---- the controls card ----
   ["KEYBOARD", "SLEUTELBORD", "KLAWIATURA"],
   ["jump to another counter", "spring na 'n ander toonbank", "przeskocz do innego baru"],
+  [
+    "jump to another counter - in the tall layout ← → (A D) change bar and ↑ ↓ (W S) run",
+    "spring na 'n ander toonbank - in die hoë uitleg kies ← → (A D) die toonbank en ↑ ↓ (W S) hardloop",
+    "przeskocz do innego baru - w wysokim układzie ← → (A D) zmieniają bar, a ↑ ↓ (W S) to bieg",
+  ], // (v2.3.195)
   ["jump straight to that counter", "spring reguit na daardie toonbank", "przeskocz prosto do tego baru"],
   [
     "run along the counter (grab tips)",
@@ -4126,6 +4164,11 @@ const DICT_ROWS                             = [
     "skink - HOU VAS: hou vas, los om te gly · TIK: een druk (T wissel)",
     "nalewaj - PRZYTRZYMAJ: trzymaj, puść, by przesunąć · STUKNIJ: jedno naciśnięcie (T przełącza)",
   ],
+  [
+    "send holy water · show the cross (devils, demons, vampires, werewolves flee)",
+    "stuur wywater · wys die kruis (duiwels, demone, vampiere en weerwolwe vlug)",
+    "wyślij wodę święconą · pokaż krzyż (diabły, demony, wampiry i wilkołaki uciekają)",
+  ], // (v2.3.195)
   [
     "send holy water · show the cross (devils, demons, vampires flee)",
     "stuur wywater · wys die kruis (duiwels, demone en vampiere vlug)",
@@ -4412,6 +4455,70 @@ const DICT_ROWS                             = [
   ["THE WRONG THING", "DIE VERKEERDE DING", "NIE TO, CO TRZEBA"],
   ["CHOCOLATE", "SJOKOLADE", "CZEKOLADA"],
   ["MINT", "MENT", "MIĘTA"],
+  ["UP AND RUNNING", "AAN DIE GANG", "W RUCHU"], // (v2.3.198)
+  [
+    "IF THE GAME CAN'T START, THE LOADING SCREEN SAYS SO - TAP TO TRY AGAIN, INSTEAD OF SPINNING FOR EVER",
+    "AS DIE SPEL NIE KAN BEGIN NIE, SÊ DIE LAAISKERM DIT - TIK OM WEER TE PROBEER, IN PLAAS VAN OM VIR EWIG TE DRAAI",
+    "JEŚLI GRA NIE MOŻE RUSZYĆ, EKRAN WCZYTYWANIA TO MÓWI - STUKNIJ, BY SPRÓBOWAĆ PONOWNIE, ZAMIAST KRĘCIĆ SIĘ BEZ KOŃCA",
+  ],
+  [
+    "SHAKE FEVER SAYS FAST POURS - THEY'RE FOUR TIMES FASTER, NOT INSTANT",
+    "SKOMMELKOORS SÊ VINNIGE SKINK - DIT IS VIER KEER VINNIGER, NIE DADELIK NIE",
+    "GORĄCZKA KOKTAJLI MÓWI O SZYBKIM NALEWANIU - JEST CZTERY RAZY SZYBSZE, NIE NATYCHMIASTOWE",
+  ],
+  ["ON AND ON", "AAN EN AAN", "BEZ PRZERWY"], // (v2.3.197)
+  [
+    "ENDLESS: A MINI-GAME EVERY SIXTH STOP, NOT EVERY THIRD - MORE PLAYING, LESS WAITING",
+    "EINDLOSE SPEL: 'N MINI-SPELETJIE ELKE SESDE STOP, NIE ELKE DERDE NIE - MEER SPEEL, MINDER WAG",
+    "BEZ KOŃCA: MINIGRA CO SZÓSTY PRZYSTANEK, NIE CO TRZECI - WIĘCEJ GRANIA, MNIEJ CZEKANIA",
+  ],
+  [
+    "ENDLESS: LAST ORDERS COUNTS THE STOP'S OWN CUSTOMERS, AND NO MORE FASTER! LINES WHILE NOBODY NEW COMES",
+    "EINDLOSE SPEL: LAASTE BESTELLINGS TEL DIE STOP SE EIE KLANTE, EN GEEN VINNIGER!-REËLS MEER AS NIEMAND NUUT KOM NIE",
+    "BEZ KOŃCA: OSTATNIE ZAMÓWIENIA LICZĄ KLIENTÓW PRZYSTANKU I NIE MA JUŻ NAPISÓW SZYBCIEJ!, GDY NIKT NOWY NIE PRZYCHODZI",
+  ],
+  [
+    "ENDLESS: NO TOUR LINES, AND THE CONNOISSEUR IS ANNOUNCED TWICE A RUN - THEN JUST THE GOLD SIGN",
+    "EINDLOSE SPEL: GEEN TOERREËLS NIE, EN DIE FYNPROEWER WORD TWEE KEER 'N RONDTE AANGEKONDIG - DAARNA NET DIE GOUE BORD",
+    "BEZ KOŃCA: BEZ NAPISÓW Z TRASY, A ZNAWCĘ OGŁASZA SIĘ DWA RAZY NA GRĘ - POTEM TYLKO ZŁOTY ZNAK",
+  ],
+  ["ONCE UPON A TIME", "LANK, LANK GELEDE", "DAWNO, DAWNO TEMU"], // (v2.3.196)
+  [
+    "THE STORY'S WORDS CORRECTED: STOP 21'S POSTCARD COMES AFTER THE JUMP, AND THE CORE DIVE FOLLOWS THE FESTIVAL",
+    "DIE STORIE SE WOORDE REGGESTEL: STOP 21 SE POSKAART KOM NA DIE SPRONG, EN DIE DUIK IN DIE KERN VOLG DIE FEES",
+    "POPRAWIONE SŁOWA HISTORII: POCZTÓWKA Z PRZYSTANKU 21 PRZYCHODZI PO SKOKU, A NURKOWANIE DO JĄDRA PO FESTIWALU",
+  ],
+  [
+    "THE ENDING SAYS CHEF GRUMBLO ASKED FOR YOUR RECIPE ONLY IF HE CAME TO THE FESTIVAL",
+    "DIE EINDE SÊ SJEF GRUMBLO HET NET VIR JOU RESEP GEVRA AS HY FEES TOE GEKOM HET",
+    "ZAKOŃCZENIE MÓWI, ŻE SZEF GRUMBLO PROSIŁ O TWÓJ PRZEPIS, TYLKO JEŚLI PRZYSZEDŁ NA FESTIWAL",
+  ],
+  [
+    "AFRIKAANS: THE BISTRO RACES AGAINST YOU, SHAKES ARE SKOMMELS EVERYWHERE, THE KRAP-PULSAR",
+    "AFRIKAANS: DIE BISTRO JAAG TEEN JOU, SKOMMELS ORAL, DIE KRAP-PULSAR",
+    "AFRIKAANS: BISTRO ŚCIGA SIĘ Z TOBĄ, WSZĘDZIE SKOMMELS, KRAP-PULSAR",
+  ],
+  [
+    "POLISH: THE ENVOY IS A WYSŁANNIK, AND THE POSTCARDS SPEAK TO EVERY PLAYER",
+    "POOLS: DIE GESANT IS 'N WYSŁANNIK, EN DIE POSKAARTE PRAAT MET ELKE SPELER",
+    "POLSKI: POSEŁ TO TERAZ WYSŁANNIK, A POCZTÓWKI ZWRACAJĄ SIĘ DO KAŻDEGO GRACZA",
+  ],
+  ["BY THE BOOK", "VOLGENS DIE BOEK", "WEDŁUG INSTRUKCJI"], // (v2.3.195)
+  [
+    "HOW TO PLAY TELLS THE DOOR RULE: PUSH A CUSTOMER OUT OF THE DOOR AND THEY'RE SERVED",
+    "HOE OM TE SPEEL VERTEL DIE DEURREËL: STOOT 'N KLANT BY DIE DEUR UIT EN HULLE IS BEDIEN",
+    "JAK GRAĆ OPISUJE ZASADĘ DRZWI: WYPCHNIJ KLIENTA ZA DRZWI, A JEST OBSŁUŻONY",
+  ],
+  [
+    "HOW TO PLAY CORRECTED: THE BALLOON, SHAKE FEVER'S METER, WEREWOLVES, GRAVITY AND THE POWER-UPS' TIMING",
+    "HOE OM TE SPEEL REGGESTEL: DIE BALLON, SKOMMELKOORS SE METER, WEERWOLWE, SWAARTEKRAG EN DIE KRAGTE SE TYE",
+    "JAK GRAĆ POPRAWIONE: BALON, PASEK GORĄCZKI KOKTAJLI, WILKOŁAKI, GRAWITACJA I CZAS BONUSÓW",
+  ],
+  [
+    "THE KEY LIST SAYS HOW THE TALL LAYOUT SWAPS THE ARROWS",
+    "DIE SLEUTELLYS SÊ HOE DIE HOË UITLEG DIE PYLTJIES OMRUIL",
+    "LISTA KLAWISZY MÓWI, JAK WYSOKI UKŁAD ZAMIENIA STRZAŁKI",
+  ],
   ["HALL OF FAME", "EREGALERY", "ALEJA SŁAWY"],
   ["MEET THE REGULARS", "ONTMOET DIE VASTE KLANTE", "POZNAJ STAŁYCH BYWALCÓW"],
   ["...AND YOU: THE SODA JERK!", "...EN JY: DIE KROEGMAN!", "...I TY: BARMAN!"],
@@ -4443,6 +4550,11 @@ const DICT_ROWS                             = [
   ["CLUTCH SAVE! +300", "OP DIE NIPPERTJIE! +300", "RATUNEK W OSTATNIEJ CHWILI! +300"],
   ["LONG SLIDE! +150", "LANG GLY! +150", "DŁUGI ŚLIZG! +150"],
   ["QUICK HANDS! +200", "VINNIGE HANDE! +200", "SZYBKIE RĘCE! +200"],
+  [
+    "SHAKE FEVER!  DOUBLE POINTS  ·  FAST POURS",
+    "SKOMMELKOORS!  DUBBELE PUNTE  ·  VINNIGE SKINK",
+    "GORĄCZKA KOKTAJLI!  PODWÓJNE PUNKTY  ·  SZYBKIE NALEWANIE",
+  ], // (v2.3.198)
   [
     "SHAKE FEVER!  DOUBLE POINTS  ·  INSTANT POURS",
     "SKOMMELKOORS!  DUBBELE PUNTE  ·  DADELIKE SKINK",
@@ -5336,7 +5448,7 @@ const DICT_ROWS                             = [
   [
     "THE ENVOYS SAY THE WHOLE FESTIVAL IS PRACTISING ONE NEW WORD: MILKSHAKE!",
     "DIE GESANTE SÊ DIE HELE FEES OEFEN EEN NUWE WOORD: MELKSKOMMEL!",
-    "POSŁOWIE MÓWIĄ, ŻE CAŁY FESTIWAL ĆWICZY JEDNO NOWE SŁOWO: KOKTAJL MLECZNY!",
+    "WYSŁANNICY MÓWIĄ, ŻE CAŁY FESTIWAL ĆWICZY JEDNO NOWE SŁOWO: KOKTAJL MLECZNY!",
   ],
   [
     "WE'RE HALFWAY ROUND THE STAR PA-99-N2 - THE FESTIVAL CAN SEE OUR LIGHTS ALREADY!",
@@ -5366,7 +5478,7 @@ const DICT_ROWS                             = [
   [
     "THIS IS IT, BARTENDER: ONE LAST BAR. LET'S GIVE THEM THE SHAKES OF THEIR LIVES!",
     "DIS DIT, KROEGMAN: NOG EEN LAASTE KROEG. KOM ONS GEE HULLE DIE SKOMMELS VAN HUL LEWE!",
-    "TO JUŻ TO, BARMANIE: OSTATNI BAR. DAJMY IM KOKTAJLE ICH ŻYCIA!",
+    "NADESZŁA TA CHWILA, BARMANIE: OSTATNI BAR. DAJMY IM KOKTAJLE ICH ŻYCIA!",
   ],
   ["THE STORY", "DIE STORIE", "HISTORIA"], // (v1.7.2: PLAY MORE)
   ["1 STOP TO THE GRAND FESTIVAL", "1 HALTE TOT BY DIE GROOT FEES", "1 PRZYSTANEK DO WIELKIEGO FESTIWALU"],
@@ -5382,58 +5494,58 @@ const DICT_ROWS                             = [
     "POCZĄTEK I HISTORIA DO TEJ PORY",
   ], // (v1.7.8)
   // (v1.7.1) the envoys from Andromeda, and their festival stamps
-  ["✉ ENVOY", "✉ GESANT", "✉ POSEŁ"],
+  ["✉ ENVOY", "✉ GESANT", "✉ WYSŁANNIK"],
   ["POSTMASTER", "POSMEESTER", "POCZMISTRZ"],
   [
     "collect 10 festival stamps from Andromeda's envoys",
     "versamel 10 feesstempels by Andromeda se gesante",
-    "zbierz 10 stempli festiwalowych od posłów z Andromedy",
+    "zbierz 10 stempli festiwalowych od wysłanników z Andromedy",
   ],
-  ["ENVOY", "GESANT", "POSEŁ"],
+  ["ENVOY", "GESANT", "WYSŁANNIK"],
   [
     "AN ENVOY FROM ANDROMEDA!  SERVE THEM",
     "'N GESANT VAN ANDROMEDA!  BEDIEN HOM",
-    "POSEŁ Z ANDROMEDY!  OBSŁUŻ GO",
+    "WYSŁANNIK Z ANDROMEDY!  OBSŁUŻ GO",
   ],
   [
     "THE ENVOY SAYS: THE FESTIVAL HAS A FOUNTAIN THAT FLOWS WITH CHOCOLATE SHAKE!",
     "DIE GESANT SÊ: DIE FEES HET 'N FONTEIN WAT MET SJOKOLADESKOMMEL VLOEI!",
-    "POSEŁ MÓWI: NA FESTIWALU JEST FONTANNA, Z KTÓREJ PŁYNIE CZEKOLADOWY KOKTAJL!",
+    "WYSŁANNIK MÓWI: NA FESTIWALU JEST FONTANNA, Z KTÓREJ PŁYNIE CZEKOLADOWY KOKTAJL!",
   ],
   [
     "THE ENVOY SAYS: NOBODY IN ANDROMEDA HAS EVER TASTED STRAWBERRY. YOU'LL BE FAMOUS!",
     "DIE GESANT SÊ: NIEMAND IN ANDROMEDA HET AL OOIT AARBEI GEPROE. JULLE SAL BEROEMD WEES!",
-    "POSEŁ MÓWI: NIKT W ANDROMEDZIE NIE PRÓBOWAŁ JESZCZE TRUSKAWKI. BĘDZIECIE SŁAWNI!",
+    "WYSŁANNIK MÓWI: NIKT W ANDROMEDZIE NIE PRÓBOWAŁ JESZCZE TRUSKAWKI. BĘDZIECIE SŁAWNI!",
   ],
   [
     "THE ENVOY SAYS: KEEP GOING - THE WHOLE GALAXY IS TALKING ABOUT YOUR SHAKES!",
     "DIE GESANT SÊ: HOU AAN - DIE HELE STERRESTELSEL PRAAT OOR JULLE SKOMMELS!",
-    "POSEŁ MÓWI: NIE ZATRZYMUJCIE SIĘ - CAŁA GALAKTYKA MÓWI O WASZYCH KOKTAJLACH!",
+    "WYSŁANNIK MÓWI: NIE ZATRZYMUJCIE SIĘ - CAŁA GALAKTYKA MÓWI O WASZYCH KOKTAJLACH!",
   ],
   [
     "THE ENVOY SAYS: AT THE FESTIVAL THE STARS DANCE IN TIME WITH THE MUSIC.",
     "DIE GESANT SÊ: BY DIE FEES DANS DIE STERRE OP DIE MAAT VAN DIE MUSIEK.",
-    "POSEŁ MÓWI: NA FESTIWALU GWIAZDY TAŃCZĄ W RYTM MUZYKI.",
+    "WYSŁANNIK MÓWI: NA FESTIWALU GWIAZDY TAŃCZĄ W RYTM MUZYKI.",
   ],
   [
     "THE ENVOY SAYS: BRING YOUR BEST MINT - THE QUEEN OF ANDROMEDA LOVES MINT!",
     "DIE GESANT SÊ: BRING JULLE BESTE MENT - DIE KONINGIN VAN ANDROMEDA IS MAL OOR MENT!",
-    "POSEŁ MÓWI: WEŹCIE NAJLEPSZĄ MIĘTĘ - KRÓLOWA ANDROMEDY UWIELBIA MIĘTĘ!",
+    "WYSŁANNIK MÓWI: WEŹCIE NAJLEPSZĄ MIĘTĘ - KRÓLOWA ANDROMEDY UWIELBIA MIĘTĘ!",
   ],
   [
     "THE ENVOY SAYS: WE'VE SAVED YOU THE LONGEST COUNTER IN THE GALAXY.",
     "DIE GESANT SÊ: ONS HET DIE LANGSTE TOONBANK IN DIE STERRESTELSEL VIR JULLE GEHOU.",
-    "POSEŁ MÓWI: ZAREZERWOWALIŚMY DLA WAS NAJDŁUŻSZĄ LADĘ W GALAKTYCE.",
+    "WYSŁANNIK MÓWI: ZAREZERWOWALIŚMY DLA WAS NAJDŁUŻSZĄ LADĘ W GALAKTYCE.",
   ],
   [
     "THE ENVOY SAYS: A SHAKE THIS GOOD IS WORTH 2.5 MILLION LIGHT YEARS!",
     "DIE GESANT SÊ: 'N SKOMMEL SO GOED IS 2,5 MILJOEN LIGJARE WERD!",
-    "POSEŁ MÓWI: TAK DOBRY KOKTAJL JEST WART 2,5 MILIONA LAT ŚWIETLNYCH!",
+    "WYSŁANNIK MÓWI: TAK DOBRY KOKTAJL JEST WART 2,5 MILIONA LAT ŚWIETLNYCH!",
   ],
   [
     "THE ENVOY SAYS: YOUR CARD IS STAMPED. SEE YOU AT THE FESTIVAL!",
     "DIE GESANT SÊ: JULLE KAART IS GESTEMPEL. SIEN JULLE BY DIE FEES!",
-    "POSEŁ MÓWI: WASZA KARTA JEST OSTEMPLOWANA. DO ZOBACZENIA NA FESTIWALU!",
+    "WYSŁANNIK MÓWI: WASZA KARTA JEST OSTEMPLOWANA. DO ZOBACZENIA NA FESTIWALU!",
   ],
   [
     "SOMEWHERE NEAR THE SUN FLOATS THE ASTRO CAFÉ - A LITTLE DINER ON A ROCK, WITH THE BEST MILKSHAKES IN THE SOLAR SYSTEM.",
@@ -5442,7 +5554,7 @@ const DICT_ROWS                             = [
   ],
   [
     "ONE NIGHT A MESSAGE CRACKLES IN FROM THE ANDROMEDA GALAXY: WE HAVE HEARD OF YOUR SHAKES - COME AND SERVE AT THE GRAND FESTIVAL, AT THE HEART OF ANDROMEDA!",
-    "EENDAG IN DIE NAG KRAAK 'N BOODSKAP IN VANUIT DIE ANDROMEDA-STELSEL: ONS HET VAN JULLE SKOMMELS GEHOOR - KOM BEDIEN BY DIE GROOT FEES, IN DIE HART VAN ANDROMEDA!",
+    "OP 'N NAG KRAAK 'N BOODSKAP IN VANUIT DIE ANDROMEDA-STELSEL: ONS HET VAN JULLE SKOMMELS GEHOOR - KOM BEDIEN BY DIE GROOT FEES, IN DIE HART VAN ANDROMEDA!",
     "PEWNEJ NOCY Z GALAKTYKI ANDROMEDY TRZESZCZY WIADOMOŚĆ: SŁYSZELIŚMY O WASZYCH KOKTAJLACH - PRZYLEĆCIE SERWOWAĆ NA WIELKIM FESTIWALU, W SERCU ANDROMEDY!",
   ],
   [
@@ -5505,7 +5617,7 @@ const DICT_ROWS                             = [
   [
     "YOU'VE TOURED THE WHOLE SOLAR SYSTEM!  NOW: OTHER STARS IN THE MILKY WAY",
     "JY HET DIE HELE SONNESTELSEL BESOEK!  NOU: ANDER STERRE IN DIE MELKWEG",
-    "ZWIEDZIŁEŚ CAŁY UKŁAD SŁONECZNY!  TERAZ: INNE GWIAZDY DROGI MLECZNEJ",
+    "CAŁY UKŁAD SŁONECZNY ZWIEDZONY!  TERAZ: INNE GWIAZDY DROGI MLECZNEJ",
   ],
   ["A RHINO!", "'N RENOSTER!", "NOSOROŻEC!"],
   ["A SPRINGBOK!", "'N SPRINGBOK!", "SKOCZNIK ANTYLOPI!"],
@@ -5592,9 +5704,9 @@ const DICT_ROWS                             = [
   // (v1.5.42: read with "...AND DON'T" before it - "...EN MOENIE DIE / DEUR TOEKLAP NIE!", "...I NIE / TRZASKAJ DRZWIAMI!")
   ["SLAM THE DOOR!", "DEUR TOEKLAP NIE!", "TRZASKAJ DRZWIAMI!"],
   [
-    "LAST STOP DONE - NOW, TO THE HEART OF ANDROMEDA!",
-    "LAASTE HALTE KLAAR - NOU, NA DIE HART VAN ANDROMEDA!",
-    "OSTATNI PRZYSTANEK ZALICZONY - TERAZ DO SERCA ANDROMEDY!",
+    "THE FESTIVAL IS SERVED - NOW, A LOOK DEEP INSIDE ANDROMEDA'S HEART!",
+    "DIE FEES IS BEDIEN - NOU 'N KYKIE DIEP IN ANDROMEDA SE HART!",
+    "FESTIWAL OBSŁUŻONY - A TERAZ ZAJRZYJMY GŁĘBOKO W SERCE ANDROMEDY!",
   ],
   ["IRON RAIN!", "YSTERREËN!", "ŻELAZNY DESZCZ!"],
   ["NOVA!", "NOVA!", "NOWA!"],
@@ -5731,6 +5843,11 @@ const DICT_ROWS                             = [
   ["50 high fives in co-op", "50 hoë vywe in saamspeel", "50 piątek we współpracy"],
   ["DOUBLE TROUBLE", "DUBBEL MOEILIKHEID", "PODWÓJNE KŁOPOTY"],
   ["serve 10 pairs of twins together", "bedien 10 pare tweelinge saam", "obsłużcie razem 10 par bliźniaków"],
+  [
+    "serve 10 pairs of twins together in co-op",
+    "bedien 10 pare tweelinge saam in span-spel",
+    "obsłużcie razem 10 par bliźniaków w trybie współpracy",
+  ], // (v2.3.194)
   // (v1.6.5) four more for two players
   ["GOAL GETTERS", "DOELBEREIKERS", "ŁOWCY CELÓW"],
   [
@@ -5820,7 +5937,7 @@ const DICT_ROWS                             = [
   ["THE STRAW HAT", "DIE STROOIHOED", "SŁOMKOWY KAPELUSZ"],
   ["THE SHIP HOME", "DIE SKIP HUIS TOE", "STATEK DO DOMU"],
   [
-    "THE NAUTILUS! CAPTAIN NEMO, OUT ON HIS IRON SUBMARINE, SWEEPS THE SEA WITH HIS SPYGLASS",
+    "THE NAUTILUS! CAPTAIN NEMO, OUT IN HIS IRON SUBMARINE, SWEEPS THE SEA WITH HIS SPYGLASS",
     "DIE NAUTILUS! KAPTEIN NEMO, OP SY YSTERDUIKBOOT, SOEK DIE SEE AF MET SY VERKYKER",
     "NAUTILUS! KAPITAN NEMO NA SWOIM ŻELAZNYM OKRĘCIE PODWODNYM PRZECZESUJE MORZE LUNETĄ",
   ],
@@ -5969,7 +6086,7 @@ const DICT_ROWS                             = [
   [
     "YOU FED THE BIG BABY BLOB - WHAT A STAR!",
     "JY HET DIE GROOT BABA-BLOB GEVOER - WAT 'N STER!",
-    "NAKARMIŁEŚ WIELKIEGO BOBASA GLUTA - BRAWO!",
+    "WIELKI BOBAS GLUT NAKARMIONY - BRAWO!",
   ],
   [
     "NOW WE CROSS TO THE GIANT PLANETS: JUPITER, SATURN, URANUS AND NEPTUNE.",
@@ -5984,7 +6101,7 @@ const DICT_ROWS                             = [
   [
     "THE MOON GIANT IS FULL - AND YOU'VE SEEN THE WHOLE SOLAR SYSTEM!",
     "DIE MAANREUS IS VERSADIG - EN JY HET DIE HELE SONNESTELSEL GESIEN!",
-    "KSIĘŻYCOWY OLBRZYM JEST NAJEDZONY - A TY ZOBACZYŁEŚ CAŁY UKŁAD SŁONECZNY!",
+    "KSIĘŻYCOWY OLBRZYM JEST NAJEDZONY - A CAŁY UKŁAD SŁONECZNY ZALICZONY!",
   ],
   [
     "NOW WE LEAVE THE SUN BEHIND AND VISIT OTHER STARS IN THE MILKY WAY.",
@@ -5997,14 +6114,14 @@ const DICT_ROWS                             = [
     "DROGA MLECZNA MA PONAD 100 MILIARDÓW GWIAZD. WIELE Z NICH TEŻ MA PLANETY!",
   ],
   [
-    "NOW THE BIGGEST JUMP OF ALL: TO ANOTHER GALAXY - ANDROMEDA!",
-    "NOU DIE GROOTSTE SPRONG VAN ALMAL: NA 'N ANDER STERRESTELSEL - ANDROMEDA!",
-    "A TERAZ NAJWIĘKSZY SKOK: DO INNEJ GALAKTYKI - ANDROMEDY!",
+    "WE DID IT - THE BIGGEST JUMP OF ALL, TO ANOTHER GALAXY: ANDROMEDA!",
+    "ONS HET DIT GEDOEN - DIE GROOTSTE SPRONG VAN ALMAL, NA 'N ANDER STERRESTELSEL: ANDROMEDA!",
+    "UDAŁO SIĘ - NAJWIĘKSZY SKOK ZE WSZYSTKICH, DO INNEJ GALAKTYKI: ANDROMEDY!",
   ],
   [
-    "ITS LIGHT TAKES 2.5 MILLION YEARS TO REACH EARTH. HOLD ON TO YOUR HAT!",
-    "SY LIG NEEM 2,5 MILJOEN JAAR OM DIE AARDE TE BEREIK. HOU JOU HOED VAS!",
-    "JEJ ŚWIATŁO LECI DO ZIEMI 2,5 MILIONA LAT. TRZYMAJ KAPELUSZ!",
+    "ITS LIGHT TAKES 2.5 MILLION YEARS TO REACH EARTH - WE DID IT IN ONE HOP!",
+    "SY LIG NEEM 2,5 MILJOEN JAAR OM DIE AARDE TE BEREIK - ONS HET DIT IN EEN SPRONG GEDOEN!",
+    "JEJ ŚWIATŁO LECI DO ZIEMI 2,5 MILIONA LAT - A MY ZROBILIŚMY TO W JEDNYM SKOKU!",
   ],
   [
     "FIRST, THE STAR PA-99-N2 - WHERE A PLANET MAY HAVE BEEN SPOTTED IN 2009.",
@@ -6352,7 +6469,7 @@ const DICT_ROWS                             = [
   ],
   [
     "SOMEWHERE IN ONE OF ITS ARMS: OUR SUN - ONE STAR AMONG A FEW HUNDRED BILLION",
-    "ÉRENS IN EEN VAN SY ARMS: ONS SON - EEN STER TUSSEN 'N PAAR HONDERD MILJARD",
+    "ÊRENS IN EEN VAN SY ARMS: ONS SON - EEN STER TUSSEN 'N PAAR HONDERD MILJARD",
     "GDZIEŚ W JEDNYM Z JEJ RAMION: NASZE SŁOŃCE - JEDNA GWIAZDA WŚRÓD KILKUSET MILIARDÓW",
   ],
   [
@@ -7721,9 +7838,9 @@ const DICT_ROWS                             = [
   ["pop 25 balloons", "laat 25 ballonne bars", "przebij 25 balonów"],
   ["STOP SPECIALS", "HALTE-SPESIALES", "ATRAKCJE PRZYSTANKÓW"],
   [
-    "Every stop has its own <b>specials</b> tonight - the arrival screen says which (TONIGHT: ...). Pop the <b>balloon</b> by serving someone on its bar, run over a <b>shooting star</b> or a <b>lost parcel</b> to collect it, serve quickly on the bar where the <b>bell</b> rings, wake a <b>sleepyhead</b> with a shake, and serve <b>gift</b>, <b>mystery</b> and <b>birthday</b> guests for a surprise. During <b>tip rain</b> and <b>happy hour</b> every serve pays extra. A <b>×2</b> customer comes back for a second shake, tonight's <b>flavour</b> scores extra, and when the taps glow gold your next serve is a <b>golden shake</b>. Catch a <b>runaway donut</b> before it rolls off, and serve from the bar whose <b>tap sparkles</b>. They never cost a life.",
-    "Elke halte het vanaand sy eie <b>spesiales</b> - die aankomsskerm sê watter (VANAAND: ...). Laat die <b>ballon</b> bars deur iemand by sy toonbank te bedien, hardloop oor 'n <b>vallende ster</b> of 'n <b>verlore pakkie</b> om dit op te tel, bedien gou by die toonbank waar die <b>klok</b> lui, maak 'n <b>laksman</b> met 'n skommel wakker, en bedien <b>geskenk</b>-, <b>geheim</b>- en <b>verjaardag</b>gaste vir 'n verrassing. Tydens <b>fooitjiereën</b> en die <b>gelukkige uur</b> betaal elke bediening ekstra. 'n <b>×2</b>-klant kom terug vir 'n tweede skommel, vanaand se <b>geur</b> tel ekstra, en as die krane goud gloei, is jou volgende bediening 'n <b>goue skommel</b>. Vang 'n <b>wegloop-donut</b> voor hy afrol, en bedien by die toonbank waar die <b>kraan vonkel</b>. Hulle kos nooit 'n lewe nie.",
-    "Każdy przystanek ma dziś własne <b>atrakcje</b> - ekran przylotu mówi, jakie (DZIŚ: ...). Przebij <b>balon</b>, obsługując kogoś przy jego ladzie, przebiegnij przez <b>spadającą gwiazdę</b> albo <b>zgubioną paczkę</b>, żeby ją zebrać, szybko obsłuż kogoś przy ladzie, nad którą dzwoni <b>dzwonek</b>, obudź <b>śpiocha</b> koktajlem i obsługuj gości z <b>prezentem</b>, <b>tajemniczych</b> i <b>urodzinowych</b> - czeka niespodzianka. Podczas <b>deszczu napiwków</b> i <b>szczęśliwej godziny</b> każde obsłużenie daje więcej. Klient <b>×2</b> wraca po drugi koktajl, dzisiejszy <b>smak</b> daje dodatkowe punkty, a gdy krany świecą na złoto, następne obsłużenie to <b>złoty koktajl</b>. Złap <b>uciekającego pączka</b>, zanim spadnie, i obsługuj przy ladzie, nad którą <b>kran się skrzy</b>. Nigdy nie kosztują życia.",
+    "Every stop has its own <b>specials</b> tonight - the arrival screen says which (TONIGHT: ...). Pop the <b>balloon</b> by sliding a shake under it, run over a <b>shooting star</b> or a <b>lost parcel</b> to collect it, serve quickly on the bar where the <b>bell</b> rings, wake a <b>sleepyhead</b> with a shake, and serve <b>gift</b>, <b>mystery</b> and <b>birthday</b> guests for a surprise. During <b>tip rain</b> and <b>happy hour</b> every serve pays extra. A <b>×2</b> customer comes back for a second shake, tonight's <b>flavour</b> scores extra, and when the taps glow gold your next serve is a <b>golden shake</b>. Catch a <b>runaway donut</b> before it rolls off, and serve from the bar whose <b>tap sparkles</b>. They never cost a life.",
+    "Elke halte het vanaand sy eie <b>spesiales</b> - die aankomsskerm sê watter (VANAAND: ...). Laat die <b>ballon</b> bars deur 'n skommel onder hom deur te gly, hardloop oor 'n <b>vallende ster</b> of 'n <b>verlore pakkie</b> om dit op te tel, bedien gou by die toonbank waar die <b>klok</b> lui, maak 'n <b>laksman</b> met 'n skommel wakker, en bedien <b>geskenk</b>-, <b>geheim</b>- en <b>verjaardag</b>gaste vir 'n verrassing. Tydens <b>fooitjiereën</b> en die <b>gelukkige uur</b> betaal elke bediening ekstra. 'n <b>×2</b>-klant kom terug vir 'n tweede skommel, vanaand se <b>geur</b> tel ekstra, en as die krane goud gloei, is jou volgende bediening 'n <b>goue skommel</b>. Vang 'n <b>wegloop-donut</b> voor hy afrol, en bedien by die toonbank waar die <b>kraan vonkel</b>. Hulle kos nooit 'n lewe nie.",
+    "Każdy przystanek ma dziś własne <b>atrakcje</b> - ekran przylotu mówi, jakie (DZIŚ: ...). Przebij <b>balon</b>, przesuwając pod nim koktajl, przebiegnij przez <b>spadającą gwiazdę</b> albo <b>zgubioną paczkę</b>, żeby ją zebrać, szybko obsłuż kogoś przy ladzie, nad którą dzwoni <b>dzwonek</b>, obudź <b>śpiocha</b> koktajlem i obsługuj gości z <b>prezentem</b>, <b>tajemniczych</b> i <b>urodzinowych</b> - czeka niespodzianka. Podczas <b>deszczu napiwków</b> i <b>szczęśliwej godziny</b> każde obsłużenie daje więcej. Klient <b>×2</b> wraca po drugi koktajl, dzisiejszy <b>smak</b> daje dodatkowe punkty, a gdy krany świecą na złoto, następne obsłużenie to <b>złoty koktajl</b>. Złap <b>uciekającego pączka</b>, zanim spadnie, i obsługuj przy ladzie, nad którą <b>kran się skrzy</b>. Nigdy nie kosztują życia.",
   ],
   // (v2.0.2) two more STOP SPECIALS
   ["RUNAWAY DONUT", "WEGLOOP-DONUT", "UCIEKAJĄCY PĄCZEK"],
@@ -7900,9 +8017,9 @@ const DICT_ROWS                             = [
   // (v1.5.41) TRANSLATIONS: HOW TO PLAY's paragraphs, each looked up whole (with its bold words - see langPage), the
   // graphics card lines in the settings and pause menus, and the two long control lines
   [
-    "Customers walk down the four bars towards you. Pour a shake and slide it to them: when one catches it, they slide back up the bar, drink it - and slide the empty glass back down to you. Serve everyone in the queue and the level is done; then it's off to the next stop of the tour.",
-    "Klante stap met die vier toonbanke af na jou toe. Skink 'n melkskommel en gly dit na hulle toe: as een dit vang, gly hy terug teen die toonbank op, drink dit - en gly die leë glas terug na jou toe. Bedien almal in die tou en die vlak is klaar; dan is dit op na die volgende stop van die toer.",
-    "Klienci idą wzdłuż czterech lad w twoją stronę. Nalej koktajl i pchnij go do nich: kiedy ktoś go złapie, cofa się wzdłuż lady, wypija go - i odsyła ci pustą szklankę. Obsłuż wszystkich w kolejce, a poziom jest zaliczony; potem ruszasz do następnego przystanku trasy.",
+    "Customers walk down the four bars towards you. Pour a shake and slide it to them: when one catches it, they slide back up the bar. Push them out of the door and they're served; if they stop short, they drink it, slide the empty glass back down to you and keep coming. Serve everyone in the queue and the level is done; then it's off to the next stop of the tour.",
+    "Klante stap met die vier toonbanke af na jou toe. Skink 'n melkskommel en gly dit na hulle toe: as een dit vang, gly hy terug teen die toonbank op. Stoot hom by die deur uit en hy is bedien; as hy voor die deur gaan staan, drink hy dit, gly die leë glas terug na jou toe en kom weer nader. Bedien almal in die tou en die vlak is klaar; dan is dit op na die volgende stop van die toer.",
+    "Klienci idą wzdłuż czterech lad w twoją stronę. Nalej koktajl i pchnij go do nich: kiedy ktoś go złapie, cofa się wzdłuż lady. Wypchnij go za drzwi, a jest obsłużony; jeśli zatrzyma się wcześniej, wypija koktajl, odsyła ci pustą szklankę i znów idzie w twoją stronę. Obsłuż wszystkich w kolejce, a poziom jest zaliczony; potem ruszasz do następnego przystanku trasy.",
   ],
   [
     "Stand at the taps and <b>tap POUR</b>: the glass fills and slides down the bar by itself. In HOLD mode (SETTINGS, or T) you <b>hold POUR</b> to fill it and <b>let go</b> to slide it - let go just as it fills for a <b>PERFECT</b> pour (extra points).",
@@ -7936,20 +8053,20 @@ const DICT_ROWS                             = [
     "W kooperacji dzielicie życia i gracie jako drużyna. Obsłużcie w tej samej chwili, by przybić <b>PIĄTKĘ</b>; obsłużcie razem <b>BLIŹNIAKI</b> przy dwóch ladach; podbiegnij do partnera, który się poślizgnie, by podać <b>POMOCNĄ DŁOŃ</b>. Każdy przystanek ma <b>CEL DRUŻYNY</b> (w rogu) - osiągajcie je przystanek po przystanku, by zbudować serię. Kto wyprzedzi o trzy obsłużenia, nosi <b>KORONĘ</b>, a w minigry gracie razem: wiśniowy pojedynek, wspólny lot bocianów i mikser drużyny.",
   ],
   [
-    "Don't serve <b>devils, demons or vampires</b>: run up the bar and show them the door, or send HOLY WATER (H) / show the CROSS (Q) - serving one costs 300 points and your combo. <b>Angels</b> are worth triple points. Customers with a <b>stopwatch</b> are in a hurry - serve them fast for a bonus. A <b>protest</b> calms down when you serve the marchers.",
-    "Moenie <b>duiwels, demone of vampiere</b> bedien nie: hardloop op met die toonbank en wys hulle die deur, of stuur WYWATER (H) / wys die KRUIS (Q) - om een te bedien kos 300 punte en jou kombo. <b>Engele</b> is drie keer soveel punte werd. Klante met 'n <b>stophorlosie</b> is haastig - bedien hulle vinnig vir 'n bonus. 'n <b>Betoging</b> bedaar as jy die optoggangers bedien.",
-    "Nie obsługuj <b>diabłów, demonów ani wampirów</b>: podbiegnij wzdłuż lady i wskaż im drzwi albo wyślij WODĘ ŚWIĘCONĄ (H) / pokaż KRZYŻ (Q) - obsłużenie takiego kosztuje 300 punktów i twoje kombo. <b>Anioły</b> są warte potrójne punkty. Klienci ze <b>stoperem</b> się spieszą - obsłuż ich szybko, a dostaniesz premię. <b>Protest</b> ucicha, gdy obsłużysz demonstrantów.",
+    "Don't serve <b>devils, demons, vampires or werewolves</b>: run up the bar and show them the door, or send HOLY WATER (H) / show the CROSS (Q) - serving one costs 300 points and your combo. <b>Angels</b> are worth triple points. Customers with a <b>stopwatch</b> are in a hurry - serve them fast for a bonus. A <b>protest</b> calms down when you serve the marchers.",
+    "Moenie <b>duiwels, demone, vampiere of weerwolwe</b> bedien nie: hardloop op met die toonbank en wys hulle die deur, of stuur WYWATER (H) / wys die KRUIS (Q) - om een te bedien kos 300 punte en jou kombo. <b>Engele</b> is drie keer soveel punte werd. Klante met 'n <b>stophorlosie</b> is haastig - bedien hulle vinnig vir 'n bonus. 'n <b>Betoging</b> bedaar as jy die optoggangers bedien.",
+    "Nie obsługuj <b>diabłów, demonów, wampirów ani wilkołaków</b>: podbiegnij wzdłuż lady i wskaż im drzwi albo wyślij WODĘ ŚWIĘCONĄ (H) / pokaż KRZYŻ (Q) - obsłużenie takiego kosztuje 300 punktów i twoje kombo. <b>Anioły</b> są warte potrójne punkty. Klienci ze <b>stoperem</b> się spieszą - obsłuż ich szybko, a dostaniesz premię. <b>Protest</b> ucicha, gdy obsłużysz demonstrantów.",
   ],
   [
-    "A <b>power-up</b> beams onto a bar every 15-20 seconds and stays for 12 - run over it to grab it: SPEED FORCE, FREEZE RAY, TRIPLE SHOT, MAGNET, SLOW-MO, SHIELD or an EXTRA LIFE. Leave the sleepy <b>DECAF</b> cup alone - it slows you down. Each level gives up to three <b>stars</b>, and you earn <b>coins</b> to spend in the COIN SHOP (PLAY MORE). RELAX MODE has no losing and no hurry.",
-    "Elke 15-20 sekondes verskyn 'n <b>krag</b> op 'n toonbank en bly 12 sekondes - hardloop daaroor om dit te gryp: SPOEDKRAG, VRIESSTRAAL, DRIEDUBBELE SKOOT, MAGNEET, STADIG, SKILD of 'n EKSTRA LEWE. Los die slaperige <b>KAFEÏENVRY</b>-koppie - dit maak jou stadiger. Elke vlak gee tot drie <b>sterre</b>, en jy verdien <b>munte</b> om in die MUNTWINKEL (SPEEL MEER) te spandeer. In ONTSPAN kan jy nie verloor nie en is daar geen haaste nie.",
-    "Co 15-20 sekund na ladzie pojawia się <b>bonus</b> i zostaje przez 12 sekund - przebiegnij po nim, by go złapać: MOC PRĘDKOŚCI, PROMIEŃ ZAMRAŻAJĄCY, POTRÓJNY STRZAŁ, MAGNES, SPOWOLNIENIE, TARCZA albo DODATKOWE ŻYCIE. Zostaw senny kubek <b>BEZKOFEINOWEJ</b> - spowalnia cię. Każdy poziom daje do trzech <b>gwiazdek</b>, a do tego zarabiasz <b>monety</b> do wydania w SKLEPIE (WIĘCEJ GRANIA). W TRYBIE RELAKSU nie da się przegrać i nie ma pośpiechu.",
+    "A <b>power-up</b> beams onto a bar every 13-21 seconds and stays for 12 - run over it to grab it: SPEED FORCE, FREEZE RAY, TRIPLE SHOT, MAGNET, SLOW-MO, SHIELD or an EXTRA LIFE. Leave the sleepy <b>DECAF</b> cup alone - it slows you down. Each level gives up to three <b>stars</b>, and you earn <b>coins</b> to spend in the COIN SHOP (PLAY MORE). RELAX MODE has no losing and no hurry.",
+    "Elke 13-21 sekondes verskyn 'n <b>krag</b> op 'n toonbank en bly 12 sekondes - hardloop daaroor om dit te gryp: SPOEDKRAG, VRIESSTRAAL, DRIEDUBBELE SKOOT, MAGNEET, STADIG, SKILD of 'n EKSTRA LEWE. Los die slaperige <b>KAFEÏENVRY</b>-koppie - dit maak jou stadiger. Elke vlak gee tot drie <b>sterre</b>, en jy verdien <b>munte</b> om in die MUNTWINKEL (SPEEL MEER) te spandeer. In ONTSPAN kan jy nie verloor nie en is daar geen haaste nie.",
+    "Co 13-21 sekund na ladzie pojawia się <b>bonus</b> i zostaje przez 12 sekund - przebiegnij po nim, by go złapać: MOC PRĘDKOŚCI, PROMIEŃ ZAMRAŻAJĄCY, POTRÓJNY STRZAŁ, MAGNES, SPOWOLNIENIE, TARCZA albo DODATKOWE ŻYCIE. Zostaw senny kubek <b>BEZKOFEINOWEJ</b> - spowalnia cię. Każdy poziom daje do trzech <b>gwiazdek</b>, a do tego zarabiasz <b>monety</b> do wydania w SKLEPIE (WIĘCEJ GRANIA). W TRYBIE RELAKSU nie da się przegrać i nie ma pośpiechu.",
   ],
   ["SCORING", "PUNTE", "PUNKTY"], // (v2.3.92: HOW TO PLAY)
   [
-    "About <b>24 serves and catches in a row</b> without a slip (a PERFECT pour counts extra) start <b>SHAKE FEVER</b>: double points and instant pours for a few seconds. Points earn <b>extra lives</b>: the first at 25,000, then every 40,000 on NORMAL and HARD (on EASY each one needs a much bigger score than the last). Clear a stop without losing a life and your <b>FLAWLESS</b> bonus grows by ×0.1, up to ×2 - lose a life and it starts again.",
-    "Omtrent <b>24 bedienings en vangste agtermekaar</b> sonder 'n glips ('n PERFEKTE skink tel ekstra) laat <b>SKOMMELKOORS</b> begin: dubbele punte en blitsvinnige skink vir 'n paar sekondes. Punte verdien <b>ekstra lewes</b>: die eerste by 25 000, dan elke 40 000 op NORMAAL en MOEILIK (op MAKLIK vra elkeen 'n heelwat groter telling as die vorige). Voltooi 'n stop sonder om 'n lewe te verloor en jou <b>FOUTLOOS</b>-bonus groei met ×0.1, tot ×2 - verloor 'n lewe en dit begin weer.",
-    "Około <b>24 obsłużeń i złapań z rzędu</b> bez wpadki (PERFEKCYJNE nalanie liczy się podwójnie) rozpoczyna <b>GORĄCZKĘ KOKTAJLI</b>: podwójne punkty i błyskawiczne nalewanie przez kilka sekund. Punkty dają <b>dodatkowe życia</b>: pierwsze przy 25 000, potem co 40 000 na NORMALNYM i TRUDNYM (na ŁATWYM każde wymaga dużo większego wyniku niż poprzednie). Zalicz przystanek bez utraty życia, a twoja premia <b>BEZBŁĘDNIE</b> rośnie o ×0,1, aż do ×2 - strać życie, a liczy się od nowa.",
+    "Serve and catch without a slip and the meter fills (a serve 1, an empty caught ½, a PERFECT pour 1 more) - about 16 customers with their empties start <b>SHAKE FEVER</b>: double points and four-times-faster pours for about 8 seconds. Points earn <b>extra lives</b>: the first at 25,000, then every 40,000 on NORMAL and HARD (on EASY each one needs a much bigger score than the last). Clear a stop without losing a life and your <b>FLAWLESS</b> bonus grows by ×0.1, up to ×2 - lose a life and it starts again.",
+    "Bedien en vang sonder 'n glips en die meter vul ('n bediening 1, 'n gevangde leë glas ½, 'n PERFEKTE skink 1 ekstra) - omtrent 16 klante met hul leë glase laat <b>SKOMMELKOORS</b> begin: dubbele punte en vier keer vinniger skink vir omtrent 8 sekondes. Punte verdien <b>ekstra lewes</b>: die eerste by 25 000, dan elke 40 000 op NORMAAL en MOEILIK (op MAKLIK vra elkeen 'n heelwat groter telling as die vorige). Voltooi 'n stop sonder om 'n lewe te verloor en jou <b>FOUTLOOS</b>-bonus groei met ×0.1, tot ×2 - verloor 'n lewe en dit begin weer.",
+    "Obsługuj i łap bez wpadki, a pasek się napełnia (obsłużenie 1, złapana pusta szklanka ½, PERFEKCYJNE nalanie 1 więcej) - około 16 klientów z ich pustymi szklankami rozpoczyna <b>GORĄCZKĘ KOKTAJLI</b>: podwójne punkty i czterokrotnie szybsze nalewanie przez około 8 sekund. Punkty dają <b>dodatkowe życia</b>: pierwsze przy 25 000, potem co 40 000 na NORMALNYM i TRUDNYM (na ŁATWYM każde wymaga dużo większego wyniku niż poprzednie). Zalicz przystanek bez utraty życia, a twoja premia <b>BEZBŁĘDNIE</b> rośnie o ×0,1, aż do ×2 - strać życie, a liczy się od nowa.",
   ],
   ["Drawing on:", "Teken met:", "Rysuje:"],
   ["the processor", "die verwerker", "procesor"],
@@ -9064,7 +9181,7 @@ const DICT_ROWS                             = [
   ["ARTIFICIAL GRAVITY FAILURE!", "KUNSMATIGE SWAARTEKRAG HET GEFAAL!", "AWARIA SZTUCZNEJ GRAWITACJI!"],
   [
     "EVERYTHING FLOATS - THE CUSTOMERS AND YOUR SHAKES DRIFT ALONG SLOWER",
-    "ALLES SWEEF - DIE KLANTE EN JOU SKUDDE DRYF STADIGER AAN",
+    "ALLES SWEEF - DIE KLANTE EN JOU SKOMMELS DRYF STADIGER AAN",
     "WSZYSTKO UNOSI SIĘ W POWIETRZU - KLIENCI I TWOJE KOKTAJLE SUNĄ WOLNIEJ",
   ],
   ['THE ENGINEER: "HOLD ON..."', 'DIE INGENIEUR: "WAG BIETJIE..."', 'INŻYNIER: "CHWILECZKĘ..."'],
@@ -9145,12 +9262,12 @@ const DICT_ROWS                             = [
   [
     "THE ENVOY SAYS: THE QUEEN HAS HEARD ABOUT YOUR RACES WITH THE BLACK HOLE BISTRO!",
     "DIE GESANT SÊ: DIE KONINGIN HET GEHOOR VAN JOU WEDLOPE MET DIE SWARTGAT-BISTRO!",
-    "POSEŁ MÓWI: KRÓLOWA SŁYSZAŁA O TWOICH WYŚCIGACH Z BISTRO CZARNA DZIURA!",
+    "WYSŁANNIK MÓWI: KRÓLOWA SŁYSZAŁA O TWOICH WYŚCIGACH Z BISTRO CZARNA DZIURA!",
   ],
   [
     "THE ENVOY SAYS: CHEF GRUMBLO? BETWEEN YOU AND ME, HE WASN'T EVEN INVITED.",
     "DIE GESANT SÊ: SJEF GRUMBLO? TUSSEN ONS, HY IS NIE EERS GENOOI NIE.",
-    "POSEŁ MÓWI: SZEF GRUMBLO? MIĘDZY NAMI MÓWIĄC, NIKT GO NAWET NIE ZAPROSIŁ.",
+    "WYSŁANNIK MÓWI: SZEF GRUMBLO? MIĘDZY NAMI MÓWIĄC, NIKT GO NAWET NIE ZAPROSIŁ.",
   ],
   // (v1.7.12) THE RACE TRACK
   ["THE RACE TRACK", "DIE RENBAAN", "TOR WYŚCIGOWY"],
@@ -9178,6 +9295,26 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  [
+    "TROPHY ROOM: GALACTIC CHAMPION SAYS IT NEEDS A TOUR FROM STOP 1 (NOT RELAX), DOUBLE TROUBLE THAT TWINS COME IN CO-OP",
+    "TROFEEKAMER: GALAKTIESE KAMPIOEN SÊ DIT HET 'N TOER VANAF STOP 1 NODIG (NIE ONTSPAN NIE), DUBBEL MOEILIKHEID DAT TWEELINGE IN SPAN-SPEL KOM",
+    "SALA TROFEÓW: GALAKTYCZNY MISTRZ MÓWI, ŻE TRZEBA TRASY OD PRZYSTANKU 1 (NIE RELAKS), PODWÓJNE KŁOPOTY - ŻE BLIŹNIAKI SĄ W TRYBIE WSPÓŁPRACY",
+  ],
+  [
+    "THE FLAVOUR-ORDER TROPHIES SAY WHY THEY CAN'T MOVE WHEN FLAVOUR ORDERS ARE OFF",
+    "DIE GEURBESTELLING-TROFEË SÊ HOEKOM HULLE NIE KAN VORDER NIE AS GEURBESTELLINGS AF IS",
+    "TROFEA ZA ZAMÓWIENIA SMAKÓW MÓWIĄ, CZEMU STOJĄ, GDY ZAMÓWIENIA SMAKÓW SĄ WYŁĄCZONE",
+  ],
+  [
+    "STICKER BOOK ON A SIDEWAYS PHONE: A ONE-LINE TITLE AND SHORTER TABS - MORE ROOM FOR STICKERS",
+    "PLAKBOEK OP 'N DWARS FOON: 'N EENREËL-TITEL EN KORTER OORTJIES - MEER PLEK VIR PLAKKERS",
+    "ALBUM NAKLEJEK NA TELEFONIE POZIOMO: TYTUŁ W JEDNYM WIERSZU I NIŻSZE ZAKŁADKI - WIĘCEJ MIEJSCA NA NAKLEJKI",
+  ],
+  [
+    "THE COUNT'S STICKER SAYS HOW TO MEET HIM: SAVE A VAMPIRE WITH HOLY WATER",
+    "DIE GRAAF SE PLAKKER SÊ HOE OM HOM TE ONTMOET: RED 'N VAMPIER MET WYWATER",
+    "NAKLEJKA HRABIEGO MÓWI, JAK GO POZNAĆ: URATUJ WAMPIRA WODĄ ŚWIĘCONĄ",
   ],
   ["KEYS TO THE MAP", "SLEUTELS TOT DIE KAART", "KLUCZE DO MAPY"], // (v2.3.193)
   [
@@ -15508,9 +15645,9 @@ const DICT_ROWS                             = [
   ],
   // (v1.8.12) HOW TO PLAY: gravity and the house cocktails
   [
-    "Every stop has its own gravity - the arrival screen shows how strong it is. On a <b>light</b> world everyone floats, and a shake sends customers sailing further back - but they drift back in quicker. On a <b>heavy</b> world they plod in slowly - but a shake barely pushes them. In the mini-games things fall slowly or fast to match.",
-    "Elke stop het sy eie swaartekrag - die aankomsskerm wys hoe sterk dit is. Op 'n <b>ligte</b> wêreld sweef almal, en 'n melkskommel laat klante verder terugsweef - maar hulle dryf vinniger terug. Op 'n <b>swaar</b> wêreld slof hulle stadig nader - maar 'n melkskommel stoot hulle skaars terug. In die mini-speletjies val dinge ooreenkomstig stadig of vinnig.",
-    "Każdy przystanek ma własną grawitację - ekran przylotu pokazuje, jak jest silna. Na <b>lekkim</b> świecie wszyscy się unoszą, a koktajl odsyła klientów dalej - ale szybciej wracają. Na <b>ciężkim</b> świecie człapią powoli - ale koktajl ledwo ich odpycha. W minigrach rzeczy spadają odpowiednio wolno albo szybko.",
+    "Every stop has its own gravity - the arrival screen shows how strong it is. On a <b>light</b> world everyone floats, and a shake sends customers sailing further back - but they drift back in quicker. On a <b>heavy</b> world they walk in a little slower - but a shake pushes them a little less far. In the mini-games things fall slowly or fast to match.",
+    "Elke stop het sy eie swaartekrag - die aankomsskerm wys hoe sterk dit is. Op 'n <b>ligte</b> wêreld sweef almal, en 'n melkskommel laat klante verder terugsweef - maar hulle dryf vinniger terug. Op 'n <b>swaar</b> wêreld stap hulle 'n bietjie stadiger nader - maar 'n melkskommel stoot hulle 'n bietjie minder ver terug. In die mini-speletjies val dinge ooreenkomstig stadig of vinnig.",
+    "Każdy przystanek ma własną grawitację - ekran przylotu pokazuje, jak jest silna. Na <b>lekkim</b> świecie wszyscy się unoszą, a koktajl odsyła klientów dalej - ale szybciej wracają. Na <b>ciężkim</b> świecie idą trochę wolniej - ale koktajl odpycha ich nieco słabiej. W minigrach rzeczy spadają odpowiednio wolno albo szybko.",
   ],
   [
     "Every stop has its own <b>HOUSE COCKTAIL</b>. Every 10 serves the house special is ready: your next pour comes out as the stop's cocktail. Whoever catches it tips big and leaves happy - land it on the customer with the gold <b>★ COCKTAIL</b> sign for double. Each new one goes into your <b>COCKTAIL MENU</b> in the Trophy Room.",
@@ -15527,7 +15664,7 @@ const DICT_ROWS                             = [
   [
     "THE QUEEN: MY VERY OWN RECIPE - AND YOU MADE IT PERFECTLY!",
     "DIE KONINGIN: MY EIE RESEP - EN JY HET DIT PERFEK GEMAAK!",
-    "KRÓLOWA: MÓJ WŁASNY PRZEPIS - I ZROBIŁEŚ GO IDEALNIE!",
+    "KRÓLOWA: MÓJ WŁASNY PRZEPIS - I PRZYRZĄDZONY IDEALNIE!",
   ],
   // (v1.8.10) FEATHER AND STONE
   ["FEATHER AND STONE", "VEER EN KLIP", "PIÓRKO I KAMIEŃ"],
@@ -15941,12 +16078,12 @@ const DICT_ROWS                             = [
   ],
   [
     "ON THE MOON, PLUTO OR A COMET EVERYTHING FLOATS: A SHAKE SENDS CUSTOMERS FLYING - BUT THEY FLOAT BACK QUICKER",
-    "OP DIE MAAN, PLUTO OF 'N KOMEET SWEEF ALLES: 'N SKUDDING LAAT KLANTE VLIEG - MAAR HULLE SWEEF VINNIGER TERUG",
+    "OP DIE MAAN, PLUTO OF 'N KOMEET SWEEF ALLES: 'N SKOMMEL LAAT KLANTE VLIEG - MAAR HULLE SWEEF VINNIGER TERUG",
     "NA KSIĘŻYCU, PLUTONIE CZY KOMECIE WSZYSTKO SIĘ UNOSI: KOKTAJL WYSYŁA KLIENTÓW W LOT - ALE SZYBCIEJ WRACAJĄ",
   ],
   [
     "ON THE GIANT PLANETS AND BY THE BLACK HOLE CUSTOMERS PLOD IN SLOWLY - BUT A SHAKE BARELY PUSHES THEM",
-    "OP DIE REUSEPLANETE EN BY DIE SWARTGAT SLOF KLANTE STADIG NADER - MAAR 'N SKUDDING STOOT HULLE SKAARS TERUG",
+    "OP DIE REUSEPLANETE EN BY DIE SWARTGAT SLOF KLANTE STADIG NADER - MAAR 'N SKOMMEL STOOT HULLE SKAARS TERUG",
     "NA OLBRZYMICH PLANETACH I PRZY CZARNEJ DZIURZE KLIENCI CZŁAPIĄ POWOLI - ALE KOKTAJL LEDWO ICH ODPYCHA",
   ],
   [
@@ -15956,12 +16093,12 @@ const DICT_ROWS                             = [
   ],
   [
     "LOW GRAVITY: A SHAKE SENDS CUSTOMERS FLYING - BUT THEY FLOAT BACK QUICKER",
-    "LAE SWAARTEKRAG: 'N SKUDDING LAAT KLANTE VLIEG - MAAR HULLE SWEEF VINNIGER TERUG",
+    "LAE SWAARTEKRAG: 'N SKOMMEL LAAT KLANTE VLIEG - MAAR HULLE SWEEF VINNIGER TERUG",
     "NISKA GRAWITACJA: KOKTAJL WYSYŁA KLIENTÓW W LOT - ALE SZYBCIEJ WRACAJĄ",
   ],
   [
     "HEAVY GRAVITY: CUSTOMERS PLOD IN SLOWLY - BUT A SHAKE BARELY PUSHES THEM",
-    "SWAAR SWAARTEKRAG: KLANTE SLOF STADIG NADER - MAAR 'N SKUDDING STOOT HULLE SKAARS TERUG",
+    "SWAAR SWAARTEKRAG: KLANTE SLOF STADIG NADER - MAAR 'N SKOMMEL STOOT HULLE SKAARS TERUG",
     "SILNA GRAWITACJA: KLIENCI CZŁAPIĄ POWOLI - ALE KOKTAJL LEDWO ICH ODPYCHA",
   ],
   // (v1.7.11) FESTIVAL LIGHTS
@@ -15985,7 +16122,7 @@ const DICT_ROWS                             = [
   ],
   [
     "PLUTO, THE CRAB PULSAR AND THE OLD STARS OF M110 - AND CHEF GRUMBLO, WHO NEVER GIVES UP",
-    "PLUTO, DIE KREEF-PULSAR EN DIE OU STERRE VAN M110 - EN SJEF GRUMBLO, WAT NOOIT OPGEE NIE",
+    "PLUTO, DIE KRAP-PULSAR EN DIE OU STERRE VAN M110 - EN SJEF GRUMBLO, WAT NOOIT OPGEE NIE",
     "PLUTON, PULSAR W KRABIE I STARE GWIAZDY M110 - ORAZ SZEF GRUMBLO, KTÓRY NIGDY SIĘ NIE PODDAJE",
   ],
   [
@@ -16000,7 +16137,7 @@ const DICT_ROWS                             = [
   ],
   [
     "THE CRAB PULSAR SPINS 30 TIMES A SECOND - THE BEST DISCO LIGHT IN THE GALAXY!",
-    "DIE KREEF-PULSAR TOL 30 KEER PER SEKONDE - DIE BESTE DISCOLIG IN DIE STERRESTELSEL!",
+    "DIE KRAP-PULSAR TOL 30 KEER PER SEKONDE - DIE BESTE DISCOLIG IN DIE STERRESTELSEL!",
     "PULSAR W KRABIE OBRACA SIĘ 30 RAZY NA SEKUNDĘ - NAJLEPSZE ŚWIATŁO DYSKOTEKOWE W GALAKTYCE!",
   ],
   [
@@ -16069,7 +16206,7 @@ const DICT_ROWS                             = [
   ],
   [
     "IT SWALLOWS SHAKES FOR A FEW SECONDS - POUR ON ANOTHER BAR!",
-    "DIT SLUK 'N PAAR SEKONDES LANK SKUDDE IN - SKINK OP 'N ANDER KROEG!",
+    "DIT SLUK 'N PAAR SEKONDES LANK SKOMMELS IN - SKINK OP 'N ANDER KROEG!",
     "PRZEZ KILKA SEKUND POŁYKA KOKTAJLE - NALEWAJ NA INNYM BARZE!",
   ],
   // (v1.7.6) FRIENDS AT LAST
@@ -16081,7 +16218,7 @@ const DICT_ROWS                             = [
   ],
   [
     "SERVE YOUR OLD RIVAL A SHAKE - AND HEAR WHAT HE FINALLY ADMITS",
-    "BEDIEN JOU OU MEDEDINGER 'N SKUDDING - EN HOOR WAT HY UITEINDELIK ERKEN",
+    "BEDIEN JOU OU MEDEDINGER 'N SKOMMEL - EN HOOR WAT HY UITEINDELIK ERKEN",
     "PODAJ KOKTAJL SWOJEMU DAWNEMU RYWALOWI - I POSŁUCHAJ, CO W KOŃCU PRZYZNA",
   ],
   ["CHEF GRUMBLO", "SJEF GRUMBLO", "SZEF GRUMBLO"],
@@ -16092,12 +16229,12 @@ const DICT_ROWS                             = [
   ],
   [
     "SERVE YOUR OLD RIVAL A SHAKE - BE NICE!",
-    "BEDIEN JOU OU MEDEDINGER 'N SKUDDING - WEES GAAF!",
+    "BEDIEN JOU OU MEDEDINGER 'N SKOMMEL - WEES GAAF!",
     "PODAJ KOKTAJL DAWNEMU RYWALOWI - BĄDŹ MIŁY!",
   ],
   [
     "CHEF GRUMBLO: ...HMPF. IT'S THE BEST SHAKE I'VE EVER HAD.",
-    "SJEF GRUMBLO: ...HMF. DIS DIE BESTE SKUDDING WAT EK OOIT GEHAD HET.",
+    "SJEF GRUMBLO: ...HMF. DIS DIE BESTE SKOMMEL WAT EK OOIT GEHAD HET.",
     "SZEF GRUMBLO: ...HMPF. TO NAJLEPSZY KOKTAJL, JAKI KIEDYKOLWIEK PIŁEM.",
   ],
   [
@@ -16182,7 +16319,7 @@ const DICT_ROWS                             = [
   ],
   [
     "SHE WANTS A MINT SHAKE: SERVE HER ONE FOR HER ROYAL THANKS, A BIG BONUS AND FIREWORKS",
-    "SY WIL 'N MENTSKUDDING HÊ: BEDIEN HAAR EEN VIR HAAR KONINKLIKE DANK, 'N GROOT BONUS EN VUURWERKE",
+    "SY WIL 'N MENTSKOMMEL HÊ: BEDIEN HAAR EEN VIR HAAR KONINKLIKE DANK, 'N GROOT BONUS EN VUURWERKE",
     "CHCE KOKTAJL MIĘTOWY: PODAJ JEJ GO, A DOSTANIESZ KRÓLEWSKIE PODZIĘKOWANIE, DUŻĄ PREMIĘ I FAJERWERKI",
   ],
   ["A NEW TROPHY: ROYAL SERVICE", "'N NUWE TROFEE: KONINKLIKE DIENS", "NOWE TROFEUM: KRÓLEWSKA OBSŁUGA"],
@@ -16200,17 +16337,17 @@ const DICT_ROWS                             = [
   ],
   [
     "SHE WANTS A MINT SHAKE - SERVE HER!",
-    "SY WIL 'N MENTSKUDDING HÊ - BEDIEN HAAR!",
+    "SY WIL 'N MENTSKOMMEL HÊ - BEDIEN HAAR!",
     "CHCE KOKTAJL MIĘTOWY - OBSŁUŻ JĄ!",
   ],
   [
     "SERVE HER THE BEST SHAKE OF YOUR LIFE!",
-    "BEDIEN HAAR DIE BESTE SKUDDING VAN JOU LEWE!",
+    "BEDIEN HAAR DIE BESTE SKOMMEL VAN JOU LEWE!",
     "PODAJ JEJ NAJLEPSZY KOKTAJL W SWOIM ŻYCIU!",
   ],
   [
     "THE QUEEN: THE BEST SHAKE IN TWO GALAXIES! YOU ARE OUR GUESTS OF HONOUR!",
-    "DIE KONINGIN: DIE BESTE SKUDDING IN TWEE STERRESTELSELS! JULLE IS ONS EREGASTE!",
+    "DIE KONINGIN: DIE BESTE SKOMMEL IN TWEE STERRESTELSELS! JULLE IS ONS EREGASTE!",
     "KRÓLOWA: NAJLEPSZY KOKTAJL W DWÓCH GALAKTYKACH! JESTEŚCIE NASZYMI HONOROWYMI GOŚĆMI!",
   ],
   [
@@ -16248,7 +16385,7 @@ const DICT_ROWS                             = [
   ],
   [
     "THE BLACK HOLE BISTRO IS RACING YOU!",
-    "DIE SWARTGAT-BISTRO JAAG JOU!",
+    "DIE SWARTGAT-BISTRO JAAG TEEN JOU!",
     "BISTRO CZARNA DZIURA ŚCIGA SIĘ Z TOBĄ!",
   ],
   [
@@ -16268,12 +16405,12 @@ const DICT_ROWS                             = [
   ["✖ THE BISTRO WON THIS ONE", "✖ DIE BISTRO HET HIERDIE EEN GEWEN", "✖ TEN WYGRAŁO BISTRO"],
   [
     "THE BLACK HOLE BISTRO IS HERE TOO - RACE THEM!",
-    "DIE SWARTGAT-BISTRO IS OOK HIER - JAAG HULLE!",
+    "DIE SWARTGAT-BISTRO IS OOK HIER - JAAG TEEN HULLE!",
     "BISTRO CZARNA DZIURA TEŻ TU JEST - ŚCIGAJ SIĘ!",
   ],
   [
     "CHEF GRUMBLO: NOT FAIR! MY SHAKES ARE MADE OF PURE DARK MATTER!",
-    "SJEF GRUMBLO: NIE REGVERDIG NIE! MY SKUDDE IS VAN SUIWER DONKER MATERIE GEMAAK!",
+    "SJEF GRUMBLO: NIE REGVERDIG NIE! MY SKOMMELS IS VAN SUIWER DONKER MATERIE GEMAAK!",
     "SZEF GRUMBLO: TO NIESPRAWIEDLIWE! MOJE KOKTAJLE SĄ Z CZYSTEJ CIEMNEJ MATERII!",
   ],
   [
@@ -16293,7 +16430,7 @@ const DICT_ROWS                             = [
   ],
   [
     "CHEF GRUMBLO: FINE! THEN I'LL JUST ORDER A STRAWBERRY SHAKE.",
-    "SJEF GRUMBLO: GOED! DAN BESTEL EK MAAR 'N AARBEISKUDDING.",
+    "SJEF GRUMBLO: GOED! DAN BESTEL EK MAAR 'N AARBEISKOMMEL.",
     "SZEF GRUMBLO: DOBRA! TO JA PO PROSTU ZAMÓWIĘ KOKTAJL TRUSKAWKOWY.",
   ],
   [
@@ -16318,12 +16455,12 @@ const DICT_ROWS                             = [
   ],
   [
     "HE WANTS THE FESTIVAL'S COUNTER FOR HIMSELF, SO HE'LL RACE US AT A FEW STOPS. DON'T LET HIM WIN!",
-    "HY WIL DIE FEES SE TOONBANK VIR HOMSELF HÊ, SO HY SAL ONS BY 'N PAAR STOPS JAAG. MOENIE HOM LAAT WEN NIE!",
+    "HY WIL DIE FEES SE TOONBANK VIR HOMSELF HÊ, SO HY SAL BY 'N PAAR STOPS TEEN ONS JAAG. MOENIE HOM LAAT WEN NIE!",
     "CHCE MIEĆ LADĘ NA FESTIWALU DLA SIEBIE, WIĘC BĘDZIE SIĘ Z NAMI ŚCIGAŁ NA KILKU PRZYSTANKACH. NIE DAJ MU WYGRAĆ!",
   ],
   [
     "AND CHEF GRUMBLO? HIS BISTRO GOT LOST IN ITS OWN BLACK HOLE. HE'S IN THE QUEUE FOR ONE OF OUR SHAKES!",
-    "EN SJEF GRUMBLO? SY BISTRO HET IN SY EIE SWARTGAT VERDWAAL. HY STAAN IN DIE RY VIR EEN VAN ONS SKUDDE!",
+    "EN SJEF GRUMBLO? SY BISTRO HET IN SY EIE SWARTGAT VERDWAAL. HY STAAN IN DIE RY VIR EEN VAN ONS SKOMMELS!",
     "A SZEF GRUMBLO? JEGO BISTRO ZGUBIŁO SIĘ WE WŁASNEJ CZARNEJ DZIURZE. STOI W KOLEJCE PO NASZ KOKTAJL!",
   ],
   ["THE ROAD TO THE FESTIVAL", "DIE PAD NA DIE FEES", "DROGA NA FESTIWAL"],
@@ -16342,11 +16479,11 @@ const DICT_ROWS                             = [
     "KYK ENIGE TYD WEER NA DIE STORIE: SPEEL MEER, DIE STORIE",
     "OBEJRZYJ HISTORIĘ PONOWNIE W KAŻDEJ CHWILI: WIĘCEJ GRANIA, HISTORIA",
   ],
-  ["ENVOYS", "GESANTE", "POSŁOWIE"],
+  ["ENVOYS", "GESANTE", "WYSŁANNICY"],
   [
     "ON MOST STOPS AN ENVOY FROM ANDROMEDA TURNS UP AMONG THE CUSTOMERS - LOOK FOR THE BLUE ENVOY SIGN",
     "BY DIE MEESTE STOPS DAAG 'N GESANT VAN ANDROMEDA TUSSEN DIE KLANTE OP - SOEK DIE BLOU GESANT-BORD",
-    "NA WIĘKSZOŚCI PRZYSTANKÓW WŚRÓD KLIENTÓW POJAWIA SIĘ POSEŁ Z ANDROMEDY - SZUKAJ NIEBIESKIEGO NAPISU POSEŁ",
+    "NA WIĘKSZOŚCI PRZYSTANKÓW WŚRÓD KLIENTÓW POJAWIA SIĘ WYSŁANNIK Z ANDROMEDY - SZUKAJ NIEBIESKIEGO NAPISU WYSŁANNIK",
   ],
   [
     "SERVE THEM FOR A FESTIVAL STAMP, COINS AND NEWS OF THE FESTIVAL - YOUR STAMPS ARE COUNTED AT THE GRAND FESTIVAL",
@@ -17252,6 +17389,7 @@ const DICT_ROWS                             = [
   ["pour 25 perfect shakes", "skink 25 perfekte skommels", "nalej 25 idealnych koktajli"],
   ["grab 10 tips", "gryp 10 fooitjies", "złap 10 napiwków"],
   ["clear 10 levels", "voltooi 10 vlakke", "ukończ 10 poziomów"],
+  ["clear 10 stops", "voltooi 10 haltes", "ukończ 10 przystanków"], // (v2.3.194)
   ["earn 30 stars", "verdien 30 sterre", "zdobądź 30 gwiazdek"],
   ["collect 50 stickers", "versamel 50 plakkers", "zbierz 50 naklejek"],
   ["collect every sticker", "versamel elke plakker", "zbierz wszystkie naklejki"],
@@ -17275,6 +17413,11 @@ const DICT_ROWS                             = [
     "voltooi die hele toer, tot by Andromeda",
     "ukończ całą trasę, aż do Andromedy",
   ],
+  [
+    "finish the whole tour from stop 1 to Andromeda, not in RELAX",
+    "voltooi die hele toer van stop 1 tot by Andromeda, nie in ONTSPAN nie",
+    "ukończ całą trasę od przystanku 1 do Andromedy, nie w trybie RELAKS",
+  ], // (v2.3.194)
   ["collected!", "versamel!", "zebrane!"],
   // (v2.3.145: where a locked sticker is found - kids.ts stkHint)
   [
@@ -18989,7 +19132,7 @@ const DICT_PAT                             = [
   // (v1.7.4) the Queen's thanks
   [
     /^THE QUEEN LOVES YOUR SHAKE!  \+(\d+)$/,
-    "DIE KONINGIN IS MAL OOR JOU SKUDDING!  +$1",
+    "DIE KONINGIN IS MAL OOR JOU SKOMMEL!  +$1",
     "KRÓLOWA UWIELBIA TWÓJ KOKTAJL!  +$1",
   ],
   [/^THE QUEEN IS PLEASED!  \+(\d+)$/, "DIE KONINGIN IS TEVREDE!  +$1", "KRÓLOWA JEST ZADOWOLONA!  +$1"],
@@ -22908,7 +23051,7 @@ function startLevel() {
       const pv = VENUES[tourStop() - 1];
       if (pv && pv.region !== here().region)
         callout(
-          here().sol
+          here().sol || G.endless // (v2.3.197: not in Endless - "YOU'VE TOURED THE WHOLE SOLAR SYSTEM" after two stops)
             ? ""
             : here().andsys
               ? "WELCOME TO THE ANDROMEDA GALAXY!"
@@ -25227,7 +25370,9 @@ function update(dt) {
         while (G.level === was);
         startLevel();
         G.state = "menu";
-      } else if (G.level % 3 === 0) afterLevelNoCups();
+        // (v2.3.197 review: in Endless only every sixth stop has a mini-game (fun.ts funAfterBonus) - the other thirds get
+        //  the cups round, not nothing: three stops in a row had no break)
+      } else if (G.level % 3 === 0 && !(G.endless && G.level % 6 !== 0)) afterLevelNoCups();
       // (v2.3.43) LESS WAITING IN ENDLESS: about a third of a run was spent off the bar (clear screens, cups, the trip,
       //  mini-games) - Endless plays the cups round at every other stop only
       else if (G.endless && G.level % 2 === 0) afterLevelNoCups();
@@ -29926,7 +30071,7 @@ function feverAdd(k, demo, who ) {
     callout(
       // (v2.3.138: whose it is in versus - the rule translated whole first, its parts have no rows of their own)
       (vs ? "P" + (who.id + 1) + "  ·  " : "") +
-        T(G.feverTold <= 2 && !kidReal() ? "SHAKE FEVER!  DOUBLE POINTS  ·  INSTANT POURS" : "SHAKE FEVER!"), // (v2.3.184: short for a child)
+        T(G.feverTold <= 2 && !kidReal() ? "SHAKE FEVER!  DOUBLE POINTS  ·  FAST POURS" : "SHAKE FEVER!"), // (v2.3.184: short for a child) (v2.3.198: FAST - pours are 4x, not instant)
       "#ff5fd8",
       2.2
     );
@@ -64623,6 +64768,8 @@ function closeStickers() {
 //  game, a stop as it starts, the space show's places and scenes on the menu)
 function stkHint(it         , cat                  ) {
   if (it.kind === "mouse") return "It hides somewhere on every level...";
+  // (v2.3.194: the Count only comes to thank you after you save a vampire - "meet one in a game" never found him)
+  if (it.key === "c:count") return "Save a vampire with holy water to meet him!";
   if (it.kind === "bar") return "Play stop " + ((it.idx || 0) + 1) + " to stick it in!";
   if (it.kind === "cust")
     return cat.name === "BOSSES"
@@ -70212,7 +70359,7 @@ function interHud(g, s) {
 // =====================================================================================
 const CORE_LEN = 30;
 const CORE_CAPS                     = [
-  [0.5, "LAST STOP DONE - NOW, TO THE HEART OF ANDROMEDA!"],
+  [0.5, "THE FESTIVAL IS SERVED - NOW, A LOOK DEEP INSIDE ANDROMEDA'S HEART!"], // (v2.3.196: stop 40 IS the core - this is the dive inside)
   [7.5, "AT ITS CENTRE: A SUPERMASSIVE BLACK HOLE - OVER 100 MILLION TIMES HEAVIER THAN THE SUN"],
   [12, "THE ONE AT THE HEART OF OUR MILKY WAY IS ABOUT 4 MILLION SUNS - ANDROMEDA'S IS MANY TIMES BIGGER"],
   [16.5, "ANDROMEDA HAS A DOUBLE NUCLEUS: TWO BRIGHT KNOTS OF STARS RIGHT IN THE MIDDLE"],
@@ -71365,7 +71512,7 @@ function castawayUpdate(dt) {
       dir = Math.random() < 0.5 ? 1 : -1,
       depth = 0.3 + Math.random() * 0.3; // (far out on the horizon - the island is so alone)
     if (kind === "nautilus" && CW.phase === "island")
-      cwSay("THE NAUTILUS! CAPTAIN NEMO, OUT ON HIS IRON SUBMARINE, SWEEPS THE SEA WITH HIS SPYGLASS", 5);
+      cwSay("THE NAUTILUS! CAPTAIN NEMO, OUT IN HIS IRON SUBMARINE, SWEEPS THE SEA WITH HIS SPYGLASS", 5);
     CW.ships.push({
       kind,
       dir,
@@ -77132,7 +77279,13 @@ const TROPHIES = [
   { id: "t7", name: "VIP HOST", line: "serve 5 golden VIPs", k: "vips", n: 5 },
   { id: "t8", name: "PERFECT POURER", line: "pour 25 perfect shakes", k: "perfects", n: 25 },
   { id: "t9", name: "TIP COLLECTOR", line: "grab 10 tips", k: "tips", n: 10 },
-  { id: "t10", name: "WORLD TRAVELLER", line: "clear 10 levels", k: "clears", n: 10 },
+  {
+    id: "t10",
+    name: "WORLD TRAVELLER",
+    line: "clear 10 stops", // (v2.3.194: stops, as every other line)
+    k: "clears",
+    n: 10,
+  },
   { id: "t11", name: "STAR COLLECTOR", line: "earn 30 stars", k: "_stars", n: 30 },
   { id: "t12", name: "STICKER FAN", line: "collect 50 stickers", k: "_stickers", n: 50 },
   { id: "t13", name: "STICKER MASTER", line: "collect every sticker", k: "_stickersAll", n: 1 },
@@ -77151,7 +77304,13 @@ const TROPHIES = [
   { id: "t21", name: "SUPER SLEUTH", line: "close 3 cases at the Sirius Noir Lounge", k: "cases", n: 3 },
   // (v1.5.86) two for the co-op team (twists.ts counts them)
   { id: "t22", name: "DREAM TEAM", line: "50 high fives in co-op", k: "hiFives", n: 50 },
-  { id: "t23", name: "DOUBLE TROUBLE", line: "serve 10 pairs of twins together", k: "twins", n: 10 },
+  {
+    id: "t23",
+    name: "DOUBLE TROUBLE",
+    line: "serve 10 pairs of twins together in co-op", // (v2.3.194: twins only come in co-op)
+    k: "twins",
+    n: 10,
+  },
   // (v1.6.5) four more for two players: team goals, helping hands, a duel or race won, and a friend dropping in
   { id: "t24", name: "GOAL GETTERS", line: "reach 10 team goals in co-op", k: "teamGoals", n: 10 },
   { id: "t25", name: "GOOD MATES", line: "lend 20 helping hands in co-op", k: "helps", n: 20 },
@@ -77197,7 +77356,8 @@ const TROPHIES = [
   {
     id: "t20",
     name: "GALACTIC CHAMPION",
-    line: "finish the whole tour, all the way to Andromeda",
+    // (v2.3.194: it needs a tour begun at stop 1 and not in RELAX - endgame.ts G.fromStart - a tour from the map won nothing)
+    line: "finish the whole tour from stop 1 to Andromeda, not in RELAX",
     k: "won",
     n: 1,
   },
@@ -77483,8 +77643,9 @@ const STORY = {
     "EVERY STAR WE PASS BRINGS US CLOSER TO THE GRAND FESTIVAL IN ANDROMEDA!", // (v1.7.0: the story of the trip)
   ],
   21: [
-    "NOW THE BIGGEST JUMP OF ALL: TO ANOTHER GALAXY - ANDROMEDA!",
-    "ITS LIGHT TAKES 2.5 MILLION YEARS TO REACH EARTH. HOLD ON TO YOUR HAT!",
+    // (v2.3.196: past tense - this card comes after the trip, which already said WELCOME TO ANDROMEDA!)
+    "WE DID IT - THE BIGGEST JUMP OF ALL, TO ANOTHER GALAXY: ANDROMEDA!",
+    "ITS LIGHT TAKES 2.5 MILLION YEARS TO REACH EARTH - WE DID IT IN ONE HOP!",
     "FIRST, THE STAR PA-99-N2 - WHERE A PLANET MAY HAVE BEEN SPOTTED IN 2009.",
     "NOBODY HAS SEEN ANDROMEDA'S PLANETS UP CLOSE YET - SO WE IMAGINED THEM. BUT EVERY ONE IS A REAL KIND OF PLANET!",
   ],
@@ -77716,7 +77877,9 @@ function funServe(c, s, demo) {
       G.endStepAt = G.endServed + (G.endLvl + 1 < 10 ? 6 : 12);
       G.endLvl++;
       // (v1.8.72: the speed tops out at 40 (setup.ts) - past it, "FASTER! SPEED 41, 42..." promised what never came)
-      if (G.endLvl <= 40) {
+      // (v2.3.197: not after LAST ORDERS - "FASTER! SPEED n" three times while nobody new came in)
+      if (G.endLvl <= 40 && (G.endLast !== G.level || G.endLvl === 40)) {
+        // (review: TOP SPEED! always)
         callout(G.endLvl === 40 ? "TOP SPEED!" : "FASTER!  SPEED " + G.endLvl, "#ff5fa8", 1.8);
         sfx("turbo");
       }
@@ -77727,7 +77890,10 @@ function funServe(c, s, demo) {
     // (v2.3.43 review) THE CAFE MOVES ON 36 SERVES INTO EACH STOP: the moves were tied to fixed serve counts, so a stop
     //  that took long to clear left the next one 6 serves before its LAST ORDERS (and one stop got 54) - each stop now
     //  counts from its own start (G.endStop0, set in funLevelStart)
-    if (G.endLast !== G.level && G.endServed - (G.endStop0 || 0) >= 36) {
+    // (v2.3.197) ITS OWN CUSTOMERS: every shake caught counted (a boss's gulps, extras) - about 30% of them weren't
+    //  customers, so LAST ORDERS came mid-boss and the bar hung on with one guest for up to 33 s. The stop's served
+    //  customers count now (G.served skips extras; set to 0 at each stop); G.endServed stays the record
+    if (G.endLast !== G.level && (G.served || 0) >= 30) {
       G.endLast = G.level;
       G.total = G.served + customers.filter((q) => q.state !== "out" && !q.extra).length + bigOwed(); // (v1.8.46: extras never count as served) (v2.3.84: and a boss still to come back keeps his place)
       callout("LAST ORDERS!  THEN THE CAFE MOVES ON", "#ffd24d", 2.4);
@@ -77938,6 +78104,7 @@ function ckGameStart() {
   G.ckReady = -1; // (whose next pour is the special: 0 or 1, or -1)
   G.ckTold = 0; // (v2.3.0: how many times the full announcement was made this game - see ckCount)
   G.connTold = false; // (v2.3.9: the first connoisseur's line is kept in the queue - see ckConnTick)
+  G.connN = 0; // (v2.3.197: connoisseurs this game)
 }
 // (v2.3.134 review) NO HOUSE SPECIAL HERE: the first tour's stop 1 for one player, until the first cocktail is on the
 //  menu (a brand-new player) - one test for the count, the arrival card and the pause screen, so they can't drift; a
@@ -78048,6 +78215,9 @@ function ckPickConnoisseur() {
   G.ckConn = true;
   const first = !G.connTold;
   G.connTold = true;
+  // (v2.3.197: in Endless after two a game the gold sign says it - 40-58 times a run, every ~20 s)
+  G.connN = (G.connN || 0) + 1;
+  if (G.endless && G.connN > 2) return;
   G.callouts.push({
     text: kidReal() ? "A FANCY GUEST WANTS THE SPECIAL!" : "A CONNOISSEUR WANTS THE HOUSE COCKTAIL!", // (v2.3.141: kid words)
     keep: first, // (v2.3.9: the first one a game waits its turn - it was dropped more often than shown)
@@ -78848,7 +79018,8 @@ function funGameOver() {
 // the time between worlds: a mini-game every third level, then the trip. (Bogdan's words come AFTER the trip, just before the new place is shown)
 function funAfterBonus() {
   const q = [];
-  if (G.level % 3 === 0) q.push("mini");
+  // (v2.3.197: Endless every sixth stop - a 20-36 s mini-game every third bar was a tenth of a run)
+  if (G.level % 3 === 0 && !(G.endless && G.level % 6 !== 0)) q.push("mini");
   q.push("jump");
   G.after = q;
   funNext();
@@ -83728,7 +83899,17 @@ function buildTroph() {
         ? "  ·  WON!"
         : T.k === "_stickersAll"
           ? "  ·  " + stickerCount().join(" / ")
-          : "  ·  " + Math.min(trophyVal(T), T.n) + " / " + T.n) +
+          : "  ·  " +
+            Math.min(trophyVal(T), T.n) +
+            " / " +
+            T.n +
+            // (v2.3.194) A TROPHY THAT CAN'T MOVE SAYS WHY: the flavour-order ones stood at 0 with FLAVOUR ORDERS off, or
+            //  in kid/one-button mode where the flavour is picked for you - as the Sky Log's telepathy line
+            ((T.k === "orders" || T.k === "ordStreak") && !COMFORT.flav
+              ? "  ·  NEEDS FLAVOUR ORDERS ON"
+              : (T.k === "orders" || T.k === "ordStreak") && (oneBtn() || difficulty === "kid")
+                ? "  ·  NOT IN KID OR ONE-BUTTON MODE"
+                : "")) +
       "</small>";
     list.appendChild(el);
   }
@@ -100215,7 +100396,7 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-−]?\d/;
-const GAME_VERSION = "v2.3.193",
+const GAME_VERSION = "v2.3.198",
   GAME_DATE = "24.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -102777,9 +102958,18 @@ function drawSigns(g, s, t, sx, sy) {
       g.fillStyle = Math.sin(t * 5) > -0.6 ? "#9fe8ff" : "#ffffff";
       g.strokeStyle = "rgba(10,6,20,.85)";
       g.lineWidth = 3 * s;
-      g.strokeText("✉ ENVOY", sx(x), sgY(y, x));
-      g.fillText("✉ ENVOY", sx(x), sgY(y, x));
-      hudObs(sx(x), sgY(y, x), g.measureText(T("✉ ENVOY")).width + 8 * s, 14 * s);
+      // (v2.3.196: measured - "✉ WYSŁANNIK" in Polish is twice as wide as ENVOY: kept on the screen, and lifted off the
+      //  bartenders by its real width)
+      const ew = g.measureText(T("✉ ENVOY")).width,
+        ex = clamp(
+          sx(x),
+          SAFE.l + ew / 2 + 2 * s,
+          Math.max(SAFE.l + ew / 2 + 2 * s, cssW - SAFE.r - ew / 2 - 2 * s)
+        ),
+        ey = sgY(y, x, ew / 2 + 4 * s);
+      g.strokeText("✉ ENVOY", ex, ey);
+      g.fillText("✉ ENVOY", ex, ey);
+      hudObs(ex, ey, ew + 8 * s, 14 * s);
     }
     // (v1.8.6) the connoisseur: a gold sign - they want the house cocktail
     if (c.conn && c.state === "walk") {
@@ -103061,9 +103251,12 @@ function drawEndingHud(g, s, fD, fB) {
     //  Now: when there's no room for both lines above the winners, the Queen's / Grumblo's line takes the first line's
     //  place after a few seconds; and a line that would still reach the trophy is lifted to just above it
     // (v2.3.66: guests of honour only when the Queen got her mint - otherwise she loved your shakes)
+    // (v2.3.196: Grumblo's recipe line when he came to the festival and was served - it went by the races won, and he
+    //  may never have come)
+    const grD = !!G.grumbloDone; // (review: served is enough - he comes whatever the races did)
     const qt =
-      fin && (G.queenDone || (G.rivalWins || 0) > 0)
-        ? G.queenDone && G.rivalWins
+      fin && (G.queenDone || grD)
+        ? G.queenDone && grD
           ? G.queenMint
             ? two
               ? "The Queen made you both her guests of honour - and even Chef Grumblo asked for your recipe!"
@@ -109869,6 +110062,52 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.198",
+    title: "UP AND RUNNING",
+    items: [
+      "IF THE GAME CAN'T START, THE LOADING SCREEN SAYS SO - TAP TO TRY AGAIN, INSTEAD OF SPINNING FOR EVER",
+      "SHAKE FEVER SAYS FAST POURS - THEY'RE FOUR TIMES FASTER, NOT INSTANT",
+    ],
+  },
+  {
+    ver: "v2.3.197",
+    title: "ON AND ON",
+    items: [
+      "ENDLESS: A MINI-GAME EVERY SIXTH STOP, NOT EVERY THIRD - MORE PLAYING, LESS WAITING",
+      "ENDLESS: LAST ORDERS COUNTS THE STOP'S OWN CUSTOMERS, AND NO MORE FASTER! LINES WHILE NOBODY NEW COMES",
+      "ENDLESS: NO TOUR LINES, AND THE CONNOISSEUR IS ANNOUNCED TWICE A RUN - THEN JUST THE GOLD SIGN",
+    ],
+  },
+  {
+    ver: "v2.3.196",
+    title: "ONCE UPON A TIME",
+    items: [
+      "THE STORY'S WORDS CORRECTED: STOP 21'S POSTCARD COMES AFTER THE JUMP, AND THE CORE DIVE FOLLOWS THE FESTIVAL",
+      "THE ENDING SAYS CHEF GRUMBLO ASKED FOR YOUR RECIPE ONLY IF HE CAME TO THE FESTIVAL",
+      "AFRIKAANS: THE BISTRO RACES AGAINST YOU, SHAKES ARE SKOMMELS EVERYWHERE, THE KRAP-PULSAR",
+      "POLISH: THE ENVOY IS A WYSŁANNIK, AND THE POSTCARDS SPEAK TO EVERY PLAYER",
+    ],
+  },
+  {
+    ver: "v2.3.195",
+    title: "BY THE BOOK",
+    items: [
+      "HOW TO PLAY TELLS THE DOOR RULE: PUSH A CUSTOMER OUT OF THE DOOR AND THEY'RE SERVED",
+      "HOW TO PLAY CORRECTED: THE BALLOON, SHAKE FEVER'S METER, WEREWOLVES, GRAVITY AND THE POWER-UPS' TIMING",
+      "THE KEY LIST SAYS HOW THE TALL LAYOUT SWAPS THE ARROWS",
+    ],
+  },
+  {
+    ver: "v2.3.194",
+    title: "HALL OF FAME",
+    items: [
+      "TROPHY ROOM: GALACTIC CHAMPION SAYS IT NEEDS A TOUR FROM STOP 1 (NOT RELAX), DOUBLE TROUBLE THAT TWINS COME IN CO-OP",
+      "THE FLAVOUR-ORDER TROPHIES SAY WHY THEY CAN'T MOVE WHEN FLAVOUR ORDERS ARE OFF",
+      "STICKER BOOK ON A SIDEWAYS PHONE: A ONE-LINE TITLE AND SHORTER TABS - MORE ROOM FOR STICKERS",
+      "THE COUNT'S STICKER SAYS HOW TO MEET HIM: SAVE A VAMPIRE WITH HOLY WATER",
+    ],
+  },
   {
     ver: "v2.3.193",
     title: "KEYS TO THE MAP",

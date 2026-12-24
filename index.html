@@ -791,6 +791,9 @@ body.touch2p.tpMiniG #touch .tp small.tpL, body.touch2p.tpCups #touch .tp small.
   #sbTabs button::after { content: ""; position: absolute; left: 0; right: 0; top: -2px; bottom: -2px; }
 }
 @media (pointer: coarse) and (max-height: 420px) { #topbtns button::after { top: -7px; bottom: -9px; } } /* (review: the top is cut at the screen's edge - the bottom gives the room) */ /* (the corner buttons' v2.3.166 ring: 42 -> 44 px at 667x375) */
+/* (v2.3.204) SHOP CARDS OF THEIR OWN HEIGHT: a card beside a taller one centred its name and line, while its price badge is
+   pinned to the top - the name sat a line below the price (RAKIETOWE BUTY at 844x390) */
+#shItems button, #shDecor button { align-self: start; } /* (a button centres its content in a stretched cell - each card keeps its own height instead) */
 </style>
 
 <div id="boot"><b>ASTRO CAFÉ</b><i></i><span id="bootTxt">LOADING…</span></div>
@@ -988,7 +991,8 @@ body.touch2p.tpMiniG #touch .tp small.tpL, body.touch2p.tpCups #touch .tp small.
 
 <section id="shop" class="panel side" hidden aria-label="Coin shop">
   <h2 id="shTitle">COIN SHOP</h2>
-  <p class="tag">Earn coins from tips, golden VIPs, bosses, cleared levels, daily challenges and mini-games.</p>
+  <!-- (v2.3.204: the thank-you gifts of saved souls and the trophies too - 30-50% of the coins, and never named) -->
+  <p class="tag">Earn coins from tips, golden VIPs, bosses, cleared levels, thank-you gifts, trophies, daily challenges and mini-games.</p>
   <h3 class="wdH">FOR YOUR NEXT GAME</h3>
   <!-- (v2.3.30) the limits, which the shop never said: one life, charm and pair of shoes a game (fun.ts funGameStart) -->
   <p class="tag lim">ONE LIFE, ONE CHARM AND ONE PAIR OF SHOES ARE USED A GAME - NOT IN VERSUS, TIME ATTACK, BOSS RUSH OR ENDLESS; THE LIFE AND THE CHARM WAIT IN RELAX AND KID MODE.</p>
@@ -4265,6 +4269,11 @@ const DICT_ROWS                             = [
     "JEDNO ŻYCIE, JEDEN TALIZMAN I JEDNA PARA BUTÓW NA GRĘ - NIE W POJEDYNKU, TRYBIE NA CZAS, SZTURMIE NA BOSSÓW ANI W TRYBIE BEZ KOŃCA; ŻYCIE I TALIZMAN CZEKAJĄ W TRYBIE RELAKSU I DZIECIĘCYM.",
   ],
   [
+    "Earn coins from tips, golden VIPs, bosses, cleared levels, thank-you gifts, trophies, daily challenges and mini-games.",
+    "Verdien munte met fooitjies, goue VIP's, base, voltooide vlakke, dankie-geskenke, trofeë, daaglikse uitdagings en minispeletjies.",
+    "Zdobywaj monety z napiwków, złotych VIP-ów, bossów, ukończonych poziomów, prezentów z podziękowaniami, trofeów, wyzwań dnia i minigier.",
+  ], // (v2.3.204)
+  [
     "Earn coins from tips, golden VIPs, bosses, cleared levels, daily challenges and mini-games.",
     "Verdien munte met fooitjies, goue VIP's, base, voltooide vlakke, daaglikse uitdagings en minispeletjies.",
     "Zdobywaj monety z napiwków, złotych VIP-ów, bossów, ukończonych poziomów, wyzwań dnia i minigier.",
@@ -4473,6 +4482,17 @@ const DICT_ROWS                             = [
   ["THE WRONG THING", "DIE VERKEERDE DING", "NIE TO, CO TRZEBA"],
   ["CHOCOLATE", "SJOKOLADE", "CZEKOLADA"],
   ["MINT", "MENT", "MIĘTA"],
+  ["SPARE CHANGE", "KLEINGELD", "DROBNE"], // (v2.3.204)
+  [
+    "THE SHOP SAYS ALL THE WAYS TO EARN COINS - THANK-YOU GIFTS AND TROPHIES TOO",
+    "DIE WINKEL SÊ AL DIE MANIERE OM MUNTE TE VERDIEN - DANKIE-GESKENKE EN TROFEË OOK",
+    "SKLEP PODAJE WSZYSTKIE SPOSOBY ZDOBYWANIA MONET - TAKŻE PREZENTY Z PODZIĘKOWANIAMI I TROFEA",
+  ],
+  [
+    "A SHOP CARD'S NAME SITS BESIDE ITS PRICE",
+    "'N WINKELKAART SE NAAM STAAN LANGS SY PRYS",
+    "NAZWA NA KARCIE SKLEPU STOI OBOK CENY",
+  ],
   ["BOTH OF US", "ONS ALBEI", "MY OBOJE"], // (v2.3.203)
   [
     "TWO PLAYERS: THE GAME OVER CARD SHOWS NO ONE-PLAYER HIGH SCORE OR RECORDS, AND VERSUS SAYS BY HOW MUCH",
@@ -100578,7 +100598,7 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-−]?\d/;
-const GAME_VERSION = "v2.3.203",
+const GAME_VERSION = "v2.3.204",
   GAME_DATE = "24.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -110266,6 +110286,14 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.204",
+    title: "SPARE CHANGE",
+    items: [
+      "THE SHOP SAYS ALL THE WAYS TO EARN COINS - THANK-YOU GIFTS AND TROPHIES TOO",
+      "A SHOP CARD'S NAME SITS BESIDE ITS PRICE",
+    ],
+  },
   {
     ver: "v2.3.203",
     title: "BOTH OF US",

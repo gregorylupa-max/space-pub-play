@@ -4455,6 +4455,22 @@ const DICT_ROWS                             = [
   ["THE WRONG THING", "DIE VERKEERDE DING", "NIE TO, CO TRZEBA"],
   ["CHOCOLATE", "SJOKOLADE", "CZEKOLADA"],
   ["MINT", "MENT", "MIĘTA"],
+  ["STAY PUT", "BLY STAAN", "ZOSTAŃ NA MIEJSCU"], // (v2.3.199)
+  [
+    "FLOATING WORDS KEEP THEIR PLACE ONCE THEY'VE SETTLED - NO MORE BOBBING UP AND DOWN IN A BUSY BAR",
+    "SWEWENDE WOORDE BLY OP HUL PLEK SODRA HULLE GESAK HET - GEEN OP-EN-AF GEWIEBEL IN 'N BESIGE KROEG NIE",
+    "UNOSZĄCE SIĘ NAPISY ZOSTAJĄ NA MIEJSCU, GDY SIĘ USTAWIĄ - KONIEC PODSKAKIWANIA W TŁOCZNYM BARZE",
+  ],
+  [
+    "NAME TAGS DON'T BLINK WHEN A WORD FLOATS BY",
+    "NAAMPLAATJIES KNIP NIE MEER AS 'N WOORD VERBYSWEEF NIE",
+    "PLAKIETKI Z IMIONAMI NIE MRUGAJĄ, GDY PRZEPŁYWA OBOK NAPIS",
+  ],
+  [
+    "THE POWER-UP TIMERS HIDE DURING THE CUPS ROUND",
+    "DIE KRAGTE SE TYDHOUERS VERSKUIL HULLE TYDENS DIE KOPPIERONDTE",
+    "LICZNIKI WZMOCNIEŃ CHOWAJĄ SIĘ PODCZAS RUNDY Z KUBKAMI",
+  ],
   ["UP AND RUNNING", "AAN DIE GANG", "W RUCHU"], // (v2.3.198)
   [
     "IF THE GAME CAN'T START, THE LOADING SCREEN SAYS SO - TAP TO TRY AGAIN, INSTEAD OF SPINNING FOR EVER",
@@ -67058,8 +67074,15 @@ function nameTagsHud(g, s, sx, sy) {
     // (v2.3.161) NOR OVER A FLOATING WORD: the words step round the tags, but when every place was taken one could
     //  still land under a tag - "PAN ZBYSZEK, ELECTRICIAN" over "...JUST A MILKSHAKE, PLEASE" (1366x768, up to 291
     //  frames a stop). The words are placed earlier this frame (hud.ts, marked w in WBOX) - the tag waits for them
-    if (WBOX.some((b) => b.w && Math.abs(b.x - x) < b.hw + w / 2 - 4 * s && Math.abs(b.y - y) < b.h / 2 + hh))
+    if (
+      WBOX.some((b) => b.w && Math.abs(b.x - x) < b.hw + w / 2 - 4 * s && Math.abs(b.y - y) < b.h / 2 + hh)
+    ) {
+      // (v2.3.199) THE TAG KEEPS ITS PLACE WHILE IT WAITS: skipped, it left no mark, so next frame the word saw the place
+      //  free, glided back onto it, the tag came back and pushed it off again - words bobbed 100-200 px. The waiting tag
+      //  still marks its place (HUD_OBS, read by hud.ts next frame)
+      hudObs(x, y, w, 2 * hh);
       continue; // (review: with the same 4 px of slack the words' own placement allows - hud.ts free())
+    }
     used.push([x, y, w]);
     const near = busy.some(([bx, by]) => Math.abs(bx - x) < w / 2 + 24 * s && Math.abs(by - y) < 26 * s),
       a = a0 * (near ? 0.22 : 1); // (a shake or glass going by underneath: the tag steps aside, almost see-through)
@@ -100396,7 +100419,7 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-−]?\d/;
-const GAME_VERSION = "v2.3.198",
+const GAME_VERSION = "v2.3.199",
   GAME_DATE = "24.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -101925,7 +101948,8 @@ function drawHud(fps) {
       hudObs((pad + x0) / 2, y0 + 5 * s, x0 - pad + 8 * s, 22 * s);
     }
     // active power-ups: icon colour, name and a shrinking timer bar
-    if (G.pw) {
+    // (v2.3.199: not over the cups round - a MAGNET row sat frozen under the score all through FIND THE ALIEN)
+    if (G.pw && G.state !== "bonus") {
       let row = 0;
       for (const k in G.pw) {
         const left = G.pw[k];
@@ -102258,8 +102282,13 @@ function drawHud(fps) {
       // (v2.3.174) A WORD KEEPS ITS PLACE: the search began again from `want` every frame, so a word swapped between two
       //  equally good places ("LONG SLIDE! +110" hopped 163 -> 217 -> 159 -> 193 px over 50 frames) - the place it
       //  stepped to last frame is kept while it's still free
-      const keepY = c._to !== undefined ? want + c._to : NaN;
-      if (c._to !== undefined && c._to !== 0 && keepY >= topY && free(keepY) && !free(want)) cyw = keepY;
+      const keepY = c._to !== undefined ? want + c._to : NaN,
+        // (v2.3.199) A SETTLED WORD STAYS PUT: after its first quarter second a word keeps its place while that is free,
+        //  even if its first choice frees up - customers' heads move every frame, and words swam back and forth
+        //  between the two (34-47 of every 70-100 words moved over 40 px). A new word still finds its best place
+        settled = c._to !== undefined && (c.max || 0) - (c.life || 0) > 0.25;
+      if (c._to !== undefined && keepY >= topY && free(keepY) && (settled || (c._to !== 0 && !free(want))))
+        cyw = keepY;
       else if (!free(want)) {
         let bestA = cover(want);
         for (let k = 1; k <= 12; k++) {
@@ -102275,6 +102304,10 @@ function drawHud(fps) {
             cyw = y;
           }
         }
+        // (v2.3.199: nowhere free - a settled word stays where it is unless the best place is clearly better (it took
+        //  a place up to six rows away for a sliver less cover, 100-200 px trips))
+        if (settled && keepY >= topY && cyw !== keepY && !free(cyw) && cover(keepY) <= cover(cyw) * 1.5 + 1)
+          cyw = keepY;
       }
       // (v1.5.36) GLIDING, NOT JUMPING: when a new word arrived and this one had to make room, it used to jump to its new
       // place in a single frame - a few words popping up together twitched about. Now each one slides there (in screen
@@ -110062,6 +110095,15 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.199",
+    title: "STAY PUT",
+    items: [
+      "FLOATING WORDS KEEP THEIR PLACE ONCE THEY'VE SETTLED - NO MORE BOBBING UP AND DOWN IN A BUSY BAR",
+      "NAME TAGS DON'T BLINK WHEN A WORD FLOATS BY",
+      "THE POWER-UP TIMERS HIDE DURING THE CUPS ROUND",
+    ],
+  },
   {
     ver: "v2.3.198",
     title: "UP AND RUNNING",

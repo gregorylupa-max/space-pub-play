@@ -892,6 +892,9 @@ body.touch2p.tpMiniG #touch .tp small.tpL, body.touch2p.tpCups #touch .tp small.
     <button id="bOneBtn" class="opt"><span>ONE-BUTTON</span><b id="vOneBtn">OFF</b></button>
     <button id="bShapes" class="opt"><span>FLAVOUR SHAPES</span><b id="vShapes">OFF</b></button>
     <button id="bLefty" class="opt"><span>LEFT-HANDED</span><b id="vLefty">OFF</b></button>
+    <!-- (v2.3.200) WHAT THE COMFORT OPTIONS DO: nothing said what ONE-BUTTON or CALM MODE do (review: across both grid
+         columns - it sat in the left half, eight lines tall at 320 wide in Polish) -->
+    <p class="hint" id="comfortHint" style="grid-column: 1 / -1">CALM MODE: softer flashes, no shaking or popping. ONE-BUTTON: the bartender moves by himself - you only pour (one player).</p>
     <h3 class="sec">SOUND AND MUSIC</h3>
     <button id="bSound" class="opt"><span>SOUND</span><b id="vSound"></b><kbd>M</kbd></button>
     <button id="bMusic" class="opt"><span>MUSIC</span><b id="vMusic"></b><kbd>N</kbd></button>
@@ -4227,6 +4230,11 @@ const DICT_ROWS                             = [
     "pokaż krzyż · wyślij wodę święconą (od poziomu 2)",
   ],
   [
+    "CALM MODE: softer flashes, no shaking or popping. ONE-BUTTON: the bartender moves by himself - you only pour (one player).",
+    "RUSTIGE MODUS: sagter flitse, geen geskud of gespring nie. EEN KNOPPIE: die kroegman beweeg self - jy skink net (een speler).",
+    "TRYB SPOKOJNY: łagodniejsze błyski, bez trzęsienia i podskakiwania. JEDEN PRZYCISK: barman sam się porusza - ty tylko nalewasz (jeden gracz).",
+  ], // (v2.3.200: the COMFORT section's line, head.html)
+  [
     "Tip: turn your phone sideways for a bigger view.",
     "Wenk: draai jou foon sywaarts vir 'n groter beeld.",
     "Wskazówka: obróć telefon poziomo, by widzieć więcej.",
@@ -4455,6 +4463,22 @@ const DICT_ROWS                             = [
   ["THE WRONG THING", "DIE VERKEERDE DING", "NIE TO, CO TRZEBA"],
   ["CHOCOLATE", "SJOKOLADE", "CZEKOLADA"],
   ["MINT", "MENT", "MIĘTA"],
+  ["COMFORT ZONE", "GEMAKSONE", "STREFA KOMFORTU"], // (v2.3.200)
+  [
+    "WITH HUGE TEXT, WARNINGS IN PLAY ARE BIGGER - THEY SHRANK SMALLER THAN NORMAL ON A COMPUTER",
+    "MET REUSAGTIGE TEKS IS WAARSKUWINGS IN DIE SPEL GROTER - HULLE HET OP 'N REKENAAR KLEINER AS NORMAAL GEKRIMP",
+    "Z OGROMNYM TEKSTEM OSTRZEŻENIA W GRZE SĄ WIĘKSZE - NA KOMPUTERZE KURCZYŁY SIĘ PONIŻEJ NORMALNEGO",
+  ],
+  [
+    "ONE-BUTTON: THE BUTTON DOESN'T POUR DOWN AN EMPTY BAR",
+    "EEN KNOPPIE: DIE KNOPPIE SKINK NIE AF 'N LEË KROEG NIE",
+    "JEDEN PRZYCISK: PRZYCISK NIE NALEWA NA PUSTY BAR",
+  ],
+  [
+    "SETTINGS SAY WHAT CALM MODE AND ONE-BUTTON DO",
+    "INSTELLINGS SÊ WAT RUSTIGE MODUS EN EEN KNOPPIE DOEN",
+    "USTAWIENIA MÓWIĄ, CO ROBI TRYB SPOKOJNY I JEDEN PRZYCISK",
+  ],
   ["STAY PUT", "BLY STAAN", "ZOSTAŃ NA MIEJSCU"], // (v2.3.199)
   [
     "FLOATING WORDS KEEP THEIR PLACE ONCE THEY'VE SETTLED - NO MORE BOBBING UP AND DOWN IN A BUSY BAR",
@@ -78757,6 +78781,9 @@ function funOneButton(inp) {
   // the button doesn't pour (the cross goes up by itself - update.ts). Checked first, so the walk below goes ahead
   const nx = nextOnLane(P1.lane);
   if (nx && nx.type.evil) inp.pour = false;
+  // (v2.3.200) NOR DOWN AN EMPTY BAR: the helper picks the bar, so a one-button player can't - pressing in a steady
+  //  rhythm (as a small child does) slid shakes off the end of an empty bar, three lives in ten seconds
+  if (!nx) inp.pour = false;
   const ai = demoInput(1 / 60);
   inp.up = ai.up;
   inp.down = ai.down;
@@ -100419,7 +100446,7 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-−]?\d/;
-const GAME_VERSION = "v2.3.199",
+const GAME_VERSION = "v2.3.200",
   GAME_DATE = "24.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -101058,7 +101085,12 @@ function drawHud(fps) {
     //  came out at 8.6 pixels in two lines - a long one under 11 pixels goes on three now (the top row has the room)
     if (lines.length === 2 && ws.length >= 6 && cssW > cssH && !sgY) {
       const w2 = Math.max(...lines.map((l) => g.measureText(l).width));
-      if (w2 > room && (parseFloat(g.font) * room) / w2 < 11) {
+      // (v2.3.200) ...AND NOT SMALLER THAN NORMAL WITH BIG TEXT: the score block and LIVES grow with TEXT SIZE, the gap
+      //  between them shrinks, and with HUGE text a two-line warning came out at 19 px against NORMAL's 26 (smaller than
+      //  its own rule line) - with HUGE text it goes on three lines below 18 px of the screen's scale (review: not
+      //  with BIG - 25 -> 27 px cost a whole line, the rule and the stop count dropped 33 px)
+      const fpx = parseFloat((g.font.match(/([\d.]+)px/) || [0, "0"])[1]);
+      if (w2 > room && (fpx * room) / w2 < (TXT() > 1.3 ? 18 * s : 11)) {
         const third = g.measureText(txt).width / 3,
           out           = [];
         let cur = "";
@@ -110095,6 +110127,15 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.200",
+    title: "COMFORT ZONE",
+    items: [
+      "WITH HUGE TEXT, WARNINGS IN PLAY ARE BIGGER - THEY SHRANK SMALLER THAN NORMAL ON A COMPUTER",
+      "ONE-BUTTON: THE BUTTON DOESN'T POUR DOWN AN EMPTY BAR",
+      "SETTINGS SAY WHAT CALM MODE AND ONE-BUTTON DO",
+    ],
+  },
   {
     ver: "v2.3.199",
     title: "STAY PUT",

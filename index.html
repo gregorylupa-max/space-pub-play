@@ -7075,6 +7075,12 @@ const DICT_ROWS                             = [
   ["THIS STOP", "HIERDIE HALTE", "TEN PRZYSTANEK"],
   ["TAP A STOP, THEN PLAY", "TIK 'N HALTE, DAN SPEEL", "STUKNIJ PRZYSTANEK, POTEM GRAJ"], // (v2.3.145)
   ["CLICK A STOP, THEN PLAY", "KLIK 'N HALTE, DAN SPEEL", "KLIKNIJ PRZYSTANEK, POTEM GRAJ"],
+  ["◀ ▶ PICK A STOP, A PLAYS", "◀ ▶ KIES 'N HALTE, A SPEEL", "◀ ▶ WYBIERZ PRZYSTANEK, A GRA"], // (v2.3.193)
+  [
+    "CLICK OR ◀ ▶ TO PICK A STOP, THEN PLAY",
+    "KLIK OF ◀ ▶ OM 'N HALTE TE KIES, DAN SPEEL",
+    "KLIKNIJ LUB ◀ ▶, BY WYBRAĆ PRZYSTANEK, POTEM GRAJ",
+  ],
   ["CHERRY CATCH", "KERSIEVANG", "ŁAPANIE WIŚNI"],
   ["BOGDAN'S SPACE DELIVERY", "BOGDAN SE RUIMTE-AFLEWERING", "KOSMICZNA DOSTAWA BOGDANA"],
   ["BONUS ROUND", "BONUSRONDTE", "RUNDA BONUSOWA"],
@@ -9172,6 +9178,48 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  ["KEYS TO THE MAP", "SLEUTELS TOT DIE KAART", "KLUCZE DO MAPY"], // (v2.3.193)
+  [
+    "THE GALAXY MAP'S HINT FOLLOWS YOUR HANDS - TAP, CLICK OR ◀ ▶, OR A ON A CONTROLLER",
+    "DIE STERRESTELSELKAART SE WENK VOLG JOU HANDE - TIK, KLIK OF ◀ ▶, OF A OP 'N BEHEERDER",
+    "PODPOWIEDŹ NA MAPIE GALAKTYKI PASUJE DO STEROWANIA - STUKNIJ, KLIKNIJ LUB ◀ ▶, ALBO A NA KONTROLERZE",
+  ],
+  [
+    "PAUSED WITH TWO PLAYERS ON ONE KEYBOARD: THE CONTROLS LINE NAMES EACH PLAYER'S OWN KEYS",
+    "GEPOUSEER MET TWEE SPELERS OP EEN SLEUTELBORD: DIE KONTROLEREËL NOEM ELKE SPELER SE EIE SLEUTELS",
+    "PAUZA Z DWOMA GRACZAMI NA JEDNEJ KLAWIATURZE: WIERSZ STEROWANIA PODAJE KLAWISZE KAŻDEGO GRACZA",
+  ],
+  [
+    "START OVER SAYS PRESS AGAIN WITH A MOUSE, KEYS OR A CONTROLLER - TAP ONLY ON TOUCH",
+    "HERBEGIN SÊ DRUK WEER MET 'N MUIS, SLEUTELS OF 'N BEHEERDER - TIK NET OP AANRAKING",
+    "„OD NOWA” MÓWI NACIŚNIJ JESZCZE RAZ PRZY MYSZY, KLAWIATURZE LUB KONTROLERZE - STUKNIJ TYLKO NA DOTYKU",
+  ],
+  [
+    "A TOUCH LAPTOP PLAYED WITH ITS KEYS IS TOLD ITS KEYS IN THE CUPS ROUND AND THE MINI-GAMES",
+    "'N RAAKSKOOTREKENAAR WAT MET SY SLEUTELS GESPEEL WORD, KRY SY SLEUTELS IN DIE KOPPIERONDTE EN MINI-SPELETJIES",
+    "LAPTOP DOTYKOWY UŻYWANY Z KLAWIATURĄ POKAZUJE KLAWISZE W RUNDZIE Z KUBKAMI I MINIGRACH",
+  ],
+  ["DECK THE BARS", "VERSIER DIE KROEË", "UDEKORUJ BARY"], // (v2.3.192)
+  [
+    "THE CHRISTMAS AND NEW YEAR GREETING WAITS FOR GO - IT WAS OFTEN HIDDEN UNDER READY?",
+    "DIE KERS- EN NUWEJAARSGROET WAG VIR TRAP! - DIT WAS DIKWELS ONDER GEREED? VERSTEEK",
+    "ŻYCZENIA ŚWIĄTECZNE I NOWOROCZNE CZEKAJĄ NA START! - CZĘSTO CHOWAŁY SIĘ POD GOTOWY?",
+  ],
+  [
+    "THE CHRISTMAS TREE NO LONGER COVERS THE VERSION LINE ON AN UPRIGHT PHONE'S MENU",
+    "DIE KERSBOOM BEDEK NIE MEER DIE WEERGAWEREËL OP 'N REGOP FOON SE MENU NIE",
+    "CHOINKA NIE ZASŁANIA JUŻ NUMERU WERSJI W MENU NA TELEFONIE TRZYMANYM PIONOWO",
+  ],
+  [
+    "CALM MODE: THE TREE'S LIGHTS GLOW GENTLY INSTEAD OF BLINKING",
+    "RUSTIGE MODUS: DIE BOOM SE LIGGIES GLOEI SAG IN PLAAS VAN OM TE FLIKKER",
+    "TRYB SPOKOJNY: LAMPKI NA CHOINCE ŚWIECĄ ŁAGODNIE ZAMIAST MIGAĆ",
+  ],
+  [
+    "NEW YEAR: THE QUIET FIREWORKS NO LONGER STREAK UP ACROSS THE BARS",
+    "NUWEJAAR: DIE STIL VUURWERK SKIET NIE MEER OOR DIE KROEË OP NIE",
+    "NOWY ROK: CICHE FAJERWERKI NIE PRZELATUJĄ JUŻ PRZEZ BARY",
   ],
   ["PLAIN TO SEE", "DUIDELIK OM TE SIEN", "JAK NA DŁONI"], // (v2.3.191)
   [
@@ -19121,6 +19169,12 @@ const DICT_PAT                             = [
     "Sleutelbord: $1 of 1-4 toonbanke · $2 hardloop · $3 skink · T skinkmodus · P gaan voort. Beheerder: D-pad of LB/RB · A skink · Start gaan voort. Raak: tik of vee oor die toonbanke, SKINK-knoppie.",
     "Klawiatura: $1 lub 1-4 lady · $2 bieg · $3 nalewa · T tryb nalewania · P wznawia. Kontroler: krzyżak lub LB/RB · A nalewa · Start wznawia. Dotyk: stuknij lub przesuń po ladach, przycisk NALEJ.",
   ],
+  // (v2.3.193: two players on one keyboard) (review: (.+?) - two-word key names like NUM 8 left it in English)
+  [
+    /^Player 1: (.+?) bars · (.+?) run · (.+?) pour\. Player 2: (.+?) bars · (.+?) run · (.+?) pour\. T pour mode · P resume\. Controller: D-pad or LB\/RB · A pour · Start resume\.$/,
+    "Speler 1: $1 toonbanke · $2 hardloop · $3 skink. Speler 2: $4 toonbanke · $5 hardloop · $6 skink. T skinkmodus · P gaan voort. Beheerder: D-pad of LB/RB · A skink · Start gaan voort.",
+    "Gracz 1: $1 lady · $2 bieg · $3 nalewa. Gracz 2: $4 lady · $5 bieg · $6 nalewa. T tryb nalewania · P wznawia. Kontroler: krzyżak lub LB/RB · A nalewa · Start wznawia.",
+  ],
   // (v2.3.178: the group bonuses print what was really given)
   [/^FAN PARTY!  \+(\d+)$/, "ONDERSTEUNERSPARTYTJIE!  +$1", "IMPREZA KIBICÓW!  +$1"],
   [/^PROTEST OVER!  \+(\d+)$/, "BETOGING VERBY!  +$1", "KONIEC PROTESTU!  +$1"],
@@ -23193,6 +23247,7 @@ function setDev(d) {
   // (v2.3.33: a body class for the device in use - the menus' key badges (Enter, Esc, M...) hide for a controller player)
   document.body.classList.toggle("devpad", d === "pad");
   chgHint();
+  if (typeof gmTagSet === "function") gmTagSet(); // (v2.3.193: the map's hint)
   if (typeof showPanels === "function") showPanels();
   resize();
 }
@@ -25000,14 +25055,20 @@ function update(dt) {
                     : 1.25
                   : 1.8
                 : 1,
-        subK = kidPlay ? (subs.length > 2 ? 1.2 : 1) : subs.length > 1 ? 1.4 : 1;
+        // (v2.3.192 review: a noHurry small line - the holiday greeting - isn't hurried either)
+        subK = c.noHurry ? 1 : kidPlay ? (subs.length > 2 ? 1.2 : 1) : subs.length > 1 ? 1.4 : 1;
       // (v2.3.54: a headline stays up while its own rule is being read - the rule ran on under the next headline)
       // (v2.3.160 review: ...and while its own rule is still waiting - a line being read now keeps its place for up to 4 s,
       //  and HEAVY GRAVITY! was gone before its rule came up)
       const holdH = c === head && subs.some((x) => x.with === head && x.life > 0) && c.life < c.max * 0.34;
       // (v2.3.131) NOT UNDER READY? / GO!: the sign shows those instead of the headline, while its rule ran on beneath -
       //  so "NEW: RING RAIN"'s rule was gone by the time its headline came up. Both wait for GO now
-      if (G.state === "play" && G.readyT > 0 && (c === head || (c === subHead && head && c.with === head)))
+      // (v2.3.192 review: and a noHurry small line of its own - the holiday greeting ran 1.9 s of its 3.5 under READY?)
+      if (
+        G.state === "play" &&
+        G.readyT > 0 &&
+        (c === head || (c === subHead && ((head && c.with === head) || c.noHurry)))
+      )
         continue;
       // (v2.3.164) A FLOATING WORD WAITS ITS TURN: only the three newest are drawn (hud.ts liveW), but the hidden ones
       //  ran down too - a serve puts up about six, and RIGHT ORDER! was hidden 55 frames, then flashed for 22 while
@@ -32735,7 +32796,7 @@ function bonusDuoHud(g, s, fD, sx, sy, py) {
     const how =
       lastDev === "pad"
         ? "EACH ON YOUR OWN CONTROLLER: D-PAD, THEN A"
-        : lastDev === "touch" || coarse
+        : lastDev === "touch" || (coarse && lastDev !== "keys") // (v2.3.193: a touch laptop's keys say keys)
           ? touchWanted()
             ? "YOUR PAD: ◀ ▶ MOVE, ▲ PEEK, POUR PICKS" // (v2.2.9: each on their own pad - input.ts)
             : "TAP A CUP - PLAYER 1 FIRST, THEN PLAYER 2"
@@ -33166,14 +33227,17 @@ function fireworks(n, quiet = false) {
   ];
   // (v2.3.186 review: a quiet one flies straight to a set height - with gravity it burst at 15-98 world px on Earth and
   //  above the screen on the Moon; wide view: over the windows, tall view: below the score row, over the stage)
-  const qy = VERT ? -oy + 140 / Math.max(0.3, u) : 100 + rnd(-15, 15);
+  const qy = VERT ? -oy + 140 / Math.max(0.3, u) : 100 + rnd(-15, 15),
+    // (v2.3.192: a quiet one in the wide view starts behind the top bar, not at the bottom - it streaked up across all
+    //  four bars every 7 s for three days)
+    y0 = quiet && !VERT ? qy + 50 : PH + 10; // (review: from just under the burst - PH*0.45 still crossed the top bar)
   for (let i = 0; i < n; i++)
     emit({
       kind: "rocket",
       x: rnd(140, PW - 140),
-      y: PH + 10,
+      y: y0,
       vx: rnd(-40, 40),
-      vy: quiet ? (qy - PH - 10) / 0.9 : rnd(-520, -420),
+      vy: quiet ? (qy - y0) / 0.9 : rnd(-520, -420),
       life: quiet ? 0.9 : rnd(0.7, 1.0),
       quiet,
       max: 1,
@@ -64385,7 +64449,7 @@ function kidHud(g, s, t, fD, sx, sy) {
         ? "MAGNIFYING GLASS - PEEK: " +
           (lastDev === "pad"
             ? "D-PAD UP"
-            : lastDev === "touch" || coarse
+            : lastDev === "touch" || (coarse && lastDev !== "keys") // (v2.3.193: a touch laptop's keys say keys)
               ? bonus.duo && touchWanted()
                 ? "▲ ON YOUR PAD" // (v2.2.9: each their own - input.ts)
                 : "TAP HERE"
@@ -64444,7 +64508,7 @@ function kidHud(g, s, t, fD, sx, sy) {
         ? "WHERE'S THE ALIEN?  POUR WHEN IT'S LIT" // (v1.8.77: ONE-BUTTON - the spotlight walks by itself)
         : lastDev === "pad"
           ? "WHERE'S THE ALIEN?  D-PAD, THEN A"
-          : lastDev === "touch" || coarse
+          : lastDev === "touch" || (coarse && lastDev !== "keys") // (v2.3.193, as fun.ts's flavour line)
             ? "WHERE'S THE ALIEN?  TAP A CUP"
             : "WHERE'S THE ALIEN?  ◀ ▶, THEN " + kfA(1, "pour"); // (v2.3.150: ◀ ▶ - the display font drew ← → as two tiny dashes) (v2.3.187: the player's own pour key - it said SPACE after a remap)
       g.font = fD(15);
@@ -77342,7 +77406,7 @@ function funEvent() {
   return "";
 }
 const EVENT_NAMES = {
-  xmas: "MERRY CHRISTMAS!  WESOŁYCH ŚWIĄT!  GESEENDE KERSFEES!", // (v1.9.8: with its Polish letters)
+  xmas: "MERRY CHRISTMAS!  WESOŁYCH ŚWIĄT!  GESEËNDE KERSFEES!", // (v1.9.8: with its Polish letters) (v2.3.192: and the Afrikaans Ë)
   allsaints: "ALL SAINTS' DAY - A CANDLE FOR EVERYONE WE REMEMBER",
   newyear: "HAPPY NEW YEAR!",
   easter: "EASTER EGG HUNT - FIND THE EGGS ON THE BARS",
@@ -77574,7 +77638,17 @@ function funLevelStart() {
   ) {
     G.eventSaid = true;
     // (v2.3.67 review: kept - starting at a busy stop, the caption trimming dropped it unseen for the whole game)
-    G.callouts.push({ text: EVENT_NAMES[G.event], c: "#ffd24d", life: 2.4, max: 2.4, sub: true, keep: true });
+    // (v2.3.192) HELD FOR GO, AND READ: in 3 games of 6 the greeting was all under READY?/GO! (1.7-2.3 s seen) - 3.5 s
+    //  now, and noHurry: update.ts holds it under READY? and doesn't hurry it
+    keepQueue().push({
+      text: EVENT_NAMES[G.event],
+      c: "#ffd24d",
+      life: 3.5,
+      max: 3.5,
+      sub: true,
+      keep: true,
+      noHurry: true,
+    });
   }
   // (v2.3.13: they start once the first customer is in - see funUpdate; 40-50% of their 12 s ran out on an empty bar)
   if (!G.demo && G.shoes) {
@@ -81500,7 +81574,8 @@ function funDecor(V, t, layer) {
   const D0 = decor(),
     D                         = {};
   for (const k in D0) if (D0[k] === 1) D[k] = 1;
-  const ev = G.event || (G.event = funEvent());
+  // (v2.3.192: G.event is set at startLevel - "" on a plain day made this call funEvent() every frame, twice)
+  const ev = G.event !== undefined ? G.event : (G.event = funEvent());
   if (layer === "back") {
     drawPubBell(t);
     const flagsBunting = D.bunting || ["heritage", "freedom", "plind", "may3"].includes(ev);
@@ -81850,7 +81925,7 @@ function wrapLines(g, txt, maxW) {
 const miniSkipText = () =>
   lastDev === "pad"
     ? "DON'T FANCY IT?  PRESS B TO SKIP THIS MINI-GAME"
-    : lastDev === "touch" || matchMedia("(pointer: coarse)").matches
+    : lastDev === "touch" || (matchMedia("(pointer: coarse)").matches && lastDev !== "keys") // (v2.3.193)
       ? "DON'T FANCY IT?  TAP  SKIP ▶▶  TO SKIP THIS MINI-GAME"
       : "DON'T FANCY IT?  PRESS ESC TO SKIP THIS MINI-GAME"; // (v2.3.63: K pours)
 // ---- HUD bits ----
@@ -87719,8 +87794,10 @@ function holidayFront(ev, t) {
     // (v2.3.25: 908, was 836 - right on the bottom bar's tap, in front of the bartender, hiding half of her)
     // (v2.3.25 review: 890 - at 908 its presents went under a tablet's touch pad; and in the tall view (a phone held
     //  upright), whose front strip spans x 150..810, at 760 - at 908 it was off the screen)
+    // (v2.3.192: lifted on the upright phone's menu - at 514 its presents covered the version line's last digit; moved
+    //  left they sat under the date instead)
     const x = VERT ? 760 : 890,
-      y = 514;
+      y = VERT && G.state === "menu" ? 486 : 514;
     for (const [w, top, bot] of [
       [34, -48, 0],
       [28, -72, -30],
@@ -87744,7 +87821,9 @@ function holidayFront(ev, t) {
         c0 = ["#ff3b4f", "#5fb0ff", "#ffd24d", "#ff9fe0"][i % 4],
         on = Math.sin(t * 3 + i * 1.7) > -0.2;
       disc(bx, by, 2.6, col(c0));
-      if (on) glow(bx, by, 7, withA(col(c0), 0.6));
+      // (v2.3.192: calm mode - a gentle swell, not on/off blinking, as the garland)
+      if (COMFORT.calm) glow(bx, by, 7, withA(col(c0), 0.35 + 0.25 * Math.sin(t * 1.5 + i)));
+      else if (on) glow(bx, by, 7, withA(col(c0), 0.6));
     }
     R.setAdd(false);
     star(x, y - 95, 8, col("#ffd24d"));
@@ -96036,7 +96115,15 @@ function flawHud(g, s, pad, fD) {
 //  (with a gold dot for each star), your little flying diner waits at the next one. In the menu (GALAXY MAP) you can pick
 //  any stop and PLAY it; after every level the map slides in under the stars and the ship hops on.
 // =====================================================================================
-const GMV = { hover: -1, t0: 0, cur: 0, sel: 0, armed: false, crowd: false }; // (v2.3.45: crowd - more than one stop under the finger)
+const GMV = {
+  hover: -1,
+  t0: 0,
+  cur: 0,
+  sel: 0,
+  armed: false,
+  crowd: false,
+  tagHead: undefined                      ,
+}; // (v2.3.45: crowd - more than one stop under the finger)
 // (v1.8.52: armed - see the tap in buildMap)
 const GM_REGIONS = [
   { from: 0, to: 11, name: "THE SOLAR SYSTEM", c: "#ffb060" },
@@ -96497,7 +96584,7 @@ function buildMap() {
   // (v2.3.145) THE SAME STARS AS HATS & PETS: the map counted the stops' stars only (84) while HATS & PETS said 88 -
   //  the daily challenges' stars are named here now; and a mouse CLICKS a stop
   const dSt = store.get("dailyStars", 0) | 0;
-  $k("gmTag").textContent =
+  GMV.tagHead =
     "★ " +
     got +
     " OF " +
@@ -96507,10 +96594,21 @@ function buildMap() {
     st.filter((n) => n > 0).length +
     " OF " +
     VENUES.length +
-    " STOPS VISITED  ·  " +
-    (matchMedia("(pointer: coarse)").matches ? "TAP" : "CLICK") +
-    " A STOP, THEN PLAY";
+    " STOPS VISITED  ·  ";
+  gmTagSet();
   gmPlayText();
+}
+// (v2.3.193) THE MAP'S HINT FOLLOWS YOUR HANDS: it said CLICK A STOP to every keyboard and controller player (it went by
+//  the screen, not the device) - TAP / PRESS / CLICK by lastDev now, and again when the device changes (input.ts setDev)
+function gmTagSet() {
+  if (GMV.tagHead === undefined) return;
+  $k("gmTag").textContent =
+    GMV.tagHead +
+    (lastDev === "touch"
+      ? "TAP A STOP, THEN PLAY"
+      : lastDev === "pad"
+        ? "◀ ▶ PICK A STOP, A PLAYS" // (review: no " · " - T() splits a line there and the row was never found)
+        : "CLICK OR ◀ ▶ TO PICK A STOP, THEN PLAY");
 }
 // (v1.8.22) is the map panel's canvas taller than wide? (its own shape - what decides the band or the line over it)
 const gmTall = () => {
@@ -100117,7 +100215,7 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-−]?\d/;
-const GAME_VERSION = "v2.3.191",
+const GAME_VERSION = "v2.3.193",
   GAME_DATE = "24.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -108095,9 +108193,33 @@ function showPanels() {
       const want = T(
         document.body.classList.contains("touch2p") && lastDev === "touch"
           ? "Two players: each uses their own pad - ▲ ▼ ◀ ▶ move, POUR pours, HOLY sends holy water. The ❚❚ corner button pauses."
-          : // (v2.3.182: the keys really set and the view's arrows - after a remap it said Space while Space moved a bar,
-            //  and on a tall view ↑ ↓ are the run, ← → the bars)
-            "Keyboard: " +
+          : // (v2.3.193) TWO PLAYERS ON ONE KEYBOARD: the line gave the one-player keys - the arrows move player 2 there,
+            //  1-4 do nothing and Space is player 1's pour; each player's own keys now (keyFor, a remap included)
+            twoP() && lastDev !== "touch"
+            ? "Player 1: " +
+              kfA(1, VERT ? "left" : "up") +
+              " " +
+              kfA(1, VERT ? "right" : "down") +
+              " bars · " +
+              kfA(1, VERT ? "up" : "left") +
+              " " +
+              kfA(1, VERT ? "down" : "right") +
+              " run · " +
+              kfA(1, "pour") +
+              " pour. Player 2: " +
+              kfA(2, VERT ? "left" : "up") +
+              " " +
+              kfA(2, VERT ? "right" : "down") +
+              " bars · " +
+              kfA(2, VERT ? "up" : "left") +
+              " " +
+              kfA(2, VERT ? "down" : "right") +
+              " run · " +
+              kfA(2, "pour") +
+              " pour. T pour mode · P resume. Controller: D-pad or LB/RB · A pour · Start resume."
+            : // (v2.3.182: the keys really set and the view's arrows - after a remap it said Space while Space moved a bar,
+              //  and on a tall view ↑ ↓ are the run, ← → the bars)
+              "Keyboard: " +
               (VERT ? "← →" : "↑ ↓") +
               " or 1-4 bars · " +
               (VERT ? "↑ ↓" : "← →") +
@@ -109747,6 +109869,26 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.193",
+    title: "KEYS TO THE MAP",
+    items: [
+      "THE GALAXY MAP'S HINT FOLLOWS YOUR HANDS - TAP, CLICK OR ◀ ▶, OR A ON A CONTROLLER",
+      "PAUSED WITH TWO PLAYERS ON ONE KEYBOARD: THE CONTROLS LINE NAMES EACH PLAYER'S OWN KEYS",
+      "START OVER SAYS PRESS AGAIN WITH A MOUSE, KEYS OR A CONTROLLER - TAP ONLY ON TOUCH",
+      "A TOUCH LAPTOP PLAYED WITH ITS KEYS IS TOLD ITS KEYS IN THE CUPS ROUND AND THE MINI-GAMES",
+    ],
+  },
+  {
+    ver: "v2.3.192",
+    title: "DECK THE BARS",
+    items: [
+      "THE CHRISTMAS AND NEW YEAR GREETING WAITS FOR GO - IT WAS OFTEN HIDDEN UNDER READY?",
+      "THE CHRISTMAS TREE NO LONGER COVERS THE VERSION LINE ON AN UPRIGHT PHONE'S MENU",
+      "CALM MODE: THE TREE'S LIGHTS GLOW GENTLY INSTEAD OF BLINKING",
+      "NEW YEAR: THE QUIET FIREWORKS NO LONGER STREAK UP ACROSS THE BARS",
+    ],
+  },
   {
     ver: "v2.3.191",
     title: "PLAIN TO SEE",
@@ -116043,7 +116185,8 @@ document.getElementById("tReset").onclick = (e) => {
   b.style.fontSize = "9px";
   b.style.lineHeight = "1.1";
   b.style.alignSelf = "flex-start";
-  b.textContent = "Tap again to start over";
+  // (v2.3.193: PRESS with a mouse, keys or a controller - TAP only on touch)
+  b.textContent = lastDev === "touch" ? "Tap again to start over" : "PRESS AGAIN TO START OVER";
   setTimeout(() => {
     b.dataset.sure = "";
     b.textContent = "↻ Start over";

@@ -4373,6 +4373,12 @@ const DICT_ROWS                             = [
   ["PRESS ANY KEY TO SKIP", "DRUK ENIGE SLEUTEL OM OOR TE SLAAN", "NACIŚNIJ KLAWISZ, BY POMINĄĆ"],
   ["PRESS A TO SKIP", "DRUK A OM OOR TE SLAAN", "NACIŚNIJ A, BY POMINĄĆ"], // (v2.3.187)
   [
+    "A FRIENDLY REMATCH WITH CHEF GRUMBLO!",
+    "'N VRIENDELIKE HERKANSING MET SJEF GRUMBLO!",
+    "PRZYJACIELSKI REWANŻ Z SZEFEM GRUMBLO!",
+  ], // (v2.3.188)
+  ["THE LAST BAR OF THE TOUR!", "DIE LAASTE KROEG VAN DIE TOER!", "OSTATNI BAR TRASY!"], // (v2.3.188)
+  [
     "A FLAVOUR ORDER!  P1: E  ·  P2: ' SWITCHES FLAVOUR",
     "'N GEURBESTELLING!  P1: E  ·  P2: ' WISSEL DIE GEUR",
     "ZAMÓWIENIE SMAKU!  P1: E  ·  P2: ' ZMIENIA SMAK",
@@ -9161,6 +9167,27 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  ["SECOND TIME AROUND", "DIE TWEEDE KEER", "PO RAZ DRUGI"], // (v2.3.188)
+  [
+    "TOUR 2: A TWIST YOU'VE MET IS JUST NAMED - NOT NEW: WITH ITS RULE CARD AT EVERY STOP",
+    "TOER 2: 'N KRONKEL WAT JY AL KEN, WORD NET GENOEM - NIE NUUT: MET SY REËLKAART BY ELKE STOP NIE",
+    "TRASA 2: ZNANY ZWROT AKCJI JEST TYLKO NAZWANY - BEZ NOWE: I KARTY Z ZASADĄ NA KAŻDYM PRZYSTANKU",
+  ],
+  [
+    "TOUR 2: GRUMBLO'S RACES ARE A FRIENDLY REMATCH, AND HE DOESN'T QUEUE AT THE FESTIVAL AGAIN",
+    "TOER 2: GRUMBLO SE WEDLOPE IS 'N VRIENDELIKE HERKANSING, EN HY STAAN NIE WEER BY DIE FEES IN DIE RY NIE",
+    "TRASA 2: WYŚCIGI Z GRUMBLO TO PRZYJACIELSKI REWANŻ I NIE STAJE JUŻ W KOLEJCE NA FESTIWALU",
+  ],
+  [
+    "TOUR 2! EVERYTHING IS FASTER NOW COMES FIRST, NOT SECONDS AFTER GO",
+    "TOER 2! ALLES IS NOU VINNIGER KOM EERSTE, NIE SEKONDES NA BEGIN NIE",
+    "TRASA 2! WSZYSTKO JEST TERAZ SZYBSZE POJAWIA SIĘ NAJPIERW, NIE KILKA SEKUND PO STARCIE",
+  ],
+  [
+    "STOP 40 ON A LATER TOUR IS THE LAST BAR OF THE TOUR - NOT THE FINAL BAR",
+    "STOP 40 OP 'N LATER TOER IS DIE LAASTE KROEG VAN DIE TOER - NIE DIE FINALE KROEG NIE",
+    "PRZYSTANEK 40 NA KOLEJNEJ TRASIE TO OSTATNI BAR TRASY - NIE FINAŁOWY BAR",
   ],
   ["KEY TALK", "SLEUTELPRAAT", "MOWA KLAWISZY"], // (v2.3.187)
   [
@@ -22789,7 +22816,8 @@ function startLevel() {
     // (v2.3.183: not Endless - at stop 40 it has no festival and no ending, and said both) (review: RELAX's last bar is
     //  its final bar - only the festival's line follows envoyTour, where the Queen and Grumblo come)
     if (G.level === LAST_LEVEL && !G.endless && !G.demo) {
-      callout("THE FINAL BAR!", "#ff5fa8", 3);
+      // (v2.3.188: on tour 2+ the tour's last bar, not THE FINAL one - another tour follows)
+      callout((G.loop || 0) > 0 ? "THE LAST BAR OF THE TOUR!" : "THE FINAL BAR!", "#ff5fa8", 3);
       // (v1.7.0) the story of the trip: the last stop is the Grand Festival the Andromedans invited the café to
       if (envoyTour())
         G.callouts.push({
@@ -28730,7 +28758,8 @@ function twistIntro(T) {
   const seen = store.get("twSeen", {});
   // (v2.3.50) READ OUT ONCE PLAY STARTS: said here, the arrival card's own reading (the stop's name) cut the twist's
   //  name off a moment later, and its rule was never read at all - G.twSay waits for GO (fun.ts funUpdate)
-  if ((seen[T.name] || 0) >= 2) {
+  // (v2.3.188: on tour 2 once is enough - the tour told each twist once, so all 35 came back as NEW: with the rule)
+  if ((seen[T.name] || 0) >= 2 || ((G.loop || 0) > 0 && (seen[T.name] || 0) >= 1)) {
     G.callouts.push({ text: T.name, c: "#ffd24d", life: 2.6, max: 2.6 });
     G.twSay = [T.name];
     return;
@@ -32459,6 +32488,7 @@ function finishJump() {
     if (G.tourCall) {
       G.tourCall = false;
       calloutKeep("TOUR " + (G.loop + 1) + "!  EVERYTHING IS FASTER NOW", "#ff5fa8", 3.2); // (review: kept)
+      G.callouts.unshift(G.callouts.pop()); // (v2.3.188: first - it came 3-7 s after GO, behind the twist and THE LOCALS)
     }
     if (G.mwCall) {
       G.mwCall = false;
@@ -80157,7 +80187,9 @@ function startStory(level, then) {
   const intro = level === "intro"; // (v1.7.0: the opening - see INTRO_LINES)
   let lines = intro ? INTRO_LINES : STORY[level];
   // (v2.3.183 review: no black-hole trick promised on tour 2 - the rematch has none)
-  if (!intro && lines && (G.loop || 0) > 0) lines = lines.filter((l) => !/BLACK HOLE TRICK/.test(l));
+  // (v2.3.188: nor that his Bistro got lost and he queues at the festival - that was tour 1's ending)
+  if (!intro && lines && (G.loop || 0) > 0)
+    lines = lines.filter((l) => !/BLACK HOLE TRICK|BISTRO GOT LOST/.test(l));
   // (v1.7.10) on the way to a race stop where the Bistro isn't racing (another mode), Bogdan leaves Grumblo out - and if
   // nothing is left to say, straight on to the arrival
   // (v1.8.21: and at the Grand Festival in a mode without the story - Grumblo never comes there)
@@ -80460,7 +80492,12 @@ function rivalLevelStart() {
   if (!rivalStop()) return;
   G.rival = { n: 0, el: 0, won: 0, at: -1, boost: 0, ph: Math.random() * 6.283, ahead: false, leadT: 0 };
   // (v2.3.144: kept - the trim dropped it unseen at every race stop, behind the NEW: twist and special cards)
-  calloutKeep("THE BLACK HOLE BISTRO IS RACING YOU!", "#c69bff", 3);
+  // (v2.3.188: on tour 2 a rematch, as friends - "IS RACING YOU!" again after FRIENDS AT LAST)
+  calloutKeep(
+    (G.loop || 0) > 0 ? "A FRIENDLY REMATCH WITH CHEF GRUMBLO!" : "THE BLACK HOLE BISTRO IS RACING YOU!",
+    "#c69bff",
+    3
+  );
   // (v2.3.123: the race's rule for the first five races a profile runs (the whole first tour) - then the headline alone; it came at all
   //  five races of every tour - ruleOnce, endgame.ts)
   if (ruleOnce("race:rule", 5))
@@ -80508,7 +80545,11 @@ function rivalUpdate(dt) {
     sfx("laugh"); // (v1.8.14: Chef Grumblo laughs - it was a plain click)
     G.callouts.push({
       text: pickFresh(
-        (G.loop || 0) > 0 ? RIVAL_LOSE_LINES.filter((l) => !/MY BLACK HOLE/.test(l)) : RIVAL_LOSE_LINES, // (v2.3.183 review)
+        (G.loop || 0) > 0
+          ? RIVAL_LOSE_LINES.filter(
+              (l) => !/MY BLACK HOLE|FESTIVAL/.test(l)
+            ) /* (v2.3.188 review: nor the festival queue) */
+          : RIVAL_LOSE_LINES, // (v2.3.183 review)
         "RIVAL_LOSE_LINES"
       ), // (v2.3.35: pickFresh - not the last line again)
       c: "#e2ccff",
@@ -80641,7 +80682,10 @@ function rivalClear() {
     }
     calloutReward({
       // (v2.3.35: by the races of all your games - stop 4's win always got the same line)
-      text: RIVAL_WIN_LINES[((+fStats().races || G.rivalWins) - 1) % RIVAL_WIN_LINES.length],
+      // (v2.3.188: on tour 2 not "THE FESTIVAL WILL BE MINE!" - it's been and gone)
+      text: ((L) => L[((+fStats().races || G.rivalWins) - 1) % L.length])(
+        (G.loop || 0) > 0 ? RIVAL_WIN_LINES.filter((l) => !/FESTIVAL WILL BE MINE/.test(l)) : RIVAL_WIN_LINES
+      ),
       c: "#e2ccff",
       life: 3.8,
       max: 3.8,
@@ -80890,6 +80934,8 @@ function grumbloUpdate() {
   // (v2.3.93) NOT IN VERSUS: there is no Bistro race in versus (rivalStop), so the pair never met him - and he walked in
   //  saying "THE RACE IS OVER - FRIENDS AT LAST!"
   if (G.versus) return;
+  // (v2.3.188: nor on tour 2 - "LOOK WHO'S IN THE QUEUE" and "FRIENDS AT LAST!" told again what tour 1 ended with)
+  if ((G.loop || 0) > 0) return;
   // (v2.3.93 review: and not before 40% of the crowd, where the Queen comes - after a CONTINUE with her already served he
   //  walked in on the first frame, over the CONTINUE and arrival lines)
   if (G.served < G.total * 0.4) return;
@@ -82668,7 +82714,10 @@ function funHud(g, s, t, fD, sx, sy) {
     if (rivalStop())
       fitText(
         g,
-        "THE BLACK HOLE BISTRO IS HERE TOO - RACE THEM!",
+        // (v2.3.188 review: on tour 2 the rematch, as the race's own headline says)
+        (G.loop || 0) > 0
+          ? "A FRIENDLY REMATCH WITH CHEF GRUMBLO!"
+          : "THE BLACK HOLE BISTRO IS HERE TOO - RACE THEM!",
         cssW / 2,
         nextRow(), // (v1.8.27: was ty0 + 122 * s * kA)
         cssW - 24,
@@ -99956,7 +100005,7 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-−]?\d/;
-const GAME_VERSION = "v2.3.187",
+const GAME_VERSION = "v2.3.188",
   GAME_DATE = "24.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -109581,6 +109630,16 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.188",
+    title: "SECOND TIME AROUND",
+    items: [
+      "TOUR 2: A TWIST YOU'VE MET IS JUST NAMED - NOT NEW: WITH ITS RULE CARD AT EVERY STOP",
+      "TOUR 2: GRUMBLO'S RACES ARE A FRIENDLY REMATCH, AND HE DOESN'T QUEUE AT THE FESTIVAL AGAIN",
+      "TOUR 2! EVERYTHING IS FASTER NOW COMES FIRST, NOT SECONDS AFTER GO",
+      "STOP 40 ON A LATER TOUR IS THE LAST BAR OF THE TOUR - NOT THE FINAL BAR",
+    ],
+  },
   {
     ver: "v2.3.187",
     title: "KEY TALK",

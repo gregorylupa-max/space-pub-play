@@ -3308,6 +3308,7 @@ const DICT_ROWS                             = [
   ["GAME OVER", "SPEL VERBY", "KONIEC GRY"],
   ["HOLIDAY:", "VAKANSIEDAG:", "ŚWIĘTO:"],
   ["BY DATE", "VOLGENS DATUM", "WG DATY"], // (v2.3.95 review: as with a holiday in brackets)
+  ["BY DATE (CHRISTMAS)", "VOLGENS DATUM (KERSFEES)", "WG DATY (ŚWIĘTA)"], // (v2.3.186: pl "BOŻE NARODZENIE" split the word at 320 wide)
   ["NONE", "GEEN", "BRAK"],
   ["CHRISTMAS", "KERSFEES", "BOŻE NARODZENIE"],
   ["NEW YEAR", "NUWEJAAR", "NOWY ROK"],
@@ -3352,6 +3353,13 @@ const DICT_ROWS                             = [
   ["NO LOSING, NO TIMER", "GEEN VERLOOR, GEEN HORLOSIE", "BEZ PRZEGRYWANIA, BEZ ZEGARA"],
   ["RELAX MODE", "ONTSPAN", "TRYB RELAKSU"],
   ["NO LOSING, NO HURRY", "GEEN VERLOOR, GEEN HAASTE", "BEZ PRZEGRYWANIA, BEZ POŚPIECHU"],
+  // (v2.3.185)
+  [
+    "RELAX MODE  ·  NO LOSING - JUST ENJOY IT",
+    "ONTSPAN  ·  GEEN VERLOOR - GENIET NET",
+    "TRYB RELAKSU  ·  BEZ PRZEGRYWANIA - PO PROSTU CIESZ SIĘ",
+  ],
+  ["FLAWLESS!", "FOUTLOOS!", "BEZBŁĘDNIE!"],
   [
     "RELAX MODE  ·  NO LOSING, NO HURRY - JUST ENJOY IT",
     "ONTSPAN  ·  GEEN VERLOOR, GEEN HAASTE - GENIET NET",
@@ -4363,6 +4371,12 @@ const DICT_ROWS                             = [
   ["TOUCH THE SCREEN", "RAAK DIE SKERM", "DOTKNIJ EKRANU"],
   ["TAP TO SKIP", "TIK OM OOR TE SLAAN", "STUKNIJ, BY POMINĄĆ"],
   ["PRESS ANY KEY TO SKIP", "DRUK ENIGE SLEUTEL OM OOR TE SLAAN", "NACIŚNIJ KLAWISZ, BY POMINĄĆ"],
+  ["PRESS A TO SKIP", "DRUK A OM OOR TE SLAAN", "NACIŚNIJ A, BY POMINĄĆ"], // (v2.3.187)
+  [
+    "A FLAVOUR ORDER!  P1: E  ·  P2: ' SWITCHES FLAVOUR",
+    "'N GEURBESTELLING!  P1: E  ·  P2: ' WISSEL DIE GEUR",
+    "ZAMÓWIENIE SMAKU!  P1: E  ·  P2: ' ZMIENIA SMAK",
+  ], // (v2.3.187)
   ["PRESS POUR TO START", "DRUK SKINK OM TE BEGIN", "NACIŚNIJ NALEJ, BY ZACZĄĆ"],
   ["PRESS SPACE TO START", "DRUK SPASIE OM TE BEGIN", "NACIŚNIJ SPACJĘ, BY ZACZĄĆ"], // (v1.8.77)
   [
@@ -9147,6 +9161,69 @@ const DICT_ROWS                             = [
     "DON'T POUR FOR IT! PRESS CROSS OR HOLY",
     "MOENIE VIR HOM SKINK NIE! DRUK KRUIS OF WY",
     "NIE NALEWAJ MU! NACIŚNIJ KRZYŻ ALBO WODĘ",
+  ],
+  ["KEY TALK", "SLEUTELPRAAT", "MOWA KLAWISZY"], // (v2.3.187)
+  [
+    "THE CUPS ROUND, THE MINI-GAMES AND CASTAWAY ISLAND NAME YOUR OWN KEYS AFTER A REMAP",
+    "DIE KOPPIE-RONDTE, DIE MINI-SPELETJIES EN SKIPBREUK-EILAND NOEM JOU EIE SLEUTELS NA 'N HERTOEWYSING",
+    "RUNDA KUBKÓW, MINIGRY I WYSPA ROZBITKA PODAJĄ TWOJE WŁASNE KLAWISZE PO ZMIANIE",
+  ],
+  [
+    "TWO PLAYERS ON CONTROLLERS GET THE CONTROLLER'S CARD, NOT THE KEYBOARD'S",
+    "TWEE SPELERS OP BEHEERDERS KRY DIE BEHEERDER SE KAART, NIE DIE SLEUTELBORD S'N NIE",
+    "DWÓCH GRACZY NA KONTROLERACH DOSTAJE KARTĘ KONTROLERA, NIE KLAWIATURY",
+  ],
+  [
+    "A CONTROLLER IS TOLD TO PRESS A TO SKIP, AND PRESS ANY BUTTON ON A PHONE OR TABLET'S MENU",
+    "'N BEHEERDER WORD GESÊ DRUK A OM OOR TE SLAAN, EN DRUK ENIGE KNOPPIE OP 'N FOON OF TABLET SE KIESLYS",
+    "KONTROLER DOSTAJE: NACIŚNIJ A, BY POMINĄĆ, I NACIŚNIJ DOWOLNY PRZYCISK W MENU TELEFONU LUB TABLETU",
+  ],
+  [
+    "TWO KEYBOARD PLAYERS: THE FLAVOUR TIP NAMES BOTH FLAVOUR KEYS",
+    "TWEE SLEUTELBORDSPELERS: DIE GEURWENK NOEM BEIDE GEURSLEUTELS",
+    "DWÓCH GRACZY NA KLAWIATURZE: PODPOWIEDŹ SMAKU PODAJE OBA KLAWISZE SMAKU",
+  ],
+  ["SNOWFALL", "SNEEUVAL", "OPADY ŚNIEGU"], // (v2.3.186)
+  [
+    "NEW YEAR: FIREWORKS IN PLAY GO UP OVER THE WINDOWS WITH A SOFT POP - NO FLASH OR BOOM OVER THE BARS, NONE IN KID MODE",
+    "NUWEJAAR: VUURWERK IN DIE SPEL GAAN BO DIE VENSTERS OP MET 'N SAGTE KNAL - GEEN FLITS OF DONDERSLAG OOR DIE KROEË NIE, GEEN IN KINDERMODUS NIE",
+    "NOWY ROK: FAJERWERKI W GRZE WZNOSZĄ SIĘ NAD OKNAMI Z CICHYM PUKNIĘCIEM - BEZ BŁYSKU I HUKU NAD BARAMI, ŻADNYCH W TRYBIE DLA DZIECI",
+  ],
+  [
+    "ON AN UPRIGHT PHONE THE SNOW FALLS OVER THE WHOLE SCREEN, NOT JUST BEHIND THE BUTTONS",
+    "OP 'N REGOP FOON VAL DIE SNEEU OOR DIE HELE SKERM, NIE NET AGTER DIE KNOPPIES NIE",
+    "NA PIONOWYM TELEFONIE ŚNIEG PADA NA CAŁY EKRAN, NIE TYLKO ZA PRZYCISKAMI",
+  ],
+  [
+    "THE CHRISTMAS TREE NO LONGER STANDS UNDER THE TOUCH BUTTONS (UPRIGHT, OR ON THE MIRROR STOP)",
+    "DIE KERSBOOM STAAN NIE MEER ONDER DIE RAAKKNOPPIES NIE (REGOP, OF OP DIE SPIEËLSTOP)",
+    "CHOINKA NIE STOI JUŻ POD PRZYCISKAMI DOTYKOWYMI (PIONOWO ANI NA LUSTRZANYM PRZYSTANKU)",
+  ],
+  [
+    "POLISH: THE HOLIDAY SETTING READS WG DATY (ŚWIĘTA) ON A SMALL PHONE",
+    "POOLS: DIE VAKANSIE-INSTELLING LEES WG DATY (ŚWIĘTA) OP 'N KLEIN FOON",
+    "POLSKI: USTAWIENIE ŚWIĄT BRZMI WG DATY (ŚWIĘTA) NA MAŁYM TELEFONIE",
+  ],
+  ["LITTLE READERS", "KLEIN LESERTJIES", "MALI CZYTELNICY"], // (v2.3.185)
+  [
+    "KID MODE: THE OPENING STORY SHOWS ITS FIRST AND LAST PICTURES - 15 SECONDS, NOT 40",
+    "KINDERMODUS: DIE OPENINGSVERHAAL WYS SY EERSTE EN LAASTE PRENTE - 15 SEKONDES, NIE 40 NIE",
+    "TRYB DLA DZIECI: HISTORIA NA POCZĄTEK POKAZUJE PIERWSZY I OSTATNI OBRAZEK - 15 SEKUND, NIE 40",
+  ],
+  [
+    "KID MODE: THE ARRIVAL CARD HAS THE STOP, THE CHALLENGE AND WHAT'S NEW - NO GRAVITY, COCKTAIL, SKY OR TWIST ROWS",
+    "KINDERMODUS: DIE AANKOMSKAART HET DIE STOP, DIE UITDAGING EN WAT NUUT IS - GEEN SWAARTEKRAG-, SKEMERKELKIE-, LUG- OF KRONKELRYE NIE",
+    "TRYB DLA DZIECI: KARTA PRZYLOTU MA PRZYSTANEK, WYZWANIE I NOWOŚCI - BEZ GRAWITACJI, KOKTAJLU, NIEBA I ZWROTU AKCJI",
+  ],
+  [
+    "KID MODE: JUST FLAWLESS! AND NO BISTRO-TAKES-THE-LEAD GRUMBLE",
+    "KINDERMODUS: NET FOUTLOOS! EN GEEN BISTRO-NEEM-DIE-VOORTOU-GEBROM NIE",
+    "TRYB DLA DZIECI: TYLKO BEZBŁĘDNIE! I BEZ MRUCZENIA, ŻE BISTRO PROWADZI",
+  ],
+  [
+    "RELAX SAYS NO LOSING - JUST ENJOY IT (NOT NO HURRY, BEFORE A HEAT WAVE)",
+    "ONTSPAN SÊ GEEN VERLOOR - GENIET NET (NIE GEEN HAASTE NIE, VOOR 'N HITTEGOLF)",
+    "RELAKS MÓWI: BEZ PRZEGRYWANIA - PO PROSTU CIESZ SIĘ (NIE BEZ POŚPIECHU PRZED FALĄ UPAŁÓW)",
   ],
   ["KIDS FIRST", "KINDERS EERSTE", "NAJPIERW DZIECI"], // (v2.3.184)
   [
@@ -18702,6 +18779,23 @@ const DICT_PAT                             = [
     "+$1 ★ Z CODZIENNYCH WYZWAŃ",
   ], // (v2.3.145)
   [/^(\d+) OF (\d+) STOPS VISITED$/, "$1 VAN $2 HALTES BESOEK", "ODWIEDZONE PRZYSTANKI: $1 Z $2"], // (v2.3.145)
+  // (v2.3.187: the key hints with a player's own (remapped) keys)
+  [
+    /^WHERE'S THE ALIEN\?  ◀ ▶, THEN (.+)$/,
+    "WAAR IS DIE RUIMTEWESE?  ◀ ▶, DAN $1",
+    "GDZIE JEST KOSMITA?  ◀ ▶, POTEM $1",
+  ],
+  [
+    /^P1: (.+), THEN (.+)  ·  P2: (.+), THEN (.+)$/,
+    "P1: $1, DAN $2  ·  P2: $3, DAN $4",
+    "P1: $1, POTEM $2  ·  P2: $3, POTEM $4",
+  ],
+  [/^P1: ([^·]{1,12})  ·  P2: ([^·]{1,12})$/, "P1: $1  ·  P2: $2", "P1: $1  ·  P2: $2"],
+  [
+    /^(.+): NEXT SCENE  ·  ESC: BACK$/,
+    "$1: VOLGENDE TONEEL  ·  ESC: TERUG",
+    "$1: NASTĘPNA SCENA  ·  ESC: WSTECZ",
+  ],
   [/^GRAVITY ([\d.]+) g$/, "SWAARTEKRAG $c1 g", "GRAWITACJA $c1 g"], // (v1.8.16: on the galaxy map)
   [/^HOUSE COCKTAIL: (.+)$/, "HUISKELKIE: $1", "KOKTAJL DOMU: $1"], // (v1.8.16)
   [/^HOUSE SPECIAL IN (\d)$/, "HUISSPESIAAL OOR $1", "SPECJAŁ DOMU ZA $1"], // (v1.8.23)
@@ -19663,6 +19757,11 @@ try {
 // (v2.3.124) THE KEY A PLAYER REALLY HAS for an action (p 1 or 2) - with no remap the usual key's name, so the hints'
 //  fixed rows still match ("SPACE", "Q")
 const keyFor = (p, a) => keyName(KM.bind[p + "." + a] || (KM_DEFAULT[p] && KM_DEFAULT[p][a]));
+// (v2.3.187) A PLAYER'S KEY IN THE DISPLAY FONT: the arrows as ◀ ▶ ▲ ▼ (it drew ← → as two tiny dashes, see v2.3.150)
+const kfA = (p, a) => {
+  const k = keyFor(p, a);
+  return { "←": "◀", "→": "▶", "↑": "▲", "↓": "▼" }[k] || k;
+};
 const keyName = (code) =>
   !code
     ? "?"
@@ -32512,7 +32611,19 @@ function bonusDuoHud(g, s, fD, sx, sy, py) {
           ? touchWanted()
             ? "YOUR PAD: ◀ ▶ MOVE, ▲ PEEK, POUR PICKS" // (v2.2.9: each on their own pad - input.ts)
             : "TAP A CUP - PLAYER 1 FIRST, THEN PLAYER 2"
-          : "P1: A D, THEN SPACE  ·  P2: ◀ ▶, THEN ENTER"; // (v2.3.150: ◀ ▶, as in the cups' line)
+          : // (v2.3.150: ◀ ▶, as in the cups' line) (v2.3.187: each player's own keys - it named the usual ones after a remap)
+            "P1: " +
+            kfA(1, "left") +
+            " " +
+            kfA(1, "right") +
+            ", THEN " +
+            kfA(1, "pour") +
+            "  ·  P2: " +
+            kfA(2, "left") +
+            " " +
+            kfA(2, "right") +
+            ", THEN " +
+            kfA(2, "pour");
     g.font = fD(15);
     const tw = g.measureText(how).width;
     const hy = Math.max(py - 24 * s, pillY + h / 2 + 10 * s * TXT()); // (v2.2.2: never up on the tags)
@@ -32701,7 +32812,7 @@ function updateParts(dt) {
     }
     p.life -= dt;
     if (p.kind === "rocket" && p.life <= 0) {
-      burst(p.x, p.y, p.c);
+      burst(p.x, p.y, p.c, p.quiet);
       parts.splice(i, 1);
       continue;
     }
@@ -32914,7 +33025,8 @@ function coins(lane, x, y, n) {
       light: 12,
     });
 }
-function fireworks(n) {
+// (v2.3.186: quiet - higher and softer, for New Year's sky during play)
+function fireworks(n, quiet = false) {
   // rockets go up and burst - after a level and a bonus win
   if (COMFORT.calm) n = Math.min(n, 1); // (v1.8.42: CALM MODE - one rocket at most, wherever it's called from)
   const cs = [
@@ -32924,26 +33036,31 @@ function fireworks(n) {
     [0.5, 0.7, 1, 1],
     [0.8, 0.5, 1, 1],
   ];
+  // (v2.3.186 review: a quiet one flies straight to a set height - with gravity it burst at 15-98 world px on Earth and
+  //  above the screen on the Moon; wide view: over the windows, tall view: below the score row, over the stage)
+  const qy = VERT ? -oy + 140 / Math.max(0.3, u) : 100 + rnd(-15, 15);
   for (let i = 0; i < n; i++)
     emit({
       kind: "rocket",
       x: rnd(140, PW - 140),
       y: PH + 10,
       vx: rnd(-40, 40),
-      vy: rnd(-520, -420),
-      life: rnd(0.7, 1.0),
+      vy: quiet ? (qy - PH - 10) / 0.9 : rnd(-520, -420),
+      life: quiet ? 0.9 : rnd(0.7, 1.0),
+      quiet,
       max: 1,
       size: 3,
       c: cs[i % cs.length],
-      grav: 260,
+      grav: quiet ? 0 : 260,
       wait: i * rnd(0.25, 0.45),
       light: 20,
     });
 }
-function burst(x, y, c) {
-  for (let i = 0; i < 46; i++) {
-    const a = (i / 46) * 6.283 + rnd(-0.05, 0.05),
-      s = rnd(140, 260);
+function burst(x, y, c, quiet = false) {
+  const n = quiet ? 26 : 46; // (v2.3.186: a smaller one in the sky)
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * 6.283 + rnd(-0.05, 0.05),
+      s = quiet ? rnd(80, 150) : rnd(140, 260);
     emit({
       kind: "spark",
       x,
@@ -32956,9 +33073,11 @@ function burst(x, y, c) {
       c,
       grav: 140,
       drag: 1.6,
-      light: i % 4 ? 0 : 26,
+      light: quiet || i % 4 ? 0 : 26, // (v2.3.186: no light over the bars from a quiet one)
     });
   }
+  // (v2.3.186: a quiet one - no flash, ring or boom over the bars, just a far pop)
+  if (quiet) return void bgSfx("boom", x);
   lightFx(x, y, 240, c, 0.6);
   rings.push({ x, y, r: 90, life: 0.5, max: 0.5 });
   sfx("boom", x);
@@ -46341,6 +46460,22 @@ function drawVert(V, t) {
       }
       pop();
       if (GENPOS) GENPOS = [L + (GENPOS[0] - 150) * sc, B - 545 * sc + GENPOS[1] * sc]; // (the generator's lamp, where it is on the screen)
+    });
+  // (v2.3.186) THE HOLIDAY SNOW, OVER THE WHOLE TALL VIEW: the wide view's flakes, spread over the screen from top to
+  //  bottom (in the front strip they only fell in the bottom band, mostly behind the touch pads)
+  if (vView() && G.state !== "ending" && (G.event === "xmas" || G.event === "newyear"))
+    safeDraw("tallSnow", () => {
+      const w = Rr - L,
+        h = B - T,
+        n = 50;
+      R.setAdd(true);
+      for (let i = 0; i < n; i++) {
+        const fx = (hash(i * 3.7) + (Math.sin(t * 0.6 + i) * 20) / 1000 + 1) % 1,
+          fy = (hash(i * 1.3) + (t * (20 + hash(i) * 30)) / Math.max(300, h)) % 1;
+        // (review: in screen-sized flakes - world units at the tall view's scale made them 1-px dots)
+        disc(L + fx * w, T + fy * h, (1.2 + hash(i * 9) * 1.6) / Math.max(0.3, u), withA(C.white, 0.75));
+      }
+      R.setAdd(false);
     });
   // ---- everything on and around the bars, far things first ----
   const list = [];
@@ -64117,7 +64252,7 @@ function kidHud(g, s, t, fD, sx, sy) {
                 ? "▲ ON YOUR PAD" // (v2.2.9: each their own - input.ts)
                 : "TAP HERE"
               : bonus.duo
-                ? "P1: W  ·  P2: ↑" // (v2.2.4: a peek each - see bonusPeek)
+                ? "P1: " + kfA(1, "up") + "  ·  P2: " + kfA(2, "up") // (v2.2.4: a peek each - see bonusPeek) (v2.3.187: their own keys)
                 : "↑ OR E") +
           "  (" +
           (n + shopPk) +
@@ -64173,7 +64308,7 @@ function kidHud(g, s, t, fD, sx, sy) {
           ? "WHERE'S THE ALIEN?  D-PAD, THEN A"
           : lastDev === "touch" || coarse
             ? "WHERE'S THE ALIEN?  TAP A CUP"
-            : "WHERE'S THE ALIEN?  ◀ ▶, THEN SPACE"; // (v2.3.150: ◀ ▶ - the display font drew ← → as two tiny dashes)
+            : "WHERE'S THE ALIEN?  ◀ ▶, THEN " + kfA(1, "pour"); // (v2.3.150: ◀ ▶ - the display font drew ← → as two tiny dashes) (v2.3.187: the player's own pour key - it said SPACE after a remap)
       g.font = fD(15);
       {
         // (v2.3.179: shrunk to fit - in Afrikaans with HUGE text on a 390-px phone it ran off both edges)
@@ -66216,7 +66351,8 @@ function freeStart() {
   startGame();
   G.introShown = ki;
   // (v2.3.51: kept until GO, as the other modes' lines (v2.3.29) - it ran out unseen behind the arrival card)
-  calloutGo("RELAX MODE  ·  NO LOSING, NO HURRY - JUST ENJOY IT", "#5ff5c8", 3.2);
+  // (v2.3.185: no "NO HURRY" - stop 1's heat wave then said everyone hurries to the bar)
+  calloutGo("RELAX MODE  ·  NO LOSING - JUST ENJOY IT", "#5ff5c8", 3.2);
 }
 function kids2GameStart() {
   G.free = !!G.freeNext;
@@ -69846,7 +69982,9 @@ function interHud(g, s) {
       (G.loop || 0) > 0
         ? lastDev === "touch"
           ? "TAP TO SKIP"
-          : "PRESS ANY KEY TO SKIP"
+          : lastDev === "pad"
+            ? "PRESS A TO SKIP" // (v2.3.187: a controller has buttons) (review: only A / START / X skip - not "any")
+            : "PRESS ANY KEY TO SKIP"
         : armed
           ? lastDev === "touch"
             ? "TAP AGAIN TO SKIP"
@@ -70133,7 +70271,9 @@ function coreHud(g, s) {
       (G.loop || 0) > 0
         ? lastDev === "touch"
           ? "TAP TO SKIP"
-          : "PRESS ANY KEY TO SKIP"
+          : lastDev === "pad"
+            ? "PRESS A TO SKIP" // (v2.3.187: a controller has buttons) (review: only A / START / X skip - not "any")
+            : "PRESS ANY KEY TO SKIP"
         : armed
           ? lastDev === "touch"
             ? "TAP AGAIN TO SKIP"
@@ -76699,7 +76839,7 @@ function castawayHud(g, s) {
             ? "A: NEXT SCENE  ·  B: BACK"
             : lastDev === "touch"
               ? "TAP: NEXT SCENE  ·  ◀ BACK: TOP RIGHT"
-              : "SPACE: NEXT SCENE  ·  ESC: BACK" // (v2.3.182: FIRE is no key)
+              : kfA(1, "pour") + ": NEXT SCENE  ·  ESC: BACK" // (v2.3.182: FIRE is no key) (v2.3.187: the pour key as it is now)
         ),
         cssH * 0.94,
         10,
@@ -77900,7 +78040,9 @@ function funSpawn(c, demo) {
             ? "A FLAVOUR ORDER!  SELECT SWITCHES FLAVOUR"
             : lastDev === "touch" || (coarse && lastDev !== "keys")
               ? "A FLAVOUR ORDER!  TAP FLAVOUR TO SWITCH"
-              : "A FLAVOUR ORDER!  E SWITCHES FLAVOUR",
+              : twoP()
+                ? "A FLAVOUR ORDER!  P1: E  ·  P2: ' SWITCHES FLAVOUR" // (v2.3.187: both players' keys)
+                : "A FLAVOUR ORDER!  E SWITCHES FLAVOUR",
         c: "#ffd24d",
         life: 3.5,
         max: 3.5,
@@ -78165,7 +78307,11 @@ function funUpdate(dt, demo) {
         sparkle(e.x, LY(e.lane, e.x) - 10, [1, 0.8, 0.9, 1], 14, e.lane);
       }
   }
-  if (G.event === "newyear" && !COMFORT.calm && Math.random() < dt * 0.15) fireworks(1); // (v1.8.92: not in calm mode, like the festival's)
+  // (v1.8.92: not in calm mode, like the festival's)
+  // (v2.3.186: quiet ones in play - up over the windows, a soft pop, no flash or ring over the bars - and none in KID MODE;
+  //  each burst boomed and lit the middle bars every 7 s on New Year's three days)
+  if (G.event === "newyear" && !COMFORT.calm && !kidReal() && Math.random() < dt * 0.15)
+    fireworks(1, G.state === "play");
   // (v1.7.2) THE GRAND FESTIVAL IS A PARTY: at the last stop of the tour fireworks go up now and then (not in calm mode)
   if (
     envoyTour() &&
@@ -80004,6 +80150,9 @@ function cardSeen(level) {
     store.set("cardsSeen", seen);
   }
 }
+// (v2.3.187) THE MINI-GAMES' WHOSE-KEYS LINE from each player's own keys ("P1: W S  ·  P2: ▲ ▼" with the usual ones -
+//  it named those after a remap)
+const MINI_KEYS = (a, b) => "P1: " + kfA(1, a) + " " + kfA(1, b) + "  ·  P2: " + kfA(2, a) + " " + kfA(2, b);
 function startStory(level, then) {
   const intro = level === "intro"; // (v1.7.0: the opening - see INTRO_LINES)
   let lines = intro ? INTRO_LINES : STORY[level];
@@ -80022,6 +80171,10 @@ function startStory(level, then) {
     G.state = "approach";
     return;
   }
+  // (v2.3.185) A KID MODE GAME'S OPENING: its first and last pictures - five 25-word cards took 40 s (review: as two
+  //  lines, not a jump in time - the voice's hold then showed and read picture 4's neighbour; drawIntro maps them)
+  const kidShort = intro && then === "bogdan" && kidReal();
+  if (kidShort) lines = [lines[0], lines[lines.length - 1]];
   G.story = {
     lines,
     t: 0,
@@ -80029,6 +80182,7 @@ function startStory(level, then) {
     level,
     intro,
     per: intro ? INTRO_PER : 3.2,
+    kidShort, // (v2.3.185)
     // (v2.3.18: a postcard on the trip seen in an earlier game - one press skips it, see funStoryUpdate)
     again: !intro && then === "approach" && !!store.get("cardsSeen", {})[level],
   };
@@ -80333,7 +80487,8 @@ function rivalUpdate(dt) {
   Rv.n = Math.max(Rv.n, Rv.n + (target - Rv.n) * Math.min(1, dt / 1.5));
   // (who's ahead: said when it changes - not more often than every six seconds)
   const ahead = Math.floor(Rv.n) > G.served;
-  if (ahead !== Rv.ahead && Rv.el > 8 && G.time - Rv.leadT > 6 && Rv.n < G.total) {
+  // (v2.3.185: not in KID MODE - "THE BISTRO TAKES THE LEAD!" with a grumble, in a race the Bistro can't win there)
+  if (ahead !== Rv.ahead && Rv.el > 8 && G.time - Rv.leadT > 6 && Rv.n < G.total && !kidReal()) {
     Rv.ahead = ahead;
     Rv.leadT = G.time;
     sfx(ahead ? "grumble" : "chime", X0); // (v1.8.14: heard as well as read)
@@ -80874,8 +81029,10 @@ function drawIntro(t) {
     w = Rr - L,
     h = B - T,
     per = S0.per || INTRO_PER,
-    i = Math.min(INTRO_LINES.length - 1, Math.floor(S0.t / per)),
-    u = clamp((S0.t - i * per) / per, 0, 1), // (how far through this picture)
+    i0 = Math.min(S0.lines.length - 1, Math.floor(S0.t / per)),
+    u = clamp((S0.t - i0 * per) / per, 0, 1), // (how far through this picture)
+    // (v2.3.185 review: KID MODE's short opening has two lines - its second is the last picture)
+    i = S0.kidShort && i0 > 0 ? INTRO_LINES.length - 1 : i0,
     k = Math.min(w / 960, h / 540), // (the picture's scale)
     tall = h > w * 1.05,
     cx = L + w / 2,
@@ -80974,7 +81131,7 @@ function drawIntro(t) {
     );
   }
   // each picture fades in from the dark
-  const fin = clamp((S0.t - i * per) / 0.6, 0, 1);
+  const fin = clamp((S0.t - i0 * per) / 0.6, 0, 1); // (v2.3.185 review: i0, the line's own time)
   if (fin < 1) rect(L, T, w, h, withA(col("#02010a"), 1 - fin));
 }
 
@@ -81489,7 +81646,9 @@ function funDecor(V, t, layer) {
       }
       R.setAdd(false);
     }
-    if (ev === "xmas" || ev === "newyear") {
+    // (v2.3.186: not in the tall view's front strip - there it fell only in the bottom band, behind the pads; tall.ts
+    //  snows over the whole screen instead, tallSnow)
+    if ((ev === "xmas" || ev === "newyear") && !VPANEL.on) {
       R.setAdd(true);
       for (let i = 0; i < 60; i++) {
         const sx = ((hash(i * 3.7) * 1100 + Math.sin(t * 0.6 + i) * 20) % 1000) - 20,
@@ -81939,9 +82098,9 @@ function funHud(g, s, t, fD, sx, sy) {
                 ? ""
                 : M.kind === "stork"
                   ? storkUp()
-                    ? "P1: A D  ·  P2: ◀ ▶" // (v2.3.167 review: the turned sky steers left and right - a narrow PC window)
-                    : "P1: W S  ·  P2: ▲ ▼" // (v2.3.165: ▲ ▼ - the display font drew ↑ ↓ as tiny arrows)
-                  : "P1: A D  ·  P2: ◀ ▶"; // (v2.2.8 review: ◀ ▶ - the display font draws ← → as two tiny dashes)
+                    ? MINI_KEYS("left", "right") // (v2.3.167 review: the turned sky steers left and right - a narrow PC window)
+                    : MINI_KEYS("up", "down") // (v2.3.165: ▲ ▼ - the display font drew ↑ ↓ as tiny arrows)
+                  : MINI_KEYS("left", "right"); // (v2.2.8 review: ◀ ▶ - the display font draws ← → as two tiny dashes)
           if (kl) {
             const f0 = g.font,
               c0 = g.fillStyle;
@@ -82367,7 +82526,8 @@ function funHud(g, s, t, fD, sx, sy) {
       g.globalAlpha = Math.min(1, S0.t / 0.8);
     }
     // (v1.7.0) the opening's titles: the café's name over the first picture, the tour's over the last
-    if (S0.intro && (i === 0 || i === INTRO_LINES.length - 1)) {
+    if (S0.intro && (i === 0 || i === S0.lines.length - 1)) {
+      // (v2.3.185 review: S0.lines - the kid opening's last of two)
       const ta = Math.min(1, (S0.t - i * per) / 0.8);
       g.globalAlpha = ta;
       g.textAlign = "center";
@@ -82479,7 +82639,9 @@ function funHud(g, s, t, fD, sx, sy) {
     };
     // (v1.7.2) THE STORY'S GOAL, IN SIGHT: how many stops are left to the Grand Festival at the heart of Andromeda (the
     // tour only - not endless, the daily challenge or the other modes)
-    if (envoyTour() && G.level < LAST_LEVEL) {
+    // (v2.3.185) KID MODE'S CARD: the stop, the challenge and what's new - not stops-left, gravity, the cocktail, the sky
+    //  and the twist (ten rows of small text, about 60 words in 4 s, for a child who can't read them)
+    if (envoyTour() && G.level < LAST_LEVEL && !kidReal()) {
       const left = LAST_LEVEL - G.level;
       fitText(
         g,
@@ -82516,7 +82678,7 @@ function funHud(g, s, t, fD, sx, sy) {
       );
     // (v1.8.0) THIS WORLD'S GRAVITY: how strong it is (Earth = 1) and what it's like - under the other lines
     // (v2.3.79: not in Time Attack or Boss Rush - gravity and the house cocktail are off there, as on the pause screen)
-    if (!(G.ta || G.brush)) {
+    if (!(G.ta || G.brush) && !kidReal()) {
       const gv = gravNow(),
         gq = gravQ();
       fitText(
@@ -82532,7 +82694,7 @@ function funHud(g, s, t, fD, sx, sy) {
     }
     // (v1.8.7) ON THE MENU: this stop's house cocktail, in its own colour (put together from its translated pieces)
     // (v2.3.134: not on the first tour's stop 1 for one player - no house specials there now, see ckCount)
-    if (!(G.ta || G.brush) && !ckOffHere()) {
+    if (!(G.ta || G.brush) && !ckOffHere() && !kidReal()) {
       const ck = HOUSE_CK[tourStop()];
       if (ck)
         fitText(
@@ -82561,7 +82723,7 @@ function funHud(g, s, t, fD, sx, sy) {
           SPECIALS[on[0]].c
         );
       // (v2.0.8) and the stop's own space event
-      const sk = specOn() && G.level >= 3 ? evSig(tourStop()) : null; // (as evLevelStart decides it)
+      const sk = specOn() && G.level >= 3 && !kidReal() ? evSig(tourStop()) : null; // (as evLevelStart decides it)
       if (sk)
         fitText(
           g,
@@ -82583,7 +82745,13 @@ function funHud(g, s, t, fD, sx, sy) {
         const room = ty0 + (row + 24) * s * kA < cssH * 0.955 - 13 * s * Math.min(1.3, TXT());
         // (v2.3.137: not a LOW GRAVITY twist under the GRAVITY row - the card said LOW GRAVITY twice, once as
         //  "everything floats" and once as a twist; its rule comes in play)
-        if (TW0 && TW0.name && room && !(TW0.kind === "lowg" && !(G.ta || G.brush) && gravNow() < 0.3))
+        if (
+          TW0 &&
+          TW0.name &&
+          room &&
+          !kidReal() &&
+          !(TW0.kind === "lowg" && !(G.ta || G.brush) && gravNow() < 0.3)
+        )
           // (review: only where the gravity row says it floats - Puffball's ZERO GRAVITY is at 0.6 g)
           fitText(
             g,
@@ -87382,7 +87550,10 @@ function holidayBack(ev, t) {
   }
 }
 function holidayFront(ev, t) {
-  if (ev === "xmas") {
+  // (v2.3.186: no tree with the touch pads up in the tall view or on the mirror stop - it stood under POUR (player 2's
+  //  on an upright tablet) and, mirrored, next to the bottom bar's bartender under RUN)
+  // (review: by the device, not the pads' visibility - they hide off play, and the tree popped back at every clear/pause)
+  if (ev === "xmas" && !((VERT || LAYOUT_MIRROR) && lastDev === "touch" && !G.demo && G.state !== "menu")) {
     // the tree: three tiers, tinsel, twinkling baubles, a shining star and presents underneath
     // (v2.3.25: 908, was 836 - right on the bottom bar's tap, in front of the bartender, hiding half of her)
     // (v2.3.25 review: 890 - at 908 its presents went under a tablet's touch pad; and in the tall view (a phone held
@@ -95592,7 +95763,8 @@ function levelClearMech(demo) {
       // (v2.3.14: to the front, and the POUR skip waits for it - it showed at 3.8 s, after the skip opened)
       if (G.state === "clear" || (G.state === "paused" && G.prev === "clear"))
         calloutReward({
-          text: "FLAWLESS!  SCORE x" + flawMul().toFixed(1) + " FROM NOW ON",
+          // (v2.3.185: just FLAWLESS! in KID MODE - a score multiplier is a sum a child doesn't need)
+          text: kidReal() ? "FLAWLESS!" : "FLAWLESS!  SCORE x" + flawMul().toFixed(1) + " FROM NOW ON",
           c: "#ffd24d",
           life: 2.6,
           max: 2.6,
@@ -98832,11 +99004,12 @@ window.addEventListener("keydown", (e) => {
   }
 });
 
+// (v2.3.187: a controller first - a phone or tablet with a pad was told to TOUCH THE SCREEN)
 const pressText = () =>
-  lastDev === "touch" || coarse
-    ? "TOUCH THE SCREEN"
-    : lastDev === "pad"
-      ? "PRESS ANY BUTTON"
+  lastDev === "pad"
+    ? "PRESS ANY BUTTON"
+    : lastDev === "touch" || coarse
+      ? "TOUCH THE SCREEN"
       : "PRESS ANY KEY";
 // the attract screens' text and boxes, drawn on top of the game picture
 // (v1.5.42) where the corner buttons are (screen pixels; measured at most twice a second) - for neon2 below
@@ -99783,8 +99956,8 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-−]?\d/;
-const GAME_VERSION = "v2.3.184",
-  GAME_DATE = "23.12.2026",
+const GAME_VERSION = "v2.3.187",
+  GAME_DATE = "24.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
 let FD = '"Bungee", "Impact", sans-serif';
@@ -101962,6 +102135,9 @@ function drawHud(fps) {
   if (crtOn && retroLook && !CRT_ACTIVE) drawScanlines(g); // (v1.4.54: never in SMOOTH HD - they striped the whole picture)
 }
 // ---- how to play, in the words of whatever you're holding (keyboard, controller or touch screen) ----
+// (v2.3.187 review: how many controllers are plugged in)
+const padCount = () =>
+  Array.from(navigator.getGamepads ? navigator.getGamepads() : []).filter((p) => p && p.connected).length;
 function helpLines() {
   const tap = pourMode === "tap";
   if (twoP() && VERT)
@@ -101995,6 +102171,16 @@ function helpLines() {
   // (v2.3.124) THE TWO-PLAYER CARD NAMES THE KEYS REALLY SET (keyFor - remapped, or as printed on the keyboard); with
   //  the usual keys the lines are as before, so their fixed rows still match
   const kf = keyFor;
+  // (v2.3.187) TWO ON CONTROLLERS get the controller's lines - the card was titled KEYBOARD and listed W S / A D / H
+  // (review: only with two controllers - P1 on the keys and P2 on the only pad kept the keyboard card)
+  if (twoP() && lastDev === "pad" && padCount() >= 2)
+    return [
+      "EACH ON YOUR OWN CONTROLLER",
+      "D-PAD ↑ ↓  or  LB / RB   change bar",
+      "D-PAD ← →   run for empties and tips",
+      (tap ? "A   pour - it fills and slides by itself" : "HOLD A to fill  ·  LET GO to slide") +
+        "  ·  Y holy water  ·  B cross",
+    ];
   if (twoP())
     return [
       "P1:  " +
@@ -102200,7 +102386,9 @@ function drawHelp(g, s, t, fD, fB, sx, sy) {
   g.font = fD(11);
   g.fillStyle = "#5ff5c8";
   g.fillText(
-    { pad: "CONTROLLER", touch: "TOUCH", keys: "KEYBOARD" }[twoP() ? "keys" : lastDev] +
+    { pad: "CONTROLLER", touch: "TOUCH", keys: "KEYBOARD" }[
+      twoP() && !(lastDev === "pad" && padCount() >= 2) ? "keys" : lastDev
+    ] + // (v2.3.187: two on controllers - CONTROLLER)
       "  ·  POUR: " +
       (pourMode === "tap" ? "TAP" : "HOLD") +
       (lastDev === "keys" ? "  (T to change)" : ""), // (v2.3.33: keys only - a controller has no T)
@@ -102803,7 +102991,9 @@ function drawEndingHud(g, s, fD, fB) {
       ((G.loop || 0) > 0
         ? lastDev === "touch"
           ? "TAP TO SKIP"
-          : "PRESS ANY KEY TO SKIP"
+          : lastDev === "pad"
+            ? "PRESS A TO SKIP" // (v2.3.187: a controller has buttons) (review: only A / START / X skip - not "any")
+            : "PRESS ANY KEY TO SKIP"
         : E.armT !== undefined && et - E.armT < 2.5
           ? lastDev === "touch"
             ? "TAP AGAIN TO SKIP"
@@ -103543,6 +103733,7 @@ function SFX_K(name) {
   //  spread). These four up 4 dB, the FULL ding 3 (the master's peaks were 0.49 at most - room to spare)
   if (name === "chime" || name === "pour" || name === "ready" || name === "nope") return 1.6;
   if (name === "full") return 1.4;
+  if (name === "boom" && SFX_BG) return 0.3; // (v2.3.186 review: New Year's quiet fireworks in play - a far pop, bgSfx)
   return COMFORT.calm && SFX_LOUD.has(name) ? 0.5 : 1;
 }
 // (v2.3.38: how deep and how long the music dips under each big moment)
@@ -109390,6 +109581,36 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.187",
+    title: "KEY TALK",
+    items: [
+      "THE CUPS ROUND, THE MINI-GAMES AND CASTAWAY ISLAND NAME YOUR OWN KEYS AFTER A REMAP",
+      "TWO PLAYERS ON CONTROLLERS GET THE CONTROLLER'S CARD, NOT THE KEYBOARD'S",
+      "A CONTROLLER IS TOLD TO PRESS A TO SKIP, AND PRESS ANY BUTTON ON A PHONE OR TABLET'S MENU",
+      "TWO KEYBOARD PLAYERS: THE FLAVOUR TIP NAMES BOTH FLAVOUR KEYS",
+    ],
+  },
+  {
+    ver: "v2.3.186",
+    title: "SNOWFALL",
+    items: [
+      "NEW YEAR: FIREWORKS IN PLAY GO UP OVER THE WINDOWS WITH A SOFT POP - NO FLASH OR BOOM OVER THE BARS, NONE IN KID MODE",
+      "ON AN UPRIGHT PHONE THE SNOW FALLS OVER THE WHOLE SCREEN, NOT JUST BEHIND THE BUTTONS",
+      "THE CHRISTMAS TREE NO LONGER STANDS UNDER THE TOUCH BUTTONS (UPRIGHT, OR ON THE MIRROR STOP)",
+      "POLISH: THE HOLIDAY SETTING READS WG DATY (ŚWIĘTA) ON A SMALL PHONE",
+    ],
+  },
+  {
+    ver: "v2.3.185",
+    title: "LITTLE READERS",
+    items: [
+      "KID MODE: THE OPENING STORY SHOWS ITS FIRST AND LAST PICTURES - 15 SECONDS, NOT 40",
+      "KID MODE: THE ARRIVAL CARD HAS THE STOP, THE CHALLENGE AND WHAT'S NEW - NO GRAVITY, COCKTAIL, SKY OR TWIST ROWS",
+      "KID MODE: JUST FLAWLESS! AND NO BISTRO-TAKES-THE-LEAD GRUMBLE",
+      "RELAX SAYS NO LOSING - JUST ENJOY IT (NOT NO HURRY, BEFORE A HEAT WAVE)",
+    ],
+  },
   {
     ver: "v2.3.184",
     title: "KIDS FIRST",

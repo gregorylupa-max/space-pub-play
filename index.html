@@ -4482,6 +4482,22 @@ const DICT_ROWS                             = [
   ["THE WRONG THING", "DIE VERKEERDE DING", "NIE TO, CO TRZEBA"],
   ["CHOCOLATE", "SJOKOLADE", "CZEKOLADA"],
   ["MINT", "MENT", "MIĘTA"],
+  ["FULL UP", "VOL GEËET", "PEŁNY BRZUCH"], // (v2.3.205)
+  [
+    "A BEATEN BOSS'S LINE COMES FIRST - BEFORE THE TROPHIES AND COINS IT BRINGS",
+    "'N VERSLANE BAAS SE REËL KOM EERSTE - VOOR DIE TROFEË EN MUNTE WAT DIT BRING",
+    "NAPIS O POKONANYM BOSSIE JEST PIERWSZY - PRZED TROFEAMI I MONETAMI",
+  ],
+  [
+    "A WASTED SHAKE ON A GULPING OR FULL BOSS MAKES A SOUND, AND SAYS WHOSE IT WAS",
+    "'N VERMORSTE SKOMMEL OP 'N SLUKKENDE OF VOL BAAS MAAK 'N GELUID, EN SÊ WIE S'N DIT WAS",
+    "ZMARNOWANY KOKTAJL U PRZEŁYKAJĄCEGO LUB SYTEGO BOSSA WYDAJE DŹWIĘK I POKAZUJE, CZYJ BYŁ",
+  ],
+  [
+    "THE BOSS PILL FITS ITS WORDS IN EVERY LANGUAGE, AND A FULL BOSS NO LONGER ASKS FOR MORE",
+    "DIE BAAS-PIL PAS SY WOORDE IN ELKE TAAL, EN 'N VOL BAAS VRA NIE MEER VIR NOG NIE",
+    "PIGUŁKA BOSSA MIEŚCI NAPIS W KAŻDYM JĘZYKU, A SYTY BOSS NIE PROSI JUŻ O WIĘCEJ",
+  ],
   ["SPARE CHANGE", "KLEINGELD", "DROBNE"], // (v2.3.204)
   [
     "THE SHOP SAYS ALL THE WAYS TO EARN COINS - THANK-YOU GIFTS AND TROPHIES TOO",
@@ -13197,6 +13213,11 @@ const DICT_ROWS                             = [
   ["NO MORE!", "GENOEG!", "JUŻ DOŚĆ!"],
   // (v2.3.37) a boss still swallowing the last shake
   ["STILL GULPING!", "NOG BESIG OM TE SLUK!", "JESZCZE PRZEŁYKA!"],
+  [
+    "ONE SHAKE PER GULP - WAIT TILL THE BOSS SWALLOWS!",
+    "EEN MELKSKOMMEL PER SLUK - WAG TOT DIE BAAS GESLUK HET!",
+    "JEDEN KOKTAJL NA ŁYK - POCZEKAJ, AŻ BOSS PRZEŁKNIE!",
+  ], // (v2.3.205)
   [
     "ONE SHAKE PER GULP - WAIT TILL HE SWALLOWS!",
     "EEN MELKSKOMMEL PER SLUK - WAG TOT HY GESLUK HET!",
@@ -27670,14 +27691,16 @@ function update(dt) {
       G.caught = G.caught || new Set();
       G.caught.add(s.batch);
       splash(s.lane, catcher.x + 20, LY(s.lane, catcher.x) - 18, s.flavor);
-      if (!demo) worldText("STILL GULPING!", catcher, "#ffd24d");
+      if (!demo) worldText("STILL GULPING!", catcher, "#ffd24d", undefined, s.owner ? P2 : P1); // (v2.3.205: whose)
+      if (!demo) sfx("nope", catcher.x); // (v2.3.205: a wasted shake was silent on a busy bar)
     } else if (catcher && bigFull(catcher)) {
       // (v2.3.10: full - he waves the extra shake away; it just splashes on the bar - see bigFull)
       s.dead = true;
       G.caught = G.caught || new Set();
       G.caught.add(s.batch);
       splash(s.lane, catcher.x + 20, LY(s.lane, catcher.x) - 18, s.flavor);
-      if (!demo) worldText("NO MORE!", catcher, "#ffd24d");
+      if (!demo) worldText("NO MORE!", catcher, "#ffd24d", undefined, s.owner ? P2 : P1);
+      if (!demo) sfx("nope", catcher.x); // (v2.3.205)
     } else if (catcher && catcher.type.evil) {
       // you served a devil! it laughs, drinks it, and keeps coming
       s.dead = true;
@@ -30097,10 +30120,13 @@ function twistServed(c, s, demo) {
       sfx("burp", c.x);
       // (v2.3.59: no *HIC* in kid mode)
       worldText(
-        (kidReal()
-          ? ["BUUURP!", "YUM!", "OOF... MORE!", "MY BELT!", "BURP! PARDON ME"]
-          : ["BUUURP!", "*HIC*", "OOF... MORE!", "MY BELT!", "BURP! PARDON ME"])[
-          Math.floor(Math.random() * 5)
+        // (v2.3.205: not "OOF... MORE!" on the shake that fills him - he asked for more as he waddled out full)
+        (c.fed >= (c.type.need || GLUTTON_FED)
+          ? ["BUUURP!", "MY BELT!", "BURP! PARDON ME"]
+          : kidReal()
+            ? ["BUUURP!", "YUM!", "OOF... MORE!", "MY BELT!", "BURP! PARDON ME"]
+            : ["BUUURP!", "*HIC*", "OOF... MORE!", "MY BELT!", "BURP! PARDON ME"])[
+          Math.floor(Math.random() * (c.fed >= (c.type.need || GLUTTON_FED) ? 3 : 5))
         ],
         c,
         "#ffb0e0"
@@ -63836,6 +63862,7 @@ function kidUpdate(dt, demo) {
   if (bk && !demo && G.state === "play" && !G.bossDone) {
     if (G.boss && !customers.some((c) => c.type.kind === bk)) G.boss = "again";
     if (G.boss !== true && G.total - G.served <= 4) {
+      const again = G.boss === "again"; // (v2.3.205: kept before G.boss = true - the check below always passed)
       if (!G.boss) G.total++;
       G.boss = true;
       // (v1.4.63) TOUGHER BOSSES: hungrier (more shakes), quicker to march on you, and each shake shoves them back less -
@@ -63886,9 +63913,10 @@ function kidUpdate(dt, demo) {
       ];
       // (v2.3.37) HOW TO FEED HIM, now that he swallows one at a time - the first three boss fights on a profile
       // (v2.3.37 review: not again when he's back after a lost life - three fights, not three entrances)
-      if (!G.demo && G.boss !== "again" && store.get("gulpHow", 0) < 3) {
+      if (!G.demo && !again && store.get("gulpHow", 0) < 3) {
         store.set("gulpHow", store.get("gulpHow", 0) + 1);
-        G.bossLines.push(calloutKeep("ONE SHAKE PER GULP - WAIT TILL HE SWALLOWS!", "#ffd24d", 2.6));
+        // (v2.3.205: THE BOSS - the Jelly Queen is a she)
+        G.bossLines.push(calloutKeep("ONE SHAKE PER GULP - WAIT TILL THE BOSS SWALLOWS!", "#ffd24d", 2.6));
       }
       G.flash = 0.3;
       G.flashC = [1, 0.4, 0.9, 1];
@@ -64040,10 +64068,14 @@ function kidBossDone(c) {
   if (!c.type.boss) return;
   G.bossDone = true;
   bossDrop(); // (v2.3.184 review)
-  funBoss();
   const got = feedersBonus(c, 3000); // (v1.5.98: to whoever fed it, with two players - twists.ts)
   // (v2.3.184: kept - in six fights it was queued and trimmed or cleared away unseen every time)
-  calloutKeep(NICE[c.type.kind] + " IS FULL!  BOSS BEATEN  +" + got, "#ff5fd8", 2.6); // (v2.3.10: the real points)
+  const hd = calloutKeep(NICE[c.type.kind] + " IS FULL!  BOSS BEATEN  +" + got, "#ff5fd8", 2.6); // (v2.3.10: the real points)
+  // (v2.3.205) THE WIN FIRST: funBoss ran first, so the trophy, BARTENDER LEVEL, a new trail and the boss coins all
+  //  queued ahead of the boss's own line - it showed 11 s into the clear screen for under a second, or not at all
+  funBoss();
+  // (v2.3.205 review: and its coins under it - "+25 COINS · BOSS BEATEN" showed 3 s before the headline it belongs to)
+  for (const o of G.callouts) if (o !== hd && o.sub && /BOSS BEATEN/.test(o.text || "")) o.with = hd;
   for (let i = 0; i < 40; i++) confetti(rnd(0, PW), -10, 1);
   fireworks(4);
 }
@@ -100598,7 +100630,7 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-−]?\d/;
-const GAME_VERSION = "v2.3.204",
+const GAME_VERSION = "v2.3.205",
   GAME_DATE = "24.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -103126,7 +103158,7 @@ function drawSigns(g, s, t, sx, sy) {
       const lbl =
         (c.type.boss ? "BOSS  ·  " : "") + (c.fed || 0) + " / " + (c.type.need || GLUTTON_FED) + " SHAKES";
       g.font = Math.round(12 * s * TXT()) + "px " + FD; // (v2.3.24: TEXT SIZE)
-      const lw = g.measureText(lbl).width + 16 * s,
+      const lw = g.measureText(T(lbl)).width + 16 * s, // (v2.3.205: the translation's width - af ran past the edge)
         lh = 20 * s;
       // (v2.3.129) KEPT ON THE SCREEN: centred on a boss walking in by the door, "BOSS ·" was off the left edge of a
       //  sideways phone (by up to 46 px at 568x320)
@@ -110286,6 +110318,15 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.205",
+    title: "FULL UP",
+    items: [
+      "A BEATEN BOSS'S LINE COMES FIRST - BEFORE THE TROPHIES AND COINS IT BRINGS",
+      "A WASTED SHAKE ON A GULPING OR FULL BOSS MAKES A SOUND, AND SAYS WHOSE IT WAS",
+      "THE BOSS PILL FITS ITS WORDS IN EVERY LANGUAGE, AND A FULL BOSS NO LONGER ASKS FOR MORE",
+    ],
+  },
   {
     ver: "v2.3.204",
     title: "SPARE CHANGE",

@@ -839,7 +839,7 @@ body.touch2p.tpMiniG #touch .tp small.tpL, body.touch2p.tpCups #touch .tp small.
     <button id="bStart" class="primary">▶ START <kbd>Enter</kbd></button>
     <button id="bCont" class="wide" hidden>▶ CONTINUE: <b id="vCont"></b></button>
     <h3 class="sec">YOUR GAME <small class="hint" id="hintChg">TAP TO CHANGE</small></h3>
-    <button id="bProf" class="opt"><span>PLAYING AS</span><b id="vProf"></b></button>
+    <!-- (v2.3.209) PROFILE, not PLAYING AS: beside PLAYERS · 1 PLAYER a newcomer couldn't tell the two "player" cards apart --><button id="bProf" class="opt"><span>PROFILE</span><b id="vProf"></b></button>
     <button id="bPlayers" class="opt"><span>PLAYERS</span><b id="vPlayers">1 PLAYER</b><kbd>2</kbd></button>
     <button id="bDiff" class="opt"><span>DIFFICULTY</span><b id="vDiff">NORMAL</b></button>
     <button id="bChar" class="opt"><span>BARTENDER</span><b id="vChar">JACK</b><kbd>B</kbd></button>
@@ -4482,6 +4482,12 @@ const DICT_ROWS                             = [
   ["THE WRONG THING", "DIE VERKEERDE DING", "NIE TO, CO TRZEBA"],
   ["CHOCOLATE", "SJOKOLADE", "CZEKOLADA"],
   ["MINT", "MENT", "MIĘTA"],
+  ["NAME TAG", "NAAMPLAATJIE", "IDENTYFIKATOR"], // (v2.3.209)
+  [
+    "THE MENU'S PROFILE CARD SAYS PROFILE - IT LOOKED LIKE THE PLAYERS CARD BESIDE IT",
+    "DIE KIESLYS SE PROFIELKAART SÊ PROFIEL - DIT HET SOOS DIE SPELERS-KAART LANGS DIT GELYK",
+    "KARTA PROFILU W MENU MÓWI PROFIL - WYGLĄDAŁA JAK KARTA GRACZY OBOK",
+  ],
   ["FIRST LOOK", "EERSTE KYK", "PIERWSZE SPOJRZENIE"], // (v2.3.208)
   [
     "THE OPENING SPACE SHOW SAYS ASTRO CAFÉ FROM THE START",
@@ -7823,6 +7829,7 @@ const DICT_ROWS                             = [
   ["CLICK TO CHANGE", "KLIK OM TE VERANDER", "KLIKNIJ, BY ZMIENIĆ"], // (v2.3.162)
   ["PRESS A TO CHANGE", "DRUK A OM TE VERANDER", "NACIŚNIJ A, BY ZMIENIĆ"], // (v2.3.162)
   ["PLAYING AS", "SPEEL AS", "GRASZ JAKO"],
+  ["PROFILE", "PROFIEL", "PROFIL"], // (v2.3.209: the menu card's label)
   ["PLAYERS", "SPELERS", "GRACZE"],
   ["BARTENDER", "KROEGMAN", "BARMAN"],
   ["START AT LEVEL", "BEGIN BY VLAK", "START OD POZIOMU"],
@@ -100691,7 +100698,7 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-−]?\d/;
-const GAME_VERSION = "v2.3.208",
+const GAME_VERSION = "v2.3.209",
   GAME_DATE = "24.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -110379,6 +110386,11 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.209",
+    title: "NAME TAG",
+    items: ["THE MENU'S PROFILE CARD SAYS PROFILE - IT LOOKED LIKE THE PLAYERS CARD BESIDE IT"],
+  },
   {
     ver: "v2.3.208",
     title: "FIRST LOOK",

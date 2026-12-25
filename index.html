@@ -263,6 +263,9 @@ body.txt1 .panel button b, body.txt2 .panel button b { overflow-wrap: break-word
 /* (v1.4.88) GAME OVER: PLAY AGAIN and MENU always in reach - on a short screen (a phone held sideways) the score, the tip
    and the results pushed them below the bottom edge; now they stay pinned to the bottom of the panel while it scrolls */
 #over > .buttons { position: sticky; bottom: 0; z-index: 2; }
+/* (v2.3.221) PLAY AGAIN OUTLINED BESIDE CONTINUE: two look-alike green buttons doing different things - see endgame.ts */
+#over > .buttons button.primary.alt { background: transparent; color: var(--cyan, #5ff5c8); border-color: var(--cyan, #5ff5c8); box-shadow: none; }
+#over > .buttons button.primary.alt:hover { background: rgba(95,245,200,.15); }
 /* (v2.3.156: and wherever the panel scrolls - main.ts overScrolls - the score rows showed through and between them) */
 #over.scrolls > .buttons { bottom: -12px; padding: 10px 0 12px; margin-bottom: -12px;
   background: linear-gradient(rgba(14, 8, 28, 0), rgba(14, 8, 28, .92) 26%); }
@@ -2934,6 +2937,31 @@ function rimmed(fn, ink, rim) {
     fn();
     return;
   }
+  // (v2.3.220) THE RIM IN ONE GO AT THE LOWEST QUALITY: the bartender was drawn ten times over (eight rim copies, two
+  //  outline copies) - now the silhouette is worked out once and copied, as outlinedLit does (the same picture)
+  if (QUAL < 1 && R.silBegin && !R.silOn && !OUT) {
+    const r = (retroLook ? 1 / pxScale : 1.1) * 2.2,
+      o = retroLook ? 1 / pxScale : 1.1,
+      shd = CAST_SHADOW;
+    CAST_SHADOW = null;
+    OUT = ink;
+    let segs = null;
+    R.silBegin();
+    try {
+      fn();
+    } finally {
+      segs = R.silEnd();
+      OUT = null;
+    }
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      R.silDraw(segs, Math.cos(a) * r, Math.sin(a) * r, rim);
+    }
+    for (const [ux, uy] of OUT2) R.silDraw(segs, ux * o, uy * o, ink);
+    fn();
+    CAST_SHADOW = shd;
+    return;
+  }
   const r = (retroLook ? 1 / pxScale : 1.1) * 2.2,
     shd = CAST_SHADOW;
   if (shd && QUAL >= 1) {
@@ -3018,7 +3046,9 @@ function outlined(fn, ink) {
 let CAST_SHADOW = null;
 function outlinedLit(fn, ink, rim, dx, dy) {
   const o = retroLook ? 1 / pxScale : 1.1;
-  if (R.kind === "CPU" && QUAL < 1) {
+  // (v2.3.220: the video card skips them at the lowest quality too - on a weak phone the outline pass was a third of
+  //  the figures' drawing, for a 1-px edge; the bartender keeps a rim - see rimmed)
+  if (QUAL < 1) {
     fn();
     return;
   } // a struggling CPU skips outlines entirely
@@ -4501,6 +4531,38 @@ const DICT_ROWS                             = [
   ["THE WRONG THING", "DIE VERKEERDE DING", "NIE TO, CO TRZEBA"],
   ["CHOCOLATE", "SJOKOLADE", "CZEKOLADA"],
   ["MINT", "MENT", "MIĘTA"],
+  ["SO CLOSE", "SO NABY", "TAK BLISKO"], // (v2.3.221)
+  [
+    "GAME OVER SAYS HOW FAR INTO THE STOP YOU GOT",
+    "SPEL VERBY SÊ HOE VER JY IN DIE STOP GEKOM HET",
+    "KONIEC GRY MÓWI, JAK DALEKO DOSZEDŁEŚ NA PRZYSTANKU",
+  ],
+  [
+    "CONTINUE IS THE GREEN BUTTON - PLAY AGAIN IS OUTLINED BESIDE IT",
+    "GAAN VOORT IS DIE GROEN KNOPPIE - SPEEL WEER IS LANGS DIT OMLYN",
+    "KONTYNUUJ TO ZIELONY PRZYCISK - ZAGRAJ PONOWNIE OBOK MA OBRAMOWANIE",
+  ],
+  [
+    "NO CONTINUE ON THE MENU FOR STOP 1",
+    "GEEN GAAN VOORT OP DIE KIESLYS VIR STOP 1 NIE",
+    "BRAK KONTYNUACJI W MENU DLA PRZYSTANKU 1",
+  ],
+  [
+    "A TAP RIGHT AWAY SKIPS THE YOU'RE FIRED SCENE",
+    "'N TIK DADELIK SLAAN DIE JY'S AFGEDANK-TONEEL OOR",
+    "DOTKNIĘCIE OD RAZU POMIJA SCENĘ ZWOLNIENIA",
+  ],
+  ["EASY ON THE PHONE", "SAG OP DIE FOON", "LEKKO DLA TELEFONU"], // (v2.3.220)
+  [
+    "SLOW PHONES DRAW EACH PICTURE FASTER AT THE LOWEST QUALITY",
+    "STADIGE FONE TEKEN ELKE PRENT VINNIGER OP DIE LAAGSTE KWALITEIT",
+    "WOLNE TELEFONY RYSUJĄ KAŻDĄ KLATKĘ SZYBCIEJ PRZY NAJNIŻSZEJ JAKOŚCI",
+  ],
+  [
+    "THE STOP LINE KEEPS CLEAR OF LIVES ON SIDEWAYS PHONES",
+    "DIE STOP-REËL BLY WEG VAN LEWENS OP FONE OP HUL KANT",
+    "LINIA PRZYSTANKU NIE ZACHODZI NA ŻYCIA NA TELEFONACH W POZIOMIE",
+  ],
   ["ONE TWO THREE", "EEN TWEE DRIE", "RAZ DWA TRZY"], // (v2.3.219)
   [
     "A NEW PLAYER'S FIRST STOP CARD SHOWS HOW TO PLAY IN THREE STEPS",
@@ -19146,6 +19208,7 @@ const DICT_PAT                             = [
   [/^HOLO-SHOW\s+(\d+)$/, "HOLO-VERTONING  $1", "HOLO-SHOW  $1"],
   // (v1.5.41) the lives left, between stops
   [/^LIVES LEFT: (\d+)$/, "LEWENS OOR: $1", "POZOSTAŁE ŻYCIA: $1"],
+  [/^(\d+) \/ (\d+) SERVED HERE$/, "$1 / $2 HIER BEDIEN", "$1 / $2 OBSŁUŻONO TUTAJ"], // (v2.3.221: GAME OVER)
   [/^TEAM LIVES LEFT: (\d+)$/, "SPANLEWENS OOR: $1", "POZOSTAŁE ŻYCIA DRUŻYNY: $1"], // (v2.3.130: co-op)
   // (v1.5.42) the endings' counts and credits, the trip to Andromeda, arriving at a stop
   [
@@ -20627,6 +20690,7 @@ let W = 960,
   dpr = 1,
   pxScale = 1,
   hdpr = 1,
+  hdprScr = 1, // (v2.3.220: the screen's own density, at most 2 - hdpr is lower at QUAL 0, see resize)
   u = 1;
 let RW = 1,
   RH = 1,
@@ -20826,7 +20890,11 @@ function resize() {
       cv.height = RH;
     }
   }
-  hdpr = Math.min(2, window.devicePixelRatio || 1);
+  hdprScr = Math.min(2, window.devicePixelRatio || 1);
+  // (v2.3.220) THE WORDS' LAYER LIGHTER ON A STRUGGLING PHONE: at the lowest quality the world is drawn at 0.6 of the
+  //  screen's density, but the HUD's canvas stayed at the full 2x - 2.8 times the world's pixels to clear and put on
+  //  screen every frame. At QUAL 0 it is 1.5x (44% fewer pixels; the text a little softer)
+  hdpr = QUAL < 1 ? Math.min(1.5, hdprScr) : hdprScr;
   hud.width = Math.round(cssW * hdpr);
   hud.height = Math.round(cssH * hdpr);
   pxScale = (cv ? RH : cssH) / H;
@@ -32211,7 +32279,9 @@ function updateFired(dt) {
     endFired();
     return;
   }
-  F.skip = false;
+  // (v2.3.221: a tap from 0.4 s on is kept for 1.3 s - it was thrown away, and the scene played its whole 8 s;
+  //  review: not one in the first 0.4 s, still tapping through the LOST card)
+  if (t > 1.3 || t < 0.4) F.skip = false;
   // the manager strides in from the staff door on the right
   if (t < 1) {
     const nx = BOSS_X + (PW + 60 - BOSS_X) * Math.pow(1 - t, 1.6);
@@ -32742,7 +32812,11 @@ function gameOver() {
                     G.level +
                     "  ·  " +
                     titleCase(here().name),
-                  "",
+                  // (v2.3.221) HOW FAR INTO THE STOP: a newcomer out at stop 1 saw the run's SERVED, never how close
+                  //  the stop itself came - "18 / 25 SERVED HERE" (the HUD's count)
+                  !G.won && !G.ta && !G.free && G.total > 0 && G.total < 1e6
+                    ? Math.min(G.served, G.total) + " / " + G.total + " SERVED HERE"
+                    : "",
                   false,
                 ],
               ])                                       ),
@@ -32831,6 +32905,10 @@ function gameOver() {
     //  "CONTINUES USED: 1" added - two green buttons doing the same thing (tour 2's first stop still offers it)
     $("oCont").hidden = !sv || (sv.level <= 1 && !(sv.lp > 0));
     if (sv) $("vOCont").textContent = "LEVEL " + sv.level; // (v2.3.22: LEVEL, as the GAME OVER line beside it - was STAGE)
+    // (v2.3.221) ONE GREEN BUTTON: with CONTINUE FROM LEVEL n showing, PLAY AGAIN (back to stop 1) was the same green -
+    //  two look-alike buttons doing different things; PLAY AGAIN is outlined then (the menu's START / CONTINUE are
+    //  told apart the same way)
+    $("oAgain").classList.toggle("alt", !$("oCont").hidden);
     if (G.contN)
       $("overInfo").textContent +=
         ($("overInfo").textContent ? "   ·   " : "") + "CONTINUES USED: " + G.contN;
@@ -84182,7 +84260,8 @@ function funMenuText() {
       sv = contSave();
     if ($k("vContSet")) $k("vContSet").textContent = on ? "ON" : "OFF";
     if ($k("bCont")) {
-      $k("bCont").hidden = !(on && sv);
+      // (v2.3.221: not for stop 1 - it only played stop 1 again, under START doing the same; as GAME OVER, v2.3.39)
+      $k("bCont").hidden = !(on && sv) || (sv.level <= 1 && !(sv.lp > 0));
       if (sv)
         $k("vCont").textContent =
           "LEVEL " + sv.level + " · " + VENUES[sv.level - 1].name + " · SCORE " + sv.g; // (v2.3.22: LEVEL, was STAGE)
@@ -100962,7 +101041,7 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-−]?\d/;
-const GAME_VERSION = "v2.3.219",
+const GAME_VERSION = "v2.3.221",
   GAME_DATE = "25.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -102065,6 +102144,40 @@ function drawHud(fps) {
             lw = g.measureText(lt).width;
             lx = mR + room / 2;
           }
+        }
+      }
+      // (v2.3.220) AND LEFT OF "LIVES": on a sideways phone the stop line ("MERCURY · MILKY WAY 1 OF 20 · SERVED 0 / 25")
+      //  sits at LIVES' height and ran under "LIVES 5" (800x360) - it moves into the room between the score and LIVES,
+      //  smaller if it must (not under 8 px)
+      if (
+        lOk &&
+        lt &&
+        lx === sx(PW / 2) && // (review: not when the modes block above already moved it)
+        !G.versus &&
+        !twoP() &&
+        !HUDB.under &&
+        HUDB.livesL > 0 &&
+        lineY - 8 * s < HUDB.livesB &&
+        lx + lw / 2 > HUDB.livesL - 8 * s
+      ) {
+        const f0 = g.font;
+        g.font = fD(22);
+        const lL = SAFE.l + 14 * s + g.measureText("000000").width + 12 * s,
+          room = HUDB.livesL - 8 * s - lL;
+        g.font = f0;
+        if (room > 40 * s) {
+          const base = parseFloat((/([\d.]+)px/.exec(g.font) || [0, "12"])[1]) || 12; // (the px - "700 9px ...")
+          if (lw > room) {
+            g.font = fB(Math.max(8, base * (room / lw)) / (s * TXT()), 700);
+            lw = g.measureText(lt).width;
+            // (review: still too wide at 8 px - the place alone, without its SERVED count)
+            if (lw > room) {
+              lt = whereLine();
+              lw = g.measureText(lt).width;
+            }
+          }
+          lx = Math.min(lx, HUDB.livesL - 8 * s - lw / 2);
+          lx = Math.max(lx, lL + lw / 2);
         }
       }
       if (lOk) {
@@ -110723,6 +110836,24 @@ profWire();
 // =====================================================================================
 const NEWS = [
   {
+    ver: "v2.3.221",
+    title: "SO CLOSE",
+    items: [
+      "GAME OVER SAYS HOW FAR INTO THE STOP YOU GOT",
+      "CONTINUE IS THE GREEN BUTTON - PLAY AGAIN IS OUTLINED BESIDE IT",
+      "NO CONTINUE ON THE MENU FOR STOP 1",
+      "A TAP RIGHT AWAY SKIPS THE YOU'RE FIRED SCENE",
+    ],
+  },
+  {
+    ver: "v2.3.220",
+    title: "EASY ON THE PHONE",
+    items: [
+      "SLOW PHONES DRAW EACH PICTURE FASTER AT THE LOWEST QUALITY",
+      "THE STOP LINE KEEPS CLEAR OF LIVES ON SIDEWAYS PHONES",
+    ],
+  },
+  {
     ver: "v2.3.219",
     title: "ONE TWO THREE",
     items: [
@@ -116871,7 +117002,7 @@ function autoQuality(f) {
   }
   // (v1.9.6) A NEW SCREEN DENSITY: the window dragged onto a sharper monitor fires no resize (the size in CSS pixels
   //  stays the same) - the game stayed at the old density, stretched and blurred, until the window was resized
-  if (Math.min(2, window.devicePixelRatio || 1) !== hdpr) resize();
+  if (Math.min(2, window.devicePixelRatio || 1) !== hdprScr) resize(); // (v2.3.220: the screen's, not the HUD's)
   if (qualCool > 0) {
     qualCool--;
     return;

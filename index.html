@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0a0610"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Astro Café"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><script>if('serviceWorker' in navigator && /^https?:/.test(location.protocol))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});</script></head><body>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0a0610"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Astro Café"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><meta name="description" content="A space milkshake bar arcade game: pour, slide, catch the empties - for kids and grown-ups."><meta property="og:type" content="website"><meta property="og:title" content="Astro Café: Cosmic Arcade"><meta property="og:description" content="A space milkshake bar arcade game: pour, slide, catch the empties - for kids and grown-ups."><meta property="og:url" content="https://gregorylupa-max.github.io/space-pub-play/"><meta property="og:image" content="https://gregorylupa-max.github.io/space-pub-play/icon-512.png"><meta name="twitter:card" content="summary"><script>if('serviceWorker' in navigator && /^https?:/.test(location.protocol))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});</script></head><body>
 <title>Astro Café: Cosmic Arcade</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -844,6 +844,8 @@ body.touch2p.tpMiniG #touch .tp small.tpL, body.touch2p.tpCups #touch .tp small.
        to and that a tap changes it; then today's challenge, the two big doors (PLAY MORE, SETTINGS) and the small extras -->
   <div class="buttons">
     <button id="bStart" class="primary">▶ START <kbd>Enter</kbd></button>
+    <!-- (v2.3.218) A POLISH OR AFRIKAANS PHONE: the game is in English until you find LANGUAGE in SETTINGS - this offers the phone's own language, in it, once -->
+    <button id="bLangHint" class="wide" hidden></button>
     <button id="bCont" class="wide" hidden>▶ CONTINUE: <b id="vCont"></b></button>
     <h3 class="sec">YOUR GAME <small class="hint" id="hintChg">TAP TO CHANGE</small></h3>
     <!-- (v2.3.209) PROFILE, not PLAYING AS: beside PLAYERS · 1 PLAYER a newcomer couldn't tell the two "player" cards apart --><button id="bProf" class="opt"><span>PROFILE</span><b id="vProf"></b></button>
@@ -4381,6 +4383,15 @@ const DICT_ROWS                             = [
   ["PLAY AGAIN", "SPEEL WEER", "ZAGRAJ JESZCZE RAZ"],
   ["MENU", "KIESLYS", "MENU"],
   ["SHARE ▶", "DEEL ▶", "UDOSTĘPNIJ ▶"],
+  ["COPIED ✓", "GEKOPIEER ✓", "SKOPIOWANO ✓"], // (v2.3.216)
+  ["SAVED ✓", "GESTOOR ✓", "ZAPISANO ✓"], // (v2.3.216)
+  ["🌐 GRAJ PO POLSKU", "🌐 GRAJ PO POLSKU", "🌐 GRAJ PO POLSKU"], // (v2.3.218: always in Polish - it's the offer)
+  ["🌐 SPEEL IN AFRIKAANS", "🌐 SPEEL IN AFRIKAANS", "🌐 SPEEL IN AFRIKAANS"], // (v2.3.218: always in Afrikaans)
+  [
+    "POUR ONLY ON A BAR WHERE A CUSTOMER IS WAITING",
+    "SKINK NET BY 'N KROEG WAAR 'N KLANT WAG",
+    "NALEWAJ TYLKO PRZY BARZE, GDZIE CZEKA KLIENT",
+  ], // (v2.3.217)
   ["QUIT", "OPGEHOU", "PRZERWANO"], // (v1.9.6: a high score's line on tour 2+ - "TOUR 2  ·  LEVEL 5  ·  QUIT" - is translated piece by piece)
   ["BACK TO THE CUP ▶", "TERUG NA DIE BEKER ▶", "WRÓĆ DO TURNIEJU ▶"],
   ["RUN", "LOOP", "BIEG"], // (v1.9.9: af shorter - HARDLOOP ran over the touch button's edge)
@@ -4490,6 +4501,76 @@ const DICT_ROWS                             = [
   ["THE WRONG THING", "DIE VERKEERDE DING", "NIE TO, CO TRZEBA"],
   ["CHOCOLATE", "SJOKOLADE", "CZEKOLADA"],
   ["MINT", "MENT", "MIĘTA"],
+  ["ONE TWO THREE", "EEN TWEE DRIE", "RAZ DWA TRZY"], // (v2.3.219)
+  [
+    "A NEW PLAYER'S FIRST STOP CARD SHOWS HOW TO PLAY IN THREE STEPS",
+    "'N NUWE SPELER SE EERSTE STOP-KAART WYS HOE OM TE SPEEL IN DRIE STAPPE",
+    "KARTA PIERWSZEGO PRZYSTANKU NOWEGO GRACZA POKAZUJE, JAK GRAĆ, W TRZECH KROKACH",
+  ],
+  [
+    "POUR, LET IT SLIDE, CATCH THE EMPTY GLASS",
+    "SKINK, LAAT DIT GLY, VANG DIE LEË GLAS",
+    "NALEJ, NIECH JEDZIE, ZŁAP PUSTĄ SZKLANKĘ",
+  ],
+  ["YOUR LANGUAGE", "JOU TAAL", "TWÓJ JĘZYK"], // (v2.3.218)
+  [
+    "A POLISH OR AFRIKAANS PHONE IS OFFERED ITS OWN LANGUAGE UNDER START",
+    "'N POOLSE OF AFRIKAANSE FOON KRY SY EIE TAAL ONDER BEGIN AANGEBIED",
+    "TELEFON PO POLSKU LUB AFRIKAANS DOSTAJE SWÓJ JĘZYK POD PRZYCISKIEM START",
+  ],
+  [
+    "ONE TAP SWITCHES - THE GAME STILL STARTS IN ENGLISH",
+    "EEN TIK SKAKEL OOR - DIE SPELETJIE BEGIN STEEDS IN ENGELS",
+    "JEDNO DOTKNIĘCIE ZMIENIA - GRA NADAL ZACZYNA PO ANGIELSKU",
+  ],
+  ["WELCOME IN", "KOM BINNE", "ZAPRASZAMY"], // (v2.3.217)
+  [
+    "NOBODY CAUGHT IT? NEW PLAYERS ARE TOLD TO POUR ONLY WHERE A CUSTOMER WAITS",
+    "NIEMAND HET DIT GEVANG NIE? NUWE SPELERS HOOR OM NET TE SKINK WAAR 'N KLANT WAG",
+    "NIKT NIE ZŁAPAŁ? NOWI GRACZE DOWIADUJĄ SIĘ, BY NALEWAĆ TYLKO TAM, GDZIE CZEKA KLIENT",
+  ],
+  [
+    "NO FLAVOUR ORDERS ON YOUR VERY FIRST STOP",
+    "GEEN GEURBESTELLINGS OP JOU HEEL EERSTE STOP NIE",
+    "BRAK ZAMÓWIEŃ SMAKÓW NA TWOIM PIERWSZYM PRZYSTANKU",
+  ],
+  [
+    "STILL THERE? WAITS LONGER BEFORE YOUR FIRST SERVE",
+    "NOG DAAR? WAG LANGER VOOR JOU EERSTE BEDIENING",
+    "JESTEŚ TAM? CZEKA DŁUŻEJ PRZED PIERWSZYM PODANIEM",
+  ],
+  [
+    "TOP LINES KEEP CLEAR OF LIVES ON SIDEWAYS PHONES",
+    "BOONSTE REËLS BLY WEG VAN LEWENS OP FONE OP HUL KANT",
+    "GÓRNE LINIE NIE ZACHODZĄ NA ŻYCIA NA TELEFONACH W POZIOMIE",
+  ],
+  ["TELL A FRIEND", "VERTEL 'N VRIEND", "POWIEDZ ZNAJOMYM"], // (v2.3.216)
+  [
+    "SHARE NOW PUTS THE GAME'S WEB ADDRESS ON THE PICTURE AND IN THE MESSAGE",
+    "DEEL SIT NOU DIE SPELETJIE SE WEBADRES OP DIE PRENT EN IN DIE BOODSKAP",
+    "UDOSTĘPNIJ DODAJE TERAZ ADRES GRY NA OBRAZKU I W WIADOMOŚCI",
+  ],
+  [
+    "ON A PC THE PICTURE IS SAVED AND THE LINK COPIED - THE BUTTON SAYS SO",
+    "OP 'N REKENAAR WORD DIE PRENT GESTOOR EN DIE SKAKEL GEKOPIEER - DIE KNOPPIE SÊ SO",
+    "NA KOMPUTERZE OBRAZEK SIĘ ZAPISUJE, A LINK KOPIUJE - PRZYCISK TO MÓWI",
+  ],
+  [
+    "A LINK SENT IN A MESSAGE NOW SHOWS A PREVIEW CARD",
+    "'N SKAKEL IN 'N BOODSKAP WYS NOU 'N VOORBESKOU-KAART",
+    "LINK WYSŁANY W WIADOMOŚCI POKAZUJE TERAZ PODGLĄD",
+  ],
+  ["IN REAL TIME", "INTYDS", "W CZASIE RZECZYWISTYM"], // (v2.3.215)
+  [
+    "SLOW PHONES NO LONGER PLAY IN SLOW MOTION - THE GAME KEEPS TIME WITH THE MUSIC",
+    "STADIGE FONE SPEEL NIE MEER IN STADIGE AKSIE NIE - DIE SPELETJIE HOU TYD MET DIE MUSIEK",
+    "WOLNE TELEFONY NIE GRAJĄ JUŻ W ZWOLNIONYM TEMPIE - GRA TRZYMA RYTM Z MUZYKĄ",
+  ],
+  [
+    "CATCHES STAY AS FAIR AS ON ANY 30-FRAME PHONE",
+    "VANGSTE BLY SO REGVERDIG SOOS OP ENIGE 30-RAAM-FOON",
+    "ŁAPANIE POZOSTAJE TAK UCZCIWE JAK NA KAŻDYM TELEFONIE Z 30 KLATKAMI",
+  ],
   ["HEADS UP", "KOPPE OP", "GŁOWY DO GÓRY"], // (v2.3.214)
   [
     "SMALL PHONES ON THEIR SIDE: THE TOP BAR SITS A LITTLE LOWER, CLEAR OF THE SCORE LINES",
@@ -23442,6 +23523,12 @@ function startLevel() {
     }
 }
 function startGame() {
+  // (v2.3.218: a game started in English - the phone's-language offer under START has had its chance)
+  //  (startGame is never the demo - resetGame(false) below; G.demo here is still the demo's, after one)
+  if ($("bLangHint") && !$("bLangHint").hidden) {
+    store.set("langHint", true);
+    $("bLangHint").hidden = true;
+  }
   G.awayPause = false; // (v2.3.57 review: not left over from THE STORY watched from the menu)
   keepScore(); // (v1.5.41: a new high score left unsaved on the GAME OVER screen goes in the table first)
   diffApply(); // (v2.1.5: a difficulty earned by winning the last game)
@@ -29408,6 +29495,26 @@ function twistIntro(T) {
 //  spells) and the special's card wait until the first shake has been poured, or 20 seconds at most
 // (v2.3.9 review) the later starts are for a first tour only - G.level starts again at 1 on tour 2 and in Endless
 const laterTour = () => (G.loop || 0) > 0 || !!G.endless;
+// (v2.3.217) WHY NOBODY CAUGHT IT: a new player pouring at every tap lost life after life to "NOBODY CAUGHT IT!" -
+//  it named the slip, not the cure (3 of 4 newcomer runs in an audit, one from 5 lives to 1 in 24 s). Under it, on the
+//  first tour's first three stops that bring it, the rule: pour only where a customer is waiting
+function noCatchHow(head) {
+  if (G.demo || DF().kid || laterTour() || !head || !ruleOnce("noCatch")) return;
+  const how = "POUR ONLY ON A BAR WHERE A CUSTOMER IS WAITING";
+  // (review: once in the queue - a free save then a real loss within 4 s put it in twice; playOnly - not onto the
+  //  stop-clear screen)
+  G.callouts = G.callouts.filter((c) => c.text !== how);
+  G.callouts.splice(1, 0, {
+    text: how,
+    c: "#fff3e2",
+    life: 4,
+    max: 4,
+    sub: true,
+    keep: true,
+    playOnly: true,
+    with: head,
+  });
+}
 // (v2.3.31: until the first customer is SERVED - a first shake poured at an empty bar let the envoy, the twist, the
 //  special and the locals all start in the same four seconds; coachMark("serve") is in update.ts)
 // (v2.3.31 review: a caught empty or a tip means a customer was served before the "serve" mark existed - players from
@@ -31852,6 +31959,7 @@ function lose(why, lane, x) {
     // (v2.3.130) KID MODE IS TOLD TOO, GENTLY: only "OOPS! NO PROBLEM" showed, and a star was lost without a word why
     else calloutNow("OOPS! THE GLASS FELL!", "#5ff5c8", G.lostT + 0.3);
     G.lostLine = G.callouts[0]; // (v2.3.130: the reason - afterLoss takes it down as LIVES LEFT goes up)
+    if (why === "shake") noCatchHow(G.lostLine); // (v2.3.217: and how not to)
   } else if (DF().kid) {
     // (v1.8.65) KID MODE: A STUMBLE, NOT A THROW - the bartender was still flung spinning down the bar
     P.slipT = 1.3;
@@ -78789,11 +78897,32 @@ function orderStreak(right, s) {
   sfx(n >= 8 ? "fanfare" : "bonus");
   if (!COMFORT.calm) for (let k = 0; k < Math.min(30, n * 3); k++) confetti(rnd(0, PW), -10, 1);
 }
+// (v2.3.219) A NEWCOMER'S FIRST STOP SAYS HOW: a friend opening the game met TONIGHT'S twist, special and challenge
+//  and a DID YOU KNOW fact on stop 1's card - and not POUR / SLIDE / CATCH, which only HOW TO PLAY had. On a new
+//  profile's stop 1 (no star yet, not Time Attack, the Daily or cups) the card's box gives the three steps instead
+//  (review: and the voice reads them - it read the fact the box no longer showed)
+function howSteps() {
+  if (G.demo || G.level !== 1 || laterTour() || G.ta || G.daily || CUP.match || totalStars() > 0) return null;
+  const tapP = pourMode === "tap" || oneBtn();
+  return [
+    tapP ? "Tap POUR at the taps" : "Hold POUR at the taps",
+    tapP ? "It slides to the customer by itself" : "Let go - it slides to the customer",
+    "Catch the empty glass coming back",
+  ];
+}
 const FLAV_HOW = { t: -1e9 }; // (v2.3.180: when the flavour order's how-to was last said)
 function funSpawn(c, demo) {
   if (!c || c.type.evil || c.type.glutton) return;
   // (v2.3.31: not before a new player's first serve - "OOPS - WRONG FLAVOUR!" was the first serve's word 3 times in 7)
-  if (COMFORT.flav && !newbieHold() && Math.random() < (demo ? 0.3 : 0.38)) {
+  // (v2.3.217: and not on the first tour's stop 1 at all - a newcomer met "A FLAVOUR ORDER!" 5 s after the first serve,
+  //  then WRONG FLAVOUR twice in 24 s, while still learning to pour)
+  if (
+    COMFORT.flav &&
+    !newbieHold() &&
+    // (review: a new profile's only - no star won yet - and not Time Attack (all at stop 1), the Daily or a cup match)
+    (demo || G.level > 1 || laterTour() || G.ta || G.daily || CUP.match || totalStars() > 0) &&
+    Math.random() < (demo ? 0.3 : 0.38)
+  ) {
     c.want = Math.floor(Math.random() * 3); // (unless flavour orders are off)
     // (v2.3.180) THE FIRST FLAVOUR ORDERS SAY HOW: nothing named the FLAVOUR button - on an upright phone the corner line
     //  dropped its "SWITCH WITH FLAVOUR" for room, and a new player met "OOPS - WRONG FLAVOUR!" untold. The first two
@@ -83588,7 +83717,11 @@ function funHud(g, s, t, fD, sx, sy) {
           "#ffd24d"
         );
     }
-    if (v.fact && A0.t > 1.0) {
+    // (v2.3.219) A NEWCOMER'S FIRST STOP SAYS HOW: a friend opening the game met TONIGHT'S twist, special and challenge
+    //  and a DID YOU KNOW fact on stop 1's card - and not POUR / SLIDE / CATCH, which only HOW TO PLAY had. On a new
+    //  profile's stop 1 (no star yet, not Time Attack, the Daily or cups) the box gives the three steps instead
+    const howLs = howSteps(); // (v2.3.219: see howSteps)
+    if ((v.fact || howLs) && A0.t > 1.0) {
       const fa = Math.min(1, (A0.t - 1.0) / 0.3);
       g.globalAlpha = Math.max(0, Math.min(a, fa));
       const bw = Math.min(cssW - 24, 820 * s),
@@ -83596,7 +83729,9 @@ function funHud(g, s, t, fD, sx, sy) {
         // (v2.3.155: no 15-px cap - on a 2560-wide screen the fact was 15 px in a 1640-px box under a 29-px heading)
         fs = Math.max(11, 15 * s) * TXT(); // (v1.8.42: and the TEXT SIZE setting - the box grows to fit)
       g.font = "600 " + Math.round(fs) + "px " + FB;
-      const ls = wrapText(g, v.fact, bw - 28),
+      const ls = howLs
+          ? howLs.flatMap((x, j) => wrapText(g, j + 1 + ".  " + T(x), bw - 28))
+          : wrapText(g, v.fact, bw - 28),
         lh = fs * 1.35,
         bh = 30 * s + ls.length * lh + 8,
         by = cssH * 0.93 - bh; // (the words wrap to fit the box, and the box grows to fit them)
@@ -83614,7 +83749,7 @@ function funHud(g, s, t, fD, sx, sy) {
       g.stroke();
       g.font = Math.round(11 * s) + "px " + FD;
       g.fillStyle = "#5ff5c8";
-      g.fillText("DID YOU KNOW?", cssW / 2, by + 14 * s);
+      g.fillText(howLs ? "HOW TO PLAY" : "DID YOU KNOW?", cssW / 2, by + 14 * s);
       g.font = "600 " + Math.round(fs) + "px " + FB;
       g.fillStyle = "#fff3e2";
       ls.forEach((ln, j) => g.fillText(ln, cssW / 2, by + 30 * s + j * lh + lh / 2));
@@ -84776,7 +84911,9 @@ function funApproachUpdate(dt) {
     const v = here();
     say(v.name, true);
     // (v2.3.123: not on tour 2 and later - the same fact read again held every arrival card up to 8 s longer)
-    if (v.fact && !((G.loop || 0) > 0)) say(T("DID YOU KNOW?") + " " + T(v.fact)); // (each part translated - joined they'd match no row)
+    const hs = howSteps(); // (v2.3.219 review: the steps the box shows, read out)
+    if (hs) say(T("HOW TO PLAY") + ". " + hs.map((x) => T(x)).join(". "));
+    else if (v.fact && !((G.loop || 0) > 0)) say(T("DID YOU KNOW?") + " " + T(v.fact)); // (each part translated - joined they'd match no row)
   }
   // (v1.5.96: with two players either of you can skip the arrival)
   const inp = playerInput(0),
@@ -96514,6 +96651,7 @@ function freeSave(why, lane, x) {
       2
     );
   if (!DF().kid && G.callouts.length) G.callouts[0].freeSave = true; // (v2.3.54 review: the saved slip's reason too)
+  if (why === "shake" && !DF().kid && G.callouts.length) noCatchHow(G.callouts[0]); // (v2.3.217: how not to)
   if (!DF().kid)
     callout(
       coopOn() ? "PHEW! A FREE SAVE  (TWO EACH LEVEL FOR A TEAM)" : "PHEW! A FREE SAVE  (ONE EACH LEVEL)", // (v2.2.5)
@@ -99678,7 +99816,8 @@ function attractTick(dt) {
   }
   G.playIdle = G.state === "play" && !G.demo && !(G.readyT > 0) && idle > 0.5 ? (G.playIdle || 0) + dt : 0; // (only time in actual play counts - never the trip, Bogdan or the new planet)
   // (v2.3.59) KID MODE: little ones take longer - STILL THERE? after 45 s, not 15
-  const afk = DF().kid ? 45 : 15;
+  // (v2.3.217: and 30 s while a new player hasn't served yet - one just looking at stop 1 was paused 16 s after GO)
+  const afk = DF().kid ? 45 : newbieHold() ? 30 : 15;
   if (G.playIdle > afk && idle > afk && !document.hidden) {
     G.playIdle = 0;
     pause(true);
@@ -100823,7 +100962,7 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-−]?\d/;
-const GAME_VERSION = "v2.3.214",
+const GAME_VERSION = "v2.3.219",
   GAME_DATE = "25.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -100927,6 +101066,8 @@ function touchTops() {
 //  is level with them (HUDB.right is the screen's edge on a narrow screen, where the one-player lives go under them))
 const vEdge = (y) => (HUDB.l > 0 && !$("topbtns").hidden && y - 6 < (HUDB.b || 0) ? HUDB.l - 6 : HUDB.right);
 const HUDB = {
+  livesL: 0, // (v2.3.217: LIVES' left edge and bottom, last frame - the top lines keep left of it, see drawHud)
+  livesB: 0,
   signIn: 1, // (v2.3.174: the stop's neon name fading back in after an announcement - see drawHud)
   lineE: null                 , // (v2.3.174: the stop line's eased height - see lineY)
   w: 0,
@@ -101792,14 +101933,18 @@ function drawHud(fps) {
     // (v1.5.42) AND LEFT OF THE CORNER BUTTONS: on a phone held sideways this line sits at the same height as "Full screen"
     // and "Pause" - and with two players (pushed right of their scores) a "DID YOU KNOW?" ran in under them. When it would
     // reach them, it keeps to the room left of the buttons (breaking onto more lines there if it must - see below)
-    if (
-      !$("topbtns").hidden &&
-      HUDB.l > 0 &&
-      lineY - 10 * s < HUDB.b &&
-      cx + Math.min(wd0, room) / 2 > HUDB.l - 8 * s
-    ) {
+    // (v2.3.217) AND LEFT OF "LIVES": on a sideways phone LIVES sits left of the buttons, at the same height - the
+    //  Christmas greeting, THE LOCALS HERE and the stop's SERVED line ran under "LIVES 5" (780-915 px wide)
+    const edgeR = Math.min(
+      !$("topbtns").hidden && HUDB.l > 0 && lineY - 10 * s < HUDB.b ? HUDB.l : 1e9,
+      // (review: not when LIVES is under the buttons - the line is always placed below it then)
+      inGame && !G.versus && !HUDB.under && HUDB.livesL > 0 && lineY - 10 * s < HUDB.livesB
+        ? HUDB.livesL
+        : 1e9
+    );
+    if (edgeR < 1e9 && cx + Math.min(wd0, room) / 2 > edgeR - 8 * s) {
       const lb = Math.max(12 * s, cx - Math.min(wd0, room) / 2);
-      room = Math.max(60 * s, Math.min(room, HUDB.l - 8 * s - lb));
+      room = Math.max(60 * s, Math.min(room, edgeR - 8 * s - lb));
       cx = lb + room / 2;
     }
     g.font = fB(13, 700);
@@ -102276,6 +102421,8 @@ function drawHud(fps) {
       g.textAlign = "right";
       g.textBaseline = "middle";
       g.font = fD(17);
+      HUDB.livesL = rightL - 10 * s - g.measureText(txt).width * 1.1; // (v2.3.217: with room for its swell)
+      HUDB.livesB = ly + 26 * s;
       g.lineWidth = 4 * s;
       g.strokeStyle = "rgba(4,2,12,.85)";
       g.strokeText(txt, rightL - 10 * s, ly + 13 * s);
@@ -110576,6 +110723,49 @@ profWire();
 // =====================================================================================
 const NEWS = [
   {
+    ver: "v2.3.219",
+    title: "ONE TWO THREE",
+    items: [
+      "A NEW PLAYER'S FIRST STOP CARD SHOWS HOW TO PLAY IN THREE STEPS",
+      "POUR, LET IT SLIDE, CATCH THE EMPTY GLASS",
+    ],
+  },
+  {
+    ver: "v2.3.218",
+    title: "YOUR LANGUAGE",
+    items: [
+      "A POLISH OR AFRIKAANS PHONE IS OFFERED ITS OWN LANGUAGE UNDER START",
+      "ONE TAP SWITCHES - THE GAME STILL STARTS IN ENGLISH",
+    ],
+  },
+  {
+    ver: "v2.3.217",
+    title: "WELCOME IN",
+    items: [
+      "NOBODY CAUGHT IT? NEW PLAYERS ARE TOLD TO POUR ONLY WHERE A CUSTOMER WAITS",
+      "NO FLAVOUR ORDERS ON YOUR VERY FIRST STOP",
+      "STILL THERE? WAITS LONGER BEFORE YOUR FIRST SERVE",
+      "TOP LINES KEEP CLEAR OF LIVES ON SIDEWAYS PHONES",
+    ],
+  },
+  {
+    ver: "v2.3.216",
+    title: "TELL A FRIEND",
+    items: [
+      "SHARE NOW PUTS THE GAME'S WEB ADDRESS ON THE PICTURE AND IN THE MESSAGE",
+      "ON A PC THE PICTURE IS SAVED AND THE LINK COPIED - THE BUTTON SAYS SO",
+      "A LINK SENT IN A MESSAGE NOW SHOWS A PREVIEW CARD",
+    ],
+  },
+  {
+    ver: "v2.3.215",
+    title: "IN REAL TIME",
+    items: [
+      "SLOW PHONES NO LONGER PLAY IN SLOW MOTION - THE GAME KEEPS TIME WITH THE MUSIC",
+      "CATCHES STAY AS FAIR AS ON ANY 30-FRAME PHONE",
+    ],
+  },
+  {
     ver: "v2.3.214",
     title: "HEADS UP",
     items: [
@@ -116296,8 +116486,13 @@ function shareCard(kind                ) {
     40,
     "#5ff5c8"
   );
+  plain(SITE_URL.replace(/^https:\/\//, "").replace(/\/$/, ""), 1000, 26, "#b9a8b8"); // (v2.3.216: where to play)
   return c;
 }
+// (v2.3.216) WHERE TO PLAY: a shared card and its words named the game but never said where to find it - the public
+//  website's address now goes on the card and after the words (a bare address: nothing to translate)
+const SITE_URL = "https://gregorylupa-max.github.io/space-pub-play/";
+const SHARE_LBL = { t: 0        }; // (v2.3.216 review: the label's timer - a second press restarts it)
 async function shareNow(kind                ) {
   sfx("click");
   const c = shareCard(kind),
@@ -116321,18 +116516,50 @@ async function shareNow(kind                ) {
             )
           : twoP() && !G.versus && !G.overCup
             ? T("We scored " + G.score + " in Astro Café! Can you beat it?")
-            : T("I scored " + G.score + " in Astro Café! Can you beat it?"); // (v1.9.6: in the game's language)
+            : T("I scored " + G.score + " in Astro Café! Can you beat it?"), // (v1.9.6: in the game's language)
+    words = text + " " + SITE_URL; // (v2.3.216: the address after the words, outside T())
   try {
     const file = new File([blob], name, { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], text });
+      await navigator.share({ files: [file], text: words });
+      return;
+    }
+    // (v2.3.216) A SHARE MENU WITHOUT PICTURES (Firefox on Android, some in-app browsers): the words and the link
+    //  still go - the picture was saved silently before, with nothing on screen to say so
+    if (navigator.share && !/^file:/.test(location.protocol)) {
+      await navigator.share({ text: words });
       return;
     }
   } catch (e) {
     if (e && e.name === "AbortError") return; // (you closed the share menu - fine)
   }
   // no share menu here: save the picture instead
-  saveFile(name, blob);
+  const saved = await saveFile(name, blob);
+  // (v2.3.216) AND SAY SO: on a PC the button gave no sign - the words and the link go to the clipboard too, and
+  //  the button says what happened for two seconds
+  let copied = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(words);
+      copied = true;
+    }
+  } catch (e) {
+    copied = false;
+  }
+  const b = $("oShare");
+  // (review: short words, and the button keeps its width - "SAVED ✓ · LINK COPIED" doubled it on a sideways phone
+  //  and squeezed CONTINUE / PLAY AGAIN onto two lines for two seconds)
+  if (b && (saved || copied)) {
+    b.style.width = b.offsetWidth + "px";
+    b.style.overflow = "hidden";
+    b.style.whiteSpace = "nowrap";
+    b.textContent = T(copied ? "COPIED ✓" : "SAVED ✓");
+    clearTimeout(SHARE_LBL.t);
+    SHARE_LBL.t = setTimeout(() => {
+      b.textContent = T("SHARE ▶");
+      b.style.width = b.style.overflow = b.style.whiteSpace = "";
+    }, 2200);
+  }
 }
 // SAVE A FILE: on Claude's page the game asks Claude's viewer to save it (a plain download is blocked there); anywhere
 // else it's an ordinary download
@@ -116348,22 +116575,23 @@ async function claudeDownloads() {
   }
   return CLAUDE_DL;
 }
-async function saveFile(name        , blob      ) {
+// (v2.3.216 review: returns whether it was saved - SHARE's button said SAVED when you'd said no to Claude's viewer)
+async function saveFile(name        , blob      )                   {
   const dl = await claudeDownloads();
   if (dl) {
     try {
       await dl.save({ filename: name, data: blob });
-      return;
+      return true;
     } catch (e) {
       const code = e && e.code;
-      if (code === "declined" || code === "rate_limited") return; // (you said no - fine)
+      if (code === "declined" || code === "rate_limited") return false; // (you said no - fine)
       if (
         code !== "unavailable" &&
         code !== "not_granted" &&
         code !== "capability_disabled" &&
         code !== "capability_removed"
       )
-        return;
+        return false;
       CLAUDE_DL = null; // (not usable here after all: fall back to a plain download)
     }
   }
@@ -116376,6 +116604,7 @@ async function saveFile(name        , blob      ) {
     URL.revokeObjectURL(a.href);
     a.remove();
   }, 2000);
+  return true;
 }
 // (ask early - after the page has started - so the first SHARE press goes straight to the save)
 setTimeout(() => {
@@ -117038,6 +117267,20 @@ function frameWork(ts) {
     frameDebt += use - dt;
     dt = use;
   } else frameDebt = 0;
+  // (v2.3.215) A SLOW PHONE KEEPS REAL TIME: a frame was cut to 1/30 s of game time, so a phone drawing 13 frames a
+  //  second (an itel, an Android Go phone) played the game at under half speed, out of step with the music. A frame
+  //  longer than 1/30 s is now played as equal steps of at most 1/30 s each (the same steps a 30-fps phone takes, so no
+  //  shake can pass through a customer), up to 0.1 s a frame (a stall still doesn't make the game jump); a hidden tab's
+  //  long gap is still one short step
+  let subN = 1;
+  //  (review: not while the cups are shuffled - there the slow motion is what let a slow phone's 12 pictures a second
+  //  show each swap; at full speed a swap lasted two or three pictures and the cup seemed to jump)
+  if (real > 1 / 30 + 0.002 && real < 1 && !(G.state === "bonus" && bonus && bonus.phase === "shuffle")) {
+    const tot = Math.min(real, 0.1);
+    subN = Math.ceil(tot * 30 - 1e-6);
+    dt = tot / subN;
+    frameDebt = 0;
+  }
   // (v1.8.62: back from a hidden tab - the gap isn't a slow frame for AUTO QUALITY: it starts the count afresh)
   if (real > 1) fpsN = fpsT = 0;
   else {
@@ -117051,9 +117294,9 @@ function frameWork(ts) {
     autoQuality(fps);
     wakeTick();
   }
-  attractTick(dt);
+  attractTick(dt * subN);
   ambience(); // (the random background space noises are switched off too - only music and sound effects)
-  update(dt);
+  for (let i = 0; i < subN; i++) update(dt); // (v2.3.215: subN steps on a slow frame - see above)
   // (v1.8.43) PAUSED, THE PICTURE STANDS STILL: it was drawn in full sixty times a second under the pause screen - now
   //  every third frame (the screen keeps showing the last one), which spares a phone's battery while you're away
   //  (v2.3.48 review: but a frame right after resize() always draws - the canvases it cleared showed dark under the
@@ -117148,6 +117391,30 @@ for (const b of document.querySelectorAll("#langRow button")                    
     setLang(b.dataset.lang);
   };
 }
+// (v2.3.218) THE PHONE'S OWN LANGUAGE, OFFERED: a friend with a Polish or Afrikaans phone got the game in English, and
+//  LANGUAGE is the third part of SETTINGS. The game still starts in English (the owner's rule); the menu offers the
+//  phone's language, in that language, under START - until a game is started or it is taken
+try {
+  const nav = (
+      navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""]
+    ).map((x) => String(x).slice(0, 2).toLowerCase()),
+    want = nav.find((x) => x === "pl" || x === "af"),
+    lh = $("bLangHint");
+  if (lh && LANG === "en" && want && !store.get("langHint", false)) {
+    lh.textContent = want === "pl" ? "🌐 GRAJ PO POLSKU" : "🌐 SPEEL IN AFRIKAANS";
+    lh.lang = want;
+    lh.hidden = false;
+    lh.onclick = () => {
+      store.set("langHint", true);
+      setLang(want);
+      // (review: back to the menu, not SETTINGS - setLang reopens SETTINGS, right for its LANGUAGE row; the reload
+      //  waits 120 ms, so this goes first)
+      try {
+        sessionStorage.removeItem("reopen");
+      } catch (err) {}
+    };
+  }
+} catch (e) {}
 $("bVoice").onclick = toggleVoice;
 comfortBody();
 voiceText();
@@ -118781,6 +119048,7 @@ const REC = {
   el2: null                           , // (v1.6.15: its twin, waiting at the loop's start - see recElTick)
   t0: 0, // (when the record playing now started at its top, on the audio clock)
   elLaps: 0, // (the plain player: how many times it has gone round its loop)
+  elOk: false, // (v2.3.216: a song from the disk has played - so its music/ folder is there)
   ctx: null                 , // (v1.5.25: whose record it is - this game's run, or the demo's - see recCtx)
   resume: new Map                                      (), // (where each record broken off had got to, and for whom)
 };
@@ -118928,8 +119196,13 @@ function recElBegin(i) {
   const el = REC.el;
   el.onerror = () => {
     REC.bad[r.id] = true;
+    // (v2.3.216) THE GAME ALONE, WITHOUT ITS MUSIC FOLDER: a page sent to a friend's phone (by Bluetooth, in a
+    //  message) comes without music/ - each stop tried the next missing song and was silent for a few seconds before
+    //  the band took over. When no song from the disk has played yet, they're all missing: the band plays at once
+    if (!REC.elOk) for (const t of TRACKS) if (t.rec) REC.bad[t.rec.id] = true;
     if (REC.playing === i) REC.playing = -1;
   };
+  el.onplaying = () => (REC.elOk = true);
   el.onended = (ev) => {
     // (in case it ran off the end between two checks)
     if (REC.playing !== i) return;

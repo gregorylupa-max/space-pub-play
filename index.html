@@ -4489,6 +4489,22 @@ const DICT_ROWS                             = [
   ["THE WRONG THING", "DIE VERKEERDE DING", "NIE TO, CO TRZEBA"],
   ["CHOCOLATE", "SJOKOLADE", "CZEKOLADA"],
   ["MINT", "MENT", "MIĘTA"],
+  ["ROOM AT THE BAR", "PLEK BY DIE KROEG", "MIEJSCE PRZY BARZE"], // (v2.3.212)
+  [
+    "SMALL PHONES ON THEIR SIDE: THE DINER SITS A LITTLE HIGHER AND SMALLER, CLEAR OF THE TOUCH BUTTONS",
+    "KLEIN FONE OP HUL KANT: DIE EETPLEK SIT 'N BIETJIE HOËR EN KLEINER, WEG VAN DIE RAAKKNOPPIES",
+    "MAŁE TELEFONY W POZIOMIE: BAR JEST TROCHĘ WYŻEJ I MNIEJSZY, Z DALA OD PRZYCISKÓW DOTYKOWYCH",
+  ],
+  [
+    "THE RUN BUTTONS NO LONGER HIDE THE BOTTOM BAR'S CUSTOMERS",
+    "DIE HARDLOOP-KNOPPIES VERSTEEK NIE MEER DIE ONDERSTE KROEG SE KLANTE NIE",
+    "PRZYCISKI BIEGU NIE ZASŁANIAJĄ JUŻ KLIENTÓW DOLNEGO BARU",
+  ],
+  [
+    "BAR UP AND DOWN NO LONGER SIT ON THE BARTENDER ON THE SMALLEST PHONES",
+    "KROEG OP EN AF SIT NIE MEER OP DIE KROEGMAN OP DIE KLEINSTE FONE NIE",
+    "PRZYCISKI BAR W GÓRĘ I W DÓŁ NIE ZASŁANIAJĄ JUŻ BARMANA NA NAJMNIEJSZYCH TELEFONACH",
+  ],
   ["ONE OF EACH", "EEN VAN ELK", "PO JEDNYM"], // (v2.3.211)
   [
     "ONE FULL SCREEN BUTTON: THE MENU'S CARD WENT, THE CORNER BUTTON AND F STAY",
@@ -20541,6 +20557,9 @@ let LAYOUT_MIRROR = false;
 // (v2.3.40: no touch slide in the mini-games - their field sat left of the cards and under player 1's pad; main.ts
 //  frameWork sets it and calls resize() as a mini-game starts and ends)
 let LAYOUT_MINI = false;
+// (v2.3.212 review) NOT PLAY: the cups round and the stop-clear screen - set in main.ts frameWork like LAYOUT_MINI; the
+//  one-player shrink on a short sideways phone is for play only (the cups stage was cut at the top, a band below it)
+let LAYOUT_OFFPLAY = false;
 // (v2.3.164) TWO PADS SIDEWAYS: set by showPanels (menus.ts) with the touch2p class, and resize() is called when it
 //  changes - the two players' pads need less room on the right than the one-player button group
 let LAYOUT_TWO = false;
@@ -20576,7 +20595,7 @@ function resize() {
   // leaving the bottom of the screen for the touch buttons.
   const portrait = cssH > cssW * 1.05;
   VERT = layout === "tall" || (layout === "auto" && portrait);
-  const k = portrait ? cssW / 800 : Math.min(cssW / PW, cssH / PH);
+  let k = portrait ? cssW / 800 : Math.min(cssW / PW, cssH / PH); // (v2.3.212: let - see ONE PLAYER ON A SHORT SIDEWAYS PHONE)
   W = cssW / k;
   H = cssH / k;
   if (portrait) {
@@ -20604,6 +20623,33 @@ function resize() {
     //  with their P label - measured; review: 44-px pads up to 600 tall, 521-590 was a cliff the lift couldn't clear)
     if (touchUI && !VERT && LAYOUT_TWO && !LAYOUT_MINI)
       oy = Math.max(0, Math.min(oy, (cssH - (cssH <= 600 ? 126 : 158)) / k - 510));
+    // (v2.3.212) ONE PLAYER ON A SHORT SIDEWAYS PHONE: the diner already fills the height there, so the RUN pad sat on
+    //  the bottom bar's left half (customers walking in on bar 4 were under it 72-100% of the time) and at 568-667 wide
+    //  BAR ▲▼ sat on the bartender at the taps (45-73% of the time). Now the diner shrinks a little (10% at most) and
+    //  rises, so the bottom bar's counter (world y 472) sits at the pad's top while the top bar's heads stay 56 px down;
+    //  the slide is worked out again for the new size (measured at 568-932 wide, stops 1, 12 and 33)
+    //  (review: not in the cups round or on the clear screen (no RUN pad there), not LEFT-HANDED (the tall group is on
+    //  the left then - at 568 wide more customers were under it, not fewer))
+    if (
+      touchUI &&
+      !VERT &&
+      !LAYOUT_TWO &&
+      !LAYOUT_MINI &&
+      !LAYOUT_MIRROR &&
+      !LAYOUT_OFFPLAY &&
+      !(typeof COMFORT !== "undefined" && COMFORT.lefty) &&
+      cssH <= 430
+    ) {
+      const padT = cssH <= 420 ? 88 : 104, // (the RUN pad's top, from the bottom: 72 / 88-px buttons + 12 + 4)
+        k1 = Math.max(k * 0.9, Math.min(k, (cssH - padT - 56) / 368));
+      if (k1 < k) {
+        k = k1;
+        W = cssW / k;
+        H = cssH / k;
+        ox = clamp((cssW - 215) / k - 905, cssW < 700 ? -110 : -60, (W - PW) / 2);
+        oy = Math.max((cssH - padT) / k - 472, 56 / k - 104);
+      }
+    }
   }
   // the tall view: under the title and score at the top, above the touch buttons at the bottom
   {
@@ -84400,6 +84446,7 @@ function funPanelsInit() {
     COMFORT.lefty = !COMFORT.lefty;
     store.set("lefty", COMFORT.lefty);
     comfortBody();
+    resize(); // (v2.3.212 review: the short sideways phone's fit depends on it)
     funMenuText();
     sfx("click");
   };
@@ -100737,7 +100784,7 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-−]?\d/;
-const GAME_VERSION = "v2.3.211",
+const GAME_VERSION = "v2.3.212",
   GAME_DATE = "25.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -110465,6 +110512,15 @@ profWire();
 // =====================================================================================
 const NEWS = [
   {
+    ver: "v2.3.212",
+    title: "ROOM AT THE BAR",
+    items: [
+      "SMALL PHONES ON THEIR SIDE: THE DINER SITS A LITTLE HIGHER AND SMALLER, CLEAR OF THE TOUCH BUTTONS",
+      "THE RUN BUTTONS NO LONGER HIDE THE BOTTOM BAR'S CUSTOMERS",
+      "BAR UP AND DOWN NO LONGER SIT ON THE BARTENDER ON THE SMALLEST PHONES",
+    ],
+  },
+  {
     ver: "v2.3.211",
     title: "ONE OF EACH",
     items: [
@@ -116851,6 +116907,12 @@ function frameWork(ts) {
     const inMini = G.state === "mini" || (G.state === "paused" && G.prev === "mini");
     if (inMini !== LAYOUT_MINI) {
       LAYOUT_MINI = inMini;
+      resize();
+    }
+    // (v2.3.212 review: the cups round and the clear screen keep the full-size diner - see LAYOUT_OFFPLAY, setup.ts)
+    const offPlay = ["bonus", "clear"].includes(G.state === "paused" ? G.prev : G.state);
+    if (offPlay !== LAYOUT_OFFPLAY) {
+      LAYOUT_OFFPLAY = offPlay;
       resize();
     }
     // (v1.8.68) THE PAUSE BUTTON FOLLOWS THE GAME TOO: it was only set when the panels were redrawn - a game begins on

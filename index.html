@@ -4580,6 +4580,12 @@ const DICT_ROWS                             = [
   ["THE WRONG THING", "DIE VERKEERDE DING", "NIE TO, CO TRZEBA"],
   ["CHOCOLATE", "SJOKOLADE", "CZEKOLADA"],
   ["MINT", "MENT", "MI\u0118TA"],
+  ["IN GOOD SHAPE", "IN GOEIE VORM", "W DOBREJ FORMIE"], // (v2.3.228)
+  [
+    "THE BROWSER KEEPS THE GAME'S QUICK CODE LONGER - STEADIER PLAY ON SLOW PHONES",
+    "DIE BLAAIER HOU DIE SPEL SE VINNIGE KODE LANGER - GELYKMATIGER SPEEL OP STADIGE FONE",
+    "PRZEGL\u0104DARKA D\u0141U\u017bEJ TRZYMA SZYBKI KOD GRY - RÓWNIEJSZA GRA NA WOLNYCH TELEFONACH",
+  ],
   ["ROOM TO BREATHE", "ASEMRUIMTE", "MIEJSCE NA ODDECH"], // (v2.3.227)
   [
     "THE GAME TAKES ABOUT 5 MB LESS MEMORY ON EVERY DEVICE",
@@ -22966,6 +22972,68 @@ const mkP = (id)         => ({
   lives: 3,
   alive: true,
   nextLife: 25000,
+  // (v2.3.228) EVERY FIELD FROM THE START: a player gained ~58 more fields one at a time during play (the first slip, the
+  //  first pet's joy, the first turn...), and each new one changed the object's shape - the browser threw away its
+  //  quick compiled drawing and game code that leaned on it, again and again (~150 such throw-aways per 4000 frames
+  //  at a busy stop, half of them gone now). Undefined until used, exactly as a missing field reads
+  splat: undefined,
+  perfects: undefined,
+  rdChain: undefined,
+  catchChain: undefined,
+  crew: undefined,
+  slip: undefined,
+  combo: undefined,
+  vx: undefined,
+  autoPour: undefined,
+  fullT: undefined,
+  fired: undefined,
+  stunT: undefined,
+  slipT: undefined,
+  bufT: undefined,
+  holy: undefined,
+  crossCD: undefined,
+  crossT: undefined,
+  tired: undefined,
+  fastPour: undefined,
+  lvServed: undefined,
+  lastServeT: undefined,
+  flav: undefined,
+  demoIdle: undefined,
+  dashT: undefined,
+  dashCD: undefined,
+  hL: undefined,
+  hR: undefined,
+  walk: undefined,
+  hist: undefined,
+  lastFace: undefined,
+  turnT: undefined,
+  kickCD: undefined,
+  laneT: undefined,
+  grabT: undefined,
+  idle: undefined,
+  pourRaw: undefined,
+  sprT: undefined,
+  sprX: undefined,
+  spr: undefined,
+  runK: undefined,
+  hsp: undefined,
+  dust: undefined,
+  lastStride: undefined,
+  wander: undefined,
+  from: undefined,
+  fromX: undefined,
+  beatHeld: undefined,
+  lastSlideT: undefined,
+  lastSlideLane: undefined,
+  petJoy: undefined,
+  tL: undefined,
+  skid: undefined,
+  tR: undefined,
+  dashDir: undefined,
+  streak: undefined,
+  lastCatch: undefined,
+  ordStreak: undefined,
+  rdLast: undefined,
 });
 const P1 = mkP(0),
   P2 = mkP(1),
@@ -101184,7 +101252,7 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-\u2212]?\d/;
-const GAME_VERSION = "v2.3.227",
+const GAME_VERSION = "v2.3.228",
   GAME_DATE = "25.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -111007,6 +111075,11 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.228",
+    title: "IN GOOD SHAPE",
+    items: ["THE BROWSER KEEPS THE GAME'S QUICK CODE LONGER - STEADIER PLAY ON SLOW PHONES"],
+  },
   {
     ver: "v2.3.227",
     title: "ROOM TO BREATHE",

@@ -2194,10 +2194,18 @@ function makeGL(cv, power, retro, levels, crt) {
         return;
       }
       let L = statics.get(key);
-      if (!L) {
-        if (statics.size > 24) {
-          for (const v of statics.values()) for (const sg of v) gl.deleteBuffer(sg.b);
-          statics.clear();
+      // (v2.3.222) THE LEAST RECENTLY USED GOES, NOT ALL OF THEM: with more than 24 kept the whole cache was thrown
+      //  away - about every other stop, in the middle of its first frame, so most of the new room was built twice
+      //  over two frames (and going back to a quality just left rebuilt everything). Now a layer in use moves to the
+      //  back of the line, and only the one unused longest is let go
+      if (L) {
+        statics.delete(key);
+        statics.set(key, L);
+      } else {
+        while (statics.size >= 24) {
+          const k0 = statics.keys().next().value;
+          for (const sg of statics.get(k0)) gl.deleteBuffer(sg.b);
+          statics.delete(k0);
         }
         flush();
         capture = [];
@@ -2896,9 +2904,34 @@ function rrect(x0, y0, w, h, r, c) {
   P[k] = P[3];
   poly(P, c);
 }
+// (v2.3.222) A FAN WITHOUT GARBAGE: each triangle was handed to tri() as six fractional numbers, and the engine
+//  boxed every one - rounded boxes (rrect) were the biggest single maker of garbage a frame. The points are turned here
+//  and each triangle goes straight to the renderer (the same triangles, in the same order; the outline test once)
 function poly(pts, c) {
-  for (let i = 2; i + 3 < pts.length; i += 2)
-    tri(pts[0], pts[1], pts[i], pts[i + 1], pts[i + 2], pts[i + 3], c);
+  if (OUT && !(c = oc(c))) return;
+  const m0 = M[0],
+    m1 = M[1],
+    m2 = M[2],
+    m3 = M[3],
+    m4 = M[4],
+    m5 = M[5],
+    ax = m0 * pts[0] + m2 * pts[1] + m4,
+    ay = m1 * pts[0] + m3 * pts[1] + m5;
+  let bx = m0 * pts[2] + m2 * pts[3] + m4,
+    by = m1 * pts[2] + m3 * pts[3] + m5;
+  for (let i = 4; i + 1 < pts.length; i += 2) {
+    const cx = m0 * pts[i] + m2 * pts[i + 1] + m4,
+      cy = m1 * pts[i] + m3 * pts[i + 1] + m5;
+    QV[0] = ax;
+    QV[1] = ay;
+    QV[2] = bx;
+    QV[3] = by;
+    QV[4] = cx;
+    QV[5] = cy;
+    R.triQ(c);
+    bx = cx;
+    by = cy;
+  }
 }
 function ring(x, y, r, w, c) {
   const n = 28;
@@ -4531,6 +4564,17 @@ const DICT_ROWS                             = [
   ["THE WRONG THING", "DIE VERKEERDE DING", "NIE TO, CO TRZEBA"],
   ["CHOCOLATE", "SJOKOLADE", "CZEKOLADA"],
   ["MINT", "MENT", "MIĘTA"],
+  ["LESS LITTER", "MINDER ROMMEL", "MNIEJ ŚMIECI"], // (v2.3.222)
+  [
+    "SMOOTHER POWER CUTS ON SLOW PHONES - LESS MEMORY CLEAN-UP MID-GAME",
+    "GLADDER KRAGONDERBREKINGS OP STADIGE FONE - MINDER GEHEUE-OPRUIMING IN DIE SPEL",
+    "PŁYNNIEJSZE AWARIE PRĄDU NA WOLNYCH TELEFONACH - MNIEJ SPRZĄTANIA PAMIĘCI W GRZE",
+  ],
+  [
+    "ROUNDED SHAPES ARE DRAWN WITHOUT LEFTOVERS",
+    "AFGERONDE VORMS WORD SONDER OORSKIETE GETEKEN",
+    "ZAOKRĄGLONE KSZTAŁTY RYSUJĄ SIĘ BEZ RESZTEK",
+  ],
   ["SO CLOSE", "SO NABY", "TAK BLISKO"], // (v2.3.221)
   [
     "GAME OVER SAYS HOW FAR INTO THE STOP YOU GOT",
@@ -53584,9 +53628,17 @@ function drawTwistFx(t) {
         const x = L + i * cs,
           y = T + j * cs;
         let m = 1;
-        for (const [lx, ly, r] of lights) {
-          const d = Math.hypot(x - lx, y - ly) / r;
-          if (d < 1) m = Math.min(m, d * d * (3 - 2 * d));
+        // (v2.3.222) LESS GARBAGE IN A POWER CUT: every 48-px cell unpacked every light ([lx, ly, r] - an iterator
+        //  and a hypot per pair), +550 KB a frame on a phone - twice the garbage of the rest of the frame. By index
+        //  now, and a light out of reach is skipped before the square root (the same darkness)
+        for (let q = 0; q < lights.length; q++) {
+          const Lq = lights[q],
+            dx = x - Lq[0],
+            dy = y - Lq[1],
+            r = Lq[2];
+          if (!(dx * dx + dy * dy < r * r)) continue; // (review: written so a NaN light is skipped, as hypot's was)
+          const d = Math.sqrt(dx * dx + dy * dy) / r;
+          m = Math.min(m, d * d * (3 - 2 * d));
         }
         al[j * nx + i] = 0.78 * k * m; // (v1.4.49: 0.9 - the dark is a little less total)
       }
@@ -101041,7 +101093,7 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-−]?\d/;
-const GAME_VERSION = "v2.3.221",
+const GAME_VERSION = "v2.3.222",
   GAME_DATE = "25.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -110835,6 +110887,14 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.222",
+    title: "LESS LITTER",
+    items: [
+      "SMOOTHER POWER CUTS ON SLOW PHONES - LESS MEMORY CLEAN-UP MID-GAME",
+      "ROUNDED SHAPES ARE DRAWN WITHOUT LEFTOVERS",
+    ],
+  },
   {
     ver: "v2.3.221",
     title: "SO CLOSE",

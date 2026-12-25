@@ -3260,12 +3260,23 @@ function createRenderer(mode) {
         (e) => {
           e.preventDefault();
           clearTimeout(lostT);
+          // (v2.3.223) PAUSED WHILE THE PICTURE IS GONE: the game played on behind the black screen until the video card
+          //  came back or the processor took over (up to 2 s, more on a slow phone) - shakes and customers moving
+          //  unseen, a life could be lost
+          //  (review: only for the canvas in use - createRenderer lets go of the old one's context, and that pressed the
+          //  pause again on the pause screen's GRAPHICS button; and the arrival card or story wait for you, as fsLeft does)
+          if (cv === mine && !G.demo && ["play", "lost", "clear", "bonus", "mini"].includes(G.state))
+            try {
+              pause(true);
+            } catch (err) {}
+          else if (cv === mine && !G.demo && ["approach", "story", "jump"].includes(G.state))
+            G.awayPause = true;
           // (v1.8.62: lost while the tab is hidden - a phone app in the background - the browser may only give it back
           //  once the tab is seen again: the 2 seconds start then, not while hidden)
           const fall = () => {
             if (cv !== mine) return;
             if (document.hidden) {
-              document.addEventListener("visibilitychange", () => (lostT = setTimeout(fall, 2000)), {
+              document.addEventListener("visibilitychange", () => (lostT = setTimeout(fall, 5000)), {
                 once: true,
               });
               return;
@@ -3277,7 +3288,9 @@ function createRenderer(mode) {
             if (typeof updateLookText === "function") updateLookText(); // (v1.9.9: SCREEN says SCANLINES now)
             GL_FALLBACK.n++;
           };
-          lostT = setTimeout(fall, 2000);
+          // (v2.3.223: 5 s, was 2 - a 1-GB phone restarting its video card took longer, and the processor's drawing
+          //  is very slow there; see main.ts for the second try)
+          lostT = setTimeout(fall, 5000);
         },
         false
       );
@@ -4564,6 +4577,17 @@ const DICT_ROWS                             = [
   ["THE WRONG THING", "DIE VERKEERDE DING", "NIE TO, CO TRZEBA"],
   ["CHOCOLATE", "SJOKOLADE", "CZEKOLADA"],
   ["MINT", "MENT", "MIĘTA"],
+  ["BACK IN THE PICTURE", "TERUG IN DIE PRENT", "Z POWROTEM W OBRAZIE"], // (v2.3.223)
+  [
+    "THE GAME PAUSES IF THE PHONE'S GRAPHICS DROP OUT - NO LIVES LOST UNSEEN",
+    "DIE SPELETJIE WAG AS DIE FOON SE GRAFIKA UITVAL - GEEN LEWENS ONGESIEN VERLOOR NIE",
+    "GRA PAUZUJE, GDY GRAFIKA TELEFONU PRZESTANIE DZIAŁAĆ - ŻADNYCH NIEWIDOCZNYCH STRAT ŻYĆ",
+  ],
+  [
+    "IT WAITS LONGER FOR THEM, AND TRIES THEM AGAIN WHEN YOU COME BACK",
+    "DIT WAG LANGER DAAROP EN PROBEER WEER WANNEER JY TERUGKOM",
+    "CZEKA NA NIĄ DŁUŻEJ I PRÓBUJE PONOWNIE, GDY WRÓCISZ",
+  ],
   ["LESS LITTER", "MINDER ROMMEL", "MNIEJ ŚMIECI"], // (v2.3.222)
   [
     "SMOOTHER POWER CUTS ON SLOW PHONES - LESS MEMORY CLEAN-UP MID-GAME",
@@ -101093,7 +101117,7 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-−]?\d/;
-const GAME_VERSION = "v2.3.222",
+const GAME_VERSION = "v2.3.223",
   GAME_DATE = "25.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -110888,6 +110912,14 @@ profWire();
 // =====================================================================================
 const NEWS = [
   {
+    ver: "v2.3.223",
+    title: "BACK IN THE PICTURE",
+    items: [
+      "THE GAME PAUSES IF THE PHONE'S GRAPHICS DROP OUT - NO LIVES LOST UNSEEN",
+      "IT WAITS LONGER FOR THEM, AND TRIES THEM AGAIN WHEN YOU COME BACK",
+    ],
+  },
+  {
     ver: "v2.3.222",
     title: "LESS LITTER",
     items: [
@@ -117197,6 +117229,21 @@ document.addEventListener("visibilitychange", () => {
       overKeepQuiet(); // (v2.3.105: while typing - the score kept quietly, the box left open)
     } catch (e) {}
   if (document.hidden) keepRun(); // (v2.3.81 review)
+  // (v2.3.223) THE VIDEO CARD, ONCE MORE: after it stopped responding the game drew with the processor for the rest of the
+  //  session - very slow on a cheap phone, and a video card back a little late was never used. Coming back to the
+  //  game, it is tried once again (if it still can't draw, the processor carries on)
+  if (
+    !document.hidden &&
+    GL_FALLBACK.n > 0 &&
+    !(GL_FALLBACK       ).again &&
+    R &&
+    R.kind === "CPU" &&
+    gfx !== "cpu"
+  )
+    try {
+      (GL_FALLBACK       ).again = true;
+      createRenderer(gfx);
+    } catch (e) {}
 });
 // HARD RESET FROM THE CONTROLLER: hold START + SELECT (BACK / VIEW / SHARE - the two middle buttons) for 2 seconds.
 // It runs on its own little timer, so it still works even if the game itself has stopped drawing.

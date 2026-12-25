@@ -3236,6 +3236,7 @@ function cycleGfx() {
   gfx = GFX[(GFX.indexOf(gfx) + 1) % GFX.length];
   store.set("gfx", gfx);
   QUAL = 2;
+  store.set("qualAt", 2); // (v2.3.213 review: a new graphics mode starts sharp next launch too)
   createRenderer(gfx);
   if (typeof updateLookText === "function") updateLookText();
   try {
@@ -4489,6 +4490,17 @@ const DICT_ROWS                             = [
   ["THE WRONG THING", "DIE VERKEERDE DING", "NIE TO, CO TRZEBA"],
   ["CHOCOLATE", "SJOKOLADE", "CZEKOLADA"],
   ["MINT", "MENT", "MIĘTA"],
+  ["LIGHT START", "LIG BEGIN", "LEKKI START"], // (v2.3.213)
+  [
+    "SLOW PHONES START ON LIGHTER GRAPHICS - NO MORE CHOPPY FIRST SECONDS",
+    "STADIGE FONE BEGIN MET LIGTER GRAFIKA - NIE MEER HORTERIGE EERSTE SEKONDES NIE",
+    "WOLNE TELEFONY ZACZYNAJĄ Z LŻEJSZĄ GRAFIKĄ - KONIEC Z PRZYCINANIEM W PIERWSZYCH SEKUNDACH",
+  ],
+  [
+    "THE GAME REMEMBERS THE GRAPHICS LEVEL YOUR DEVICE SETTLED ON",
+    "DIE SPELETJIE ONTHOU DIE GRAFIKAVLAK WAAROP JOU TOESTEL BESLUIT HET",
+    "GRA PAMIĘTA POZIOM GRAFIKI, NA KTÓRYM USTALIŁO SIĘ URZĄDZENIE",
+  ],
   ["ROOM AT THE BAR", "PLEK BY DIE KROEG", "MIEJSCE PRZY BARZE"], // (v2.3.212)
   [
     "SMALL PHONES ON THEIR SIDE: THE DINER SITS A LITTLE HIGHER AND SMALLER, CLEAR OF THE TOUCH BUTTONS",
@@ -20528,6 +20540,19 @@ let RW = 1,
   RH = 1,
   CRT_ACTIVE = false,
   QUAL = 2; // render-target size, CRT screen pass on/off, automatic quality (2 best .. 0 lightest)
+// (v2.3.213) A SLOW PHONE STARTS LIGHT: every launch began at the sharpest setting, and on a cheap phone (an itel, an
+//  Android Go phone: 2-3 GB) the demo and menu ran at about 4 frames a second for the first 2-7 s until the automatic
+//  quality had stepped down twice. Now the game starts from the quality it settled on last time (main.ts autoQuality
+//  saves it as "qualAt"), or from the lightest on a phone with 2 GB or less (Chrome reports 3 GB as 2) - a faster
+//  device steps back up by itself after a run of quick frames
+try {
+  const lowMem = ((navigator       ).deviceMemory || 8) <= 2;
+  // (review: never below 1 on a device with more memory - a fast PC that once saved 0 stayed blurry in the menu, where
+  //  the automatic quality doesn't step up)
+  QUAL = clamp(Math.round(+store.get("qualAt", lowMem ? 0 : 2)) || 0, lowMem ? 0 : 1, 2);
+} catch (e) {
+  QUAL = 2;
+}
 // LAYOUT: "auto" picks the tall view whenever the screen is taller than it is wide; "wide" and "tall" force one
 let layout = store.get("layout", "auto"),
   VERT = false;
@@ -100784,7 +100809,7 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-−]?\d/;
-const GAME_VERSION = "v2.3.212",
+const GAME_VERSION = "v2.3.213",
   GAME_DATE = "25.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -110512,6 +110537,14 @@ profWire();
 // =====================================================================================
 const NEWS = [
   {
+    ver: "v2.3.213",
+    title: "LIGHT START",
+    items: [
+      "SLOW PHONES START ON LIGHTER GRAPHICS - NO MORE CHOPPY FIRST SECONDS",
+      "THE GAME REMEMBERS THE GRAPHICS LEVEL YOUR DEVICE SETTLED ON",
+    ],
+  },
+  {
     ver: "v2.3.212",
     title: "ROOM AT THE BAR",
     items: [
@@ -116588,12 +116621,14 @@ function autoQuality(f) {
     slowN = fastN = 0;
     qualCool = 6;
     if (performance.now() - qualUpAt < 90000) qualUpWait = Math.min(480, qualUpWait * 2); // (it just went up and couldn't keep it)
+    store.set("qualAt", QUAL); // (v2.3.213: the next launch starts here - setup.ts)
     resize();
   } else if (fastN >= qualUpWait && QUAL < 2) {
     QUAL++;
     slowN = fastN = 0;
     qualCool = 6;
     qualUpAt = performance.now();
+    store.set("qualAt", QUAL); // (v2.3.213)
     resize();
   }
 }

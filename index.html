@@ -171,6 +171,9 @@ body.calm .panel:not([hidden]) { animation: panelFade .17s ease-out; }
   /* (v2.3.194) the sticker book's title too - "STICKER BOOK" on two lines (and af/pl's two rows of tabs) left 37-114 px
      for the stickers at 667x375, and none at all in Polish with HUGE text; af/pl tabs shorter */
   #stickers #sbTitle { font-size: 26px; margin-bottom: 2px; }
+  /* (v2.3.211) the bartender picker's and HATS & PETS' titles too - "CHOOSE YOUR BARTENDER" / "CZAPKI I ZWIERZAKI" on
+     two big lines left about a row and a half of bartenders on a sideways phone */
+  #chars #csTitle, #wardrobe h2 { font-size: 26px; margin-bottom: 2px; }
   html:is([lang="af"], [lang="pl"]) #stickers #sbTabs button { min-height: 26px; font-size: 9px; padding: 2px; }
   #trList button, #sbList button { min-height: 36px; padding: 5px 7px; font-size: 12px; }
   #sbList button small { display: none; } /* (as on an upright phone - three across, the "not found yet" was cut) */
@@ -789,6 +792,10 @@ body.touch2p.tpMiniG #touch .tp small.tpL, body.touch2p.tpCups #touch .tp small.
   /* (v2.3.172) the sticker book's tabs too: 41-42 px sideways (their 4-px gap keeps neighbours' rings apart) */
   #sbTabs button { position: relative; }
   #sbTabs button::after { content: ""; position: absolute; left: 0; right: 0; top: -2px; bottom: -2px; }
+  /* (v2.3.211) af/pl's tabs are 26 px (two rows of them): the outer rows' rings reach out 9 px (top row up, bottom row
+     down), so each tab is about 37 px to touch without the rows' rings overlapping */
+  html:is([lang="af"], [lang="pl"]) #sbTabs button:nth-child(-n+3)::after { top: -9px; }
+  html:is([lang="af"], [lang="pl"]) #sbTabs button:nth-child(n+4)::after { bottom: -9px; }
 }
 @media (pointer: coarse) and (max-height: 420px) { #topbtns button::after { top: -7px; bottom: -9px; } } /* (review: the top is cut at the screen's edge - the bottom gives the room) */ /* (the corner buttons' v2.3.166 ring: 42 -> 44 px at 667x375) */
 /* (v2.3.204) SHOP CARDS OF THEIR OWN HEIGHT: a card beside a taller one centred its name and line, while its price badge is
@@ -4482,6 +4489,33 @@ const DICT_ROWS                             = [
   ["THE WRONG THING", "DIE VERKEERDE DING", "NIE TO, CO TRZEBA"],
   ["CHOCOLATE", "SJOKOLADE", "CZEKOLADA"],
   ["MINT", "MENT", "MIĘTA"],
+  ["ONE OF EACH", "EEN VAN ELK", "PO JEDNYM"], // (v2.3.211)
+  [
+    "ONE FULL SCREEN BUTTON: THE MENU'S CARD WENT, THE CORNER BUTTON AND F STAY",
+    "EEN VOLSKERM-KNOPPIE: DIE KIESLYS SE KAART IS WEG, DIE HOEKKNOPPIE EN F BLY",
+    "JEDEN PRZYCISK PEŁNEGO EKRANU: KARTA W MENU ZNIKNĘŁA, ZOSTAJE PRZYCISK W ROGU I F",
+  ],
+  [
+    "SIDEWAYS PHONES: THE BARTENDER PICKER AND HATS & PETS HAVE ONE-LINE TITLES",
+    "FONE OP SY KANT: DIE KROEGMAN-KIESER EN HOEDE & TROETELDIERE HET EENREËL-TITELS",
+    "TELEFONY W POZIOMIE: WYBÓR BARMANA ORAZ CZAPKI I ZWIERZAKI MAJĄ TYTUŁY W JEDNEJ LINII",
+  ],
+  [
+    "AFRIKAANS AND POLISH STICKER BOOK TABS ARE EASIER TO TAP",
+    "AFRIKAANSE EN POOLSE PLAKBOEK-OORTJIES IS MAKLIKER OM TE TIK",
+    "ZAKŁADKI ALBUMU NAKLEJEK PO AFRIKAANS I POLSKU ŁATWIEJ STUKNĄĆ",
+  ],
+  ["CAN YOU HEAR ME", "KAN JY MY HOOR", "SŁYCHAĆ MNIE"], // (v2.3.210)
+  [
+    "NO SOUND? WHEN A PHONE'S BROWSER WON'T START THE SOUND, A NOTE SAYS WHAT TO TRY",
+    "GEEN KLANK NIE? AS 'N FOON SE BLAAIER NIE DIE KLANK WIL BEGIN NIE, SÊ 'N NOTA WAT OM TE PROBEER",
+    "BRAK DŹWIĘKU? GDY PRZEGLĄDARKA TELEFONU NIE URUCHAMIA DŹWIĘKU, NOTKA PODPOWIADA, CO ZROBIĆ",
+  ],
+  [
+    "IT SHOWS ONCE, AND NEVER WHEN THE SOUND WAS TURNED OFF IN THE GAME",
+    "DIT WYS EEN KEER, EN NOOIT AS DIE KLANK IN DIE SPELETJIE AFGESIT IS NIE",
+    "POJAWIA SIĘ RAZ I NIGDY, GDY DŹWIĘK WYŁĄCZONO W GRZE",
+  ],
   ["NAME TAG", "NAAMPLAATJIE", "IDENTYFIKATOR"], // (v2.3.209)
   [
     "THE MENU'S PROFILE CARD SAYS PROFILE - IT LOOKED LIKE THE PLAYERS CARD BESIDE IT",
@@ -7830,6 +7864,11 @@ const DICT_ROWS                             = [
   ["PRESS A TO CHANGE", "DRUK A OM TE VERANDER", "NACIŚNIJ A, BY ZMIENIĆ"], // (v2.3.162)
   ["PLAYING AS", "SPEEL AS", "GRASZ JAKO"],
   ["PROFILE", "PROFIEL", "PROFIL"], // (v2.3.209: the menu card's label)
+  [
+    "NO SOUND? OPEN THE GAME IN CHROME AND TURN UP THE MEDIA VOLUME",
+    "GEEN KLANK NIE? MAAK DIE SPELETJIE IN CHROME OOP EN DRAAI DIE MEDIA-VOLUME HARDER",
+    "BRAK DŹWIĘKU? OTWÓRZ GRĘ W CHROME I PODGŁOŚNIJ MULTIMEDIA",
+  ], // (v2.3.210: sound.ts noSoundCheck)
   ["PLAYERS", "SPELERS", "GRACZE"],
   ["BARTENDER", "KROEGMAN", "BARMAN"],
   ["START AT LEVEL", "BEGIN BY VLAK", "START OD POZIOMU"],
@@ -100698,8 +100737,8 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-−]?\d/;
-const GAME_VERSION = "v2.3.209",
-  GAME_DATE = "24.12.2026",
+const GAME_VERSION = "v2.3.211",
+  GAME_DATE = "25.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
 let FD = '"Bungee", "Impact", sans-serif';
@@ -104113,6 +104152,41 @@ function unlockAudio() {
 }
 for (const ev of ["pointerdown", "pointerup", "touchstart", "touchend", "mousedown", "click", "keydown"])
   window.addEventListener(ev, unlockAudio, { capture: true, passive: true });
+// (v2.3.210) NO SOUND? SAY SO: some phones' own browsers (itel's Phoenix, Opera Mini, Mi/Huawei browsers, a bare
+//  HTML viewer) never let web sound start - the game stayed silent with no hint why. A second after a tap, if the sound
+//  still isn't running (and it wasn't turned off in the game), a small note says what to try. Once a page load.
+let noSndDone = false,
+  noSndT = 0;
+function noSoundCheck() {
+  if (noSndDone || noSndT) return;
+  noSndT = window.setTimeout(() => {
+    noSndT = 0;
+    if (noSndDone || document.hidden || muted || byeUp()) return;
+    // (review: "interrupted" is iOS during a call or another app's sound - not the browser's fault, Chrome won't help)
+    if (AC && (AC.state === "running" || AC.state === "interrupted")) {
+      noSndDone = true; // (the sound works - never check again)
+      return;
+    }
+    noSndDone = true;
+    try {
+      const d = document.createElement("div");
+      d.id = "noSnd";
+      d.setAttribute("role", "status");
+      d.textContent = "🔇 " + T("NO SOUND? OPEN THE GAME IN CHROME AND TURN UP THE MEDIA VOLUME");
+      d.style.cssText =
+        "position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99;" +
+        "max-width:min(92vw,560px);padding:10px 16px;border-radius:14px;background:rgba(10,6,24,.92);color:#ffe8a0;" +
+        "font:700 14px/1.35 system-ui,sans-serif;text-align:center;border:1px solid #ffc34d;pointer-events:auto";
+      const go = () => d.remove();
+      d.addEventListener("click", go);
+      // (review: a tap on the note went on to the menu's "tap outside closes the panel" - it closed the picker under it)
+      d.addEventListener("pointerdown", (e) => e.stopPropagation());
+      document.body.appendChild(d);
+      window.setTimeout(go, 9000);
+    } catch (e) {}
+  }, 1200);
+}
+for (const ev of ["pointerup", "keydown"]) window.addEventListener(ev, noSoundCheck, { passive: true });
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && AC && AC.state !== "running" && !byeUp()) AC.resume().catch(() => {});
   // (v1.8.46: a record from your own music, paused when the tab was hidden (below), plays on when you're back)
@@ -109243,6 +109317,7 @@ $("bExit").onclick = exitGame;
   if (!canExit) {
     $("bExit").hidden = true;
     $("bFull").classList.add("wide"); // (so FULL SCREEN fills the row it used to share)
+    $("bNews").classList.add("wide"); // (v2.3.211: FULL SCREEN's card is gone - WHAT'S NEW takes the row)
   }
 }
 $("byeBack").onclick = () => {
@@ -109307,6 +109382,9 @@ $("pFull").onclick = toggleFull;
 // (v2.3.62) NO FULL SCREEN BUTTONS WHERE THE BROWSER CAN'T DO IT (an iPhone): pressing them did nothing
 if (!(document.fullscreenEnabled || (document       ).webkitFullscreenEnabled))
   for (const id of ["tFull", "pFull", "bFull"]) $(id).hidden = true;
+// (v2.3.211) ONE FULL SCREEN BUTTON: the menu's FULL SCREEN card sat under the corner's "Full screen" on every device that
+//  can do it - the corner button (and F) stay, the card goes
+$("bFull").hidden = true;
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && ["play", "bonus", "mini", "lost", "clear"].includes(G.state))
     pause(true); // (v1.8.62: mini-games, bonus round too) (v2.3.57: lost, clear)
@@ -110386,6 +110464,23 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.211",
+    title: "ONE OF EACH",
+    items: [
+      "ONE FULL SCREEN BUTTON: THE MENU'S CARD WENT, THE CORNER BUTTON AND F STAY",
+      "SIDEWAYS PHONES: THE BARTENDER PICKER AND HATS & PETS HAVE ONE-LINE TITLES",
+      "AFRIKAANS AND POLISH STICKER BOOK TABS ARE EASIER TO TAP",
+    ],
+  },
+  {
+    ver: "v2.3.210",
+    title: "CAN YOU HEAR ME",
+    items: [
+      "NO SOUND? WHEN A PHONE'S BROWSER WON'T START THE SOUND, A NOTE SAYS WHAT TO TRY",
+      "IT SHOWS ONCE, AND NEVER WHEN THE SOUND WAS TURNED OFF IN THE GAME",
+    ],
+  },
   {
     ver: "v2.3.209",
     title: "NAME TAG",

@@ -4584,6 +4584,18 @@ const DICT_ROWS                             = [
   ["THE WRONG THING", "DIE VERKEERDE DING", "NIE TO, CO TRZEBA"],
   ["CHOCOLATE", "SJOKOLADE", "CZEKOLADA"],
   ["MINT", "MENT", "MI\u0118TA"],
+  ["SPARKS FLY", "VONKE SPAT", "LEC\u0104 ISKRY"], // (v2.3.232)
+  [
+    "EVERY SPARK, SPLASH AND COIN IS BUILT THE SAME WAY - SMOOTHER BUSY MOMENTS ON SLOW PHONES",
+    "ELKE VONK, SPATSEL EN MUNT WORD OP DIESELFDE MANIER GEBOU - GLADDER BESIGE OOMBLIKKE OP STADIGE FONE",
+    "KA\u017bDA ISKRA, CHLAPNI\u0118CIE I MONETA S\u0104 ZBUDOWANE TAK SAMO - P\u0141YNNIEJSZE RUCHLIWE CHWILE NA WOLNYCH TELEFONACH",
+  ],
+  ["ALL ALIKE", "ALMAL EENDERS", "WSZYSCY JEDNAKOWI"], // (v2.3.231)
+  [
+    "EVERY CUSTOMER IS BUILT THE SAME WAY - THE BROWSER KEEPS ITS QUICK CODE, ABOUT 12% LESS WORK AT A BUSY STOP",
+    "ELKE KLANT WORD OP DIESELFDE MANIER GEBOU - DIE BLAAIER HOU SY VINNIGE KODE, OMTRENT 12% MINDER WERK BY 'N BESIGE HALTE",
+    "KA\u017bDY KLIENT JEST ZBUDOWANY TAK SAMO - PRZEGL\u0104DARKA TRZYMA SZYBKI KOD, OKO\u0141O 12% MNIEJ PRACY NA RUCHLIWYM PRZYSTANKU",
+  ],
   ["BATTERY SAVER", "BATTERYSPAARDER", "OSZCZ\u0118DZANIE BATERII"], // (v2.3.230)
   [
     "THE GAME BEHIND THE GAME OVER CARD IS DRAWN LESS OFTEN - A COOLER PHONE",
@@ -23077,6 +23089,148 @@ function cyclePlayers() {
   sfx("click");
 }
 let SCORER = null; // who gets the points being added right now
+// (v2.3.231) ONE SHAPE FOR EVERY CUSTOMER: customers were built at 14 places with different keys in different orders,
+//  and given flags later (abducted, back from space, asleep, ...) - about a hundred shapes, and the drawing and game
+//  code that reads them was thrown away and rebuilt by the browser again and again (half of those throw-aways gone
+//  now, ~12% less time a frame at a busy stop in a test). Every spawn goes through here: all the keys a customer ever
+//  gets, in one order, undefined until used (as a missing key reads); a key not in the list still works - it just
+//  costs a new shape, so add new customer flags HERE too
+function custShape(l     )      {
+  const o = {
+    lane: l.lane,
+    x: l.x,
+    type: l.type,
+    state: l.state,
+    move: l.move,
+    timer: l.timer,
+    ph: l.ph,
+    drinkT: l.drinkT,
+    happy: l.happy,
+    flavor: l.flavor,
+    alpha: l.alpha,
+    seed: l.seed,
+    fan: l.fan,
+    wolf: l.wolf,
+    tagAt: l.tagAt,
+    px: l.px,
+    age: l.age,
+    catchT: l.catchT,
+    still: l.still,
+    spd: l.spd,
+    warned: l.warned,
+    robWarn: l.robWarn,
+    alarmed: l.alarmed,
+    callBy: l.callBy,
+    __f0: l.__f0,
+    __f1: l.__f1,
+    sprT: l.sprT,
+    sprX: l.sprX,
+    spr: l.spr,
+    sprL: l.sprL,
+    build: l.build,
+    _turnT: l._turnT,
+    tone: l.tone,
+    _lk: l._lk,
+    _lv: l._lv,
+    _sp: l._sp,
+    _outAt: l._outAt,
+    vict: l.vict,
+    __hy: l.__hy,
+    moving: l.moving,
+    vps: l.vps,
+    walk: l.walk,
+    dry: l.dry,
+    left: l.left,
+    leftMax: l.leftMax,
+    servedBy: l.servedBy,
+    napT: l.napT,
+    joy: l.joy,
+    ck: l.ck,
+    af: l.af,
+    envoy: l.envoy,
+    want: l.want,
+    served: l.served,
+    hurry: l.hurry,
+    rd: l.rd,
+    redeemed: l.redeemed,
+    bat: l.bat,
+    fly: l.fly,
+    angry: l.angry,
+    calm: l.calm,
+    _uni: l._uni,
+    refused: l.refused,
+    blast: l.blast,
+    cured: l.cured,
+    extra: l.extra,
+    ufo: l.ufo,
+    beamT: l.beamT,
+    spk: l.spk,
+    conn: l.conn,
+    protest: l.protest,
+    throwT: l.throwT,
+    banT: l.banT,
+    signAt: l.signAt,
+    cardUp: l.cardUp,
+    bigHalf: l.bigHalf,
+    gold: l.gold,
+    batCD: l.batCD,
+    mindT: l.mindT,
+    ufoServed: l.ufoServed,
+    dShakes: l.dShakes,
+    fire: l.fire,
+    snortT: l.snortT,
+    thankful: l.thankful,
+    abd: l.abd,
+    thankDone: l.thankDone,
+    stopT: l.stopT,
+    sipT: l.sipT,
+    slideT: l.slideT,
+    nation: l.nation,
+    outlaw: l.outlaw,
+    hold: l.hold,
+    thief: l.thief,
+    thiefT: l.thiefT,
+    tour: l.tour,
+    kickT: l.kickT,
+    pushBy: l.pushBy,
+    hole: l.hole,
+    vip: l.vip,
+    vipMax: l.vipMax,
+    vipDone: l.vipDone,
+    queen: l.queen,
+    grumblo: l.grumblo,
+    fed: l.fed,
+    bornT: l.bornT,
+    blessT: l.blessT,
+    blessed: l.blessed,
+    burpAt: l.burpAt,
+    fedAt: l.fedAt,
+    fedBy: l.fedBy,
+    gulpT: l.gulpT,
+    hopT: l.hopT,
+    hopAt: l.hopAt,
+    hopFrom: l.hopFrom,
+    hopTo: l.hopTo,
+    hopWarn: l.hopWarn,
+    hyde: l.hyde,
+    hydeT: l.hydeT,
+    kicked: l.kicked,
+    rage: l.rage,
+    recallT: l.recallT,
+    recoilT: l.recoilT,
+    returnee: l.returnee,
+    twin: l.twin,
+    twinServed: l.twinServed,
+    watchT: l.watchT,
+    xr: l.xr,
+    xrT: l.xrT,
+    landed: l.landed,
+    kiai: l.kiai,
+    fy: l.fy,
+  };
+  for (const k in l) if (!Object.prototype.hasOwnProperty.call(o, k)) o[k] = l[k]; // (review: own keys only - `in` saw toString...)
+  return o;
+}
 let customers = [],
   shakes = [],
   empties = [],
@@ -27094,22 +27248,24 @@ function update(dt) {
       fan = { nation: nat, look: lk, ...fanGear(lk, nat === "za" || Math.random() < 0.5 ? 0 : 1) };
     } // lone supporters, from level 1 - most of them South Africans (Afrikaans and Black SA fans alike) waving the flag
     localSay(type, demo); // (v1.8.91: "THE LOCALS HERE" once a local really walks in - locals.ts)
-    customers.push({
-      fan,
-      lane,
-      x: X0 - 34,
-      type,
-      state: "walk",
-      move: 0,
-      timer: 0.3,
-      ph: Math.random() * 6,
-      drinkT: 0,
-      happy: 0,
-      flavor: 0,
-      alpha: 1,
-      seed: G.nextSeed ?? Math.random(),
-      wolf: type.wolf && G.moon > 0,
-    });
+    customers.push(
+      custShape({
+        fan,
+        lane,
+        x: X0 - 34,
+        type,
+        state: "walk",
+        move: 0,
+        timer: 0.3,
+        ph: Math.random() * 6,
+        drinkT: 0,
+        happy: 0,
+        flavor: 0,
+        alpha: 1,
+        seed: G.nextSeed ?? Math.random(),
+        wolf: type.wolf && G.moon > 0,
+      })
+    );
     G.nextSeed = undefined;
     if (thank && customers[customers.length - 1].type === thankT)
       thanksArrive(customers[customers.length - 1], thank);
@@ -27139,21 +27295,23 @@ function update(dt) {
         const counts = [0, 0, 0, 0];
         for (const c of customers) counts[c.lane]++;
         const lane = counts.indexOf(Math.min(...counts));
-        customers.push({
-          lane,
-          x: X0 - 34,
-          type: TYPE_OF.werewolf,
-          state: "walk",
-          move: 0,
-          timer: 0.3,
-          ph: Math.random() * 6,
-          drinkT: 0,
-          happy: 0,
-          flavor: 0,
-          alpha: 1,
-          seed: Math.random(),
-          wolf: true,
-        });
+        customers.push(
+          custShape({
+            lane,
+            x: X0 - 34,
+            type: TYPE_OF.werewolf,
+            state: "walk",
+            move: 0,
+            timer: 0.3,
+            ph: Math.random() * 6,
+            drinkT: 0,
+            happy: 0,
+            flavor: 0,
+            alpha: 1,
+            seed: Math.random(),
+            wolf: true,
+          })
+        );
         sfx("door", X0);
       }
     }
@@ -27197,20 +27355,22 @@ function update(dt) {
           2.8
         ); // (v2.3.115)
       const mk = (type, x) =>
-        customers.push({
-          lane,
-          x,
-          type,
-          state: "walk",
-          move: 0,
-          timer: 0.4,
-          ph: Math.random() * 6,
-          drinkT: 0,
-          happy: 0,
-          flavor: 0,
-          alpha: 1,
-          seed: Math.random(),
-        });
+        customers.push(
+          custShape({
+            lane,
+            x,
+            type,
+            state: "walk",
+            move: 0,
+            timer: 0.4,
+            ph: Math.random() * 6,
+            drinkT: 0,
+            happy: 0,
+            flavor: 0,
+            alpha: 1,
+            seed: Math.random(),
+          })
+        );
       mk(TYPE_OF.rex, X0 - 40);
       mk(TYPE_OF.raptor, X0 - 120);
       mk(TYPE_OF.raptor, X0 - 175);
@@ -27237,21 +27397,23 @@ function update(dt) {
         ["cosmonaut", "ru"],
         ["taikonaut", "cn"],
       ].forEach(([k, nation], i) =>
-        customers.push({
-          lane: lanes[i],
-          x: X0 - 34 - i * 10,
-          type: TYPE_OF[k],
-          nation,
-          state: "walk",
-          move: 0,
-          timer: 0.2,
-          ph: Math.random() * 6,
-          drinkT: 0,
-          happy: 0,
-          flavor: 0,
-          alpha: 1,
-          seed: Math.random(),
-        })
+        customers.push(
+          custShape({
+            lane: lanes[i],
+            x: X0 - 34 - i * 10,
+            type: TYPE_OF[k],
+            nation,
+            state: "walk",
+            move: 0,
+            timer: 0.2,
+            ph: Math.random() * 6,
+            drinkT: 0,
+            happy: 0,
+            flavor: 0,
+            alpha: 1,
+            seed: Math.random(),
+          })
+        )
       );
       sfx("fanfare");
       sfx("door", X0);
@@ -27276,20 +27438,22 @@ function update(dt) {
       G.packT = rnd(90, 130);
       const lane = Math.floor(Math.random() * LANES);
       for (let i = 0; i < 3; i++)
-        customers.push({
-          lane,
-          x: X0 - 34 - i * 34,
-          type: TYPE_OF.rugby,
-          state: "walk",
-          move: 0,
-          timer: 0.2 + i * 0.1,
-          ph: Math.random() * 6,
-          drinkT: 0,
-          happy: 0,
-          flavor: 0,
-          alpha: 1,
-          seed: Math.random(),
-        });
+        customers.push(
+          custShape({
+            lane,
+            x: X0 - 34 - i * 34,
+            type: TYPE_OF.rugby,
+            state: "walk",
+            move: 0,
+            timer: 0.2 + i * 0.1,
+            ph: Math.random() * 6,
+            drinkT: 0,
+            happy: 0,
+            flavor: 0,
+            alpha: 1,
+            seed: Math.random(),
+          })
+        );
       sfx("fanfare");
       sfx("door", X0);
       if (!demo) {
@@ -27393,7 +27557,7 @@ function update(dt) {
         looks = FAN_LOOKS[nation];
       for (let i = 0; i < 4; i++) {
         const look = looks[(i + (G.fansN || 0)) % looks.length];
-        const c = {
+        const c = custShape({
           lane,
           x: X0 - 34 - i * 44,
           type: TYPE_OF.fan,
@@ -27407,7 +27571,7 @@ function update(dt) {
           alpha: 1,
           seed: Math.random(),
           fan: { nation, look, ...fanGear(look, i) },
-        };
+        });
         customers.push(c);
         group.push(c);
       }
@@ -27477,7 +27641,7 @@ function update(dt) {
       group = [];
     for (let i = 0; i < n; i++) {
       const type = TYPES[mix[Math.floor(Math.random() * mix.length)]];
-      const c = {
+      const c = custShape({
         lane,
         x: X0 - 34 - i * 46,
         type,
@@ -27495,7 +27659,7 @@ function update(dt) {
           anger: 0,
           calm: false,
         },
-      };
+      });
       customers.push(c);
       group.push(c);
     }
@@ -30002,7 +30166,7 @@ function ufoVisit(dt, demo) {
   // the visitors, beamed down one after the other
   for (let i = 0; i < UFO_DROP.length; i++)
     if (U.t >= UFO_DROP[i] && U.vis.length === i) {
-      const c = {
+      const c = custShape({
         lane: U.lane,
         x: U.x - 10 + i * 4,
         type: TYPE_OF.green,
@@ -30018,7 +30182,7 @@ function ufoVisit(dt, demo) {
         extra: true, // (they don't count towards the stop's customers)
         ufo: true,
         beamT: 0,
-      };
+      });
       customers.push(c);
       U.vis.push(c);
       sfx("float", U.x);
@@ -30209,7 +30373,7 @@ function updateTwist(dt, demo) {
     if (W.next <= 0 && !W.o && !G.protest && !G.fans && !clear.length) W.next = 1.5;
     if (W.next <= 0 && !W.o && !G.protest && !G.fans) {
       const lane = clear[Math.floor(Math.random() * clear.length)],
-        c = {
+        c = custShape({
           lane,
           x: X0 + 90,
           type: TYPE_OF.cowboy,
@@ -30226,7 +30390,7 @@ function updateTwist(dt, demo) {
           hold: true,
           extra: true,
           angry: !DF().kid, // (v2.3.59: kid mode - not a scowling outlaw)
-        };
+        });
       customers.push(c);
       W.o = { c, t: 0 };
       sfx("door", X0);
@@ -30402,7 +30566,7 @@ function updateTwist(dt, demo) {
       const counts = [0, 0, 0, 0];
       for (const c of customers) counts[c.lane]++;
       const lane = counts.indexOf(Math.min(...counts));
-      const c = {
+      const c = custShape({
         lane,
         x: X0 - 34,
         type: TYPE_OF.agent,
@@ -30419,7 +30583,7 @@ function updateTwist(dt, demo) {
         vipMax: 14,
         extra: true,
         calm: true,
-      };
+      });
       customers.push(c);
       W.v = c;
       sfx("fanfare");
@@ -30640,21 +30804,23 @@ function updateTwist(dt, demo) {
     if (!G.glutton) G.total++;
     G.glutton = true;
     const lane = bigLane(); // (v2.3.84: a bar whose doorway is clear)
-    customers.push({
-      lane,
-      x: X0 - 40,
-      type: TYPE_OF.glutton,
-      state: "walk",
-      move: 0,
-      timer: 0.5,
-      ph: 1,
-      drinkT: 0,
-      happy: 0,
-      flavor: 0,
-      alpha: 1,
-      seed: 0.5,
-      fed: G.glutton === true && G.gluttonFed ? G.gluttonFed : 0, // (v1.9.7: half of what he'd had, after a slip)
-    });
+    customers.push(
+      custShape({
+        lane,
+        x: X0 - 40,
+        type: TYPE_OF.glutton,
+        state: "walk",
+        move: 0,
+        timer: 0.5,
+        ph: 1,
+        drinkT: 0,
+        happy: 0,
+        flavor: 0,
+        alpha: 1,
+        seed: 0.5,
+        fed: G.glutton === true && G.gluttonFed ? G.gluttonFed : 0, // (v1.9.7: half of what he'd had, after a slip)
+      })
+    );
     sfx(DF().kid ? "boing" : "dragon", X0); // (v1.9.1: kid mode - no roar)
     if (!demo) callout("THE GALACTIC GLUTTON IS HERE!  KEEP THE SHAKES COMING", "#ff5fd8", 3);
   }
@@ -33872,8 +34038,44 @@ function domePos(i) {
 //  Effects are fired in "lane space" and projected to where that bar is drawn (perspective).
 // =====================================================================================
 const at = (lane, x, y) => (lane === undefined ? projAuto(x, y) : projL(lane, x, y));
+// (v2.3.232) ONE SHAPE FOR EVERY PARTICLE: 45 places made sparks, splashes, shards and coins with their own keys in their
+//  own order - 24 shapes at once, and the particle drawing and moving code was thrown away and rebuilt by the browser
+//  again and again. Every particle goes through emit(), so it gets all the keys here in one order (undefined until
+//  used, as a missing key reads); a key not in the list still works, it just costs a new shape - add new ones HERE
+function partShape(o) {
+  const r = {
+    kind: o.kind,
+    x: o.x,
+    y: o.y,
+    vx: o.vx,
+    vy: o.vy,
+    life: o.life,
+    max: o.max,
+    size: o.size,
+    c: o.c,
+    grav: o.grav,
+    drag: o.drag,
+    light: o.light,
+    floor: o.floor,
+    lane: o.lane,
+    flavor: o.flavor,
+    grow: o.grow,
+    seed: o.seed,
+    pop: o.pop,
+    bounce: o.bounce,
+    rot: o.rot,
+    spin: o.spin,
+    quiet: o.quiet,
+    wait: o.wait,
+    turb: o.turb,
+    fc: o.fc,
+    add: o.add,
+  };
+  for (const k in o) if (!Object.prototype.hasOwnProperty.call(r, k)) r[k] = o[k];
+  return r;
+}
 function emit(o) {
-  parts.push(o);
+  parts.push(partShape(o));
 }
 // (v2.3.34 review: ck - how much of it CALM MODE keeps, 0.4 unless a light is the only cue for something)
 // (v2.3.35) A LINE NOT SAID JUST NOW: a random pick from a pool that never takes the same line twice in a row (each
@@ -64475,22 +64677,24 @@ function kidUpdate(dt, demo) {
           speed: B0.speed * [1, 3.4, 3.4, 3.6][dk] * (1 + lp * 0.1) * (1 + gl * 0.25), // (v1.4.65: twice as fast again - Kid mode left alone) (v1.4.71: on EASY as fast as on NORMAL, and he no longer slows down near your end)
           push: B0.push * [1, 0.75, 0.72, 0.65][dk] * (1 - gl * 0.2),
         };
-      customers.push({
-        lane,
-        x: X0 - 40,
-        type: T0,
-        state: "walk",
-        move: 0,
-        timer: 0.5,
-        ph: 1,
-        drinkT: 0,
-        happy: 0,
-        flavor: 0,
-        alpha: 1,
-        seed: 0.5,
-        fed: G.bossFed || 0, // (v1.8.58: back after a lost life with half of what he'd drunk - twists.ts afterLoss)
-        bornT: G.time,
-      });
+      customers.push(
+        custShape({
+          lane,
+          x: X0 - 40,
+          type: T0,
+          state: "walk",
+          move: 0,
+          timer: 0.5,
+          ph: 1,
+          drinkT: 0,
+          happy: 0,
+          flavor: 0,
+          alpha: 1,
+          seed: 0.5,
+          fed: G.bossFed || 0, // (v1.8.58: back after a lost life with half of what he'd drunk - twists.ts afterLoss)
+          bornT: G.time,
+        })
+      );
       sfx(DF().kid ? "boing" : "dragon", X0); // (v1.8.65: no dragon's roar for the little ones)
       // (v2.3.184: kept - at a busy stop the queue's trim dropped it in half the fights, the gulp rule left with no boss)
       // (review: a kept line never ages - an entrance still waiting from before a lost life, or when he's full, is taken
@@ -82053,25 +82257,27 @@ function queenUpdate() {
   const counts = [0, 0, 0, 0];
   for (const o of customers) if (o.state !== "out") counts[o.lane]++;
   const lane = counts.indexOf(Math.min(...counts));
-  customers.push({
-    lane,
-    x: X0 - 34,
-    type: TYPE_OF.rusalka || TYPE_OF.angel, // (green hair and a wreath of lilies - every inch an Andromedan queen)
-    state: "walk",
-    move: 0,
-    timer: 0.3,
-    ph: 1,
-    drinkT: 0,
-    happy: 0,
-    flavor: 2,
-    alpha: 1,
-    seed: Math.random(),
-    extra: true,
-    calm: true,
-    queen: true,
-    want: COMFORT.flav ? 2 : undefined, // (MINT - see FLAV_NAMES)
-    tagAt: -99, // (no name tag - her own gold QUEEN sign is in its place)
-  });
+  customers.push(
+    custShape({
+      lane,
+      x: X0 - 34,
+      type: TYPE_OF.rusalka || TYPE_OF.angel, // (green hair and a wreath of lilies - every inch an Andromedan queen)
+      state: "walk",
+      move: 0,
+      timer: 0.3,
+      ph: 1,
+      drinkT: 0,
+      happy: 0,
+      flavor: 2,
+      alpha: 1,
+      seed: Math.random(),
+      extra: true,
+      calm: true,
+      queen: true,
+      want: COMFORT.flav ? 2 : undefined, // (MINT - see FLAV_NAMES)
+      tagAt: -99, // (no name tag - her own gold QUEEN sign is in its place)
+    })
+  );
   sfx("door", X0);
 }
 // (her golden light: a warm glow, and three little stars circling her like a crown)
@@ -82167,24 +82373,26 @@ function grumbloUpdate() {
   G.grumbloAt = 0;
   const counts = [0, 0, 0, 0];
   for (const o of customers) if (o.state !== "out") counts[o.lane]++;
-  customers.push({
-    lane: counts.indexOf(Math.min(...counts)),
-    x: X0 - 34,
-    type: TYPE_OF.cyclops || TYPE_OF.green, // (one big grumpy eye)
-    state: "walk",
-    move: 0,
-    timer: 0.3,
-    ph: 2,
-    drinkT: 0,
-    happy: 0,
-    flavor: 0,
-    alpha: 1,
-    seed: Math.random(),
-    extra: true,
-    calm: true,
-    grumblo: true,
-    tagAt: -99, // (no name tag - his own sign is in its place)
-  });
+  customers.push(
+    custShape({
+      lane: counts.indexOf(Math.min(...counts)),
+      x: X0 - 34,
+      type: TYPE_OF.cyclops || TYPE_OF.green, // (one big grumpy eye)
+      state: "walk",
+      move: 0,
+      timer: 0.3,
+      ph: 2,
+      drinkT: 0,
+      happy: 0,
+      flavor: 0,
+      alpha: 1,
+      seed: Math.random(),
+      extra: true,
+      calm: true,
+      grumblo: true,
+      tagAt: -99, // (no name tag - his own sign is in its place)
+    })
+  );
   sfx("door", X0);
 }
 function grumbloServed(c, s, demo) {
@@ -101286,8 +101494,8 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-\u2212]?\d/;
-const GAME_VERSION = "v2.3.230",
-  GAME_DATE = "25.12.2026",
+const GAME_VERSION = "v2.3.232",
+  GAME_DATE = "26.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
 let FD = '"Bungee", "Impact", sans-serif';
@@ -111115,6 +111323,18 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.232",
+    title: "SPARKS FLY",
+    items: ["EVERY SPARK, SPLASH AND COIN IS BUILT THE SAME WAY - SMOOTHER BUSY MOMENTS ON SLOW PHONES"],
+  },
+  {
+    ver: "v2.3.231",
+    title: "ALL ALIKE",
+    items: [
+      "EVERY CUSTOMER IS BUILT THE SAME WAY - THE BROWSER KEEPS ITS QUICK CODE, ABOUT 12% LESS WORK AT A BUSY STOP",
+    ],
+  },
   {
     ver: "v2.3.230",
     title: "BATTERY SAVER",

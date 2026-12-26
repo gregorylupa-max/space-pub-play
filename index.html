@@ -198,6 +198,10 @@ body.txt1 .panel :is(button, h2, button span, button small, button b), body.txt2
   max-width: 100%; overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; } }
 /* (v2.3.62) a setting's VALUE breaks only between words where it can - "ORYGINALNA" split as ORYGINAL / NA */
 body.txt1 .panel button b, body.txt2 .panel button b { overflow-wrap: break-word; }
+/* (v2.3.229) and at the normal text size on a phone 380 px wide or less - "GPU · HIGH PERFORMAN / CE", "WYDAJNOŚ / Ć":
+   there a value is a little smaller and closer set (review: break-word alone changed nothing - a 131-px button leaves
+   the value ~81 px, and "ORYGINALNA" was ~100 at 15 px) */
+@media (max-width: 380px) { body:not(.txt1):not(.txt2) .panel button b { overflow-wrap: break-word; font-size: 12px; letter-spacing: 0; } }
 /* (v2.3.85) BIG AND HUGE TEXT ON A NARROW PHONE: ONE BUTTON A ROW - two columns left about 120 px a button and single
    words were cut in the middle ("BACKGRO / UND SOUNDS", "AFRI / KAANS", "GŁOŚNOŚ / Ć") */
 @media (max-width: 420px) { body.txt1 .panel .buttons, body.txt2 .panel .buttons { grid-template-columns: minmax(0, 1fr); }
@@ -4580,6 +4584,28 @@ const DICT_ROWS                             = [
   ["THE WRONG THING", "DIE VERKEERDE DING", "NIE TO, CO TRZEBA"],
   ["CHOCOLATE", "SJOKOLADE", "CZEKOLADA"],
   ["MINT", "MENT", "MI\u0118TA"],
+  ["BATTERY SAVER", "BATTERYSPAARDER", "OSZCZ\u0118DZANIE BATERII"], // (v2.3.230)
+  [
+    "THE GAME BEHIND THE GAME OVER CARD IS DRAWN LESS OFTEN - A COOLER PHONE",
+    "DIE SPEL AGTER DIE SPEL-VERBY-KAART WORD MINDER DIKWELS GETEKEN - 'N KOELER FOON",
+    "GRA ZA KART\u0104 KONIEC GRY RYSUJE SI\u0118 RZADZIEJ - CH\u0141ODNIEJSZY TELEFON",
+  ],
+  [
+    "THE GALAXY MAP IS DRAWN HALF AS OFTEN",
+    "DIE STERRESTELSELKAART WORD HALF SO DIKWELS GETEKEN",
+    "MAPA GALAKTYKI RYSUJE SI\u0118 O PO\u0141OW\u0118 RZADZIEJ",
+  ],
+  ["SMALL THINGS", "KLEIN DINGE", "DROBIAZGI"], // (v2.3.229)
+  [
+    "SETTINGS ON A NARROW PHONE NO LONGER SPLIT A WORD IN TWO",
+    "INSTELLINGS OP 'N SMAL FOON BREEK NIE MEER 'N WOORD IN TWEE NIE",
+    "USTAWIENIA NA W\u0104SKIM TELEFONIE NIE DZIEL\u0104 JU\u017b S\u0141OWA NA DWOJE",
+  ],
+  [
+    "THE POLISH FOLK TUNE HAS ITS OWN LETTERS IN ITS NAME",
+    "DIE POOLSE VOLKSWYSIE HET SY EIE LETTERS IN SY NAAM",
+    "POLSKA PIOSENKA LUDOWA MA W NAZWIE SWOJE LITERY",
+  ],
   ["IN GOOD SHAPE", "IN GOEIE VORM", "W DOBREJ FORMIE"], // (v2.3.228)
   [
     "THE BROWSER KEEPS THE GAME'S QUICK CODE LONGER - STEADIER PLAY ON SLOW PHONES",
@@ -97687,13 +97713,21 @@ function gmPlay() {
   fromText();
   beginGame();
 }
+// (v2.3.230) THE MAP EVERY OTHER FRAME: the whole star field (the Milky Way alone ~40 ms a second on a slow phone) was
+//  drawn sixty times a second while you looked at it; 30 is plenty for its slow drift. Always on the first frame after
+//  it opens and after a size change
+const GM_DRAW = { at: 0 };
 function drawMapPanel() {
   if (!FP.map) return;
   const c = $k("gmCanvas")                                ,
     r = c.getBoundingClientRect(),
     dpr = Math.min(2, window.devicePixelRatio || 1);
   if (!r.width) return;
-  if (c.width !== Math.round(r.width * dpr) || c.height !== Math.round(r.height * dpr)) {
+  const now = performance.now(),
+    sized = c.width !== Math.round(r.width * dpr) || c.height !== Math.round(r.height * dpr);
+  if (!sized && now - GM_DRAW.at < 25) return; // (review: by time, not every other call - ~30 a second on any screen)
+  GM_DRAW.at = now;
+  if (sized) {
     c.width = Math.round(r.width * dpr);
     c.height = Math.round(r.height * dpr);
   }
@@ -101252,7 +101286,7 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-\u2212]?\d/;
-const GAME_VERSION = "v2.3.228",
+const GAME_VERSION = "v2.3.230",
   GAME_DATE = "25.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -104918,7 +104952,7 @@ function audio() {
   musicBus.gain.value = MY.mode === "original" ? MUS_LVL : 0; // (v2.3.173: was 0.3)
   musLP = AC.createBiquadFilter();
   musLP.type = "lowpass";
-  musLP.frequency.value = 20000;
+  musLP.frequency.value = Math.min(20000, AC.sampleRate / 2); // (v2.3.229: no higher than the context can carry - at 24 kHz the browser warned)
   musLP.Q.value = 0.5;
   {
     const hp = AC.createBiquadFilter();
@@ -109016,7 +109050,13 @@ function schedule() {
   // the music's low-pass: deep space gentle and muffled, like it's coming from far away; (v1.4.7) losing a life drops
   // it under water for a moment - then it opens back up
   const lpWant =
-    curTrack === DEEP_TRACK ? 1100 : curTrack === ORRERY_TRACK ? 2400 : G.state === "lost" ? 650 : 20000; // (the tour: a little muffled, far away)
+    curTrack === DEEP_TRACK
+      ? 1100
+      : curTrack === ORRERY_TRACK
+        ? 2400
+        : G.state === "lost"
+          ? 650
+          : Math.min(20000, AC.sampleRate / 2); // (the tour: a little muffled, far away) (v2.3.229: open = as high as the context carries)
   if (musLP && lpWant !== MUSX.lp) {
     musLP.frequency.setTargetAtTime(lpWant, now, lpWant === 650 ? 0.12 : MUSX.lp === 650 ? 0.45 : 0.8);
     MUSX.lp = lpWant;
@@ -111075,6 +111115,22 @@ profWire();
 //  the game, and where the motion capture, the folk songs and the fonts come from. Both from the menu at any time.
 // =====================================================================================
 const NEWS = [
+  {
+    ver: "v2.3.230",
+    title: "BATTERY SAVER",
+    items: [
+      "THE GAME BEHIND THE GAME OVER CARD IS DRAWN LESS OFTEN - A COOLER PHONE",
+      "THE GALAXY MAP IS DRAWN HALF AS OFTEN",
+    ],
+  },
+  {
+    ver: "v2.3.229",
+    title: "SMALL THINGS",
+    items: [
+      "SETTINGS ON A NARROW PHONE NO LONGER SPLIT A WORD IN TWO",
+      "THE POLISH FOLK TUNE HAS ITS OWN LETTERS IN ITS NAME",
+    ],
+  },
   {
     ver: "v2.3.228",
     title: "IN GOOD SHAPE",
@@ -117743,7 +117799,10 @@ function frameWork(ts) {
   const rsz = (window       ).resizeN || 0,
     fresh = rsz !== PAUSE_DRAW.rs;
   PAUSE_DRAW.rs = rsz;
-  if (G.state === "paused" && PAUSE_DRAW.n++ % 3 && !fresh) return;
+  // (v2.3.230: and under GAME OVER - the card is on the page, and the game behind it was drawn every frame, the phone's
+  //  main thread fully busy while you read your score)
+  //  (review: not while confetti, fireworks or shards still fly behind it - a won tour's celebration stays smooth)
+  if ((G.state === "paused" || (G.state === "over" && !parts.length)) && PAUSE_DRAW.n++ % 3 && !fresh) return;
   // (v2.3.23) UNDER A MENU, EVERY OTHER FRAME: the game behind the menu (blurred under the panel) was drawn in full sixty
   //  times a second - 10 ms of a cheap phone's frame. Not the attract show, which is meant to be watched
   // (v2.3.48) ON A PHONE, ONE FRAME IN FOUR: there the panel covers nearly the whole screen, blurred, and the game under
@@ -118815,7 +118874,7 @@ const FOLK = [
       '"C"c2 e2 d2|c3 B c2|"G7"B2 A4|"C"G2 G2 E2|F2 G2 e2|"C"c4 G2|"G7"F2 F2 D2|E2 F2 d2|"G7"B4 A2|"C"G2 e3 d|"C"c6|',
   },
   {
-    title: "PLYNIE WISLA, PLYNIE",
+    title: "P\u0141YNIE WIS\u0141A, P\u0141YNIE", // (v2.3.229: with its own letters - it was written without them)
     where: "Polish folk song",
     mood: "down the Vistula",
     nat: "pl",

@@ -818,11 +818,15 @@ body.touch2p.tpMiniG #touch .tp small.tpL, body.touch2p.tpCups #touch .tp small.
 <!-- (v2.3.198) A BOOT THAT FAILS SAYS SO: an error while the game was starting left LOADING… spinning for ever - now,
      3 s after an error (or 25 s with no start at all) while the boot screen is still up, it says so; a tap tries again -->
 <script>(function () {
-  var said = false;
+  var said = false, late = false; // (late: the page has just arrived after a long download - its grace time runs)
   function fail() {
+    if (late) return;
     var b = document.getElementById("boot"), t = document.getElementById("bootTxt");
     if (said || !b || !b.isConnected || !t || b.classList.contains("gone")) return;
     if (document.hidden) return void setTimeout(fail, 3000); // (a tab in the background draws no frames - not a failure)
+    // (v2.3.233: nor a page still coming down - on a slow phone line the 1.7 MB took 34 s, COULDN'T START showed at 25 s,
+    //  and a tap began the download again)
+    if (document.readyState === "loading" && performance.now() < 120000) return void setTimeout(fail, 3000);
     said = true;
     var l = "en"; try { l = JSON.parse(localStorage.getItem("craterrun.lang")) || "en"; } catch (e) {}
     t.textContent = l === "af" ? "KON NIE BEGIN NIE - TIK OM WEER TE PROBEER" : l === "pl" ? "NIE UDAŁO SIĘ URUCHOMIĆ - STUKNIJ, BY SPRÓBOWAĆ PONOWNIE" : "COULDN'T START - TAP TO TRY AGAIN";
@@ -833,6 +837,14 @@ body.touch2p.tpMiniG #touch .tp small.tpL, body.touch2p.tpCups #touch .tp small.
   }
   window.addEventListener("error", function () { setTimeout(fail, 5000); }); // (review: 5 s - a slow phone's start)
   setTimeout(fail, 25000);
+  // (v2.3.233 review: a page that arrives late gets its own 10 s to start - the first frame's set-up takes a while on a
+  //  slow phone, and a 3-s check could say COULDN'T START just before the game came up; past 2 minutes of download
+  //  it says so anyway, so a stalled line has a tap to try again)
+  document.addEventListener("readystatechange", function () {
+    if (document.readyState === "loading" || late || performance.now() < 20000) return;
+    late = true;
+    setTimeout(function () { late = false; fail(); }, 10000);
+  });
 })();</script>
 <div id="stage"><canvas id="hud"></canvas></div>
 
@@ -4584,6 +4596,28 @@ const DICT_ROWS                             = [
   ["THE WRONG THING", "DIE VERKEERDE DING", "NIE TO, CO TRZEBA"],
   ["CHOCOLATE", "SJOKOLADE", "CZEKOLADA"],
   ["MINT", "MENT", "MI\u0118TA"],
+  ["NO HICCUPS", "GEEN HIKKE", "BEZ CZKAWKI"], // (v2.3.234)
+  [
+    "THE EARTH IS PREPARED IN SMALL PIECES - NO JOLT ON THE TITLE SCREEN OR MENU ON A SLOW PHONE",
+    "DIE AARDE WORD IN KLEIN STUKKIES VOORBEREI - GEEN RUK OP DIE TITELSKERM OF SPYSKAART OP 'N STADIGE FOON",
+    "ZIEMIA JEST PRZYGOTOWYWANA W MA\u0141YCH KAWA\u0141KACH - \u017bADNEGO SZARPNI\u0118CIA NA EKRANIE TYTU\u0141OWYM ANI W MENU NA WOLNYM TELEFONIE",
+  ],
+  [
+    "THE STICKER COUNT NO LONGER REBUILDS THE WHOLE BOOK AT EVERY SERVE",
+    "DIE PLAKKERTELLING BOU NIE MEER DIE HELE BOEK BY ELKE BEDIENING OOR NIE",
+    "LICZNIK NAKLEJEK NIE ODBUDOWUJE JU\u017b CA\u0141EGO ALBUMU PRZY KA\u017bDYM PODANIU",
+  ],
+  ["SLOW LINE", "STADIGE LYN", "WOLNE \u0141\u0104CZE"], // (v2.3.233)
+  [
+    "ON A SLOW CONNECTION THE GAME NO LONGER SAYS IT COULDN'T START WHILE IT IS STILL COMING DOWN",
+    "OP 'N STADIGE VERBINDING SÊ DIE SPELETJIE NIE MEER DIT KON NIE BEGIN NIE TERWYL DIT NOG AFLAAI",
+    "PRZY WOLNYM \u0141\u0104CZU GRA NIE MÓWI JU\u017b, \u017bE NIE UDA\u0141O SI\u0118 JEJ URUCHOMI\u0106, GDY JESZCZE SI\u0118 POBIERA",
+  ],
+  [
+    "NO MUSIC DOWNLOADS BEFORE YOU TOUCH THE SCREEN - LESS PHONE DATA",
+    "GEEN MUSIEK WORD AFGELAAI VOORDAT JY DIE SKERM AANRAAK NIE - MINDER FOONDATA",
+    "\u017bADNA MUZYKA NIE POBIERA SI\u0118, ZANIM DOTKNIESZ EKRANU - MNIEJ DANYCH W TELEFONIE",
+  ],
   ["SPARKS FLY", "VONKE SPAT", "LEC\u0104 ISKRY"], // (v2.3.232)
   [
     "EVERY SPARK, SPLASH AND COIN IS BUILT THE SAME WAY - SMOOTHER BUSY MOMENTS ON SLOW PHONES",
@@ -64304,10 +64338,23 @@ function stick(key, loud ) {
     }
   }
 }
+// (v2.3.234) THE STICKER COUNT KEEPS ITS LIST: every serve's trophy check rebuilt the whole sticker book (~200 entries,
+//  ~1 ms a serve on a slow phone) just to count it - now the keys are kept until a list they come from grows (the
+//  types, bars, scenes and history; places and bosses are fixed)
+const STK_KEYS = { sig: "", keys: []             };
 function stickerCount() {
-  const all = stickerCats().flatMap((c) => c.items),
+  const sig = TYPES.length + "|" + VENUES.length + "|" + SCENES.length + "|" + HISTORY.length;
+  if (STK_KEYS.sig !== sig) {
+    STK_KEYS.keys = stickerCats()
+      .flatMap((c) => c.items)
+      .map((i) => i.key);
+    STK_KEYS.sig = sig;
+  }
+  const all = STK_KEYS.keys,
     s = stk();
-  return [all.filter((i) => s[i.key]).length, all.length];
+  let n = 0;
+  for (const k of all) if (s[k]) n++;
+  return [n, all.length];
 }
 // (v2.3.41) THE DAILY LINE UP TOP: a phone held sideways with the touch buttons showing - kidHud draws it under the
 //  score, and the power-up timers (hud.ts) step down below it as they do for Endless's line
@@ -69204,7 +69251,8 @@ const EARTH_COLS = ["#eef4fa", "#7a8a5a", "#3e8a3a", "#23642a", "#d2b06a"];
 // one (still smoothed) for a small one - the Earth in the bar's side window was a third of all the drawing work of a
 // frame. Each run also knows whether it touches the sea, so the turquoise shallows are drawn only along real coasts
 // (inland they were always hidden under the land anyway), and carries cos(latitude), worked out once instead of twice a run every frame
-function earthRuns(step        )             {
+// (v2.3.234: rows j0..j1 only, added to `into` - so a warm-up can build the grid a slice at a time, see earthSlice)
+function earthRuns(step        , j0 = 0, j1 = 1e9, into             = [])             {
   const raw = atob(EARTH_MASK),
     MW = 360 / EARTH_MASK_STEP,
     MH = 180 / EARTH_MASK_STEP,
@@ -69238,9 +69286,9 @@ function earthRuns(step        )             {
         lon + Math.sin(lat * 0.23 + lon * 0.07) * 2.5 + Math.sin(lat * 0.61) * 1.5,
         lat + Math.sin(lon * 0.19 - lat * 0.05) * 2 + Math.sin(lon * 0.47) * 1.2
       ), // (smooth, slow wobbles - not a speckle)
-    out             = [],
+    out = into,
     d2r = Math.PI / 180;
-  for (let j = 0; j < H; j++) {
+  for (let j = j0; j < Math.min(H, j1); j++) {
     const lat = 90 - (j + 0.5) * step;
     let i = 0;
     while (i < W) {
@@ -69265,8 +69313,29 @@ function earthRuns(step        )             {
 //  the first picture, for an Earth that isn't on the menu. Now the first Earth drawn makes them (or an idle moment
 //  after the menu shows, main.ts)
 const EARTH_GRID = { fine: null, lo: null };
-const earthFine = () => EARTH_GRID.fine || (EARTH_GRID.fine = earthRuns(EARTH_STEP)); // (the fine grid - a big Earth, close up)
-const earthLo = () => EARTH_GRID.lo || (EARTH_GRID.lo = earthRuns(EARTH_MASK_STEP)); // (the coarser one - a small Earth, far off or in a window)
+// (v2.3.234) A SLICE AT A TIME: the warm-up built the whole fine grid in one go - an 84 ms hitch on a slow phone, on
+//  the title screen or (for a quick player) in the menu or the story's opening. Now it builds 30 rows a call into
+//  EARTH_PART; the first Earth drawn before it is done finishes the rest at once (earthFine/earthLo, as before)
+const EARTH_PART = { fine: { j: 0, out: [] }, lo: { j: 0, out: [] } };
+function earthDone(k               )             {
+  const p = EARTH_PART[k];
+  earthRuns(k === "fine" ? EARTH_STEP : EARTH_MASK_STEP, p.j, 1e9, p.out);
+  p.j = 1e9;
+  return (EARTH_GRID[k] = p.out);
+}
+// (one slice of the grid not made yet - returns false when both are done)
+function earthSlice()          {
+  const k = !EARTH_GRID.lo ? "lo" : !EARTH_GRID.fine ? "fine" : "";
+  if (!k) return false;
+  const p = EARTH_PART[k],
+    H = 180 / (k === "fine" ? EARTH_STEP : EARTH_MASK_STEP);
+  earthRuns(k === "fine" ? EARTH_STEP : EARTH_MASK_STEP, p.j, p.j + 30, p.out);
+  p.j += 30;
+  if (p.j >= H) EARTH_GRID[k] = p.out;
+  return true;
+}
+const earthFine = () => EARTH_GRID.fine || earthDone("fine"); // (the fine grid - a big Earth, close up)
+const earthLo = () => EARTH_GRID.lo || earthDone("lo"); // (the coarser one - a small Earth, far off or in a window)
 // =====================================================================================
 //  THE PLANET TOUR (v1.4.1): in the full-screen show, the Sun and the worlds of the Solar System drift by one at a time,
 //  big and slowly turning - each with its own look (storms, ice caps, rings, moons) and true facts as captions along the
@@ -101494,7 +101563,7 @@ function levelOfTour(of) {
 }
 // (v2.3.164) A BARE SCORE POP ("+80", "-300"): floating words like these don't wait their turn (update.ts, drawHud)
 const WPOP = /^[+\-\u2212]?\d/;
-const GAME_VERSION = "v2.3.232",
+const GAME_VERSION = "v2.3.234",
   GAME_DATE = "26.12.2026",
   VERSION_TEXT = GAME_VERSION + "  ·  " + GAME_DATE;
 const FB = '"Chakra Petch", "Segoe UI", sans-serif';
@@ -111324,6 +111393,22 @@ profWire();
 // =====================================================================================
 const NEWS = [
   {
+    ver: "v2.3.234",
+    title: "NO HICCUPS",
+    items: [
+      "THE EARTH IS PREPARED IN SMALL PIECES - NO JOLT ON THE TITLE SCREEN OR MENU ON A SLOW PHONE",
+      "THE STICKER COUNT NO LONGER REBUILDS THE WHOLE BOOK AT EVERY SERVE",
+    ],
+  },
+  {
+    ver: "v2.3.233",
+    title: "SLOW LINE",
+    items: [
+      "ON A SLOW CONNECTION THE GAME NO LONGER SAYS IT COULDN'T START WHILE IT IS STILL COMING DOWN",
+      "NO MUSIC DOWNLOADS BEFORE YOU TOUCH THE SCREEN - LESS PHONE DATA",
+    ],
+  },
+  {
     ver: "v2.3.232",
     title: "SPARKS FLY",
     items: ["EVERY SPARK, SPLASH AND COIN IS BUILT THE SAME WAY - SMOOTHER BUSY MOMENTS ON SLOW PHONES"],
@@ -118155,12 +118240,11 @@ const EARTH_WARM = setInterval(() => {
   )
     return;
   try {
-    if (!EARTH_GRID.lo) earthLo();
-    else earthFine();
+    earthSlice(); // (v2.3.234: 30 rows a tick - the whole fine grid at once was an 84 ms hitch on a slow phone)
   } catch (e) {
     clearInterval(EARTH_WARM);
   }
-}, 2000);
+}, 800); // (v2.3.234: a slice every 0.8 s - nine slices make both grids)
 // (v2.3.46) A NEW LANGUAGE BRINGS YOU BACK TO SETTINGS: picking one restarts the page, and it always woke up in the
 //  silent demo - the player had to wake it, find SETTINGS again and scroll to see the change (a child thought it reset)
 let reopenAt = "";
@@ -120036,6 +120120,9 @@ function recSwitch(want) {
   if (REC.playing >= 0 && REC.playing !== want) recStop();
   if (want >= 0 && TRACKS[want] && TRACKS[want].rec) {
     const r = TRACKS[want].rec;
+    // (v2.3.233 review: nor the record playing now - the demo's and the space show's songs came down before any touch;
+    //  recTick asks again every tick, so it starts once the sound is on)
+    if (!REC_FILE && AC && AC.state !== "running") return;
     recLoad(r, () => {
       if (curTrack === want && REC.playing !== want) recBegin(want);
     });
@@ -120144,6 +120231,9 @@ const recNearEnd = (R) =>
     AC.currentTime - REC.t0 > TRACKS[R.cur].rec.loop[1] - 40);
 function recPrefetch() {
   if (!AC || REC_FILE || performance.now() < recPrefT) return;
+  // (v2.3.233) NOT BEFORE THE SOUND IS ON: the space show fetched two songs (~1.8 MB of a phone's data) in its first
+  //  minute, before anyone had touched the screen - and nothing could play them yet
+  if (AC.state !== "running") return;
   // (v2.3.226 review: with 2 GB or less, ahead only between stops - the menu, the clear screen, the trip and the arrival
   //  card - so at most two songs are kept; with no fetching ahead at all each stop began with seconds of silence)
   if (LOW_REC && ["play", "lost", "paused", "mini", "bonus"].includes(G.state)) return;

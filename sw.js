@@ -1,6 +1,6 @@
 // ASTRO CAFÉ - the offline helper. The first visit keeps a copy of the game; after that it starts even with no internet.
 // The page itself is always fetched fresh when there IS internet, so every new version arrives straight away.
-const CACHE = "astro-cafe-v2.3.232";
+const CACHE = "astro-cafe-v2.3.234";
 // (v1.8.57) THE MUSIC KEEPS ITS OWN SHELF: the songs (up to ~48 MB) were saved in the versioned cache and thrown away with
 // every update - an offline player lost them until each was played online again. They live in a cache of their own now
 const MUSIC = "astro-cafe-music";
@@ -29,7 +29,15 @@ self.addEventListener("install", (e) => {
           if (css.ok) {
             const txt = await css.clone().text();
             await c.put(FONTS, css);
-            const urls = [...txt.matchAll(/url\((https:[^)]+)\)/g)].map((m) => m[1]);
+            // (v2.3.233) ONLY THE LETTERS THE GAME USES: every alphabet's font files were saved (Cyrillic, Greek,
+            //  Vietnamese... ~20 files) - only the latin and latin-ext blocks (Polish is in latin-ext); if the list
+            //  ever comes without its /* name */ labels, all of them as before
+            const all = (t) => [...t.matchAll(/url\((https:[^)]+)\)/g)].map((m) => m[1]);
+            const keep = txt
+              .split("/* ")
+              .filter((bl) => /^latin(-ext)? \*\//.test(bl))
+              .join(" ");
+            const urls = keep ? all(keep) : all(txt);
             await Promise.all(
               urls.map((u) =>
                 fetch(u, { mode: "cors" })
